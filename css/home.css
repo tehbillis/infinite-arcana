@@ -4,8 +4,8 @@
 .home { overflow-y: auto; gap: 14px; padding-left: 14px; padding-right: 14px; }
 .home > * { flex: none; }
 /* On a tall screen the spare height is shared out between them. */
-.home > .play-btn { margin-top: auto; margin-bottom: 16px; }
-.home > .mc-cloth { margin-top: auto; }
+.home > .play-btn { margin-top: auto; margin-bottom: 26px; }
+.home > .mc-cloth { margin-top: auto; margin-bottom: 10px; }
 .home > .shelf { margin-top: auto; margin-bottom: auto; }
 .top-bar { display: flex; gap: 9px; align-items: center; }
 .top-bar .round { margin-left: auto; }
