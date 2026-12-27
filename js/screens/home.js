@@ -1,9 +1,9 @@
-// Home: the next level, today's rewards, and the levels already won.
+// Home: the next level, today's rewards, and the levels a chapter at a time.
 import { LIVES, PAY } from '../config.js';
 import { fortuneWaiting } from '../economy/fortune.js';
 import { untilNextLife } from '../economy/lives.js';
 import { describeTasks, tasksToClaim } from '../economy/tasks.js';
-import { LAST_LEVEL, isFullMoonLevel } from '../levels/levels.js';
+import { chapterOf, isFullMoonLevel, levelsIn, signOf } from '../levels/chapters.js';
 import { artIcon } from '../view/artIcon.js';
 import { button, el } from '../view/dom.js';
 import { icon } from '../view/icons.js';
@@ -19,7 +19,8 @@ export function createHome(app) {
   const { profile } = app;
   const root = el('main', { class: 'screen home', id: 'home', hidden: true });
   const lives = el('span', {}), livesNext = el('small', {}), dust = el('span', { id: 'dust' });
-  const play = el('div', { class: 'play-spot' }), daily = el('div', { class: 'daily' }), levels = el('div', { class: 'levels', role: 'group', 'aria-label': 'Levels' });
+  let chapter = 0; // the one on show
+  const play = el('div', { class: 'play-spot' }), daily = el('div', { class: 'daily' }), levels = el('div', { class: 'chapter' });
 
   root.append(
     el('div', { class: 'top-bar' },
@@ -30,7 +31,6 @@ export function createHome(app) {
     play, daily, levels);
 
   function showPlay({ unlocked, firstWinDay }, { today }) {
-    if (unlocked > LAST_LEVEL) return play.replaceChildren(el('p', { class: 'muted' }, 'Every level so far is won. Play any of them again below.'));
     play.replaceChildren(
       button(isFullMoonLevel(unlocked) ? `Level ${unlocked}: Full Moon` : `Play level ${unlocked}`, () => app.playLevel(unlocked), { class: 'button primary big', id: 'playNext' }),
       ...(firstWinDay === today ? [] : [el('p', { class: 'badge' }, icon('stardust'), `${PAY.firstWinOfDay} for your first win today`)]));
@@ -46,12 +46,20 @@ export function createHome(app) {
   }
 
   function showLevels({ unlocked, levels: won }) {
-    const open = Array.from({ length: Math.min(unlocked, LAST_LEVEL) }, (_, i) => i + 1);
-    levels.replaceChildren(...open.map(n => {
+    const turn = by => () => {
+      chapter += by;
+      showLevels(profile.player);
+    };
+    const heading = el('div', { class: 'chapter-heading' },
+      button(icon('back'), turn(-1), { class: 'round', id: 'chapterBack', 'aria-label': 'Earlier levels', disabled: chapter === 0 }),
+      el('h2', {}, signOf(chapter)),
+      button(icon('back'), turn(1), { class: 'round forward', 'aria-label': 'Later levels', disabled: chapter >= chapterOf(unlocked) }));
+    const grid = el('div', { class: 'levels', role: 'group', 'aria-label': `Levels in ${signOf(chapter)}` }, levelsIn(chapter).map(n => {
       const stars = won[n]?.stars || 0;
-      return el('button', { type: 'button', class: `level${isFullMoonLevel(n) ? ' full-moon' : ''}`, 'data-level': n, 'aria-label': `Level ${n}, ${stars} of ${STARS} stars`, onclick: () => app.playLevel(n) },
+      return el('button', { type: 'button', class: `level${isFullMoonLevel(n) ? ' full-moon' : ''}`, 'data-level': n, disabled: n > unlocked, 'aria-label': `Level ${n}, ${stars} of ${STARS} stars`, onclick: () => app.playLevel(n) },
         String(n), el('span', { class: 'level-stars' }, Array.from({ length: STARS }, (_, i) => el('i', { class: i < stars ? 'on' : '' }))));
     }));
+    levels.replaceChildren(heading, grid);
   }
 
   function showLives(player, time) {
@@ -75,6 +83,7 @@ export function createHome(app) {
     root,
     open() {
       root.hidden = false;
+      chapter = chapterOf(profile.player.unlocked);
       show();
     },
     hide() { root.hidden = true; },

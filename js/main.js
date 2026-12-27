@@ -6,9 +6,11 @@ import { createHome } from './screens/home.js';
 import { openLives } from './screens/lives.js';
 import { createPlayScreen } from './screens/play.js';
 import { applySettings } from './screens/settings.js';
+import { openSheet } from './screens/sheet.js';
 import { createSound } from './services/audio.js';
 import { readClock } from './services/clock.js';
 import { createHaptics } from './services/haptics.js';
+import { createLevelMaker } from './services/levelMaker.js';
 import { openStorage } from './services/storage.js';
 
 // Not crypto.randomUUID, which is missing over plain http on a home network.
@@ -19,6 +21,7 @@ const deviceStore = { getItem: key => localStorage.getItem(key), setItem: (key, 
 
 const storage = openStorage(deviceStore, newId);
 const profile = createProfile(storage, readClock);
+const levelMaker = createLevelMaker();
 const app = { storage, profile, sound: createSound(), haptics: createHaptics(), playLevel, goHome };
 
 await document.fonts.load('20px "IM Fell English SC"').catch(() => {}); // the fallback font will do
@@ -29,17 +32,22 @@ applySettings(app, profile.player.settings);
 function goHome() {
   playScreen.hide();
   home.open();
+  levelMaker.prepare(profile.player.unlocked);
 }
 
-function playLevel(n) {
+async function playLevel(n) {
   profile.refresh();
   if (!canPlay(profile.player, n)) {
     goHome();
     return openLives(app, () => playLevel(n));
   }
-  const { gifts } = profile.update(player => beginLevel(player, n));
+  const waiting = levelMaker.isMade(n) ? null : openSheet({ title: 'Reading the stars…', mustChoose: true });
+  const tuning = await levelMaker.prepare(n);
+  waiting?.close();
+  const { gifts } = profile.update(player => beginLevel(player, n, tuning));
   home.hide();
   playScreen.open(gifts);
+  levelMaker.prepare(n + 1); // while this one is being played
 }
 
 // Pick up a level left part way. If the rules have changed since and it can't
@@ -48,6 +56,7 @@ function resume() {
   if (!isUnderway(profile.player)) return goHome();
   try {
     playScreen.open();
+    levelMaker.prepare(profile.player.current.n + 1);
   } catch (error) {
     console.warn('The level in play could not be picked up again.', error);
     profile.update(player => ({ ...player, current: null }));

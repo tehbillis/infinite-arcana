@@ -12,7 +12,9 @@
     "test:browser": "node --test \"tests/browser/*.test.js\"",
     "check": "npm run lint && npm test && npm run test:browser",
     "cascades": "node tools/cascades.js",
-    "sim": "node tools/sim.js"
+    "sim": "node tools/sim.js",
+    "economy": "node tools/economy.js",
+    "bake": "node tools/bake.js"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

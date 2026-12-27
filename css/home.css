@@ -49,7 +49,11 @@
 .mini-moons { display: flex; height: 44px; align-items: center; }
 .mini-moons .dial-moon { width: 27px; height: 27px; }
 
-.levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 9px; padding-bottom: 10px; }
+.chapter-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.chapter-heading h2 { font-size: 24px; color: var(--foil); }
+.chapter-heading .round:disabled { visibility: hidden; }
+.forward .icon { transform: scaleX(-1); }
+.levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; padding-bottom: 10px; }
 .level {
   min-height: 56px;
   display: grid;
@@ -62,6 +66,7 @@
   font: 400 21px/1.1 var(--display);
   cursor: pointer;
 }
+.level:disabled { opacity: 0.4; }
 .level.full-moon { border-color: var(--moonlight); color: var(--moonlight); }
 .level-stars { display: flex; gap: 4px; margin-top: 4px; }
 .level-stars i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--rule); }

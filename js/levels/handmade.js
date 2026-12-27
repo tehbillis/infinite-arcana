@@ -1,5 +1,4 @@
-// The ten teaching levels, then six that show each blocker and powerup. The
-// generator will take over from level 11 in Milestone 3.
+// The ten teaching levels. The generator takes over from level 11.
 //
 // tips: one for each of the first moves, as { text, move }. A tip with a move
 // ([from, to] as [col, row]) shows it on the board. limit and stars come from
@@ -59,35 +58,5 @@ export const HANDMADE = [
     kinds: 5, limit: 14, stars: [2000, 2800], goals: [seals, collect('eye', 15)], palette: ['moon', 'crystal', 'potion', 'mushroom', 'eye'],
     rows: ['..####..', '.######.', '##1111##', '#111111#', '#111111#', '##1111##', '.######.', '..####..'],
     tips: [{ text: 'Your first Full Moon level. All you have learned, in one place.' }],
-  },
-  { // Tombstones
-    kinds: 5, limit: 15, stars: [2300, 3100], goals: [collect('potion', 20)],
-    rows: ['#######', '#######', '#######', '##T#T##', '#######', '#T###T#', '#######', '#######'],
-    tips: [{ text: 'Match beside a tombstone and it crumbles.' }],
-  },
-  { // Thorns
-    kinds: 5, limit: 13, stars: [1800, 2800], goals: [seals],
-    rows: ['.#####.', '#######', '#11111#', '#B111B#', '#B111B#', '#11111#', '#######', '.#####.'],
-    tips: [{ text: 'Thorns hold a piece still. Match it where it is to free the cell.' }],
-  },
-  { // Witch's Broom
-    kinds: 5, limit: 19, stars: [2300, 3300], goals: [familiars, collect('crystal', 18)],
-    rows: ['##F##F##', '########', '########', '##T##T##', '########', '########', '########'],
-    tips: [{ text: 'A new gift: the Witch’s Broom. Tap it, then a row, to sweep that row clean.' }],
-  },
-  { // Crystal shells
-    kinds: 5, limit: 13, stars: [1900, 2800], goals: [collect('mushroom', 20), seals],
-    rows: ['########', '########', '##C##C##', '###11###', '###11###', '##C##C##', '########', '########'],
-    tips: [{ text: 'A crystal shell takes two matches beside it to crack. Then the piece inside is yours.' }],
-  },
-  { // Nightshade
-    kinds: 5, limit: 13, stars: [2800, 3700], goals: [collect('moon', 32)],
-    rows: ['########', '########', '########', '########', '########', '########', '###NN###', '########'],
-    tips: [{ text: 'Nightshade creeps after every move, unless you match beside it and cut it back.' }],
-  },
-  { // Stir the Cauldron, and a bit of everything
-    kinds: 5, limit: 26, stars: [2900, 4100], goals: [seals, familiars],
-    rows: ['..#FF#..', '.######.', '########', '##2TT2##', '##1111##', '########', '#B####B#', '########'],
-    tips: [{ text: 'One last gift: the Cauldron. Give it a stir to shuffle every piece on the board.' }],
   },
 ];

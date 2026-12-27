@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { opensAt } from '../../js/levels/introductions.js';
 import { PRICES } from '../../js/config.js';
 import { powerup } from '../../js/economy/powerups.js';
 import { aPlayer, closeBrowser, openBrowser, openGame, savedPlayer } from './harness.js';
@@ -48,7 +49,7 @@ test('the Apothecary sells what the player can afford and has met', async () => 
   const { price } = powerup('athame');
   const { page, errors } = await openGame({ player: aPlayer({ unlocked: 10, stardust: price + 5, lives: 4 }) });
   await page.click('.daily >> text=Apothecary');
-  assert.match(await page.locator('.shelf').textContent(), /Level 13/);
+  assert.match(await page.locator('.shelf').textContent(), new RegExp(`Level ${opensAt('broom')}`));
   await page.click('[aria-label^="Buy Silver Athame"]');
   assert.ok(await page.locator('[aria-label^="Buy Silver Athame"]').isDisabled());
   assert.ok(PRICES.lives > 5 && await page.locator('[aria-label^="Buy Lives"]').isDisabled());

@@ -5,7 +5,8 @@ import { legalMoves } from '../../js/core/moves.js';
 import { besides, cellAt, colOf, rowOf } from '../../js/core/board.js';
 import { findGroups } from '../../js/core/matching.js';
 import { createRng } from '../../js/core/rng.js';
-import { LAST_LEVEL, level, startLevel } from '../../js/levels/levels.js';
+import { level } from '../../js/levels/levels.js';
+import { startLevel } from '../../js/levels/startLevel.js';
 import { clearedCells, draw, firstClear, ofType } from './helpers.js';
 
 const swap = (state, a, b) => play(state, { type: 'swap', a, b });
@@ -147,10 +148,13 @@ function assertFilled(state) {
   });
 }
 
-test('every level holds together through hundreds of random turns', () => {
+// The teaching levels, each blocker's first level, and a spread of the rest.
+const PLAYED = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 22, 28, 41, 60, 80, 100, 140, 180, 220, 260, 300];
+
+test('levels hold together through hundreds of random turns', () => {
   const powers = ['athame', 'broom', 'cauldron'];
-  for (let n = 1; n <= LAST_LEVEL; n++) {
-    for (let attempt = 1; attempt <= 12; attempt++) {
+  for (const n of PLAYED) {
+    for (let attempt = 1; attempt <= 9; attempt++) {
       const choose = createRng(n * 1000 + attempt);
       let state = startLevel({ ...level(n), moveLimit: 40 }, attempt), twin = state;
       assert.equal(findGroups(state).length, 0);
