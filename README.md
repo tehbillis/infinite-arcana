@@ -17,7 +17,7 @@ This needs Node.js 22 or newer, and nothing installed.
 
 Swipe a piece, or tap it and then its neighbour. With a keyboard: arrows move, Enter picks up, an arrow swaps.
 
-- Four in a line makes a **Comet**, an L or T a **Moon Bomb**, five in a line a **Prism**. Swap two of them together for something bigger.
+- Four in a line makes a **Comet**, an L or T a **Moon Bomb**, five in a line a **Prism**. They have no colour: swap one with any neighbour, or line up two alike with it. Swap two specials together for something bigger.
 - Every eighth move is a **Full Moon**: your match leaves at least a Comet behind.
 - Meet the goals before the moves run out. Moves left over become specials that go off in a finale.
 - From level 11, losing or leaving part way uses a life. Lives come back every five minutes. Closing the game doesn't cost one: the level waits for you.

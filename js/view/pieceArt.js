@@ -94,8 +94,8 @@ export function drawSeal(ctx, layers, size, theme) {
 function paintPiece(ctx, { kind, special, familiar }, theme) {
   if (familiar) drawFamiliar(ctx, familiar, theme);
   else if (special === 'prism') drawPrism(ctx, theme);
-  else if (special === 'bomb') drawBomb(ctx, kind, theme);
-  else if (special) drawComet(ctx, kind, special === 'cometRow' ? 0 : Math.PI / 2, theme);
+  else if (special === 'bomb') drawBomb(ctx, theme);
+  else if (special) drawComet(ctx, special === 'cometRow' ? 0 : Math.PI / 2, theme);
   else drawKind(ctx, kind, theme);
 }
 
@@ -206,56 +206,59 @@ function drawKind(ctx, kind, theme) {
   ctx.restore();
 }
 
-// A Comet: tails of light and arrowheads along the line it will clear.
-function drawComet(ctx, kind, angle, theme) {
+// A Comet: a white-gold star with tails and arrowheads along the line it will
+// clear. It has no colour of its own, because it works with any.
+function drawComet(ctx, angle, theme) {
   ctx.save();
   ctx.rotate(angle);
   const tail = ctx.createLinearGradient(-50, 0, 50, 0);
-  tail.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-  tail.addColorStop(0.5, theme.pieces[kind]);
-  tail.addColorStop(1, 'rgba(255, 255, 255, 0.95)');
-  const body = new Path2D('M-56 0C-40 -40 40 -40 56 0C40 40 -40 40 -56 0Z');
-  ctx.fillStyle = tail;
-  ctx.fill(body);
-  ctx.strokeStyle = '#fff';
-  ctx.lineWidth = 4;
-  ctx.stroke(body);
-  ctx.restore();
-  scaled(ctx, 0.68, () => drawKind(ctx, kind, theme));
-  ctx.save();
-  ctx.rotate(angle);
+  tail.addColorStop(0, theme.foil);
+  tail.addColorStop(0.5, theme.moonlight);
+  tail.addColorStop(1, theme.foil);
   for (const side of [-1, 1]) {
     ctx.save();
     ctx.scale(side, 1);
-    const arrow = new Path2D('M57 0L37 -17V17Z');
+    const flame = new Path2D('M57 0L36 -18V-9L4 -24V24L36 9V18Z');
     ctx.strokeStyle = theme.outline;
-    ctx.lineWidth = 5;
-    ctx.stroke(arrow);
-    ctx.fillStyle = '#fff';
-    ctx.fill(arrow);
+    ctx.lineWidth = 8;
+    ctx.stroke(flame);
+    ctx.fillStyle = tail;
+    ctx.fill(flame);
     ctx.restore();
   }
   ctx.restore();
-}
-
-// A Moon Bomb: the piece held in a ring of the moon's eight phases.
-function drawBomb(ctx, kind, theme) {
-  ctx.fillStyle = theme.outline;
-  dot(ctx, 0, 0, 48);
-  const glow = ctx.createRadialGradient(0, 0, 8, 0, 0, 46);
-  glow.addColorStop(0, theme.moonlight);
-  glow.addColorStop(0.55, theme.pieces[kind]);
-  glow.addColorStop(1, theme.outline);
-  ctx.fillStyle = glow;
-  dot(ctx, 0, 0, 45);
-  ctx.strokeStyle = theme.moonlight;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(0, 0, 43, 0, Math.PI * 2);
+  star(ctx, 5, 33, 16);
+  ctx.strokeStyle = theme.outline;
+  ctx.lineWidth = 9;
   ctx.stroke();
   ctx.fillStyle = '#fff';
-  for (let i = 0; i < 8; i++) dot(ctx, 43 * Math.cos(i * Math.PI / 4), 43 * Math.sin(i * Math.PI / 4), 5);
-  scaled(ctx, 0.66, () => drawKind(ctx, kind, theme));
+  ctx.fill();
+  ctx.fillStyle = theme.moonlight;
+  star(ctx, 5, 21, 10);
+  ctx.fill();
+}
+
+// A Moon Bomb: a full moon in a ring of its eight phases.
+function drawBomb(ctx, theme) {
+  ctx.fillStyle = theme.outline;
+  dot(ctx, 0, 0, 49);
+  ctx.strokeStyle = theme.foil;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(0, 0, 42, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = theme.moonlight;
+  for (let i = 0; i < 8; i++) dot(ctx, 42 * Math.cos(i * Math.PI / 4), 42 * Math.sin(i * Math.PI / 4), 5.5);
+  const face = ctx.createRadialGradient(-10, -12, 4, 0, 0, 31);
+  face.addColorStop(0, '#fff');
+  face.addColorStop(0.6, theme.moonlight);
+  face.addColorStop(1, theme.foil);
+  ctx.fillStyle = face;
+  dot(ctx, 0, 0, 31);
+  ctx.fillStyle = 'rgba(120, 80, 30, 0.28)';
+  dot(ctx, -9, -8, 7);
+  dot(ctx, 11, 4, 9);
+  dot(ctx, -7, 14, 5);
 }
 
 // A Prism: an eight-pointed star holding every colour.
@@ -299,11 +302,4 @@ function star(ctx, points, outer, inner) {
     ctx.lineTo(r * Math.cos(a), r * Math.sin(a));
   }
   ctx.closePath();
-}
-
-function scaled(ctx, factor, draw) {
-  ctx.save();
-  ctx.scale(factor, factor);
-  draw();
-  ctx.restore();
 }

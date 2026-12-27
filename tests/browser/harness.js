@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { createGameServer } from '../../tools/serve.js';
 import { layoutBoard } from '../../js/view/layout.js';
-import { play } from '../../js/core/play.js';
+import { RULES, play } from '../../js/core/play.js';
 import { suggestMove } from '../../js/core/moves.js';
 import { newPlayer } from '../../js/economy/player.js';
 import { readClock } from '../../js/services/clock.js';
@@ -51,7 +51,7 @@ export function almostOver(n, choose, attempt = 1) {
   const actions = [];
   for (;;) {
     const action = isSwap(choose(state)), next = play(state, action).state;
-    if (next.status !== 'playing') return { state, last: action, ending: next, current: { n, attempt, actions, bought: 0 } };
+    if (next.status !== 'playing') return { state, last: action, ending: next, current: { n, attempt, actions, bought: 0, rules: RULES } };
     actions.push(action);
     state = next;
   }
