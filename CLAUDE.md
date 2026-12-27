@@ -22,4 +22,12 @@ Match-3 game in plain ES modules. The brief is `PROMPT.md`; work goes milestone 
 - Browser tests run the same rules as the page from the same seed, so they need no test hooks beyond `data-moves` and `data-settled` on the canvas.
 - Past about 400 lines, check whether a file is doing two jobs.
 - `../infinite-bubble` is the sister game: read it, never change it.
-- One branch per milestone, small commits. Don't push or deploy unless asked.
+- Small commits that explain why. Don't push or deploy unless asked.
+
+## Branches
+
+`feature/*` > `development` > `main`.
+
+- Start every piece of work on a `feature/` branch from `development`. Never commit straight to `development` or `main`.
+- Merge a feature into `development` (`--no-ff`) when it is done and `npm run check` passes.
+- Merge `development` into `main` only after Will has played the milestone and approved it.
