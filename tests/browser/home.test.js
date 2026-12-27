@@ -98,3 +98,15 @@ test('the Star Map opens at the current chapter, plays won levels and locks the 
   assert.deepEqual(errors, []);
   await page.close();
 });
+
+test('the page names an icon and a manifest that load', async () => {
+  const { page } = await openGame();
+  const missing = await page.evaluate(async () => {
+    const manifest = document.querySelector('link[rel=manifest]').href, { icons } = await (await fetch(manifest)).json();
+    const files = [document.querySelector('link[rel=apple-touch-icon]').href, ...icons.map(({ src }) => new URL(src, manifest).href)];
+    const found = await Promise.all(files.map(async file => (await fetch(file)).ok));
+    return files.filter((file, i) => !found[i]);
+  });
+  assert.deepEqual(missing, []);
+  await page.close();
+});

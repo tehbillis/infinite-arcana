@@ -1,4 +1,5 @@
 // Pieces and glows painted once to small canvases, then stamped every frame.
+import { SPECIALS } from '../core/specials.js';
 import { drawBlocker, drawPiece, drawSeal } from './pieceArt.js';
 
 const PIECE_FILL = 0.9; // how much of a cell a piece takes up
@@ -21,7 +22,7 @@ export function createSprites(cell) {
     if (!stamps.has(key)) stamps.set(key, paint(cell, (ctx, size) => draw(ctx, size * fill)));
     return stamps.get(key);
   };
-  return {
+  const sprites = {
     piece: piece => stamp(`${piece.kind}|${piece.special}|${piece.familiar}`, PIECE_FILL, (ctx, size) => drawPiece(ctx, piece, size)),
     blocker: blocker => stamp(`${blocker.type}|${blocker.layers}`, BLOCKER_FILL, (ctx, size) => drawBlocker(ctx, blocker, size)),
     seal: layers => stamp(`seal|${layers}`, 1, (ctx, size) => drawSeal(ctx, layers, size)),
@@ -39,4 +40,7 @@ export function createSprites(cell) {
       return glows.get(colour);
     },
   };
+  // Paint what play will soon need, so nothing is painted mid-animation.
+  for (const special of Object.keys(SPECIALS)) sprites.piece({ kind: null, special, familiar: null });
+  return sprites;
 }

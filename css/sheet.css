@@ -30,6 +30,8 @@
 .sheet h2 { flex: none; margin: 14px 16px 4px; font-size: 29px; line-height: 1.1; color: var(--foil); }
 .sheet-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 14px 6px; }
 .sheet-actions { flex: none; display: grid; gap: 11px; padding: 10px 14px 16px; }
+/* Two lines need room inside the foil plate's rule. */
+.sheet-actions .button { min-height: 52px; padding-block: 8px; }
 .sheet-actions:empty { padding-bottom: 6px; }
 .sheet p { margin: 10px 0; }
 .big-number { font: 400 38px/1 var(--display); color: var(--moonlight); }
@@ -44,13 +46,24 @@
 .goal-result .short { color: var(--piece-candle); }
 .goal-result .done { color: var(--piece-potion); }
 
-.stars { display: flex; justify-content: center; gap: 6px; margin: 10px 0; }
-.stars span { color: color-mix(in srgb, var(--muted) 35%, var(--card)); }
-.stars .icon { width: 52px; height: 52px; }
-.stars .earned { color: var(--foil); animation: star 0.35s var(--delay) backwards cubic-bezier(0.3, 1.8, 0.6, 1); }
-@keyframes star { from { transform: scale(0); } }
+/* The win: three stars over slow rays of light, the middle one standing taller. */
+.star-stage { position: relative; display: grid; place-items: center; height: 122px; overflow: hidden; }
+.rays {
+  position: absolute; left: 50%; top: 50%; width: 320px; height: 320px; margin: -160px;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--foil) 34%, transparent) 0 9deg, transparent 9deg 22.5deg);
+  -webkit-mask: radial-gradient(closest-side, #000, transparent 88%);
+  mask: radial-gradient(closest-side, #000, transparent 88%);
+  animation: rays 40s linear infinite;
+}
+@keyframes rays { to { transform: rotate(360deg); } }
+.stars { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 2px; }
+.stars span { color: #4a3f63; line-height: 0; }
+.stars .icon { width: 68px; height: 68px; stroke: var(--jet); stroke-width: 1.6; paint-order: stroke; }
+.stars span:nth-child(2) .icon { width: 90px; height: 90px; margin-bottom: 14px; }
+.stars .earned { color: #ffcf55; filter: drop-shadow(0 0 9px rgb(255 190 60 / 0.65)); animation: star 0.45s var(--delay) backwards cubic-bezier(0.3, 1.9, 0.6, 1); }
+@keyframes star { from { transform: scale(0) rotate(-70deg); } }
 .task-strip { display: flex; justify-content: space-around; padding-top: 12px; border-top: 1px solid var(--rule); }
-.task-strip div { display: grid; justify-items: center; gap: 3px; }
+.task-strip > div { display: grid; justify-items: center; gap: 3px; font-weight: 800; }
 
 .medallion { display: inline-grid; place-items: center; width: 72px; height: 72px; margin-top: 8px; border-radius: 50%; background: var(--jet); color: var(--foil); box-shadow: 0 0 0 2px var(--foil), inset 0 0 0 3px var(--jet), inset 0 0 0 4px var(--foil2); }
 .medallion .icon { width: 40px; height: 40px; }
@@ -60,5 +73,5 @@
 .sheet-body > .button { margin-top: 16px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .sheet[open], .stars .earned { animation: none; }
+  .sheet[open], .stars .earned, .rays { animation: none; }
 }
