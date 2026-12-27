@@ -21,6 +21,8 @@ Match-3 game in plain ES modules. The brief is `PROMPT.md`; work goes milestone 
 - Changing the rules or a level's board can break a saved level in play; it is then let go without costing a life. A change to the save's shape needs a migration in `js/services/storage.js`.
 - Pieces travel along lanes (`js/core/flow.js`), which may run any way and turn corners. Never assume down: ask the board's `flow`.
 - Pieces are followed by id, not by cell, everywhere outside `core`.
+- The play screen runs a session: a real level (`js/screens/campaign.js`) or a lesson (`js/screens/practice.js`). Only a real level touches progress.
+- Every new mechanic needs a lesson in `js/levels/lessons.js`, played just before the first level that has it. A test checks this.
 - Tunable numbers go in `js/config.js`, colours in `css/theme.css`, piece art in `js/view/pieces/`.
 - Specials, pairings, blockers, goals, powerups, tasks and levels are tables; add data before branches.
 

@@ -12,6 +12,7 @@ test.after(closeBrowser);
 test('a new player plays from the first tap to level 2', async () => {
   const { page, errors } = await openGame();
   await page.click('#playNext');
+  await page.click('text=Skip the tutorial');
   await settled(page, 0);
   let state = startLevel(level(1), 1), move = { a: 27, b: 21 }; // the one the lesson shows
   assert.match(await page.locator('#tip').textContent(), /Swipe the potion/);

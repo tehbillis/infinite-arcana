@@ -8,12 +8,12 @@ import { icon } from '../view/icons.js';
 
 const ICON = 46;
 
-export function createPowerBar({ profile, onEmpty, onReady }) {
+export function createPowerBar({ getPlayer, onEmpty, onReady }) {
   let ready = null, glowing = null;
   const root = el('div', { class: 'powers' });
 
   function show() {
-    const { player } = profile;
+    const player = getPlayer();
     root.replaceChildren(...POWERUPS.map(({ id, name }) => {
       const open = isOpen(player, id), count = player.powerups[id];
       return el('button', {

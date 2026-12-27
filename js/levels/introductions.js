@@ -1,11 +1,12 @@
-// When each new thing first appears, and what is said about it then. Nothing
-// is offered or asked for before the player has met it. The teaching levels
-// say their own words (handmade.js).
-const INTRODUCTIONS = [
+// When each new thing first appears, and what is said about it on that level.
+// Nothing is offered or asked for before the player has met it. The teaching
+// levels say their own words (handmade.js). Most have a lesson first (lessons.js).
+export const INTRODUCTIONS = [
   { id: 'moonDial', from: 3 },
   { id: 'bomb', from: 4 },
   { id: 'seals', from: 5 },
   { id: 'prism', from: 6 },
+  { id: 'pairings', from: 7 },
   { id: 'familiars', from: 8 },
   { id: 'athame', from: 9 },
   { id: 'tombstone', from: 11, tip: 'Match beside a tombstone and it crumbles.' },

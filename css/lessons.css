@@ -1,0 +1,52 @@
+/* Lessons: their card (js/screens/lessonCard.js), what the play screen leaves
+   out while one is on, and How to Play (js/screens/howToPlay.js). */
+
+.ls-face { gap: 10px; padding: 20px 22px 12px; }
+.ls-kicker { padding: 3px 12px 4px; border-radius: 4px; background: var(--seal); color: #fff; font-size: 13px; font-weight: 900; }
+.ls-face h2 { font-size: 32px; line-height: 1; color: var(--foil); }
+.ls-window {
+  width: 100%; padding: 16px 8px; border: 2px solid var(--foil); border-radius: 10px;
+  background: radial-gradient(90% 90% at 50% 100%, rgb(150 70 220 / 0.45), transparent 75%), linear-gradient(var(--sky-top), var(--sky-mid) 55%, var(--sky-low));
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--jet) 70%, transparent), inset 0 0 0 4px var(--foil2);
+}
+.ls-picture { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.ls-arrow { color: var(--moonlight); font-size: calc(var(--size) * 0.72); font-weight: 900; line-height: 1; }
+.ls-star { color: #ffd66b; line-height: 0; }
+.ls-star .icon { width: calc(var(--size) * 0.8); height: calc(var(--size) * 0.8); }
+.ls-moon { --moon: #fff3cf; --moon2: #dcb878; --mdark: #2a1458; line-height: 0; filter: drop-shadow(0 0 6px rgb(255 240 190 / 0.7)); }
+.ls-moves { display: grid; place-content: center; width: calc(var(--size) * 1.2); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #3b2670, var(--card) 75%); box-shadow: inset 0 0 0 2px var(--foil); color: var(--muted); font-size: calc(var(--size) * 0.24); font-weight: 800; line-height: 1; text-align: center; }
+.ls-moves b { color: #fff; font-size: calc(var(--size) * 0.5); }
+.ls-text { font-size: 17px; font-weight: 700; line-height: 1.35; color: var(--text); text-wrap: balance; }
+.ls-face .sc-begin { margin-top: 4px; }
+.ls-skip { min-height: 44px; padding: 0 18px; border: 0; background: none; color: var(--muted); font: 800 15px/1 var(--body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* Nothing is scored in a lesson, and powerups show only if it is about one. */
+.practice .score { visibility: hidden; }
+.practice.no-powers .powers { visibility: hidden; }
+.practice:not(.no-powers) .power:disabled { display: none; }
+.practice .tip { font-size: 18px; color: #fff; }
+.goals:has(.hud-title) { border-color: transparent; background: none; box-shadow: none; }
+.hud-title { font: 400 24px/1.1 var(--display); color: var(--foil); text-align: center; }
+.stage { position: relative; }
+.cheer {
+  position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; margin: 0; pointer-events: none;
+  font: 400 clamp(36px, 11vw, 56px)/1.05 var(--display); text-align: center; color: var(--moonlight); text-shadow: 0 3px 0 var(--jet), 0 0 24px rgb(190 90 255 / 0.9), 0 0 6px var(--jet);
+}
+.cheer:empty { display: none; }
+.cheer:not(:empty) { animation: lsCheer 0.45s cubic-bezier(.3, .7, .4, 1.4); }
+@keyframes lsCheer { from { opacity: 0; scale: 0.5; } }
+
+.ht-lesson { padding: 10px 2px 12px; border-bottom: 1px solid var(--rule); }
+.ht-lesson > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ht-lesson h3 { margin: 0; font: 400 21px/1.1 var(--display); color: var(--foil); }
+.ht-lesson .button { width: auto; min-height: 44px; margin: 0; padding: 0 14px; font-size: 14px; }
+.ht-lesson .ls-picture { justify-content: flex-start; margin: 4px 0 6px; }
+.ht-lesson p { margin: 0; text-align: left; font-size: 15px; line-height: 1.35; }
+
+@media (max-height: 700px) {
+  .ls-face { gap: 7px; padding-top: 16px; }
+  .ls-face h2 { font-size: 28px; }
+  .ls-window { padding: 11px 6px; }
+  .ls-text { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .cheer:not(:empty) { animation: none; } }
