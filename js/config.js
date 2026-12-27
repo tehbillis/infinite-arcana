@@ -8,11 +8,22 @@ export const BOARD = {
 };
 
 export const MOON = {
+  enabled: true, // one switch for the whole idea
   cycle: 8, // every eighth move is a Full Moon
 };
 
 export const SCORE = {
   piece: 10, // times the cascade step it was cleared on
+  spareMove: 100, // for each move left that the finale has no room to turn into a special
+};
+
+export const FINALE = {
+  maxSpecials: 12, // leftover moves that become specials
+  maxRounds: 8, // specials made by the finale itself go off too, up to here
+};
+
+export const NIGHTSHADE = {
+  maxShare: 0.35, // of the board: it stops creeping here, so there is always room to fight back
 };
 
 export const SPECIAL_REACH = {
@@ -27,6 +38,10 @@ export const HINT_VALUE = {
   specialPair: 20,
   prism: 12,
   crossed: 5,
+  collects: 1, // for each piece a goal still wants
+  breaksSeal: 2,
+  strikesBlocker: 1.5,
+  freesFamiliar: 2, // for each piece cleared from under one
 };
 
 export const INPUT = {
@@ -70,3 +85,29 @@ export const PARTICLES = {
 
 // By cascade step.
 export const PRAISE = ['', '', '', 'Lovely!', 'Bewitching!', 'Spellbinding!', 'Moonstruck!', 'The coven gasps!'];
+
+// ---- Lives, stardust and rewards ----
+
+const MINUTE = 60 * 1000;
+export const LIVES = {
+  max: 10,
+  regen: 5 * MINUTE,
+  freeUntil: 10, // the teaching levels never cost a life
+};
+
+export const START_GIFT = { stardust: 60 };
+
+export const PRICES = {
+  lives: 120, // a full refill
+  moreMoves: 30, // each time costs this much again on top, within one try
+};
+export const MORE_MOVES = 5;
+
+export const PAY = {
+  firstWin: 10, // for a level never won before
+  star: 5, // for each star never earned before
+  fullMoon: 40, // for a chapter's Full Moon, the first time
+  firstWinOfDay: 25,
+  spareLife: 10, // stardust for each life a full player has no room for
+  spareStock: 20, // stardust for a powerup the player hasn't met yet
+};

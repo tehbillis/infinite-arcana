@@ -1,16 +1,17 @@
 // Finding matches: straight runs of one kind, joined into groups where they cross.
 import { BOARD } from '../config.js';
 import { cellAt, colOf, rowOf } from './board.js';
+import { kindAt } from './blockers.js';
 
 const ACROSS = [1, 0], DOWN = [0, 1];
 
 function runFrom(board, start, [dc, dr]) {
-  const { kind } = board.pieces[start];
+  const kind = kindAt(board, start);
   const cells = [start];
   let col = colOf(board, start) + dc, row = rowOf(board, start) + dr;
   for (;;) {
     const i = cellAt(board, col, row);
-    if (i < 0 || board.pieces[i]?.kind !== kind) return cells;
+    if (i < 0 || kindAt(board, i) !== kind) return cells;
     cells.push(i);
     col += dc;
     row += dr;
@@ -20,7 +21,7 @@ function runFrom(board, start, [dc, dr]) {
 function findRuns(board, direction) {
   const runs = [], seen = new Set();
   for (let i = 0; i < board.pieces.length; i++) {
-    if (seen.has(i) || !board.pieces[i]?.kind) continue;
+    if (seen.has(i) || !kindAt(board, i)) continue;
     const cells = runFrom(board, i, direction);
     cells.forEach(c => seen.add(c));
     if (cells.length >= BOARD.minMatch) runs.push({ cells, across: direction === ACROSS });
@@ -34,7 +35,7 @@ export function findGroups(board) {
   const groups = [];
   for (const run of [...findRuns(board, ACROSS), ...findRuns(board, DOWN)]) {
     const touching = groups.filter(g => run.cells.some(c => g.cells.has(c)));
-    const merged = { kind: board.pieces[run.cells[0]].kind, cells: new Set(run.cells), runs: [run], crossing: -1 };
+    const merged = { kind: kindAt(board, run.cells[0]), cells: new Set(run.cells), runs: [run], crossing: -1 };
     for (const g of touching) {
       merged.crossing = g.crossing >= 0 ? g.crossing : run.cells.find(c => g.cells.has(c));
       g.cells.forEach(c => merged.cells.add(c));
@@ -49,25 +50,22 @@ export function findGroups(board) {
   });
 }
 
-// The lengths of the runs through one cell. Cheaper than findGroups when only
-// a swapped piece needs checking.
-export function runsThrough(board, i) {
-  const kind = board.pieces[i]?.kind;
-  if (!kind) return { across: 0, down: 0 };
+// The cells that would match through one cell. Cheaper than findGroups when
+// only a swapped piece needs checking.
+export function matchThrough(board, i) {
+  const kind = kindAt(board, i);
+  if (!kind) return [];
   const reach = (dc, dr) => {
-    let n = 0, col = colOf(board, i) + dc, row = rowOf(board, i) + dr;
-    for (;;) {
+    const cells = [];
+    for (let col = colOf(board, i) + dc, row = rowOf(board, i) + dr; ; col += dc, row += dr) {
       const c = cellAt(board, col, row);
-      if (c < 0 || board.pieces[c]?.kind !== kind) return n;
-      n++;
-      col += dc;
-      row += dr;
+      if (c < 0 || kindAt(board, c) !== kind) return cells;
+      cells.push(c);
     }
   };
-  return { across: 1 + reach(-1, 0) + reach(1, 0), down: 1 + reach(0, -1) + reach(0, 1) };
+  const runs = [[...reach(-1, 0), ...reach(1, 0)], [...reach(0, -1), ...reach(0, 1)]];
+  const long = runs.filter(run => run.length + 1 >= BOARD.minMatch).flat();
+  return long.length ? [i, ...long] : [];
 }
 
-export function matchesAt(board, i) {
-  const { across, down } = runsThrough(board, i);
-  return Math.max(across, down) >= BOARD.minMatch;
-}
+export const matchesAt = (board, i) => matchThrough(board, i).length > 0;

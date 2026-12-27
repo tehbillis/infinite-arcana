@@ -2,20 +2,20 @@
 // How lively boards are with each number of kinds, with and without the moon dial.
 //   npm run cascades [-- games]
 import { KINDS } from '../js/config.js';
-import { parseShape } from '../js/core/board.js';
+import { parseLayout } from '../js/levels/layout.js';
 import { legalMoves } from '../js/core/moves.js';
 import { createGame, play } from '../js/core/play.js';
 import { createRng } from '../js/core/rng.js';
 
 const games = Number(process.argv[2] || 200), MOVES = 32;
-const shape = parseShape(Array(9).fill('########'));
+const layout = parseLayout(Array(9).fill('########'));
 
 console.log('kinds  moon  legal moves  steps/move  5+ steps  longest  cleared/move  specials/move  reshuffles');
 for (const count of [4, 5, 6]) {
   for (const moonDial of [false, true]) {
     const sum = { legal: 0, steps: 0, long: 0, longest: 0, cleared: 0, made: 0, shuffled: 0 };
     for (let seed = 1; seed <= games; seed++) {
-      let state = createGame({ shape, kinds: KINDS.slice(0, count), seed, moonDial });
+      let state = createGame({ layout, kinds: KINDS.slice(0, count), boardSeed: seed, fallSeed: seed, moonDial });
       const choose = createRng(seed * 7919);
       for (let n = 0; n < MOVES; n++) {
         const legal = legalMoves(state);

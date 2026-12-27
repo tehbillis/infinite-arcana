@@ -1,0 +1,75 @@
+// One step of a cascade: clear what was hit, set off the specials caught in
+// it, and wear down the blockers and seals it touches.
+//
+// A "clearing" says what starts the step:
+// hits: cells to clear, each with the cell it gathers `into`, if any
+// matched: cells cleared by matching, which also strike the blockers beside them
+// blasts: explosions already under way, as { index, effect, cells }
+// spent: ids of specials whose own effect has been used by a swap
+// made: new specials to leave behind
+import { SCORE } from '../config.js';
+import { besides } from './board.js';
+import { BLOCKERS } from './blockers.js';
+import { progressGoals } from './goals.js';
+import { SPECIALS } from './specials.js';
+
+export const clearingOf = parts => ({ hits: [], matched: [], blasts: [], made: [], spent: new Set(), ...parts });
+export const hitsOn = cells => cells.map(index => ({ index, into: null }));
+
+export function clearPieces(turn, { hits, matched, made, blasts: opening, spent }, step) {
+  const { state, events } = turn;
+  const cleared = new Map(), blasts = [...opening];
+  const struck = new Set(matched.flatMap(i => besides(state, i)).filter(i => breaksFromBeside(state, i)));
+  const queue = [...hits, ...opening.flatMap(blast => hitsOn(blast.cells))];
+  for (const { index, into } of queue) { // grows as specials go off
+    if (breaksFromBeside(state, index)) {
+      struck.add(index);
+      continue;
+    }
+    const piece = state.pieces[index];
+    if (!piece || piece.familiar || cleared.has(index)) continue;
+    cleared.set(index, { index, id: piece.id, kind: piece.kind, into });
+    if (!piece.special || spent.has(piece.id)) continue;
+    const cells = SPECIALS[piece.special].area(state, index);
+    blasts.push({ index, effect: piece.special, cells });
+    queue.push(...hitsOn(cells));
+  }
+
+  const cells = [...cleared.values()];
+  for (const { index } of cells) state.pieces[index] = null;
+  const blockers = wearBlockers(turn, [...struck, ...cells.map(c => c.index).filter(i => state.blockers[i])]);
+  const seals = breakSeals(state, cells);
+  for (const { index, piece } of made) state.pieces[index] = piece;
+
+  const points = cells.length * SCORE.piece * step;
+  state.score += points;
+  events.push({ type: 'cleared', step, cells, blasts, blockers, seals, points });
+  if (made.length) events.push({ type: 'made', pieces: made });
+  countTowardsGoals(turn, cells, seals);
+}
+
+function breaksFromBeside(board, i) {
+  const blocker = board.blockers[i];
+  return !!blocker && !BLOCKERS[blocker.type].matches;
+}
+
+// Each blocker loses at most one layer a step.
+function wearBlockers(turn, cells) {
+  const { state } = turn;
+  return cells.map(index => {
+    const { type, layers } = state.blockers[index];
+    state.blockers[index] = layers > 1 ? { type, layers: layers - 1 } : null;
+    if (BLOCKERS[type].spreads) turn.cutBack = true;
+    return { index, type, layers: layers - 1 };
+  });
+}
+
+function breakSeals(state, cells) {
+  return cells.filter(({ index }) => state.seals[index]).map(({ index }) => ({ index, layers: --state.seals[index] }));
+}
+
+function countTowardsGoals(turn, cells, seals) {
+  const kinds = new Set(cells.map(c => c.kind).filter(Boolean));
+  for (const kind of kinds) progressGoals(turn, 'collect', kind, cells.filter(c => c.kind === kind).map(c => c.index));
+  progressGoals(turn, 'seals', null, seals.map(s => s.index));
+}
