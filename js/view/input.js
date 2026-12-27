@@ -1,0 +1,145 @@
+// Turns touches, clicks and keys on the board into swaps of two pieces. Pieces
+// are named by id, so a swap made while the board is moving still means the
+// two pieces the player saw.
+import { INPUT } from '../config.js';
+import { areNeighbours, cellAt, colOf, rowOf } from '../core/board.js';
+
+const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+const PICK = ['Enter', ' '];
+
+export function attachInput(canvas, view, { getState, onSwap, onTouch, announce }) {
+  let drag = null; // { pointer, actor, x, y }
+  let selected = null;
+  let cursor = null;
+
+  const select = id => {
+    selected = id;
+    view.setSelected(id);
+  };
+
+  const letGo = () => {
+    if (!drag) return;
+    drag.actor.held = false;
+    drag.actor.dx = drag.actor.dy = 0;
+    drag = null;
+  };
+
+  // The state may already be ahead of the screen, so go by where pieces are seen.
+  const lookNextTo = (one, two) => {
+    const across = Math.abs(one.x - two.x), down = Math.abs(one.y - two.y);
+    return across + down > 0.5 && across + down < 1.5 && Math.min(across, down) < 0.5;
+  };
+
+  function swipe(dx, dy) {
+    const { actor } = drag;
+    const [sx, sy] = Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)];
+    const other = view.pieceNear(actor.x + 0.5 + sx, actor.y + 0.5 + sy);
+    if (!other || other === actor) return letGo();
+    drag = null; // the swap animation takes the piece from here, held as it is
+    actor.held = false;
+    select(null);
+    onSwap(actor.id, other.id);
+  }
+
+  function tap(actor) {
+    const other = selected !== null && view.actor(selected);
+    if (other === actor) return select(null);
+    if (other && lookNextTo(other, actor)) {
+      select(null);
+      return onSwap(other.id, actor.id);
+    }
+    select(actor.id);
+  }
+
+  canvas.addEventListener('pointerdown', event => {
+    if (drag || event.button > 0) return;
+    onTouch();
+    hideCursor();
+    const [x, y] = view.toCells(event.clientX, event.clientY);
+    const actor = view.pieceNear(x, y);
+    if (!actor) return select(null);
+    canvas.setPointerCapture(event.pointerId);
+    actor.held = true;
+    drag = { pointer: event.pointerId, actor, x, y };
+  });
+
+  canvas.addEventListener('pointermove', event => {
+    if (event.pointerId !== drag?.pointer) return;
+    const [x, y] = view.toCells(event.clientX, event.clientY);
+    const dx = x - drag.x, dy = y - drag.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) >= INPUT.swipe) return swipe(dx, dy);
+    const follow = v => Math.max(-INPUT.dragFollow, Math.min(INPUT.dragFollow, v));
+    drag.actor.dx = Math.abs(dx) > Math.abs(dy) ? follow(dx) : 0;
+    drag.actor.dy = Math.abs(dx) > Math.abs(dy) ? 0 : follow(dy);
+  });
+
+  canvas.addEventListener('pointerup', event => {
+    if (event.pointerId !== drag?.pointer) return;
+    const { actor } = drag;
+    letGo();
+    tap(actor);
+  });
+
+  canvas.addEventListener('pointercancel', event => {
+    if (event.pointerId === drag?.pointer) letGo();
+  });
+
+  // ---- Keyboard ----
+  const describe = index => {
+    const { kind, special } = getState().pieces[index];
+    const names = { cometRow: 'comet across', cometCol: 'comet down', bomb: 'moon bomb', prism: 'prism' };
+    const name = [kind, names[special]].filter(Boolean).join(', ');
+    return `${name}, row ${rowOf(getState(), index) + 1}, column ${colOf(getState(), index) + 1}`;
+  };
+
+  function showCursor(next) {
+    cursor = next;
+    view.setCursor(next);
+  }
+
+  const hideCursor = () => showCursor(null);
+
+  // The next cell that way, stepping over gaps in the board.
+  function cellTowards(from, [dc, dr]) {
+    const state = getState();
+    let col = colOf(state, from) + dc, row = rowOf(state, from) + dr;
+    while (col >= 0 && row >= 0 && col < state.cols && row < state.rows) {
+      const i = cellAt(state, col, row);
+      if (i >= 0) return i;
+      col += dc;
+      row += dr;
+    }
+    return from;
+  }
+
+  canvas.addEventListener('keydown', event => {
+    const arrow = ARROWS[event.key], pick = PICK.includes(event.key);
+    if (!arrow && !pick) return;
+    event.preventDefault();
+    onTouch();
+    const state = getState();
+    if (!cursor || !state.open[cursor.index]) {
+      showCursor({ index: state.open.indexOf(true), picked: false });
+      return announce(describe(cursor.index));
+    }
+    if (pick) {
+      showCursor({ ...cursor, picked: !cursor.picked });
+      return announce(cursor.picked ? `Picked up ${describe(cursor.index)}` : 'Put down');
+    }
+    const to = cellTowards(cursor.index, arrow);
+    if (cursor.picked && areNeighbours(state, cursor.index, to)) onSwap(state.pieces[cursor.index].id, state.pieces[to].id);
+    else announce(describe(to));
+    showCursor({ index: to, picked: false });
+  });
+
+  canvas.addEventListener('blur', hideCursor);
+
+  return {
+    isHolding: () => drag !== null,
+    reset() {
+      drag = null;
+      select(null);
+      hideCursor();
+    },
+  };
+}

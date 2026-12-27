@@ -1,0 +1,23 @@
+{
+  "name": "infinite-arcana",
+  "private": true,
+  "type": "module",
+  "description": "Development checks for Infinite Arcana. The game itself has no dependencies or build step.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node tools/serve.js",
+    "start:phone": "node tools/serve.js --lan",
+    "lint": "eslint .",
+    "test": "node --test \"tests/unit/*.test.js\"",
+    "test:browser": "node --test \"tests/browser/*.test.js\"",
+    "check": "npm run lint && npm test && npm run test:browser",
+    "cascades": "node tools/cascades.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@stylistic/eslint-plugin": "6.0.1",
+    "eslint": "10.15.0",
+    "globals": "17.14.0",
+    "playwright": "1.65.1"
+  }
+}

@@ -1,0 +1,154 @@
+// Draws the board on its canvas. Holds one "actor" per piece on screen, which
+// animations move about; it knows nothing of the rules.
+import { colOf, rowOf } from '../core/board.js';
+import { createSprites } from './sprites.js';
+import { layoutBoard } from './layout.js';
+
+const TOUCH_REACH = 0.62; // how far from a piece's centre still counts as touching it
+
+export function createBoardView(canvas, theme, effects) {
+  const ctx = canvas.getContext('2d');
+  const actors = new Map();
+  let board, layout, sprites, backdrop, moonlitBackdrop, ratio;
+  let cursor = null; // keyboard cursor: { index, picked }
+  let selected = null, full = false;
+
+  function resize() {
+    const { width, height } = canvas.getBoundingClientRect();
+    if (!board || !width || !height) return;
+    ratio = Math.min(3, window.devicePixelRatio || 1);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    layout = layoutBoard(width, height, board.cols, board.rows);
+    sprites = createSprites(theme, layout.cell * ratio);
+    backdrop = paintBackdrop();
+    moonlitBackdrop = paintGlow(backdrop);
+  }
+
+  function paintBackdrop() {
+    const out = document.createElement('canvas');
+    out.width = canvas.width;
+    out.height = canvas.height;
+    const g = out.getContext('2d');
+    g.scale(ratio, ratio);
+    g.translate(layout.x, layout.y);
+    const { cell } = layout;
+    const eachCell = draw => board.open.forEach((open, i) => open && draw(colOf(board, i) * cell, rowOf(board, i) * cell, i));
+    // One foil edge around the whole shape: outlined cells, then filled over.
+    g.strokeStyle = theme.foil;
+    g.lineWidth = 5;
+    eachCell((x, y) => g.strokeRect(x, y, cell, cell));
+    eachCell((x, y, i) => {
+      g.fillStyle = (colOf(board, i) + rowOf(board, i)) % 2 ? theme.cell : theme.cellAlt;
+      g.fillRect(x, y, cell, cell);
+    });
+    return out;
+  }
+
+  // The blur is slow to draw, so it is painted once rather than every frame.
+  function paintGlow(source) {
+    const out = document.createElement('canvas');
+    out.width = source.width;
+    out.height = source.height;
+    const g = out.getContext('2d');
+    g.shadowColor = theme.moonlight;
+    g.shadowBlur = 18 * ratio;
+    g.drawImage(source, 0, 0);
+    return out;
+  }
+
+  const put = (piece, x, y) => {
+    const actor = { id: piece.id, piece, x, y, dx: 0, dy: 0, scale: 1, sx: 1, sy: 1, turn: 0, alpha: 1, held: false };
+    actors.set(piece.id, actor);
+    return actor;
+  };
+
+  // Put every piece exactly where the state says.
+  function sync(state) {
+    const resized = !board || board.open !== state.open;
+    board = state;
+    actors.clear();
+    state.pieces.forEach((piece, i) => piece && put(piece, colOf(state, i), rowOf(state, i)));
+    if (resized) resize();
+  }
+
+  function drawActor(actor) {
+    const { cell } = layout, sprite = sprites.piece(actor.piece);
+    const lift = actor.held ? 1.12 : 1;
+    // New pieces fade in as they pass the top of the board.
+    const alpha = actor.alpha * Math.max(0, Math.min(1, actor.y + 1));
+    if (alpha <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate((actor.x + actor.dx + 0.5) * cell, (actor.y + actor.dy + 0.5) * cell);
+    if (actor.turn) ctx.rotate(actor.turn);
+    ctx.scale(actor.scale * actor.sx * lift, actor.scale * actor.sy * lift);
+    if (actor.id === selected || actor.held) drawHalo(cell);
+    ctx.drawImage(sprite, -cell / 2, -cell / 2, cell, cell);
+    ctx.restore();
+  }
+
+  function drawHalo(cell) {
+    ctx.fillStyle = theme.moonlight;
+    ctx.save();
+    ctx.globalAlpha *= 0.35;
+    ctx.beginPath();
+    ctx.arc(0, 0, cell * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function outlineCell(index, colour, inset) {
+    const { cell } = layout;
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(colOf(board, index) * cell + inset, rowOf(board, index) * cell + inset, cell - inset * 2, cell - inset * 2);
+  }
+
+  function draw() {
+    if (!layout) return;
+    const [shakeX, shakeY] = effects.shakeOffset();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.translate(shakeX * ratio, shakeY * ratio);
+    ctx.drawImage(full ? moonlitBackdrop : backdrop, 0, 0);
+    ctx.scale(ratio, ratio);
+    ctx.translate(layout.x, layout.y);
+    for (const actor of actors.values()) if (!actor.held) drawActor(actor);
+    for (const actor of actors.values()) if (actor.held) drawActor(actor);
+    if (cursor) outlineCell(cursor.index, cursor.picked ? '#fff' : theme.moonlight, cursor.picked ? 5 : 2);
+    effects.draw(ctx, layout.cell, sprites, theme);
+  }
+
+  new ResizeObserver(resize).observe(canvas);
+
+  return {
+    sync,
+    draw,
+    put,
+    actor: id => actors.get(id),
+    remove: id => actors.delete(id),
+    colourOf: piece => (piece?.kind ? theme.pieces[piece.kind] : theme.moonlight),
+    centreOf: index => [colOf(board, index) + 0.5, rowOf(board, index) + 0.5],
+    size: () => ({ cols: board.cols, rows: board.rows }),
+
+    // A point on the page, in cells from the board's corner.
+    toCells(clientX, clientY) {
+      const box = canvas.getBoundingClientRect();
+      return [(clientX - box.left - layout.x) / layout.cell, (clientY - box.top - layout.y) / layout.cell];
+    },
+    // The piece seen at a point, even while it is falling.
+    pieceNear(x, y) {
+      let found = null, nearest = TOUCH_REACH;
+      for (const actor of actors.values()) {
+        const away = Math.hypot(actor.x + 0.5 - x, actor.y + 0.5 - y);
+        if (away < nearest) [found, nearest] = [actor, away];
+      }
+      return found;
+    },
+
+    setSelected(id) { selected = id; },
+    setCursor(next) { cursor = next; },
+    setFullMoon(on) { full = on; },
+  };
+}
