@@ -11,6 +11,7 @@ export function readTheme() {
     foil: read('foil'),
     seal: read('seal'),
     moonlight: read('moonlight'),
+    moonbeam: read('moonbeam'),
     cellGap: read('cell-gap'),
     cellDark: read('cell-dark'),
     cellLight: read('cell-light'),

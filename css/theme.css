@@ -26,6 +26,7 @@
   --foil: #d2a64a;
   --seal: #b42a40;
   --moonlight: #fff2c4;
+  --moonbeam: #ffe296; /* six digits: how clear it is gets added (js/view/lanes.js) */
   --outline: #150b26;
   --rule: color-mix(in srgb, var(--foil) 44%, var(--card));
   --jet: color-mix(in srgb, var(--card) 35%, #000);
