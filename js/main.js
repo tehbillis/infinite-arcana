@@ -1,4 +1,4 @@
-// Starts the game and moves between its two screens.
+// Starts the game and moves between its three screens.
 import { beginLevel, isUnderway } from './economy/journey.js';
 import { canPlay } from './economy/lives.js';
 import { createProfile } from './profile.js';
@@ -7,11 +7,13 @@ import { openLives } from './screens/lives.js';
 import { createPlayScreen } from './screens/play.js';
 import { applySettings } from './screens/settings.js';
 import { openSheet } from './screens/sheet.js';
+import { createStarMap } from './screens/starMap.js';
 import { createSound } from './services/audio.js';
 import { readClock } from './services/clock.js';
 import { createHaptics } from './services/haptics.js';
 import { createLevelMaker } from './services/levelMaker.js';
 import { openStorage } from './services/storage.js';
+import { createSky } from './view/sky.js';
 
 // Not crypto.randomUUID, which is missing over plain http on a home network.
 const newId = () => [...crypto.getRandomValues(new Uint32Array(3))].map(n => n.toString(36)).join('');
@@ -22,17 +24,23 @@ const deviceStore = { getItem: key => localStorage.getItem(key), setItem: (key, 
 const storage = openStorage(deviceStore, newId);
 const profile = createProfile(storage, readClock);
 const levelMaker = createLevelMaker();
-const app = { storage, profile, sound: createSound(), haptics: createHaptics(), playLevel, goHome };
+const app = { storage, profile, sound: createSound(), haptics: createHaptics(), playLevel, goHome, openMap };
 
 await document.fonts.load('20px "IM Fell English SC"').catch(() => {}); // the fallback font will do
-const home = createHome(app), playScreen = createPlayScreen(app);
-document.body.append(home.root, playScreen.root);
+const home = createHome(app), playScreen = createPlayScreen(app), starMap = createStarMap(app);
+document.body.append(createSky(), home.root, starMap.root, playScreen.root);
 applySettings(app, profile.player.settings);
 
 function goHome() {
   playScreen.hide();
+  starMap.hide();
   home.open();
   levelMaker.prepare(profile.player.unlocked);
+}
+
+function openMap() {
+  home.hide();
+  starMap.open();
 }
 
 async function playLevel(n) {
@@ -46,6 +54,7 @@ async function playLevel(n) {
   waiting?.close();
   const { gifts } = profile.update(player => beginLevel(player, n, tuning));
   home.hide();
+  starMap.hide();
   playScreen.open(gifts);
   levelMaker.prepare(n + 1); // while this one is being played
 }

@@ -8,6 +8,7 @@ body {
   color: var(--text);
   font: 700 16px/1.35 var(--body);
   overflow: hidden;
+  isolation: isolate; /* the sky sits behind everything, inside the page */
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
@@ -17,19 +18,28 @@ h1, h2 { font-family: var(--display); font-weight: 400; margin: 0; }
 [hidden] { display: none !important; }
 
 .button {
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 18px;
-  border: 1px solid var(--rule);
+  border: 2px solid var(--foil2);
   border-radius: var(--radius);
-  background: var(--card2);
-  color: var(--text);
-  font: inherit;
+  background: var(--card);
+  color: var(--foil);
+  font: 900 16px/1.2 var(--body);
   cursor: pointer;
   box-shadow: 0 4px 0 var(--jet);
   touch-action: manipulation;
+  transition: transform 0.1s, box-shadow 0.1s;
 }
 .button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--jet); }
-.button.primary { background: var(--seal); border-color: var(--foil); color: #fff; }
+/* A stamped foil plate, with a black rule inside its edge. */
+.button.primary {
+  --plate: inset 0 0 0 3px var(--foil), inset 0 0 0 4.5px var(--jet);
+  border-color: var(--jet);
+  background: linear-gradient(color-mix(in srgb, var(--foil) 82%, #fff), var(--foil) 45%, color-mix(in srgb, var(--foil) 88%, #6a3b00));
+  color: var(--jet);
+  box-shadow: var(--plate), 0 4px 0 var(--jet);
+}
+.button.primary:active { box-shadow: var(--plate), 0 1px 0 var(--jet); }
 :focus-visible { outline: 3px solid var(--moonlight); outline-offset: 2px; }
 
 .visually-hidden {
@@ -59,7 +69,7 @@ h1, h2 { font-family: var(--display); font-weight: 400; margin: 0; }
 .icon { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 .icon-stardust, .icon-star, .icon-life { fill: currentColor; stroke: none; }
 .icon-stardust { color: var(--foil); }
-.icon-life { color: var(--piece-candle); }
+.icon-life { color: color-mix(in srgb, var(--seal) 70%, #ff5a78); }
 .muted { color: var(--muted); }
 .small { font-size: 13px; }
 .screen {
@@ -72,4 +82,3 @@ h1, h2 { font-family: var(--display); font-weight: 400; margin: 0; }
 }
 .dial-moon .dark { fill: var(--card2); stroke: var(--rule); stroke-width: 2; }
 .dial-moon .lit { fill: var(--moonlight); }
-.dial-moon.small { width: 30px; height: 30px; flex: none; }

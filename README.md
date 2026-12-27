@@ -2,7 +2,7 @@
 
 A spooky, cosy, witchy match-3 puzzle game: the sister game to Infinite Bubble. Plain HTML, CSS and JavaScript, with no runtime dependencies and no build step.
 
-**Where it is now:** Milestone 3, endless. Ten teaching levels, then as many as you like, in ten-level chapters that each end in a Full Moon. The level map, installing and offline play come next. The full brief is in `PROMPT.md`.
+**Where it is now:** Milestone 3, endless. Ten teaching levels, then as many as you like, in ten-level chapters that each end in a Full Moon. There is a Star Map of every chapter; installing and offline play come next. The full brief is in `PROMPT.md`.
 
 ## Run it
 
@@ -21,6 +21,10 @@ Swipe a piece, or tap it and then its neighbour. With a keyboard: arrows move, E
 - Every eighth move is a **Full Moon**: your match leaves at least a Comet behind.
 - Meet the goals before the moves run out. Moves left over become specials that go off in a finale.
 - From level 11, losing or leaving part way uses a life. Lives come back every five minutes. Closing the game doesn't cost one: the level waits for you.
+
+## Publishing
+
+The repo is on GitHub, and GitHub Pages serves `main` at https://tehbillis.github.io/infinite-arcana/. Pushing `main` publishes it; a phone may keep the old files for about ten minutes.
 
 ## Checks
 
@@ -46,9 +50,10 @@ npm run cascades                  # how lively boards are with 4, 5 and 6 kinds
 | `js/profile.js` | Holds the player's progress and saves every change at once |
 | `js/view/playback.js` | Turns events from the rules into animation, sound and vibration |
 | `js/view/boardView.js` | Draws the board on its canvas |
-| `js/view/pieceArt.js` | All the art on the board. Replace this one file to change it |
+| `js/view/pieces/` | All the art on the board: kinds and familiars, specials, blockers and seals, powerups. Reached only through `js/view/pieceArt.js` |
+| `js/view/art/` | Drawings for the other screens, as SVG: tarot cards, the Play window, the shelf, the cauldron, constellations |
 | `js/view/` (the rest) | Input, particles and beams, tweens, the dial, icons, building HTML |
-| `js/screens/` | One file each: home, play, results, Apothecary, fortune, Moon Tasks, lives, settings |
+| `js/screens/` | One file each: home, Star Map, play, results, Apothecary, fortune, Moon Tasks, lives, settings |
 | `js/services/` | Storage, clock, synthesised sound, vibration, and making later levels in the background |
 | `css/theme.css` | Every colour and font |
 | `tools/`, `tests/` | Local server, simulators and level bake; unit and browser tests |

@@ -1,48 +1,48 @@
 /* Sheets that open over a screen, and what goes in them. */
 
 .sheet {
-  width: min(92vw, 400px);
-  max-height: 90dvh;
-  overflow-y: auto;
-  padding: 20px;
-  border: 1px solid var(--foil);
-  border-radius: var(--radius);
+  width: min(94vw, 420px);
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  padding: 7px;
+  border: 2px solid var(--foil);
+  border-radius: calc(var(--radius) + 2px);
   background: var(--card);
   color: var(--text);
+  box-shadow: 0 5px 0 var(--jet);
   text-align: center;
 }
-.sheet::backdrop { background: rgb(4 3 26 / 0.72); }
-.sheet[open] { animation: rise 0.2s ease-out; }
-@keyframes rise { from { transform: translateY(16px); opacity: 0; } }
-.sheet h2 { font-size: 28px; line-height: 1.1; color: var(--foil); }
+.sheet[open] { display: flex; flex-direction: column; animation: rise 0.35s cubic-bezier(.2, .9, .3, 1.25); }
+/* The inner rule and corner stars, over content that scrolls beneath them. */
+.sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: var(--radius);
+  background:
+    var(--star) no-repeat left 9px top 9px / 9px, var(--star) no-repeat right 9px top 9px / 9px,
+    var(--star) no-repeat left 9px bottom 9px / 9px, var(--star) no-repeat right 9px bottom 9px / 9px;
+  box-shadow: inset 0 0 0 4px var(--card), inset 0 0 0 5.5px var(--foil2);
+}
+.sheet::backdrop { background: color-mix(in srgb, var(--jet) 78%, transparent); animation: fade 0.25s; }
+@keyframes rise { from { transform: scale(0.8) translateY(30px); opacity: 0; } }
+.sheet h2 { flex: none; margin: 14px 16px 4px; font-size: 29px; line-height: 1.1; color: var(--foil); }
+.sheet-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 14px 6px; }
+.sheet-actions { flex: none; display: grid; gap: 11px; padding: 10px 14px 16px; }
+.sheet-actions:empty { padding-bottom: 6px; }
 .sheet p { margin: 10px 0; }
-.sheet-actions { display: grid; gap: 10px; margin-top: 16px; }
-.sheet-actions .button { min-height: 50px; }
 .big-number { font: 400 38px/1 var(--display); color: var(--moonlight); }
 
 .price, .chip, .purse { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .price .icon, .chip .icon { width: 17px; height: 17px; }
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.chip { font-size: 14px; }
+.chip { padding: 6px 12px; border-radius: 6px; background: var(--card2); font-size: 14px; }
 .line { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 38px; border-top: 1px solid var(--rule); }
 .goal-result { justify-content: flex-start; padding: 8px 0; text-align: left; }
 .goal-result strong, .goal-result small { display: block; }
 .goal-result .short { color: var(--piece-candle); }
 .goal-result .done { color: var(--piece-potion); }
-
-.shelf-row, .task { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--rule); text-align: left; }
-.shelf-row > .icon { width: 32px; height: 32px; color: var(--foil); }
-.shelf-text { flex: 1; min-width: 0; display: grid; font-size: 14px; }
-.shelf-text strong { font-size: 16px; }
-.shelf-text span { color: var(--muted); }
-.shelf-row .button, .task .button { padding: 0 12px; }
-
-.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
-.card { min-height: 148px; padding: 8px 4px; display: grid; place-content: center; gap: 10px; border: 1px solid var(--foil); border-radius: var(--radius); background: var(--card2); color: var(--text); }
-.card.back { font: 400 44px/1 var(--display); color: var(--foil); cursor: pointer; background: repeating-linear-gradient(45deg, var(--card2) 0 8px, var(--card) 8px 16px); }
-.card.face { opacity: 0.55; font-size: 14px; }
-.card.face.chosen { opacity: 1; background: color-mix(in srgb, var(--seal) 40%, var(--card)); }
-.card .chip { white-space: normal; }
 
 .stars { display: flex; justify-content: center; gap: 6px; margin: 10px 0; }
 .stars span { color: color-mix(in srgb, var(--muted) 35%, var(--card)); }
@@ -51,6 +51,9 @@
 @keyframes star { from { transform: scale(0); } }
 .task-strip { display: flex; justify-content: space-around; padding-top: 12px; border-top: 1px solid var(--rule); }
 .task-strip div { display: grid; justify-items: center; gap: 3px; }
+
+.medallion { display: inline-grid; place-items: center; width: 72px; height: 72px; margin-top: 8px; border-radius: 50%; background: var(--jet); color: var(--foil); box-shadow: 0 0 0 2px var(--foil), inset 0 0 0 3px var(--jet), inset 0 0 0 4px var(--foil2); }
+.medallion .icon { width: 40px; height: 40px; }
 
 .toggle { display: flex; align-items: center; justify-content: space-between; min-height: 50px; border-bottom: 1px solid var(--rule); }
 .toggle input { width: 26px; height: 26px; accent-color: var(--seal); }

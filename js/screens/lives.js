@@ -20,7 +20,7 @@ export function openLives({ profile, sound }, onReady = null) {
     const time = profile.refresh(), { player } = profile;
     const full = player.lives >= LIVES.max;
     count.textContent = `${player.lives} of ${LIVES.max}`;
-    next.textContent = full ? 'All your candles are lit.' : `The next one lights in ${countdown(untilNextLife(player, time))}.`;
+    next.textContent = full ? 'Your hearts are full.' : `The next one comes back in ${countdown(untilNextLife(player, time))}.`;
     if (sheet && onReady && player.lives > 0) {
       sheet.close();
       onReady();
@@ -28,7 +28,7 @@ export function openLives({ profile, sound }, onReady = null) {
   }
 
   const refill = {
-    label: 'Light them all', note: `${PRICES.lives} stardust`, primary: true,
+    label: 'Refill them all', note: `${PRICES.lives} stardust`, primary: true,
     disabled: profile.player.lives >= LIVES.max || !canAfford(profile.player, PRICES.lives),
     run() {
       profile.update(buyLives);

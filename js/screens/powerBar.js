@@ -2,8 +2,11 @@
 // board uses it.
 import { opensAt } from '../levels/introductions.js';
 import { POWERUPS, isOpen } from '../economy/powerups.js';
+import { artIcon } from '../view/artIcon.js';
 import { el } from '../view/dom.js';
 import { icon } from '../view/icons.js';
+
+const ICON = 46;
 
 export function createPowerBar({ profile, onEmpty, onReady }) {
   let ready = null, glowing = null;
@@ -18,7 +21,7 @@ export function createPowerBar({ profile, onEmpty, onReady }) {
         'aria-pressed': String(id === ready),
         'aria-label': open ? `${name}, ${count} left` : `Opens at level ${opensAt(id)}`,
         onclick: () => (count || id === ready ? setReady(id === ready ? null : id) : onEmpty(id)),
-      }, icon(open ? id : 'lock'), el('span', { class: 'power-count' }, open ? String(count || '+') : `Lv ${opensAt(id)}`));
+      }, open ? artIcon({ tool: id }, ICON) : icon('lock'), el('span', { class: 'power-count' }, open ? String(count || '+') : `Lv ${opensAt(id)}`));
     }));
   }
 

@@ -52,6 +52,7 @@ test('leaving part way asks first; with no lives left the game rests', async () 
   await page.click('dialog .button:has-text("Leave")');
   await page.waitForSelector('#home:not([hidden])');
   assert.equal((await savedPlayer(page)).lives, 0);
+  await page.click('.sh-map');
   await page.click('[data-level="13"]');
   assert.match(await page.locator('dialog').textContent(), /Rest a moment/);
   assert.deepEqual(errors, []);

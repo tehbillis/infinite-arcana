@@ -1,43 +1,87 @@
-// Moon Tasks: today's three, each a moon that waxes as it fills.
+// Moon Tasks: three tarot cards on a velvet cloth, on the home screen. Each
+// card's moon waxes as its task fills. Claimed, the card turns over; with all
+// three claimed they gather into The Moon, which gives the bonus.
 import { bonusWaiting, claimBonus, claimTask, describeTasks } from '../economy/tasks.js';
-import { button, el } from '../view/dom.js';
-import { moonIcon } from '../view/moonDial.js';
+import { uniq } from '../view/art/draw.js';
+import { cardBack, cardFace, cardNumber, moonFace } from '../view/art/tarot.js';
+import { artIcon } from '../view/artIcon.js';
+import { el, painted } from '../view/dom.js';
+import { icon } from '../view/icons.js';
+import { prefersLessMotion } from '../view/motion.js';
 import { price, rewardChips } from './rewards.js';
-import { openSheet } from './sheet.js';
 
-export const taskMoon = ({ progress, goal }) => moonIcon(progress / goal);
+const BONUS_CARD = 'The Moon';
+const PLATE = 24;
+// The picture on each task's name plate.
+const PLATES = {
+  crystals: () => artIcon({ kind: 'crystal' }, PLATE), potions: () => artIcon({ kind: 'potion' }, PLATE), moons: () => artIcon({ kind: 'moon' }, PLATE),
+  mushrooms: () => artIcon({ kind: 'mushroom' }, PLATE), wins: () => icon('star'), comets: () => artIcon({ special: 'cometRow' }, PLATE), bombs: () => artIcon({ special: 'bomb' }, PLATE),
+  chain: () => icon('chain'), seals: () => artIcon({ seal: 1 }, PLATE), familiars: () => artIcon({ familiar: 'cat' }, PLATE), blockers: () => artIcon({ blocker: 'tombstone' }, PLATE),
+};
 
-export function openMoonTasks({ profile, sound }, onClose) {
-  const list = el('div', { class: 'tasks' });
+const stateOf = task => (task.claimed ? 'claimed' : task.done ? 'ready' : 'going');
+const moonOf = task => uniq(moonFace(task.claimed ? 1 : task.progress / task.goal));
 
-  const claim = change => () => {
-    profile.update(change);
+// A small card for the win sheet.
+export const taskCard = task => el('div', { class: `mc-mini mc-col ${task.done ? 'ready' : ''}` }, el('div', { class: 'mc-card' }, painted('div', 'mc-front', moonOf(task))));
+
+export function createMoonCloth({ profile, sound }) {
+  const columns = el('div', { class: 'mc-cols' }), note = el('div', { class: 'mc-sub', 'aria-live': 'polite' });
+  const cloth = el('section', { class: 'mc-cloth', 'aria-label': 'Moon Tasks' }, el('h2', { class: 'mc-title' }, 'Moon Tasks'), columns, note);
+  let day = null, cards = [];
+
+  function build() {
+    day = profile.player.tasks.day;
+    cloth.classList.remove('blessed');
+    cards = describeTasks(profile.player).map(task => {
+      const front = el('div', { class: 'mc-front' }), end = el('div', { class: 'mc-end' }), count = el('span', { class: 'mc-num' });
+      const root = el('div', { class: 'mc-col' },
+        el('div', { class: 'mc-card' }, el('div', { class: 'mc-turn' }, front, painted('div', 'mc-back', uniq(cardBack())))),
+        el('p', { class: 'mc-words' }, task.text), end);
+      return { root, front, end, count, shown: '' };
+    });
+    columns.replaceChildren(...cards.map(card => card.root));
+  }
+
+  // Changes only the cards that differ, so one can turn over while others rest.
+  function show() {
+    if (day !== profile.player.tasks.day) build();
+    describeTasks(profile.player).forEach((task, i) => {
+      const card = cards[i], state = stateOf(task), now = `${state} ${task.progress}`;
+      if (card.shown === now) return;
+      card.shown = now;
+      card.root.className = `mc-col ${state}`;
+      card.count.textContent = `${task.progress}/${task.goal}`;
+      card.front.replaceChildren(painted('span', 'mc-art', moonOf(task)).firstChild, card.count, el('span', { class: 'mc-plate' }, PLATES[task.id]()));
+      card.end.replaceChildren(task.claimed ? el('span', { class: 'mc-done' }, 'Claimed')
+        : task.done ? el('button', { type: 'button', class: 'mc-claim', 'aria-label': `Claim ${task.pays} stardust for: ${task.text}`, onclick: () => claim(task) }, 'Claim', price(task.pays))
+        : price(task.pays));
+    });
+    if (cloth.classList.contains('blessed')) return;
+    note.textContent = profile.player.tasks.bonusClaimed ? 'All three moons are full. New ones rise at midnight.' : 'Finish all three for a bonus gift.';
+    if (bonusWaiting(profile.player)) bless();
+  }
+
+  function claim({ id }) {
+    profile.update(player => claimTask(player, id));
     sound.reward();
     show();
-  };
-
-  function row(task) {
-    const state = task.claimed ? el('span', { class: 'muted' }, 'Claimed')
-      : task.done ? button(price(task.pays), claim(player => claimTask(player, task.id)), { class: 'button primary', 'aria-label': `Claim ${task.pays} stardust` })
-      : price(task.pays);
-    return el('div', { class: 'task' }, taskMoon(task),
-      el('div', { class: 'shelf-text' }, el('strong', {}, task.text), el('span', {}, `${task.progress} of ${task.goal}`)), state);
   }
 
-  function show() {
-    const { player } = profile;
-    const bonus = player.tasks.bonusClaimed ? el('p', { class: 'muted' }, 'All three moons are full. New ones rise at midnight.')
-      : bonusWaiting(player) ? button('Open the bonus gift', () => {
-        const { given } = profile.update(claimBonus);
-        sound.reward();
-        show();
-        list.append(rewardChips(given));
-      }, { class: 'button primary' })
-      : el('p', { class: 'muted' }, 'Finish and claim all three for a bonus gift.');
-    list.replaceChildren(...describeTasks(player).map(row), bonus);
+  // The gift is saved at once; the cards then gather and turn up as The Moon.
+  function bless() {
+    cloth.classList.add('blessed');
+    const { given } = profile.update(claimBonus), pace = prefersLessMotion() ? 0 : 1, middle = cards[1];
+    setTimeout(() => {
+      middle.front.replaceChildren(painted('span', 'mc-art', uniq(cardFace(BONUS_CARD))).firstChild, el('span', { class: 'mc-name-num' }, cardNumber(BONUS_CARD)), el('span', { class: 'mc-name' }, BONUS_CARD));
+      middle.root.classList.add('up');
+      sound.fullMoon();
+    }, 1500 * pace);
+    setTimeout(() => {
+      note.className = 'mc-gift';
+      note.replaceChildren('Every Moon Task is done. The moon smiles on you:', rewardChips(given));
+    }, 2200 * pace);
   }
 
-  profile.refresh();
-  show();
-  openSheet({ title: 'Moon Tasks', body: [list], actions: [{ label: 'Close' }], onClose });
+  return { root: cloth, show };
 }

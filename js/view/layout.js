@@ -1,5 +1,5 @@
 // Where the board sits inside its canvas, in CSS pixels.
-const MARGIN = 6, MAX_CELL = 78;
+const MARGIN = 8, MAX_CELL = 78;
 
 export function layoutBoard(width, height, cols, rows) {
   const cell = Math.max(1, Math.floor(Math.min((width - MARGIN * 2) / cols, (height - MARGIN * 2) / rows, MAX_CELL)));
