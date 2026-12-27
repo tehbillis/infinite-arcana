@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LIVES, MORE_MOVES, PRICES } from '../../js/config.js';
+import { goalCount, goalText } from '../../js/screens/goals.js';
 import { aPlayer, closeBrowser, endingWith, openBrowser, openGame, savedPlayer, settled, swipe, worstMove } from './harness.js';
 
 test.before(openBrowser);
@@ -14,7 +15,8 @@ test('losing offers more moves, and closing the game does not escape it', async 
   await settled(page, lostGame.state.moves);
   await swipe(page, lostGame.state, lostGame.last);
   await page.waitForSelector('dialog');
-  assert.match(await page.locator('dialog').textContent(), /Guide 2 familiars to the bottom.*Gather 18 crystals/);
+  const sheet = await page.locator('dialog').textContent();
+  for (const goal of lostGame.ending.goals) assert.ok(sheet.includes(goalText(goal)) && (!goal.left || sheet.includes(`${goalCount(goal, goal.left)} to go`)), sheet);
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(200); // time for a forced close to go through

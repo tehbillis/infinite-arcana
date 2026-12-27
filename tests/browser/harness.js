@@ -8,7 +8,8 @@ import { RULES, play } from '../../js/core/play.js';
 import { legalMoves, moveValue, suggestMove } from '../../js/core/moves.js';
 import { newPlayer } from '../../js/economy/player.js';
 import { readClock } from '../../js/services/clock.js';
-import { level, startLevel } from '../../js/levels/levels.js';
+import { level } from '../../js/levels/levels.js';
+import { startLevel } from '../../js/levels/startLevel.js';
 
 let browser, server;
 
@@ -69,6 +70,7 @@ export function endingWith(n, status, choose = suggestMove) {
 }
 
 export async function startLevelFromHome(page, n) {
+  while (!await page.locator(`[data-level="${n}"]`).count()) await page.click('#chapterBack');
   await page.click(`[data-level="${n}"]`);
   await settled(page, 0);
   return startLevel(level(n), 1);

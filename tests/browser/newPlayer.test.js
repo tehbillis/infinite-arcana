@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { suggestMove } from '../../js/core/moves.js';
 import { LIVES } from '../../js/config.js';
-import { level, startLevel } from '../../js/levels/levels.js';
+import { level } from '../../js/levels/levels.js';
+import { startLevel } from '../../js/levels/startLevel.js';
 import { aPlayer, after, assertShows, closeBrowser, endingWith, openBrowser, openGame, savedPlayer, settled, swipe, worstMove } from './harness.js';
 
 test.before(openBrowser);

@@ -6,13 +6,16 @@ Match-3 game in plain ES modules. The brief is `PROMPT.md`; work goes milestone 
 
 - `npm start`, or `npm run start:phone` for the local network
 - `npm run check`: lint, unit tests, browser tests. Each also runs alone: `lint`, `test`, `test:browser`
-- `npm run sim -- 1 16 [games]`: bot win rates and fitting move limits. Split a long range into parts and run them side by side
+- `npm run sim -- 11 60 [games]`: bot win rates against targets. Split a long range into parts and run them side by side
+- `npm run economy -- [players] [kind]`: stardust earned and spent over 30 days
+- `npm run bake`: works out levels 11-300 again. Needed after changing the rules, bot, generator, difficulty or calibration; bump `RULES` in `js/core/play.js` too
 - `npm run cascades`: cascade statistics
 
 ## Architecture rules
 
 - Game logic knows nothing about the screen. `js/core/` has no DOM, timers, `Math.random` or clock (ESLint enforces this), and imports only from `core` and `config.js`.
 - `play(state, action)` never changes the state it is given. The view plays its events back and never decides what happens.
+- `js/levels/` is pure too: the generator makes the board, and calibration sets the move limit by having the bot play it.
 - `js/economy/` is pure too: each function takes a player and returns a new one, and is told the time. All pay goes through `pay`, all spending through `spend`.
 - Change progress only with `profile.update`, which saves at once. A turn and everything it earns go into one save.
 - Changing the rules or a level's board can break a saved level in play; it is then let go without costing a life. A change to the save's shape needs a migration in `js/services/storage.js`.

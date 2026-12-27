@@ -4,7 +4,7 @@ import { costsLife } from '../economy/lives.js';
 import { moreMovesPrice } from '../economy/shop.js';
 import { describeTasks } from '../economy/tasks.js';
 import { canAfford } from '../economy/wallet.js';
-import { LAST_LEVEL, isFullMoonLevel } from '../levels/levels.js';
+import { isFullMoonLevel } from '../levels/chapters.js';
 import { el } from '../view/dom.js';
 import { icon } from '../view/icons.js';
 import { taskMoon } from './moonTasks.js';
@@ -31,9 +31,9 @@ export function showWin({ profile, sound }, { n, state, lines, newBest }, { onNe
       el('div', { class: 'task-strip' }, tasks.map(task => el('div', {}, taskMoon(task), el('small', {}, `${task.progress}/${task.goal}`)))),
     ],
     actions: [
-      n < LAST_LEVEL ? { label: 'Next level', primary: true, run: onNext } : { label: 'Home', primary: true, run: onHome },
-      n < LAST_LEVEL && { label: 'Home', run: onHome },
-    ].filter(Boolean),
+      { label: 'Next level', primary: true, run: onNext },
+      { label: 'Home', run: onHome },
+    ],
   });
 }
 

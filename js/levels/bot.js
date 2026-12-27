@@ -3,7 +3,7 @@
 import { createRng } from '../core/rng.js';
 import { legalMoves, moveValue } from '../core/moves.js';
 import { play } from '../core/play.js';
-import { startLevel } from './levels.js';
+import { startLevel } from './startLevel.js';
 
 const WOBBLE = 0.6; // how far a move's worth can be misjudged
 

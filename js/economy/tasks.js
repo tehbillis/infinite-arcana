@@ -4,7 +4,7 @@ import { isOpen, openPowerups } from './powerups.js';
 import { pay } from './wallet.js';
 
 const PER_DAY = 3;
-const PAYS = [20, 30, 45]; // by tier
+const PAYS = [15, 20, 30]; // by tier
 const BONUS = { stardust: 25, powerups: 1 }; // for finishing all three
 
 // stat: what is counted (see tally). best: the best single turn, not a total.

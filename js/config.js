@@ -98,6 +98,46 @@ export const PARTICLES = {
 // By cascade step.
 export const PRAISE = ['', '', '', 'Lovely!', 'Bewitching!', 'Spellbinding!', 'Moonstruck!', 'The coven gasps!'];
 
+// ---- Levels ----
+
+// Target shares of first tries that win.
+export const DIFFICULTY = {
+  teaching: 0.95,
+  firstMoon: 0.85, // level 10 looks like a boss but stays gentle
+  chapter: { start: 0.85, end: 0.6 }, // from its first level to its ninth
+  moon: { early: 0.55, settled: 0.4, from: 20, until: 50 }, // Full Moons, easing in
+};
+
+// Pairs are [early in the campaign, late in it].
+export const GENERATOR = {
+  fullStrengthAt: 200, // the level where the late numbers are reached
+  twoGoals: 0.4, // share of ordinary levels with two goals; Full Moons always have two
+  smallBoard: 42, // cells: below this, four kinds are lively enough
+  sixKindsFrom: 45,
+  sixKinds: 0.2,
+  plainLevels: 0.2, // levels with no blockers, for breathing room
+  twoBlockersFrom: 50,
+  twoBlockers: 0.4,
+  blockers: { tombstone: [4, 9], thorns: [4, 10], shell: [3, 8], nightshade: [2, 4] },
+  seals: [10, 22],
+  doubleSeals: 0.4, // share of seals with two layers, late on
+  sealRows: [0.2, 1],
+  familiars: [1, 4],
+  collectAlone: [24, 40],
+  collectEach: [14, 24],
+};
+
+export const CALIBRATION = {
+  games: 120, // played on the device for each board tried
+  bakedGames: 300,
+  shortest: 12, // move limits
+  longest: 30,
+  closeEnough: 0.03, // to the target win rate; otherwise roll again
+  maxRolls: 10,
+  starGames: 0.5, // share of the games, played again for the star scores
+  starShares: [0.4, 0.78], // of wins that fall short of two and three stars
+};
+
 // ---- Lives, stardust and rewards ----
 
 const MINUTE = 60 * 1000;
@@ -110,14 +150,14 @@ export const LIVES = {
 export const START_GIFT = { stardust: 60 };
 
 export const PRICES = {
-  lives: 120, // a full refill
-  moreMoves: 30, // each time costs this much again on top, within one try
+  lives: 150, // a full refill
+  moreMoves: 50, // each time costs this much again on top, within one try
 };
 export const MORE_MOVES = 5;
 
 export const PAY = {
-  firstWin: 10, // for a level never won before
-  star: 5, // for each star never earned before
+  firstWin: 5, // for a level never won before
+  star: 3, // for each star never earned before
   fullMoon: 40, // for a chapter's Full Moon, the first time
   firstWinOfDay: 25,
   spareLife: 10, // stardust for each life a full player has no room for

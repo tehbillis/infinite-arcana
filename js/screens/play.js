@@ -9,7 +9,8 @@ import { endLevel, isUnderway, recordAction, winLevel } from '../economy/journey
 import { costsLife } from '../economy/lives.js';
 import { powerup } from '../economy/powerups.js';
 import { buyMoreMoves } from '../economy/shop.js';
-import { level, startLevel } from '../levels/levels.js';
+import { level } from '../levels/levels.js';
+import { startLevel } from '../levels/startLevel.js';
 import { createBoardView } from '../view/boardView.js';
 import { el } from '../view/dom.js';
 import { createEffects } from '../view/effects.js';
@@ -61,9 +62,9 @@ export function createPlayScreen(app) {
 
   // Opens the level the player's progress says is in play, wherever it had got to.
   function open(gifts = []) {
-    const { n, attempt, actions, rules } = profile.player.current;
+    const { n, attempt, actions, rules, tuning } = profile.player.current;
     if (rules !== RULES) throw new Error('This level was saved under older rules');
-    def = level(n);
+    def = level(n, tuning);
     state = actions.reduce((before, action) => replay(before, action), startLevel(def, attempt));
     busy = false;
     queued = null;

@@ -3,21 +3,22 @@
 // picked up again after the game is closed.
 import { PAY } from '../config.js';
 import { RULES } from '../core/play.js';
-import { isFullMoonLevel } from '../levels/levels.js';
+import { isFullMoonLevel } from '../levels/chapters.js';
 import { costsLife, loseLife } from './lives.js';
 import { openPowerups } from './powerups.js';
 import { progressTasks, tally } from './tasks.js';
 import { pay } from './wallet.js';
 
-// Returns the new player and the powerups given for meeting them.
-export function beginLevel(player, n) {
+// tuning: for levels worked out on the device, kept so a closed game can pick
+// up at once. Returns the new player and the powerups given for meeting them.
+export function beginLevel(player, n, tuning = null) {
   const gifts = n === player.unlocked ? openPowerups(player).filter(p => !player.gifted.includes(p.id)) : [];
   const { player: paid } = pay(player, { powerups: Object.fromEntries(gifts.map(p => [p.id, p.gift])) });
   return {
     player: {
       ...paid,
       gifted: [...player.gifted, ...gifts.map(p => p.id)],
-      current: { n, attempt: (player.attempts[n] || 0) + 1, actions: [], bought: 0, rules: RULES },
+      current: { n, attempt: (player.attempts[n] || 0) + 1, actions: [], bought: 0, rules: RULES, tuning },
     },
     gifts,
   };

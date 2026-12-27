@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { powerup } from '../../js/economy/powerups.js';
 import { LIVES, PAY, PRICES } from '../../js/config.js';
 import { canPlay, loseLife, regrowLives, untilNextLife } from '../../js/economy/lives.js';
 import { mendClock, newPlayer, repairPlayer } from '../../js/economy/player.js';
@@ -58,7 +59,7 @@ test('stardust cannot be overspent', () => {
 
 test('buying and using a powerup', () => {
   let p = buyPowerup(player({ stardust: 100, unlocked: 20 }), 'athame');
-  assert.deepEqual([p.stardust, p.powerups.athame], [60, 1]);
+  assert.deepEqual([p.stardust, p.powerups.athame], [100 - powerup('athame').price, 1]);
   p = recordAction({ ...p, current: { n: 12, attempt: 1, actions: [], bought: 0 } }, { type: 'athame', at: 3 }, [], at(0));
   assert.equal(p.powerups.athame, 0);
   assert.throws(() => recordAction(p, { type: 'athame', at: 3 }, [], at(0)));
