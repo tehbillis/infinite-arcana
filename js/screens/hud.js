@@ -5,9 +5,7 @@ import { el } from '../view/dom.js';
 import { icon } from '../view/icons.js';
 import { createMoonDial } from '../view/moonDial.js';
 import { prefersLessMotion } from '../view/motion.js';
-import { goalIcon, goalName } from './goals.js';
-
-const FEW_MOVES = 3;
+import { goalIcon, goalText, goalVerb } from './goals.js';
 
 export function createHud({ onBack, sound }) {
   const goals = el('div', { class: 'goals', role: 'group', 'aria-label': 'Goals' });
@@ -69,7 +67,7 @@ export function createHud({ onBack, sound }) {
     root,
     setMoves(left) {
       moves.textContent = left;
-      movesBox.classList.toggle('few', left <= FEW_MOVES);
+      movesBox.classList.toggle('few', left <= FEEL.fewMoves);
     },
     setMoon(state) {
       dial.style.visibility = state.moonDial ? 'visible' : 'hidden';
@@ -84,7 +82,7 @@ export function createHud({ onBack, sound }) {
       levelName.textContent = `Level ${n}`;
       chips = state.goals.map(goal => {
         const count = el('span', { class: 'goal-count' });
-        return { goal, count, box: el('div', { class: 'goal', role: 'img', 'aria-label': `${goal.left} ${goalName(goal)} to go` }, goalIcon(goal), count) };
+        return { goal, count, box: el('div', { class: 'goal', role: 'img', 'aria-label': goalText(goal) }, goalIcon(goal), el('div', {}, el('small', {}, goalVerb(goal)), count)) };
       });
       goals.replaceChildren(...chips.map(chip => chip.box));
       state.goals.forEach((goal, i) => setGoal(i, goal.left));

@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 import { createGameServer } from '../../tools/serve.js';
 import { layoutBoard } from '../../js/view/layout.js';
 import { RULES, play } from '../../js/core/play.js';
-import { suggestMove } from '../../js/core/moves.js';
+import { legalMoves, moveValue, suggestMove } from '../../js/core/moves.js';
 import { newPlayer } from '../../js/economy/player.js';
 import { readClock } from '../../js/services/clock.js';
 import { level, startLevel } from '../../js/levels/levels.js';
@@ -44,6 +44,8 @@ export const savedPlayer = page => page.evaluate(() => JSON.parse(localStorage.g
 
 const isSwap = move => ({ type: 'swap', ...move });
 export const after = (state, move) => play(state, isSwap(move)).state;
+
+export const worstMove = state => legalMoves(state).reduce((worst, move) => (moveValue(state, move) < moveValue(state, worst) ? move : worst));
 
 // Play level n with the rules alone, by `choose(state)`, up to the last move.
 export function almostOver(n, choose, attempt = 1) {

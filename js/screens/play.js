@@ -18,6 +18,8 @@ import { createPlayback } from '../view/playback.js';
 import { readTheme } from '../view/theme.js';
 import { createTimeline } from '../view/timeline.js';
 import { offerPowerup } from './apothecary.js';
+import { createGoalCard } from './goalCard.js';
+import { goalCount } from './goals.js';
 import { createHud } from './hud.js';
 import { createPowerBar } from './powerBar.js';
 import { confirmLeaving, showLoss, showWin } from './results.js';
@@ -30,8 +32,9 @@ export function createPlayScreen(app) {
   const canvas = el('canvas', { class: 'board', id: 'board', tabindex: 0, role: 'application', 'aria-label': KEYBOARD_HELP });
   const tip = el('p', { class: 'tip', id: 'tip', 'aria-live': 'polite' }), announcer = el('div', { class: 'visually-hidden', 'aria-live': 'polite' });
   const hud = createHud({ onBack: leave, sound });
+  const goalCard = createGoalCard();
   const powers = createPowerBar({ profile, onReady: showTip, onEmpty: id => offerPowerup(app, id, () => powers.setReady(id)) });
-  const root = el('main', { class: 'screen play', id: 'play', hidden: true }, hud.root, el('div', { class: 'stage' }, canvas), tip, powers.root, announcer);
+  const root = el('main', { class: 'screen play', id: 'play', hidden: true }, hud.root, el('div', { class: 'stage' }, canvas, goalCard.root), tip, powers.root, announcer);
 
   const timeline = createTimeline(), effects = createEffects();
   const view = createBoardView(canvas, readTheme(), effects);
@@ -48,6 +51,7 @@ export function createPlayScreen(app) {
     isPicking: () => powers.ready() !== null,
     onTouch() {
       idle = 0;
+      goalCard.hide();
       if (busy && state.status === 'won') playback.skip();
     },
     announce(text) { announcer.textContent = text; },
@@ -74,6 +78,7 @@ export function createPlayScreen(app) {
     if (gifts.length) powers.glow(gifts[0].id);
     markSettled();
     if (state.status === 'lost') lose();
+    else goalCard.show(state, n);
     last = performance.now();
   }
 
@@ -92,9 +97,16 @@ export function createPlayScreen(app) {
 
   const lesson = () => (state.status === 'playing' ? def.tips[state.moves] : null);
 
+  // Near the end, say again what is still to do.
+  function reminder() {
+    if (state.status !== 'playing' || state.movesLeft > FEEL.fewMoves) return '';
+    const toDo = state.goals.filter(goal => goal.left).map(goal => goalCount(goal, goal.left)).join(' and ');
+    return `${state.movesLeft === 1 ? 'Last move' : `${state.movesLeft} moves left`}. Still to go: ${toDo}.`;
+  }
+
   function showTip() {
     const ready = powers.ready(), current = lesson();
-    tip.textContent = ready ? powerup(ready).prompt : current?.text || '';
+    tip.textContent = ready ? powerup(ready).prompt : current?.text || reminder();
     view.setHighlights(!ready && current?.move ? current.move.map(([col, row]) => row * state.cols + col) : []);
   }
 
@@ -248,5 +260,11 @@ export function createPlayScreen(app) {
   }
   requestAnimationFrame(frame);
 
-  return { root, open, hide() { root.hidden = true; } };
+  return {
+    root, open,
+    hide() {
+      goalCard.hide();
+      root.hidden = true;
+    },
+  };
 }

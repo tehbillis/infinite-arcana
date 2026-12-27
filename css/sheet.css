@@ -25,7 +25,10 @@
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .chip { font-size: 14px; }
 .line { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 38px; border-top: 1px solid var(--rule); }
-.left-to-do .line { justify-content: center; border: 0; }
+.goal-result { justify-content: flex-start; padding: 8px 0; text-align: left; }
+.goal-result strong, .goal-result small { display: block; }
+.goal-result .short { color: var(--piece-candle); }
+.goal-result .done { color: var(--piece-potion); }
 
 .shelf-row, .task { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--rule); text-align: left; }
 .shelf-row > .icon { width: 32px; height: 32px; color: var(--foil); }
