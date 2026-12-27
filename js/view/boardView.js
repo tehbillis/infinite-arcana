@@ -2,7 +2,7 @@
 // animations move about; it knows nothing of the rules.
 import { cellAt, colOf, rowOf } from '../core/board.js';
 import { isFlowing } from '../core/flow.js';
-import { arrowsOf, drawArrows, paintDoors, paintLanes } from './lanes.js';
+import { beamsOf, drawBeams, paintDoors, paintLanes } from './lanes.js';
 import { createSprites } from './sprites.js';
 import { layoutBoard } from './layout.js';
 
@@ -15,7 +15,7 @@ export function createBoardView(canvas, theme, effects) {
   let board, layout, sprites, backdrop, moonlitBackdrop, ratio;
   let cursor = null; // keyboard cursor: { index, picked }
   let selected = null, full = false, highlights = [];
-  let arrows = []; // only a flowing board has any
+  let beams = []; // only a flowing board has any
   let blockers = [], seals = []; // as shown, which can lag behind the rules
 
   function resize() {
@@ -87,7 +87,7 @@ export function createBoardView(canvas, theme, effects) {
     blockers = state.blockers.slice();
     seals = state.seals.slice();
     board = state;
-    arrows = isFlowing(state.flow) ? arrowsOf(state) : [];
+    beams = isFlowing(state.flow) ? beamsOf(state) : [];
     actors.clear();
     state.pieces.forEach((piece, i) => piece && put(piece, colOf(state, i), rowOf(state, i)));
     if (resized) resize();
@@ -142,10 +142,10 @@ export function createBoardView(canvas, theme, effects) {
     ctx.scale(ratio, ratio);
     ctx.translate(layout.x, layout.y);
     drawInCells(seals, sprites.seal);
+    drawBeams(ctx, beams, layout.cell, theme, performance.now());
     for (const index of highlights) outlineCell(index, theme.moonlight, 2);
     for (const actor of actors.values()) if (!actor.held) drawActor(actor);
     drawInCells(blockers, sprites.blocker);
-    drawArrows(ctx, arrows, layout.cell, theme, performance.now());
     for (const actor of actors.values()) if (actor.held) drawActor(actor);
     if (cursor) outlineCell(cursor.index, cursor.picked ? '#fff' : theme.moonlight, cursor.picked ? 5 : 2);
     effects.draw(ctx, layout.cell, board.cols, sprites, theme);

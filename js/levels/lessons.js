@@ -108,7 +108,7 @@ export const LESSONS = [
   },
   {
     id: 'flow', title: 'Pieces that flow', cheer: 'Go with the flow!', picture: ['down', 'moon', '>', 'moon'],
-    text: 'On some boards pieces don’t just fall. They follow the arrows, round corners and all, and familiars go home through the lit doorways.',
+    text: 'On some boards pieces don’t just fall. They follow the moonbeams, round corners and all, and familiars go home through the lit doorways.',
     limit: 20, goals: [{ type: 'familiars' }],
     rows: ['###...', '###...', '###...', '######', '###F##', '######'], flow: ['vvv...', 'vvv...', 'vvv...', 'vv>>>>', 'v>>>>>', '>>>>>>'],
     steps: [{ text: 'Make any match, and watch how new pieces arrive.' }, { text: 'Clear the pieces ahead of the cat to bring them to the lit doorway.' }],

@@ -36,7 +36,7 @@ function badges({ blockers, flow }, n) {
     if (!count) return [];
     return el('li', {}, artIcon({ blocker: type }, BADGE_ICON), `${count} ${count === 1 ? one : many}`, newTag(type, n));
   });
-  return isFlowing(flow) ? [el('li', { class: 'flows' }, 'Pieces follow the arrows', newTag('flow', n)), ...held] : held;
+  return isFlowing(flow) ? [el('li', { class: 'flows' }, 'Pieces follow the moonbeams', newTag('flow', n)), ...held] : held;
 }
 
 const seal = (stars, score) => el('span', { class: 'sc-seal' }, painted('span', 'wax', starSeal(stars)),
