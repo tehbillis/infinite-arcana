@@ -1,6 +1,7 @@
 // The card that opens a level: dealt face down over the board, it turns over
 // to show where in the chapter this is, what is asked, and the scores to aim
 // for. Begin, or a touch on the board beside it, sends it away.
+import { isFlowing } from '../core/flow.js';
 import { chapterOf, isFullMoonLevel, placeInChapter, signOf } from '../levels/chapters.js';
 import { opensAt } from '../levels/introductions.js';
 import { chapterPicture } from '../view/art/chapterSky.js';
@@ -30,13 +31,17 @@ function roman(n) {
   return out;
 }
 
-// How many of each blocker the board holds, new kinds marked.
-function badges({ blockers }, n) {
-  return Object.entries(BLOCKER_WORDS).flatMap(([type, [one, many]]) => {
-    const count = blockers.filter(blocker => blocker?.type === type).length, from = opensAt(type);
+const newTag = (thing, n) => n >= opensAt(thing) && n < opensAt(thing) + NEW_FOR && el('em', {}, 'new');
+
+// What is different about this board: how it flows, and how many of each
+// blocker it holds. Anything met lately is marked as new.
+function badges({ blockers, flow }, n) {
+  const held = Object.entries(BLOCKER_WORDS).flatMap(([type, [one, many]]) => {
+    const count = blockers.filter(blocker => blocker?.type === type).length;
     if (!count) return [];
-    return el('li', {}, artIcon({ blocker: type }, BADGE_ICON), `${count} ${count === 1 ? one : many}`, n >= from && n < from + NEW_FOR && el('em', {}, 'new'));
+    return el('li', {}, artIcon({ blocker: type }, BADGE_ICON), `${count} ${count === 1 ? one : many}`, newTag(type, n));
   });
+  return isFlowing(flow) ? [el('li', { class: 'flows' }, 'Pieces follow the arrows', newTag('flow', n)), ...held] : held;
 }
 
 const seal = (stars, score) => el('span', { class: 'sc-seal' }, painted('span', 'wax', starSeal(stars)),
@@ -48,7 +53,7 @@ function face(state, n, best, begin) {
     el('span', { class: 'sc-numeral', 'aria-hidden': 'true' }, roman(n)),
     el('div', { class: 'sc-window', 'aria-hidden': 'true' }, painted('div', 'sc-sky', chapterPicture(sign, placeInChapter(n))), painted('span', 'sc-key', `<svg viewBox="0 0 24 24"><path d="${signPath(sign)}"/></svg>`)),
     el('div', { class: 'sc-plate' }, el('h2', {}, `Level ${n}`), el('span', {}, moon ? `${sign} · Full Moon` : `${sign} · ${placeInChapter(n)}`)),
-    el('div', { class: 'sc-goals' }, state.goals.map(goal => el('p', { class: 'sc-goal' }, el('span', { class: 'sc-medal' }, goalIcon(goal, GOAL_ICON)), goalText(goal)))),
+    el('div', { class: 'sc-goals' }, state.goals.map(goal => el('p', { class: 'sc-goal' }, el('span', { class: 'sc-medal' }, goalIcon(goal, GOAL_ICON)), goalText(goal, state)))),
     el('p', { class: 'sc-moves' }, 'in ', el('strong', {}, String(state.movesLeft)), state.movesLeft === 1 ? ' move' : ' moves'),
     el('div', { class: 'sc-seals' }, seal(2, two), best ? el('span', { class: 'sc-best' }, 'Your best', el('b', {}, best.score.toLocaleString())) : el('span', { class: 'sc-best' }, 'to aim for'), seal(3, three)),
     extras.length > 0 && el('ul', { class: 'sc-badges' }, extras),

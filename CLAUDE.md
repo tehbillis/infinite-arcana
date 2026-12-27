@@ -19,6 +19,7 @@ Match-3 game in plain ES modules. The brief is `PROMPT.md`; work goes milestone 
 - `js/economy/` is pure too: each function takes a player and returns a new one, and is told the time. All pay goes through `pay`, all spending through `spend`.
 - Change progress only with `profile.update`, which saves at once. A turn and everything it earns go into one save.
 - Changing the rules or a level's board can break a saved level in play; it is then let go without costing a life. A change to the save's shape needs a migration in `js/services/storage.js`.
+- Pieces travel along lanes (`js/core/flow.js`), which may run any way and turn corners. Never assume down: ask the board's `flow`.
 - Pieces are followed by id, not by cell, everywhere outside `core`.
 - Tunable numbers go in `js/config.js`, colours in `css/theme.css`, piece art in `js/view/pieces/`.
 - Specials, pairings, blockers, goals, powerups, tasks and levels are tables; add data before branches.

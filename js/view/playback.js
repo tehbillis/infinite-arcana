@@ -2,6 +2,7 @@
 // how things look and when, never what happens.
 import { FEEL, FINALE, PARTICLES, PRAISE } from '../config.js';
 import { colOf, rowOf } from '../core/board.js';
+import { HEADINGS } from '../core/flow.js';
 import { blastTimes } from './blastTimes.js';
 import { ease } from './timeline.js';
 import { prefersLessMotion } from './motion.js';
@@ -55,8 +56,9 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
     } });
   }
 
-  // Fall through a list of cells, gathering speed the whole way.
-  async function fall(actor, path, board) {
+  // Travel through a list of cells, gathering speed the whole way. A new piece
+  // starts `outside` cells before its lane, and fades in as it enters.
+  async function fall(actor, path, board, outside = 0) {
     const stops = [[actor.x, actor.y], ...path.map(i => [colOf(board, i), rowOf(board, i)])];
     if (prefersLessMotion()) {
       [actor.x, actor.y] = stops.at(-1);
@@ -67,6 +69,7 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
     const distance = legs.reduce((sum, leg) => sum + leg, 0);
     await tween({ duration: Math.sqrt((2 * distance) / FEEL.gravity) * 1000 / speed, ease: ease.in, update(t) {
       let gone = t * distance, leg = 0;
+      if (outside) actor.alpha = Math.max(0, Math.min(1, gone - outside + 1));
       while (leg < legs.length - 1 && gone > legs[leg]) gone -= legs[leg++];
       const along = legs[leg] ? Math.min(1, gone / legs[leg]) : 1;
       actor.x = stops[leg][0] + (stops[leg + 1][0] - stops[leg][0]) * along;
@@ -210,18 +213,24 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
     },
 
     spawned({ pieces }, board) {
-      landing.push(...pieces.map(({ piece, height, path }) => fall(view.put(piece, colOf(board.after, path[0]), -height), path, board.after)));
+      const { after } = board;
+      landing.push(...pieces.map(({ piece, entrance, height, path }) => {
+        const [dc, dr] = HEADINGS[after.flow.headings[entrance]];
+        const actor = view.put(piece, colOf(after, entrance) - dc * height, rowOf(after, entrance) - dr * height);
+        actor.alpha = 0;
+        return fall(actor, path, after, height);
+      }));
     },
 
-    async wentHome({ familiars }) {
+    async wentHome({ familiars }, board) {
       sound.home();
       haptics.buzz(40);
       await Promise.all(familiars.map(({ index, piece }) => {
-        const actor = view.actor(piece.id), from = actor.y;
+        const actor = view.actor(piece.id), { x, y } = actor, [dc, dr] = HEADINGS[board.after.flow.headings[index]];
         effects.ring(...view.centreOf(index), view.colourOf(null), 1.6);
         effects.burst(...view.centreOf(index), view.colourOf(null), PARTICLES.perPieceMax);
         return tween({ duration: FEEL.goHome, ease: ease.in, update(t) {
-          if (!prefersLessMotion()) actor.y = from + t * 0.8;
+          if (!prefersLessMotion()) [actor.x, actor.y] = [x + dc * t * 0.8, y + dr * t * 0.8];
           actor.alpha = 1 - t;
           if (t === 1) view.remove(piece.id);
         } });

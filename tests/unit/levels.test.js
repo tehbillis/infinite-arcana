@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CALIBRATION } from '../../js/config.js';
+import { CALIBRATION, GENERATOR } from '../../js/config.js';
+import { isFlowing, turnsIn } from '../../js/core/flow.js';
 import { legalMoves } from '../../js/core/moves.js';
 import { playLevel } from '../../js/levels/bot.js';
 import { calibrate } from '../../js/levels/calibrate.js';
+import { isFullMoonLevel } from '../../js/levels/chapters.js';
 import { targetWinRate } from '../../js/levels/difficulty.js';
 import { generateBoard } from '../../js/levels/generator.js';
 import { opensAt } from '../../js/levels/introductions.js';
@@ -37,6 +39,20 @@ test('no blocker appears before it is introduced, and each first comes alone', (
     types.forEach(type => met.add(type));
   }
   assert.deepEqual([...met].sort(), ['nightshade', 'shell', 'thorns', 'tombstone']);
+});
+
+test('boards flow from their lesson on, turn more corners later, and always at a Full Moon', () => {
+  const lesson = opensAt('flow'), most = {};
+  for (let n = 1; n <= LAST_BAKED; n++) {
+    const { layout: { flow }, tips } = level(n);
+    if (n < lesson) assert.ok(!isFlowing(flow), `level ${n} only falls`);
+    if (n === lesson) assert.ok(turnsIn(flow) === 1 && tips.length, 'the first one turns a corner, and says so');
+    if (n > lesson && isFullMoonLevel(n)) assert.ok(isFlowing(flow), `level ${n} flows`);
+    const turns = turnsIn(flow);
+    if (turns) assert.ok(n >= GENERATOR.turnsFrom[turns], `${turns} turns on level ${n}`);
+    most[turns] = (most[turns] || 0) + 1;
+  }
+  for (const turns of GENERATOR.turnsFrom.keys()) assert.ok(most[turns], `some level turns ${turns} corners`);
 });
 
 test('a level is the same every time, with new falls on each attempt', () => {

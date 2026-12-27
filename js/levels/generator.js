@@ -2,45 +2,64 @@
 // another board when one turns out no good. How many moves it allows is worked
 // out afterwards, by playing it (calibrate.js).
 import { GENERATOR, KINDS } from '../config.js';
+import { HEADINGS, turnsIn } from '../core/flow.js';
 import { createRng, hash } from '../core/rng.js';
-import { isFullMoonLevel } from './chapters.js';
+import { isFullMoonLevel, placeInChapter } from './chapters.js';
 import { newAt, opensAt } from './introductions.js';
 import { parseLayout } from './layout.js';
-import { SHAPES } from './shapes.js';
+import { FLOWING, SHAPES, mirrored } from './shapes.js';
 
 const PLAIN = '#', FAMILIAR = 'F';
 const ONE_GOAL = [['collect'], ['seals'], ['familiars'], ['collect']];
 const TWO_GOALS = [['collect', 'collect'], ['collect', 'seals'], ['collect', 'familiars'], ['seals', 'familiars']];
 
-// How each blocker is laid: its mark, and the rows it may sit in as shares of
-// the board's height. The top rows stay clear, so pieces can always get in.
+// How each blocker is laid: its mark, and how far along a lane it may sit, as
+// shares of the lane. The start of a lane stays clear, so pieces can always get in.
 const PLACING = {
-  tombstone: { mark: 'T', rows: [0.3, 1] },
-  thorns: { mark: 'B', rows: [0.2, 1] },
-  shell: { mark: 'C', rows: [0.25, 1] },
-  nightshade: { mark: 'N', rows: [0.5, 1] },
+  tombstone: { mark: 'T', along: [0.3, 1] },
+  thorns: { mark: 'B', along: [0.2, 1] },
+  shell: { mark: 'C', along: [0.25, 1] },
+  nightshade: { mark: 'N', along: [0.5, 1] },
 };
 
 const within = (rng, [low, high]) => low + rng.below(high - low + 1);
+const between = ([from, to], share) => from + (to - from) * share;
 // From `early` to `late` as the campaign goes on.
-const grown = ([early, late], progress) => Math.round(early + (late - early) * progress);
+const grown = (range, progress) => Math.round(between(range, progress));
 
 export function generateBoard(n, roll) {
   const rng = createRng(hash(`level ${n} roll ${roll}`));
   const progress = Math.min(1, n / GENERATOR.fullStrengthAt), fresh = newAt(n);
-  const grid = rng.pick(SHAPES).map(row => [...row]);
-  const cells = grid.flat().filter(mark => mark === PLAIN).length;
+  const shape = shapeFor(rng, n, fresh), { cols, flow } = parseLayout(shape);
+  const board = { cols, lanes: flow.lanes, marks: shape.flatMap(row => [...row]).map(mark => (HEADINGS[mark] ? PLAIN : mark)) };
+  const cells = board.marks.filter(mark => mark === PLAIN).length;
 
   const plan = rng.pick(isFullMoonLevel(n) || rng.next() < GENERATOR.twoGoals ? TWO_GOALS : ONE_GOAL);
   const kinds = rng.shuffle(KINDS).slice(0, kindCount(rng, n, cells));
-  if (plan.includes('familiars')) placeFamiliars(rng, grid, grown(GENERATOR.familiars, progress * rng.next()));
-  for (const type of blockersFor(rng, n, fresh)) placeBlocker(rng, grid, type, grown(GENERATOR.blockers[type], progress));
-  if (plan.includes('seals')) placeSeals(rng, grid, grown(GENERATOR.seals, progress), progress * GENERATOR.doubleSeals);
+  if (plan.includes('familiars')) placeFamiliars(rng, board, grown(GENERATOR.familiars, progress * rng.next()));
+  for (const type of blockersFor(rng, n, fresh)) placeBlocker(rng, board, type, grown(GENERATOR.blockers[type], progress));
+  if (plan.includes('seals')) placeSeals(rng, board, grown(GENERATOR.seals, progress), progress * GENERATOR.doubleSeals);
 
   const count = plan.length > 1 ? GENERATOR.collectEach : GENERATOR.collectAlone;
   let nextKind = 0;
   const goals = plan.map(type => (type === 'collect' ? { type, kind: kinds[nextKind++], count: within(rng, count) } : { type }));
-  return { layout: parseLayout(grid.map(row => row.join(''))), kinds, goals, tips: fresh?.tip ? [{ text: fresh.tip }] : [] };
+  const rows = shape.map((_, r) => board.marks.slice(r * cols, (r + 1) * cols).join(''));
+  return { layout: parseLayout(rows, [], shape), kinds, goals, tips: fresh?.tip ? [{ text: fresh.tip }] : [] };
+}
+
+const turnsOf = new Map(FLOWING.map(shape => [shape, turnsIn(parseLayout(shape).flow)]));
+
+// Boards flow more often as a chapter gets harder, and always at its Full Moon,
+// which takes the most winding ones the player has got to. A level that brings
+// in something else keeps to a plain fall.
+function shapeFor(rng, n, fresh) {
+  const isFlowLesson = fresh?.id === 'flow', isMoon = isFullMoonLevel(n);
+  const share = isMoon ? 1 : between(GENERATOR.flowing, (placeInChapter(n) - 1) / 8);
+  if (!isFlowLesson && (fresh || n < opensAt('flow') || rng.next() >= share)) return rng.pick(SHAPES);
+  const most = GENERATOR.turnsFrom.findLastIndex(from => n >= from);
+  const least = isFlowLesson ? most : isMoon ? most - 1 : 0;
+  const shape = rng.pick(FLOWING.filter(one => turnsOf.get(one) >= least && turnsOf.get(one) <= most));
+  return rng.next() < 0.5 ? mirrored(shape) : shape;
 }
 
 function kindCount(rng, n, cells) {
@@ -56,27 +75,27 @@ function blockersFor(rng, n, fresh) {
   return known.slice(0, n >= GENERATOR.twoBlockersFrom && rng.next() < GENERATOR.twoBlockers ? 2 : 1);
 }
 
-// Mark cells in mirrored pairs until there are enough.
-function placeMirrored(rng, grid, count, [top, bottom], markFor) {
-  const spots = [];
-  grid.forEach((row, r) => {
-    if (r < Math.floor(top * grid.length) || r >= bottom * grid.length) return;
-    for (let c = 0; c < Math.ceil(row.length / 2); c++) if (row[c] === PLAIN && row[row.length - 1 - c] === PLAIN) spots.push([r, c]);
-  });
+// Mark cells until there are enough, in mirrored pairs wherever the shape allows.
+function placeMirrored(rng, { cols, lanes, marks }, count, [from, to], markFor) {
+  const canTake = new Set(lanes.flatMap(lane => lane.filter((i, at) => marks[i] === PLAIN && at >= Math.floor(from * lane.length) && at < to * lane.length)));
+  const acrossFrom = i => i - (i % cols) + cols - 1 - (i % cols);
+  const spots = [...canTake].sort((a, b) => a - b).filter(i => i <= acrossFrom(i) || !canTake.has(acrossFrom(i)));
   let placed = 0;
-  for (const [r, c] of rng.shuffle(spots)) {
+  for (const i of rng.shuffle(spots)) {
     if (placed >= count) return;
-    const across = grid[r].length - 1 - c, mark = markFor();
-    grid[r][c] = grid[r][across] = mark;
-    placed += across === c ? 1 : 2;
+    const mark = markFor();
+    for (const cell of new Set([i, acrossFrom(i)])) {
+      if (!canTake.has(cell)) continue;
+      marks[cell] = mark;
+      placed++;
+    }
   }
 }
 
-const placeBlocker = (rng, grid, type, count) => placeMirrored(rng, grid, count, PLACING[type].rows, () => PLACING[type].mark);
-const placeSeals = (rng, grid, count, double) => placeMirrored(rng, grid, count, GENERATOR.sealRows, () => (rng.next() < double ? '2' : '1'));
+const placeBlocker = (rng, board, type, count) => placeMirrored(rng, board, count, PLACING[type].along, () => PLACING[type].mark);
+const placeSeals = (rng, board, count, double) => placeMirrored(rng, board, count, GENERATOR.sealsAlong, () => (rng.next() < double ? '2' : '1'));
 
-// Each at the top of a column of its own.
-function placeFamiliars(rng, grid, count) {
-  const columns = rng.shuffle(grid[0].map((_, c) => c));
-  for (const c of columns.slice(0, count)) grid[grid.findIndex(row => row[c] === PLAIN)][c] = FAMILIAR;
+// Each in a lane of its own: at its start, or part way along a long one.
+function placeFamiliars(rng, { lanes, marks }, count) {
+  for (const lane of rng.shuffle(lanes).slice(0, count)) marks[lane[Math.max(0, lane.length - GENERATOR.familiarWalk)]] = FAMILIAR;
 }
