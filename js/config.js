@@ -19,6 +19,7 @@ export const SCORE = {
 
 export const FINALE = {
   maxSpecials: 12, // leftover moves that become specials
+  words: 'Blessed be!',
   maxRounds: 8, // specials made by the finale itself go off too, up to here
 };
 
@@ -56,6 +57,11 @@ export const FEEL = {
   appear: 240,
   transform: 320,
   shuffle: 520,
+  goHome: 420,
+  creep: 220,
+  beforeFinale: 500,
+  finaleSpeed: 1.6,
+  skipSpeed: 40,
   gravity: 62, // cells per second squared
   squash: 150,
   squashAmount: 0.13,
@@ -66,10 +72,13 @@ export const FEEL = {
   cascadeSpeedup: 0.07, // each cascade step plays this much faster
   cascadeSpeedMax: 1.6,
   queuedSpeed: 1.6, // hurry the settling when the player has already made their next move
-  shake: { cometRow: 4, cometCol: 4, bomb: 7, prism: 8, pair: 12 }, // pixels
+  shake: { cometRow: 4, cometCol: 4, broom: 4, bomb: 7, prism: 8, pair: 12 }, // pixels
   shakeMax: 14,
   shakeFade: 260,
   hintIdle: 5000,
+  tipRepeat: 1900, // between nudges towards a lesson's move
+  goalFlight: 520,
+  goalFlightMax: 10, // pieces seen flying to a goal from one step
   hintWiggle: 900,
   fade: 160, // stands in for falls when motion is reduced
   maxFrame: 50, // longest step one frame may take, so a stall never skips an animation

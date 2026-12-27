@@ -1,12 +1,14 @@
 // The game in a real phone-sized browser. The tests run the same rules as the
-// page, from the same seed, so they know which swaps are legal.
+// page, so they know which swaps are legal and what each one leads to.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { createGameServer } from '../../tools/serve.js';
 import { layoutBoard } from '../../js/view/layout.js';
-import { createGame } from '../../js/core/play.js';
-import { KINDS } from '../../js/config.js';
-import { DEFAULTS, shapeOf } from '../../js/screens/toyOptions.js';
+import { play } from '../../js/core/play.js';
+import { suggestMove } from '../../js/core/moves.js';
+import { newPlayer } from '../../js/economy/player.js';
+import { readClock } from '../../js/services/clock.js';
+import { level, startLevel } from '../../js/levels/levels.js';
 
 let browser, server;
 
@@ -21,18 +23,54 @@ export async function closeBrowser() {
   server?.close();
 }
 
-export async function openGame({ width = 390, height = 780, seed = 7, ...context } = {}) {
+export const aPlayer = (over = {}) => ({ ...newPlayer('tester', readClock()), ...over });
+
+// player: progress to start from. Omit it for someone new.
+export async function openGame({ width = 390, height = 780, player = null, ...context } = {}) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, ...context });
   const errors = [];
   page.on('pageerror', error => errors.push(String(error)));
-  page.on('console', message => message.type() === 'error' && errors.push(message.text()));
+  page.on('console', message => ['error', 'warning'].includes(message.type()) && errors.push(message.text()));
   page.on('response', response => response.status() >= 400 && errors.push(`${response.status()} ${response.url()}`));
-  await page.goto(`http://127.0.0.1:${server.address().port}/?seed=${seed}`);
-  await page.waitForSelector('#board[data-settled=true]');
+  if (player) {
+    await page.addInitScript(save => localStorage.getItem('infiniteArcana.save') || localStorage.setItem('infiniteArcana.save', save), JSON.stringify({ version: 1, player }));
+  }
+  await page.goto(`http://127.0.0.1:${server.address().port}/`);
+  await page.waitForSelector('main:not([hidden])');
   return { page, errors };
 }
 
-export const sameGame = seed => createGame({ shape: shapeOf(DEFAULTS), kinds: KINDS.slice(0, Number(DEFAULTS.kinds)), seed });
+export const savedPlayer = page => page.evaluate(() => JSON.parse(localStorage.getItem('infiniteArcana.save')).player);
+
+const isSwap = move => ({ type: 'swap', ...move });
+export const after = (state, move) => play(state, isSwap(move)).state;
+
+// Play level n with the rules alone, by `choose(state)`, up to the last move.
+export function almostOver(n, choose, attempt = 1) {
+  let state = startLevel(level(n), attempt);
+  const actions = [];
+  for (;;) {
+    const action = isSwap(choose(state)), next = play(state, action).state;
+    if (next.status !== 'playing') return { state, last: action, ending: next, current: { n, attempt, actions, bought: 0 } };
+    actions.push(action);
+    state = next;
+  }
+}
+
+// The first attempt at level n that ends the way asked for.
+export function endingWith(n, status, choose = suggestMove) {
+  for (let attempt = 1; attempt < 60; attempt++) {
+    const game = almostOver(n, choose, attempt);
+    if (game.ending.status === status) return game;
+  }
+  throw new Error(`No attempt at level ${n} ended ${status}`);
+}
+
+export async function startLevelFromHome(page, n) {
+  await page.click(`[data-level="${n}"]`);
+  await settled(page, 0);
+  return startLevel(level(n), 1);
+}
 
 export async function centreOf(page, state, index) {
   const box = await page.locator('#board').boundingBox();
@@ -50,10 +88,7 @@ export async function swipe(page, state, { a, b }) {
 
 export const settled = (page, moves) => page.waitForSelector(`#board[data-settled=true][data-moves="${moves}"]`, { timeout: 15000 });
 
-export async function shownScore(page) {
-  return Number((await page.locator('#score').textContent()).replace(/\D/g, ''));
-}
-
-export async function assertScore(page, state) {
-  assert.equal(await shownScore(page), state.score);
+export async function assertShows(page, state) {
+  assert.equal(Number((await page.locator('#score').textContent()).replace(/\D/g, '')), state.score);
+  assert.equal(await page.locator('#moves').textContent(), String(state.movesLeft));
 }

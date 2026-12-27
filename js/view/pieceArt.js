@@ -1,5 +1,5 @@
-// All the piece art. This is placeholder: replacing it means editing only this
-// file. drawPiece paints one piece centred on the origin, `size` pixels across.
+// All the art on the board. This is placeholder: replacing it means editing only
+// this file. Each draw function paints centred on the origin, `size` pixels across.
 // Each kind has its own silhouette as well as its own colour.
 
 const BOX = 100; // the art below is drawn in a 100-unit box, from -50 to 50
@@ -57,15 +57,133 @@ const DETAILS = {
   },
 };
 
-export function drawPiece(ctx, { kind, special }, size, theme) {
+// Paint in the 100-unit box, whatever the real size.
+function inBox(ctx, size, paint) {
   ctx.save();
   ctx.scale(size / BOX, size / BOX);
-  if (special === 'prism') drawPrism(ctx, theme);
+  ctx.lineJoin = 'round';
+  paint();
+  ctx.restore();
+}
+
+export function drawPiece(ctx, piece, size, theme) {
+  inBox(ctx, size, () => paintPiece(ctx, piece, theme));
+}
+
+export function drawBlocker(ctx, { type, layers }, size, theme) {
+  inBox(ctx, size, () => BLOCKER_ART[type](ctx, theme, layers));
+}
+
+export function drawSeal(ctx, layers, size, theme) {
+  inBox(ctx, size, () => {
+    ctx.fillStyle = theme.seal;
+    ctx.globalAlpha = 0.85;
+    for (let i = 0; i < 9; i++) dot(ctx, 34 * Math.cos(i * 0.7), 34 * Math.sin(i * 0.7), 13);
+    dot(ctx, 0, 0, 40);
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = theme.foil;
+    ctx.lineWidth = 3;
+    for (let ring = 0; ring < layers; ring++) {
+      ctx.beginPath();
+      ctx.arc(0, 0, 38 - ring * 8, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  });
+}
+
+function paintPiece(ctx, { kind, special, familiar }, theme) {
+  if (familiar) drawFamiliar(ctx, familiar, theme);
+  else if (special === 'prism') drawPrism(ctx, theme);
   else if (special === 'bomb') drawBomb(ctx, kind, theme);
   else if (special) drawComet(ctx, kind, special === 'cometRow' ? 0 : Math.PI / 2, theme);
   else drawKind(ctx, kind, theme);
-  ctx.restore();
 }
+
+const FAMILIARS = {
+  cat: 'M-34 -44L-14 -30Q0 -34 14 -30L34 -44L38 -8C40 28 22 42 0 42C-22 42 -40 28 -38 -8Z',
+  owl: 'M-32 -44Q-18 -34 0 -36Q18 -34 32 -44C40 -20 42 6 34 24C26 40 12 44 0 44C-12 44 -26 40 -34 24C-42 6 -40 -20 -32 -44Z',
+};
+
+function drawFamiliar(ctx, name, theme) {
+  const body = new Path2D(FAMILIARS[name]);
+  ctx.strokeStyle = theme.moonlight; // a dark animal needs a bright edge
+  ctx.lineWidth = 7;
+  ctx.stroke(body);
+  ctx.fillStyle = name === 'cat' ? '#2b2140' : '#8a6a4c';
+  ctx.fill(body);
+  if (name === 'owl') {
+    ctx.fillStyle = theme.cream;
+    dot(ctx, -15, -8, 15);
+    dot(ctx, 15, -8, 15);
+    fillPath(ctx, 'M-16 18Q0 10 16 18Q14 38 0 38Q-14 38 -16 18Z', theme.cream);
+  }
+  ctx.fillStyle = theme.pieces.moon;
+  dot(ctx, -15, -7, 10);
+  dot(ctx, 15, -7, 10);
+  ctx.fillStyle = theme.outline;
+  for (const x of [-15, 15]) {
+    ctx.beginPath();
+    ctx.ellipse(x, -7, name === 'cat' ? 3 : 5.5, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  if (name === 'owl') return fillPath(ctx, 'M-6 2H6L0 13Z', theme.pieces.candle);
+  fillPath(ctx, 'M-5 10H5L0 16Z', '#ff9bb0');
+  ctx.strokeStyle = theme.cream;
+  ctx.lineWidth = 2;
+  ctx.stroke(new Path2D('M-12 16L-32 12M-12 20L-31 23M12 16L32 12M12 20L31 23M0 16V22M0 22Q-6 28 -10 23M0 22Q6 28 10 23'));
+}
+
+const BLOCKER_ART = {
+  thorns(ctx, theme) {
+    const vines = new Path2D('M-46 -30C-16 -50 10 -8 46 -34M-46 30C-10 10 14 50 46 26M-34 -46C-50 -10 -14 14 -36 46M34 -46C16 -14 50 10 32 46');
+    const barbs = new Path2D('M-20 -34L-14 -46M8 -25L14 -12M-18 24L-26 12M14 34L22 46M-36 -8L-48 -12M34 6L46 0M-28 20L-16 26M26 -18L16 -24');
+    for (const [colour, width] of [[theme.outline, 13], ['#7fae4e', 7]]) {
+      ctx.strokeStyle = colour;
+      ctx.lineCap = 'round';
+      ctx.lineWidth = width;
+      ctx.stroke(vines);
+      ctx.lineWidth = width * 0.7;
+      ctx.stroke(barbs);
+    }
+  },
+  shell(ctx, theme, layers) {
+    const gem = new Path2D('M-24 -46H24L46 -24V24L24 46H-24L-46 24V-24Z');
+    ctx.fillStyle = 'rgba(170, 225, 255, 0.42)';
+    ctx.fill(gem);
+    fillPath(ctx, 'M-24 -46H24L10 -28H-28L-46 -24Z', 'rgba(255, 255, 255, 0.55)');
+    ctx.strokeStyle = '#dff4ff';
+    ctx.lineWidth = 5;
+    ctx.stroke(gem);
+    if (layers > 1) return;
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 4;
+    ctx.stroke(new Path2D('M-8 -46L2 -18L-14 -2L6 14L-4 46M2 -18L26 -12M6 14L34 24M-14 -2L-40 4'));
+  },
+  tombstone(ctx, theme) {
+    const stone = new Path2D('M-32 42V-12C-32 -56 32 -56 32 -12V42Z');
+    ctx.strokeStyle = theme.outline;
+    ctx.lineWidth = 9;
+    ctx.stroke(stone);
+    ctx.fillStyle = '#8c86a3';
+    ctx.fill(stone);
+    fillPath(ctx, 'M18 42V-12C18 -34 8 -42 -4 -44C20 -48 32 -34 32 -12V42Z', 'rgba(20, 0, 60, 0.3)');
+    fillPath(ctx, 'M-5 -30H5V-17H17V-8H5V18H-5V-8H-17V-17H-5Z', '#4d4763');
+    fillPath(ctx, 'M-42 34H42V45H-42Z', '#5f7f4a');
+  },
+  nightshade(ctx, theme) {
+    ctx.fillStyle = theme.outline;
+    dot(ctx, 0, 0, 47);
+    fillPath(ctx, 'M0 -44C22 -44 14 -20 38 -22C50 0 26 6 36 30C16 48 6 28 -14 42C-40 40 -22 14 -44 4C-46 -20 -22 -14 -20 -36C-14 -44 -6 -44 0 -44Z', '#3f6b3a');
+    for (let i = 0; i < 5; i++) {
+      ctx.save();
+      ctx.rotate((i * Math.PI * 2) / 5);
+      fillPath(ctx, 'M0 -4C-15 -16 -7 -32 0 -35C7 -32 15 -16 0 -4Z', '#8d4fd1');
+      ctx.restore();
+    }
+    ctx.fillStyle = theme.pieces.moon;
+    dot(ctx, 0, 0, 8);
+  },
+};
 
 function drawKind(ctx, kind, theme) {
   const path = new Path2D(PATHS[kind]);

@@ -40,3 +40,36 @@ h1, h2 { font-family: var(--display); font-weight: 400; margin: 0; }
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.button:disabled { opacity: 0.5; cursor: default; }
+.button small { display: block; font-size: 13px; opacity: 0.85; }
+.button.big { min-height: 64px; padding: 0 34px; font: 400 26px/1 var(--display); }
+.round {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: var(--card2);
+  color: var(--text);
+  cursor: pointer;
+}
+.icon { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+.icon-stardust, .icon-star, .icon-life { fill: currentColor; stroke: none; }
+.icon-stardust { color: var(--foil); }
+.icon-life { color: var(--piece-candle); }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.screen {
+  height: 100dvh;
+  width: min(100%, 620px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: calc(8px + var(--safe-top)) 0 calc(8px + var(--safe-bottom));
+}
+.dial-moon .dark { fill: var(--card2); stroke: var(--rule); stroke-width: 2; }
+.dial-moon .lit { fill: var(--moonlight); }
+.dial-moon.small { width: 30px; height: 30px; flex: none; }

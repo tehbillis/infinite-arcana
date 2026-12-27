@@ -97,6 +97,7 @@ export function createSound() {
   }
 
   const arpeggio = (freq, steps, gap, voice) => steps.forEach((s, i) => tone({ freq: above(freq, s), delay: i * gap, ...voice }));
+  const chord = (freq, steps, voice) => arpeggio(freq, steps, 0, voice);
   const boom = (depth = 1) => {
     noise({ dur: 0.6, vol: 0.5 * depth, freq: 220, q: 0.5, type: 'lowpass' });
     tone({ freq: 120, slide: 0.3, dur: 0.55 * depth, vol: 0.4 });
@@ -108,7 +109,7 @@ export function createSound() {
   };
   const shimmer = () => arpeggio(523, [0, 4, 7, 12, 16, 19, 24], 0.035, { dur: 0.45, vol: 0.09, type: 'triangle' });
   const BLASTS = {
-    cometRow: whoosh, cometCol: whoosh, bomb: () => boom(),
+    cometRow: whoosh, cometCol: whoosh, broom: whoosh, bomb: () => boom(),
     prism() { shimmer(); boom(0.6); },
   };
 
@@ -149,6 +150,26 @@ export function createSound() {
     made: () => arpeggio(660, [0, 7, 12], 0.05, { dur: 0.3, vol: 0.12, type: 'triangle' }),
     transform: () => arpeggio(330, [0, 2, 4, 7, 9, 12], 0.04, { dur: 0.25, vol: 0.09, type: 'triangle' }),
     shuffle: () => noise({ dur: 0.5, vol: 0.25, freq: 2400, q: 0.7 }),
+    crack() {
+      noise({ dur: 0.08, vol: 0.3, freq: 3200, q: 2 });
+      tone({ freq: 880, slide: 0.6, dur: 0.08, vol: 0.06, type: 'triangle' });
+    },
+    crumble() {
+      noise({ dur: 0.24, vol: 0.35, freq: 420, q: 0.7 });
+      tone({ freq: 140, slide: 0.6, dur: 0.16, vol: 0.18 });
+    },
+    creep: () => tone({ freq: 150, slide: 1.5, dur: 0.3, vol: 0.13, type: 'triangle' }),
+    home: () => arpeggio(660, [0, 5, 9, 12], 0.07, { dur: 0.35, vol: 0.12 }),
+    goal: () => tone({ freq: 1175, dur: 0.12, vol: 0.05, type: 'triangle' }),
+    powerup(power) {
+      if (power === 'athame') noise({ dur: 0.16, vol: 0.3, freq: 5200, q: 3 });
+      else arpeggio(440, [0, 4, 7], 0.05, { dur: 0.2, vol: 0.09, type: 'triangle' });
+    },
+    win: () => arpeggio(392, [0, 4, 7, 12, 16, 19, 24], 0.08, { dur: 0.5, vol: 0.13, type: 'triangle' }),
+    lose: () => arpeggio(330, [0, -3, -7], 0.2, { dur: 0.6, vol: 0.11 }),
+    star: n => chord([784, 988, 1318][n], [0, 7], { dur: 0.5, vol: 0.13, type: 'triangle' }),
+    reward: () => arpeggio(1047, [0, 7], 0.06, { dur: 0.15, vol: 0.08, type: 'triangle' }),
+    click: () => tone({ freq: 660, dur: 0.05, vol: 0.08, type: 'triangle' }),
     fullMoon: () => arpeggio(330, [0, 7, 12, 19], 0.09, { dur: 0.9, vol: 0.1 }),
     blast(effect) {
       if (BLASTS[effect]) return BLASTS[effect]();

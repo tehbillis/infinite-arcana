@@ -1,6 +1,6 @@
 // Draws the board on its canvas. Holds one "actor" per piece on screen, which
 // animations move about; it knows nothing of the rules.
-import { colOf, rowOf } from '../core/board.js';
+import { cellAt, colOf, rowOf } from '../core/board.js';
 import { createSprites } from './sprites.js';
 import { layoutBoard } from './layout.js';
 
@@ -11,7 +11,8 @@ export function createBoardView(canvas, theme, effects) {
   const actors = new Map();
   let board, layout, sprites, backdrop, moonlitBackdrop, ratio;
   let cursor = null; // keyboard cursor: { index, picked }
-  let selected = null, full = false;
+  let selected = null, full = false, highlights = [];
+  let blockers = [], seals = []; // as shown, which can lag behind the rules
 
   function resize() {
     const { width, height } = canvas.getBoundingClientRect();
@@ -66,6 +67,8 @@ export function createBoardView(canvas, theme, effects) {
   // Put every piece exactly where the state says.
   function sync(state) {
     const resized = !board || board.open !== state.open;
+    blockers = state.blockers.slice();
+    seals = state.seals.slice();
     board = state;
     actors.clear();
     state.pieces.forEach((piece, i) => piece && put(piece, colOf(state, i), rowOf(state, i)));
@@ -88,6 +91,11 @@ export function createBoardView(canvas, theme, effects) {
     ctx.restore();
   }
 
+  function drawInCells(list, spriteOf) {
+    const { cell } = layout;
+    list.forEach((item, i) => item && ctx.drawImage(spriteOf(item), colOf(board, i) * cell, rowOf(board, i) * cell, cell, cell));
+  }
+
   function drawHalo(cell) {
     ctx.fillStyle = theme.moonlight;
     ctx.save();
@@ -106,6 +114,7 @@ export function createBoardView(canvas, theme, effects) {
   }
 
   function draw() {
+    if (!layout) resize();
     if (!layout) return;
     const [shakeX, shakeY] = effects.shakeOffset();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -114,10 +123,13 @@ export function createBoardView(canvas, theme, effects) {
     ctx.drawImage(full ? moonlitBackdrop : backdrop, 0, 0);
     ctx.scale(ratio, ratio);
     ctx.translate(layout.x, layout.y);
+    drawInCells(seals, sprites.seal);
+    for (const index of highlights) outlineCell(index, theme.moonlight, 2);
     for (const actor of actors.values()) if (!actor.held) drawActor(actor);
+    drawInCells(blockers, sprites.blocker);
     for (const actor of actors.values()) if (actor.held) drawActor(actor);
     if (cursor) outlineCell(cursor.index, cursor.picked ? '#fff' : theme.moonlight, cursor.picked ? 5 : 2);
-    effects.draw(ctx, layout.cell, sprites, theme);
+    effects.draw(ctx, layout.cell, board.cols, sprites, theme);
   }
 
   new ResizeObserver(resize).observe(canvas);
@@ -129,6 +141,8 @@ export function createBoardView(canvas, theme, effects) {
     actor: id => actors.get(id),
     remove: id => actors.delete(id),
     colourOf: piece => (piece?.kind ? theme.pieces[piece.kind] : theme.moonlight),
+    sealColour: theme.seal,
+    dustColour: '#a99fc6',
     centreOf: index => [colOf(board, index) + 0.5, rowOf(board, index) + 0.5],
     size: () => ({ cols: board.cols, rows: board.rows }),
 
@@ -147,6 +161,17 @@ export function createBoardView(canvas, theme, effects) {
       return found;
     },
 
+    // The centre of a cell on the page.
+    toPage(index) {
+      const box = canvas.getBoundingClientRect(), { cell, x, y } = layout;
+      return [box.left + x + (colOf(board, index) + 0.5) * cell, box.top + y + (rowOf(board, index) + 0.5) * cell];
+    },
+    // The open cell at a point, or -1.
+    cellNear: (x, y) => cellAt(board, Math.floor(x), Math.floor(y)),
+
+    setBlocker(index, blocker) { blockers[index] = blocker; },
+    setSeal(index, layers) { seals[index] = layers; },
+    setHighlights(cells) { highlights = cells; },
     setSelected(id) { selected = id; },
     setCursor(next) { cursor = next; },
     setFullMoon(on) { full = on; },

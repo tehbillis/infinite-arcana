@@ -1,6 +1,6 @@
 // Plays the events from play() back as animation, sound and touch. It decides
 // how things look and when, never what happens.
-import { FEEL, PARTICLES, PRAISE } from '../config.js';
+import { FEEL, FINALE, PARTICLES, PRAISE } from '../config.js';
 import { colOf, rowOf } from '../core/board.js';
 import { blastTimes } from './blastTimes.js';
 import { ease } from './timeline.js';
@@ -16,6 +16,7 @@ const FALL_TOGETHER = ['fell', 'spawned'];
 const BLAST_LOOKS = {
   cometRow: { beams: [[true, 1]] },
   cometCol: { beams: [[false, 1]] },
+  broom: { beams: [[true, 1]] },
   bomb: { ring: 2 },
   prism: { sparkleEach: true },
   'comet+comet': { beams: [[true, 1], [false, 1]] },
@@ -26,7 +27,7 @@ const BLAST_LOOKS = {
 
 export function createPlayback({ view, timeline, effects, sound, haptics, onEvent }) {
   const { tween } = timeline;
-  let speed = 1;
+  let speed = 1, skipping = false;
   let landing = []; // falls in progress, waited for before the next step
 
   const glide = (actor, x, y, duration, curve = ease.inOut) => {
@@ -54,16 +55,23 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
     } });
   }
 
-  async function fall(actor, col, row) {
-    const distance = row - actor.y;
+  // Fall through a list of cells, gathering speed the whole way.
+  async function fall(actor, path, board) {
+    const stops = [[actor.x, actor.y], ...path.map(i => [colOf(board, i), rowOf(board, i)])];
     if (prefersLessMotion()) {
-      actor.x = col;
-      actor.y = row;
+      [actor.x, actor.y] = stops.at(-1);
       await tween({ duration: FEEL.fade, update(t) { actor.alpha = t; } });
       return;
     }
-    const duration = Math.sqrt((2 * distance) / FEEL.gravity) * 1000 / speed;
-    await glide(actor, col, row, duration, ease.in);
+    const legs = stops.slice(1).map(([x, y], n) => Math.hypot(x - stops[n][0], y - stops[n][1]));
+    const distance = legs.reduce((sum, leg) => sum + leg, 0);
+    await tween({ duration: Math.sqrt((2 * distance) / FEEL.gravity) * 1000 / speed, ease: ease.in, update(t) {
+      let gone = t * distance, leg = 0;
+      while (leg < legs.length - 1 && gone > legs[leg]) gone -= legs[leg++];
+      const along = legs[leg] ? Math.min(1, gone / legs[leg]) : 1;
+      actor.x = stops[leg][0] + (stops[leg + 1][0] - stops[leg][0]) * along;
+      actor.y = stops[leg][1] + (stops[leg + 1][1] - stops[leg][1]) * along;
+    } });
     squash(actor);
   }
 
@@ -82,6 +90,18 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
     effects.shake(FEEL.shake[isPair(effect) ? 'pair' : effect]);
     sound.blast(effect);
     haptics.buzz(isPair(effect) ? 60 : 30);
+  }
+
+  function breakSeal(index, layers) {
+    view.setSeal(index, layers);
+    effects.burst(...view.centreOf(index), view.sealColour, PARTICLES.perPiece);
+    sound.crack();
+  }
+
+  function breakBlocker(index, type, layers) {
+    view.setBlocker(index, layers ? { type, layers } : null);
+    effects.burst(...view.centreOf(index), view.dustColour, PARTICLES.perPieceMax);
+    sound.crumble();
   }
 
   async function clearCell(cell, delay, step) {
@@ -109,8 +129,7 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
     const words = PRAISE[Math.min(step, PRAISE.length - 1)];
     if (!words) return;
     const [x, y] = view.centreOf(cells[Math.floor(cells.length / 2)].index);
-    const { cols } = view.size();
-    effects.say(words, Math.min(cols - 2, Math.max(2, x)), Math.max(1, y));
+    effects.say(words, x, Math.max(1, y));
   }
 
   const handlers = {
@@ -126,6 +145,7 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
     },
 
     async rejected({ a, b }, board) {
+      if (a === undefined) return sound.reject();
       const { before } = board;
       const [one, two] = [a, b].map(i => view.actor(before.pieces[i].id));
       [one, two].forEach(release);
@@ -166,7 +186,12 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
         });
         return [swell, tween({ delay: blastStarts[n] / speed, duration: 0, update: () => showBlast(byIndex, blast) })];
       });
-      await Promise.all([...shows.flat(), ...cells.map(cell => clearCell(cell, cellTimes.get(cell.index) / speed, step))]);
+      const after = index => (cellTimes.get(index) ?? 0) / speed;
+      const breaks = [
+        ...event.seals.map(({ index, layers }) => tween({ delay: after(index), duration: 0, update: () => breakSeal(index, layers) })),
+        ...event.blockers.map(({ index, type, layers }) => tween({ delay: after(index), duration: 0, update: () => breakBlocker(index, type, layers) })),
+      ];
+      await Promise.all([...shows.flat(), ...breaks, ...cells.map(cell => clearCell(cell, after(cell.index), step))]);
     },
 
     // The new special appears as the pieces above start to fall.
@@ -181,15 +206,45 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
     },
 
     fell({ falls }, board) {
-      landing.push(...falls.map(({ id, to }) => fall(view.actor(id), colOf(board.after, to), rowOf(board.after, to))));
+      landing.push(...falls.map(({ id, path }) => fall(view.actor(id), path, board.after)));
     },
 
     spawned({ pieces }, board) {
-      landing.push(...pieces.map(({ piece, to, height }) => {
-        const actor = view.put(piece, colOf(board.after, to), -height);
-        return fall(actor, colOf(board.after, to), rowOf(board.after, to));
+      landing.push(...pieces.map(({ piece, height, path }) => fall(view.put(piece, colOf(board.after, path[0]), -height), path, board.after)));
+    },
+
+    async wentHome({ familiars }) {
+      sound.home();
+      haptics.buzz(40);
+      await Promise.all(familiars.map(({ index, piece }) => {
+        const actor = view.actor(piece.id), from = actor.y;
+        effects.ring(...view.centreOf(index), view.colourOf(null), 1.6);
+        effects.burst(...view.centreOf(index), view.colourOf(null), PARTICLES.perPieceMax);
+        return tween({ duration: FEEL.goHome, ease: ease.in, update(t) {
+          if (!prefersLessMotion()) actor.y = from + t * 0.8;
+          actor.alpha = 1 - t;
+          if (t === 1) view.remove(piece.id);
+        } });
       }));
     },
+
+    async crept({ to, id }, board) {
+      const actor = view.actor(id);
+      sound.creep();
+      await tween({ duration: FEEL.creep, update(t) { actor.scale = 1 - t; } });
+      view.remove(id);
+      view.setBlocker(to, board.after.blockers[to]);
+      effects.ring(...view.centreOf(to), view.dustColour, 0.8);
+    },
+
+    async won() {
+      sound.win();
+      haptics.buzz(80);
+      effects.say(FINALE.words, view.size().cols / 2, view.size().rows / 2);
+      await timeline.wait(FEEL.beforeFinale);
+    },
+
+    powerup({ power }) { sound.powerup(power); },
 
     async shuffled({ pieces }, board) {
       sound.shuffle();
@@ -213,13 +268,26 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
     sound.land();
   }
 
+  function showEnd(after) {
+    timeline.clear();
+    landing = [];
+    view.sync(after);
+  }
+
   return {
+    // Go straight to the end of what is playing.
+    skip() {
+      skipping = true;
+      timeline.rate = FEEL.skipSpeed;
+    },
     // `before` and `after` are the states either side of these events.
     async run(events, before, after) {
       const board = { before, after, shownIds: () => shown(before, events) };
       speed = 1;
+      skipping = false;
       try {
         for (const event of events) {
+          if (skipping) return showEnd(after);
           if (!FALL_TOGETHER.includes(event.type)) await land();
           onEvent(event);
           await handlers[event.type]?.(event, board);
@@ -227,8 +295,7 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
       } catch (error) {
         // Show the true board rather than freeze on a broken animation.
         console.error('An animation failed; showing the board as it stands.', error);
-        landing = [];
-        view.sync(after);
+        showEnd(after);
       }
     },
     wiggle(id, dx, dy) {

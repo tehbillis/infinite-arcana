@@ -9,6 +9,7 @@ export function readTheme() {
     cream: read('piece-cream'),
     outline: read('outline'),
     foil: read('foil'),
+    seal: read('seal'),
     moonlight: read('moonlight'),
     cell: read('card'),
     cellAlt: read('card2'),

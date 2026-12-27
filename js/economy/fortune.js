@@ -39,10 +39,11 @@ export function fortuneRun({ fortune }, { today }) {
 export function todaysCards(player, time) {
   const rng = createRng(hash(`${player.id} fortune ${time.today}`));
   const run = fortuneRun(player, time), { stardust, powerups, lives } = REWARDS[Math.min(run, REWARDS.length) - 1];
-  const open = openPowerups(player);
+  const faces = rng.shuffle(TAROT), order = rng.shuffle([0, 1, 2]);
+  const open = openPowerups(player); // last, as it can change during the day
   const stock = open.length ? { powerups: { [rng.pick(open).id]: powerups } } : { stardust: Math.round(stardust * 1.2) };
-  const faces = rng.shuffle(TAROT);
-  return rng.shuffle([{ stardust }, stock, { lives }]).map((reward, i) => ({ ...faces[i], reward }));
+  const rewards = [{ stardust }, stock, { lives }];
+  return order.map((n, i) => ({ ...faces[i], reward: rewards[n] }));
 }
 
 export function drawFortune(player, choice, time) {
