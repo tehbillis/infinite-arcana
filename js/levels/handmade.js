@@ -1,7 +1,8 @@
 // The ten teaching levels. The generator takes over from level 11.
 //
 // tips: one for each of the first moves, as { text, move }. A tip with a move
-// ([from, to] as [col, row]) shows it on the board. limit and stars come from
+// ([from, to] as [col, row]) shows it on the board. deal picks a board where that
+// move does only what the tip says (tests/unit/shownMoves.test.js). limit and stars come from
 // `npm run sim`.
 
 const collect = (kind, count) => ({ type: 'collect', kind, count });
@@ -29,7 +30,7 @@ export const HANDMADE = [
     tips: [{ text: 'An L or T of five makes a Moon Bomb.', move: [[3, 1], [3, 2]] }, { text: 'Swap the Moon Bomb with any neighbour to burst everything around it.' }],
   },
   { // Wax seals
-    kinds: 5, limit: 12, stars: [2400, 2900], goals: [seals],
+    deal: 3, kinds: 5, limit: 12, stars: [2100, 2700], goals: [seals],
     rows: ['#######', '#######', '##111##', '##1p1##', '##p1p##', '#######', '#######'],
     tips: [{ text: 'Match on top of a wax seal to break it.', move: [[3, 3], [3, 4]] }, { text: 'Break every seal on the board.' }],
   },
