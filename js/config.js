@@ -68,4 +68,5 @@ export const PARTICLES = {
   life: 620,
 };
 
-export const PRAISE = ['', '', 'Lovely!', 'Bewitching!', 'Spellbinding!', 'Moonstruck!', 'The coven gasps!'];
+// By cascade step.
+export const PRAISE = ['', '', '', 'Lovely!', 'Bewitching!', 'Spellbinding!', 'Moonstruck!', 'The coven gasps!'];
