@@ -1,0 +1,71 @@
+/* The Play button: a crystal ball on an altar (js/view/playOrb.js). Sizes are
+   in % of the stage, which keeps the shape of ALTAR in js/view/pieces/altar.js. */
+
+.play-btn {
+  position: relative; display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none;
+  color: var(--text); font: inherit; text-align: center; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.play-btn:focus-visible { outline: 3px solid var(--foil); outline-offset: 4px; border-radius: 10px; }
+.orb-stage { position: relative; display: block; width: min(100%, 430px, 44dvh); aspect-ratio: 360 / 232; margin: 0 auto; container-type: inline-size; }
+.orb-layer { position: absolute; inset: 0; width: 100%; height: 100%; }
+.orb-halo {
+  position: absolute; left: 50%; top: 39%; width: 78%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%;
+  background: radial-gradient(closest-side, rgba(196, 92, 255, 0.6), rgba(150, 60, 230, 0.22) 65%, transparent);
+  animation: orbBreathe 4s ease-in-out infinite;
+}
+.orb-ball { position: absolute; left: calc(100% * 98 / 360); top: calc(100% * 8 / 232); width: calc(100% * 164 / 360); aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
+.orb-sparkles { position: absolute; left: calc(-100% * 98 / 164); top: calc(-100% * 8 / 164); width: calc(100% * 360 / 164); height: auto; animation: orbTwinkle 3s ease-in-out infinite; }
+.orb-moon {
+  --moon: #fff3cf; --moon2: #dcb878; --mdark: #2a1458;
+  position: absolute; left: 50%; top: 45%; width: 33%; aspect-ratio: 1; translate: -50% -50%; filter: drop-shadow(0 0 8px rgba(255, 240, 190, 0.75));
+}
+.orb-moon svg { display: block; width: 100%; overflow: visible; }
+.orb-swirl { position: absolute; inset: -5% 0 5%; animation: orbTurn 36s linear infinite; }
+/* Each piece sits on the ring at its own turn, and is kept upright as the ring goes round. */
+.orb-piece { position: absolute; inset: 0; rotate: var(--turn); }
+.orb-piece > span { position: absolute; left: 50%; top: 18%; width: 29%; aspect-ratio: 1; translate: -50% -50%; rotate: calc(-1 * var(--turn)); }
+.orb-piece canvas { display: block; width: 100% !important; height: 100% !important; animation: orbTurn 36s linear infinite reverse; }
+.orb-flash { position: absolute; inset: 0; background: radial-gradient(closest-side, #fff, #ffe9b0 60%, #d99bff); opacity: 0; transition: opacity 0.12s; }
+
+/* The label: a glossy golden button, or a crimson one for a Full Moon. */
+.orb-label {
+  --lit: #ffedaa; --mid: #f3bd4b; --low: #cf8424; --edge: #7c430f; --ink: #3a1905;
+  position: absolute; left: 50%; bottom: 0; z-index: 2; translate: -50% 0; min-width: 56%; padding: 5px 22px 8px;
+  display: flex; flex-direction: column; align-items: center; border: 3px solid var(--outline); border-radius: 999px; white-space: nowrap;
+  color: var(--ink); background: linear-gradient(var(--lit), var(--mid) 48%, var(--low));
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.75), inset 0 -3px 0 rgba(120, 50, 0, 0.35), 0 5px 0 var(--edge), 0 5px 0 3px var(--outline), 0 12px 16px rgba(0, 0, 0, 0.45);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.orb-label b { font: 400 clamp(1.8rem, 9.4cqw, 2.4rem)/1 var(--display); letter-spacing: 0.05em; }
+.orb-label small { font-size: clamp(0.8rem, 3.8cqw, 0.95rem); font-weight: 900; line-height: 1.15; }
+.orb-label.full-moon { --lit: #ff8a92; --mid: #d8324e; --low: #9c1638; --edge: #560a22; --ink: #fff4e0; text-shadow: 0 1px 0 rgba(70, 0, 20, 0.7); }
+.play-btn:is(:active, .starting) .orb-label { transform: translateY(4px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), inset 0 -2px 0 rgba(120, 50, 0, 0.3), 0 1px 0 var(--edge), 0 1px 0 3px var(--outline); }
+.play-btn:active .orb-flash { opacity: 0.2; }
+
+/* The day's first win, on a ribbon rosette. */
+.orb-rosette { position: absolute; right: 0; top: -5%; z-index: 3; width: 88px; rotate: 9deg; transform-origin: 100% 50%; animation: orbPin 0.5s cubic-bezier(.3, .7, .4, 1.3) 0.25s backwards; }
+.orb-rosette svg { width: 14px; height: 14px; }
+.orb-rosette-art { display: block; width: 100%; }
+.orb-rosette-text { position: absolute; left: 0; right: 0; top: 43%; translate: 0 -50%; display: grid; justify-items: center; gap: 2px; color: #fff; line-height: 1; white-space: nowrap; text-shadow: 0 1px 1px #250a50; }
+.orb-rosette-text i { font-style: normal; font-size: 9.5px; font-weight: 900; }
+.orb-rosette-text b { display: inline-flex; align-items: center; font-size: 15px; font-weight: 900; }
+
+@keyframes orbTurn { to { transform: rotate(360deg); } }
+@keyframes orbBreathe { 50% { opacity: 0.6; } }
+@keyframes orbTwinkle { 50% { opacity: 0.35; } }
+@keyframes orbPin { from { opacity: 0; scale: 1.7; } 60% { opacity: 1; scale: 0.9; } }
+
+/* Tapped: the pieces spiral into the moon, which floods the ball with light.
+   As long as FEEL.playStart in js/config.js. */
+.starting .orb-swirl { animation: orbGather 0.6s cubic-bezier(.5, 0, .8, .5) both; }
+.starting .orb-moon { animation: orbSwell 0.85s cubic-bezier(.6, 0, .8, .4) both; }
+.starting .orb-flash { animation: orbFlood 0.85s ease-in both; }
+.starting .orb-halo { animation: orbBurst 0.85s ease-in both; }
+@keyframes orbGather { to { transform: rotate(400deg) scale(0); } }
+@keyframes orbSwell { 0% { scale: 1; } 30% { scale: 0.8; } 100% { scale: 3.4; } }
+@keyframes orbFlood { 0%, 45% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes orbBurst { to { scale: 1.5; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .play-btn, .play-btn * { animation: none !important; transition: none !important; }
+}

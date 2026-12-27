@@ -8,7 +8,7 @@ test.after(closeBrowser);
 // Everything showing that runs off the screen, or whose text is cut short. What
 // scrolls may run on below, and decoration may spread past its box.
 const cutOff = (page, within) => page.evaluate(root => [...document.querySelectorAll(`${root} *`)]
-  .filter(node => node.checkVisibility() && !node.classList.contains('visually-hidden') && !node.closest('svg, [aria-hidden=true], .fo-card') && !node.matches('.play-btn, .power'))
+  .filter(node => node.checkVisibility() && !node.classList.contains('visually-hidden') && !node.closest('svg, [aria-hidden=true], .fo-card') && !node.matches('.play-btn, .orb-stage, .power'))
   .filter(node => {
     const box = node.getBoundingClientRect(), scrolls = node.closest('.home, .sheet-body, .map-list');
     return box.left < 0 || box.right > innerWidth + 0.5 || !scrolls && (box.top < 0 || box.bottom > innerHeight + 0.5) || node.scrollWidth > node.clientWidth + 1 && getComputedStyle(node).display !== 'inline';
