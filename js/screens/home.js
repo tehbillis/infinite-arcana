@@ -47,8 +47,8 @@ export function createHome(app) {
     el('div', { class: 'title' }, el('h1', {}, 'Infinite Arcana')),
     play, cloth.root, el('nav', { class: 'shelf', 'aria-label': 'More' }, map.node, fortune.node, shop.node));
 
-  function showPlay({ unlocked, firstWinDay }, { today }) {
-    const bonus = firstWinDay !== today, now = `${unlocked} ${bonus}`;
+  function showPlay({ unlocked, firstWinDay, theme }, { today }) {
+    const bonus = firstWinDay !== today, now = `${unlocked} ${bonus} ${theme}`;
     if (now === playShown) return;
     playShown = now;
     const sign = signOf(chapterOf(unlocked)), title = isFullMoonLevel(unlocked) ? 'Full Moon' : sign;

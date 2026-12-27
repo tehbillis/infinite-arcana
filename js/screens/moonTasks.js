@@ -47,7 +47,7 @@ export function createMoonCloth({ profile, sound }) {
   function show() {
     if (day !== profile.player.tasks.day) build();
     describeTasks(profile.player).forEach((task, i) => {
-      const card = cards[i], state = stateOf(task), now = `${state} ${task.progress}`;
+      const card = cards[i], state = stateOf(task), now = `${state} ${task.progress} ${profile.player.theme}`;
       if (card.shown === now) return;
       card.shown = now;
       card.root.className = `mc-col ${state}`;

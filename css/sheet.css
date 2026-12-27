@@ -56,3 +56,13 @@
 @media (prefers-reduced-motion: reduce) {
   .sheet[open] { animation: none; }
 }
+
+/* Choosing the pieces (js/screens/themes.js). */
+.theme { position: relative; display: grid; gap: 6px; margin: 10px 2px; padding: 9px 8px 10px; border-radius: 10px; background: radial-gradient(90% 120% at 50% 100%, rgb(150 70 220 / 0.35), transparent 75%), var(--cell-dark); box-shadow: 0 0 0 1.5px var(--rule); cursor: pointer; }
+.theme input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.theme:has(:checked) { box-shadow: 0 0 0 3px var(--foil), 0 0 18px rgb(255 226 150 / 0.35); }
+.theme:has(:focus-visible) { outline: 3px solid var(--moonlight); outline-offset: 4px; }
+.theme-name { font: 400 21px/1.1 var(--display); color: var(--foil); }
+.theme:has(:checked) .theme-name::after { content: ' ✓'; font: 900 17px/1 var(--body); color: var(--moonlight); }
+.theme-pieces { display: flex; justify-content: space-between; }
+.theme-pieces canvas { flex: 0 1 auto; min-width: 0; }

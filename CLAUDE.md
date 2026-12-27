@@ -24,6 +24,7 @@ Match-3 game in plain ES modules. The brief is `PROMPT.md`; work goes milestone 
 - The play screen runs a session: a real level (`js/screens/campaign.js`) or a lesson (`js/screens/practice.js`). Only a real level touches progress.
 - Every new mechanic needs a lesson in `js/levels/lessons.js`, played just before the first level that has it. A test checks this.
 - Tunable numbers go in `js/config.js`, colours in `css/theme.css`, piece art in `js/view/pieces/`.
+- How pieces look is a theme, one file in `js/view/pieces/themes/`. Each draws every piece, so a new piece must be added to all of them. A test checks this.
 - Specials, pairings, blockers, goals, powerups, tasks and levels are tables; add data before branches.
 
 ## Conventions
