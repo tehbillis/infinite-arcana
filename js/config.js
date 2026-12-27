@@ -8,11 +8,23 @@ export const BOARD = {
 };
 
 export const MOON = {
+  enabled: true, // one switch for the whole idea
   cycle: 8, // every eighth move is a Full Moon
 };
 
 export const SCORE = {
   piece: 10, // times the cascade step it was cleared on
+  spareMove: 100, // for each move left that the finale has no room to turn into a special
+};
+
+export const FINALE = {
+  maxSpecials: 12, // leftover moves that become specials
+  words: 'Blessed be!',
+  maxRounds: 8, // specials made by the finale itself go off too, up to here
+};
+
+export const NIGHTSHADE = {
+  maxShare: 0.35, // of the board: it stops creeping here, so there is always room to fight back
 };
 
 export const SPECIAL_REACH = {
@@ -27,6 +39,10 @@ export const HINT_VALUE = {
   specialPair: 20,
   prism: 12,
   crossed: 5,
+  collects: 1, // for each piece a goal still wants
+  breaksSeal: 2,
+  strikesBlocker: 1.5,
+  freesFamiliar: 2, // for each piece cleared from under one
 };
 
 export const INPUT = {
@@ -41,6 +57,11 @@ export const FEEL = {
   appear: 240,
   transform: 320,
   shuffle: 520,
+  goHome: 420,
+  creep: 220,
+  beforeFinale: 500,
+  finaleSpeed: 1.6,
+  skipSpeed: 40,
   gravity: 62, // cells per second squared
   squash: 150,
   squashAmount: 0.13,
@@ -51,10 +72,13 @@ export const FEEL = {
   cascadeSpeedup: 0.07, // each cascade step plays this much faster
   cascadeSpeedMax: 1.6,
   queuedSpeed: 1.6, // hurry the settling when the player has already made their next move
-  shake: { cometRow: 4, cometCol: 4, bomb: 7, prism: 8, pair: 12 }, // pixels
+  shake: { cometRow: 4, cometCol: 4, broom: 4, bomb: 7, prism: 8, pair: 12 }, // pixels
   shakeMax: 14,
   shakeFade: 260,
   hintIdle: 5000,
+  tipRepeat: 1900, // between nudges towards a lesson's move
+  goalFlight: 520,
+  goalFlightMax: 10, // pieces seen flying to a goal from one step
   hintWiggle: 900,
   fade: 160, // stands in for falls when motion is reduced
   maxFrame: 50, // longest step one frame may take, so a stall never skips an animation
@@ -70,3 +94,29 @@ export const PARTICLES = {
 
 // By cascade step.
 export const PRAISE = ['', '', '', 'Lovely!', 'Bewitching!', 'Spellbinding!', 'Moonstruck!', 'The coven gasps!'];
+
+// ---- Lives, stardust and rewards ----
+
+const MINUTE = 60 * 1000;
+export const LIVES = {
+  max: 10,
+  regen: 5 * MINUTE,
+  freeUntil: 10, // the teaching levels never cost a life
+};
+
+export const START_GIFT = { stardust: 60 };
+
+export const PRICES = {
+  lives: 120, // a full refill
+  moreMoves: 30, // each time costs this much again on top, within one try
+};
+export const MORE_MOVES = 5;
+
+export const PAY = {
+  firstWin: 10, // for a level never won before
+  star: 5, // for each star never earned before
+  fullMoon: 40, // for a chapter's Full Moon, the first time
+  firstWinOfDay: 25,
+  spareLife: 10, // stardust for each life a full player has no room for
+  spareStock: 20, // stardust for a powerup the player hasn't met yet
+};

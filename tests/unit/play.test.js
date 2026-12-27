@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { play, createGame } from '../../js/core/play.js';
-import { parseShape } from '../../js/core/board.js';
+import { parseLayout } from '../../js/levels/layout.js';
 import { findGroups } from '../../js/core/matching.js';
 import { hasLegalMove, legalMoves } from '../../js/core/moves.js';
 import { reshufflePieces } from '../../js/core/deal.js';
@@ -31,7 +31,7 @@ test('a match clears, pieces fall and new ones drop in', () => {
   const state = draw(['cpua', 'mmcm', 'cpua', 'uapc']);
   const { state: after, events } = swap(state, 6, 7);
   assert.deepEqual(clearedCells(firstClear(events)), [4, 5, 6]);
-  assert.deepEqual(ofType(events, 'fell')[0].falls.map(f => [f.from, f.to]), [[0, 4], [1, 5], [2, 6]]);
+  assert.deepEqual(ofType(events, 'fell')[0].falls.map(f => [f.from, ...f.path]), [[0, 4], [1, 5], [2, 6]]);
   assert.equal(ofType(events, 'spawned')[0].pieces.length, 3);
   assert.equal(after.moves, 1);
   assert.ok(after.score >= 30);
@@ -41,7 +41,7 @@ test('a match clears, pieces fall and new ones drop in', () => {
 test('pieces fall through the gaps in a shaped board', () => {
   const state = draw(['cpua', '....', 'mmcm', 'cpua']);
   const { falls } = ofType(swap(state, 10, 11).events, 'fell')[0];
-  assert.deepEqual(falls.map(f => [f.from, f.to]), [[0, 8], [1, 9], [2, 10]]);
+  assert.deepEqual(falls.map(f => [f.from, ...f.path]), [[0, 8], [1, 9], [2, 10]]);
 });
 
 test('four in a line leaves a Comet where the player moved', () => {
@@ -117,17 +117,17 @@ test('a Prism caught in a blast takes the commonest kind', () => {
 test('on a Full Moon the player’s match of three leaves a Comet', () => {
   const rows = ['cpua', 'mmcm', 'cpua', 'uapc'];
   const made = options => ofType(swap(draw(rows, options), 6, 7).events, 'made')[0];
-  assert.deepEqual(madeSpecials(made({ moonDial: true, moves: 7 })), ['cometRow']);
-  const plain = { moonDial: true, moves: 6 };
+  assert.deepEqual(madeSpecials(made({ moonDial: true, moon: 7 })), ['cometRow']);
+  const plain = { moonDial: true, moon: 6 };
   assert.ok(!made(plain) || ofType(swap(draw(rows, plain), 6, 7).events, 'cleared')[0].cells.every(c => c.into === null));
-  const off = firstClear(swap(draw(rows, { moonDial: false, moves: 7 }), 6, 7).events);
+  const off = firstClear(swap(draw(rows, { moonDial: false, moon: 7 }), 6, 7).events);
   assert.ok(off.cells.every(c => c.into === null));
 });
 
 test('a Full Moon blesses only the player’s own match, not the cascade', () => {
   let cascades = 0;
   for (let seed = 1; seed <= 200; seed++) {
-    const { events } = swap(draw(['cpua', 'mmcm', 'cpua', 'uapc'], { moonDial: true, moves: 7, seed }), 6, 7);
+    const { events } = swap(draw(['cpua', 'mmcm', 'cpua', 'uapc'], { moonDial: true, moon: 7, seed }), 6, 7);
     for (const clear of ofType(events, 'cleared').slice(1)) {
       cascades++;
       const next = events[events.indexOf(clear) + 1];
@@ -138,7 +138,7 @@ test('a Full Moon blesses only the player’s own match, not the cascade', () =>
 });
 
 test('the moon turns one phase a move and starts again after the Full Moon', () => {
-  const turn = moves => ofType(swap(draw(['cpua', 'mmcm', 'cpua'], { moonDial: true, moves }), 6, 7).events, 'moonTurned')[0];
+  const turn = moves => ofType(swap(draw(['cpua', 'mmcm', 'cpua'], { moonDial: true, moon: moves }), 6, 7).events, 'moonTurned')[0];
   assert.deepEqual(turn(0), { type: 'moonTurned', phase: 1, wasFull: false });
   assert.deepEqual(turn(7), { type: 'moonTurned', phase: 0, wasFull: true });
 });
@@ -146,7 +146,7 @@ test('the moon turns one phase a move and starts again after the Full Moon', () 
 test('a board with no moves is reshuffled, keeping its pieces', () => {
   const stuck = draw(['mcmc', 'puap', 'mcmc', 'aupu']);
   const before = stuck.pieces.map(p => p.id).sort((a, b) => a - b);
-  const pieces = reshufflePieces(stuck, KINDS, createRng(3), () => assert.fail('should not need new pieces'));
+  const pieces = reshufflePieces(stuck, createRng(3), () => assert.fail('should not need new pieces'));
   const after = { ...stuck, pieces };
   assert.ok(hasLegalMove(after));
   assert.equal(findGroups(after).length, 0);
@@ -156,7 +156,7 @@ test('a board with no moves is reshuffled, keeping its pieces', () => {
 test('a board whose pieces can never match is dealt afresh', () => {
   const hopeless = draw(['mcp', 'uae', 'mcp']);
   let id = 100;
-  const pieces = reshufflePieces(hopeless, KINDS, createRng(3), kind => ({ id: id++, kind, special: null }));
+  const pieces = reshufflePieces(hopeless, createRng(3), kind => ({ id: id++, kind, special: null }));
   assert.ok(hasLegalMove({ ...hopeless, pieces }));
 });
 
@@ -165,10 +165,10 @@ test('thousands of random moves always leave a sound board', () => {
     Array(9).fill('########'),
     ['..####..', '.######.', '########', '###..###', '###..###', '########', '.######.', '..####..'],
     ['#####', '#####', '#####', '#####', '#####'],
-  ].map(parseShape);
+  ].map(rows => parseLayout(rows));
   let moves = 0, shuffles = 0;
   for (let seed = 1; seed <= 240; seed++) {
-    const options = { shape: shapes[seed % 3], kinds: KINDS.slice(0, 4 + (seed % 3)), seed };
+    const options = { layout: shapes[seed % 3], kinds: KINDS.slice(0, 4 + (seed % 3)), boardSeed: seed, fallSeed: seed };
     let state = createGame(options), twin = createGame(options);
     const choose = createRng(seed * 31);
     for (let n = 0; n < 14; n++) {

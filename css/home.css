@@ -1,0 +1,68 @@
+/* The home screen. */
+
+.home { overflow-y: auto; gap: 14px; padding-left: 14px; padding-right: 14px; }
+.top-bar { display: flex; gap: 10px; align-items: center; }
+.top-bar .round { margin-left: auto; }
+.pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--rule);
+  border-radius: 22px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.pill small { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.title { text-align: center; margin-top: 2vh; }
+.title-art { display: flex; justify-content: center; align-items: end; gap: 4px; }
+.title h1 { font-size: clamp(36px, 11vw, 54px); line-height: 1.05; color: var(--foil); }
+
+.play-spot { text-align: center; }
+.badge { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 14px; color: var(--moonlight); }
+
+.daily { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.daily-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  min-height: 116px;
+  padding: 10px 4px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--text);
+  font: 700 14px/1.2 var(--body);
+  cursor: pointer;
+}
+.daily-card small { color: var(--muted); font-size: 12px; }
+.daily-card.waiting { border-color: var(--foil); background: color-mix(in srgb, var(--seal) 28%, var(--card)); }
+.daily-card.waiting small { color: var(--moonlight); }
+.daily-card .icon { width: 42px; height: 42px; color: var(--foil); stroke-width: 1.4; }
+.mini-card { width: 30px; height: 44px; display: grid; place-items: center; border: 1px solid var(--foil); border-radius: 4px; background: var(--card2); color: var(--foil); font-size: 18px; }
+.mini-moons { display: flex; height: 44px; align-items: center; }
+.mini-moons .dial-moon { width: 27px; height: 27px; }
+
+.levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 9px; padding-bottom: 10px; }
+.level {
+  min-height: 56px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--card2);
+  color: var(--text);
+  font: 400 21px/1.1 var(--display);
+  cursor: pointer;
+}
+.level.full-moon { border-color: var(--moonlight); color: var(--moonlight); }
+.level-stars { display: flex; gap: 4px; margin-top: 4px; }
+.level-stars i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--rule); }
+.level-stars i.on { background: var(--foil); border-color: var(--foil); }

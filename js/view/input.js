@@ -7,7 +7,7 @@ import { areNeighbours, cellAt, colOf, rowOf } from '../core/board.js';
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const PICK = ['Enter', ' '];
 
-export function attachInput(canvas, view, { getState, onSwap, onTouch, announce }) {
+export function attachInput(canvas, view, { getState, onSwap, onPick, isPicking, onTouch, announce }) {
   let drag = null; // { pointer, actor, x, y }
   let selected = null;
   let cursor = null;
@@ -56,6 +56,11 @@ export function attachInput(canvas, view, { getState, onSwap, onTouch, announce 
     onTouch();
     hideCursor();
     const [x, y] = view.toCells(event.clientX, event.clientY);
+    if (isPicking()) {
+      const cell = view.cellNear(x, y);
+      if (cell >= 0) onPick(cell);
+      return;
+    }
     const actor = view.pieceNear(x, y);
     if (!actor) return select(null);
     canvas.setPointerCapture(event.pointerId);
@@ -86,9 +91,10 @@ export function attachInput(canvas, view, { getState, onSwap, onTouch, announce 
 
   // ---- Keyboard ----
   const describe = index => {
-    const { kind, special } = getState().pieces[index];
+    const { pieces, blockers, seals } = getState();
+    const { kind, special, familiar } = pieces[index] || {};
     const names = { cometRow: 'comet across', cometCol: 'comet down', bomb: 'moon bomb', prism: 'prism' };
-    const name = [kind, names[special]].filter(Boolean).join(', ');
+    const name = [kind, names[special], familiar, blockers[index]?.type, seals[index] && 'on a wax seal'].filter(Boolean).join(', ');
     return `${name}, row ${rowOf(getState(), index) + 1}, column ${colOf(getState(), index) + 1}`;
   };
 
@@ -122,12 +128,13 @@ export function attachInput(canvas, view, { getState, onSwap, onTouch, announce 
       showCursor({ index: state.open.indexOf(true), picked: false });
       return announce(describe(cursor.index));
     }
+    if (pick && isPicking()) return onPick(cursor.index);
     if (pick) {
       showCursor({ ...cursor, picked: !cursor.picked });
       return announce(cursor.picked ? `Picked up ${describe(cursor.index)}` : 'Put down');
     }
     const to = cellTowards(cursor.index, arrow);
-    if (cursor.picked && areNeighbours(state, cursor.index, to)) onSwap(state.pieces[cursor.index].id, state.pieces[to].id);
+    if (cursor.picked && areNeighbours(state, cursor.index, to) && state.pieces[cursor.index] && state.pieces[to]) onSwap(state.pieces[cursor.index].id, state.pieces[to].id);
     else announce(describe(to));
     showCursor({ index: to, picked: false });
   });
