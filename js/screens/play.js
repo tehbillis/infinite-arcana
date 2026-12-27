@@ -185,6 +185,7 @@ export function createPlayScreen(app) {
       if (full) sound.fullMoon();
     }
     if (event.type === 'won') {
+      hud.addScore(event.points);
       timeline.rate = FEEL.finaleSpeed;
       tip.textContent = 'Tap the board to skip ahead.';
     }

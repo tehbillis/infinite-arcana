@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { SCORE } from '../../js/config.js';
 import { play } from '../../js/core/play.js';
 import { legalMoves } from '../../js/core/moves.js';
 import { familiarsHome } from '../../js/core/goals.js';
@@ -97,6 +98,17 @@ test('goals count down, and the level is won once the board settles', () => {
   assert.equal(ofType(events, 'transformed')[0].pieces.length, 2, 'the two spare moves join the finale');
   assert.equal(events.at(-1).type, 'settled');
   assert.equal(play(state, { type: 'swap', a: 0, b: 1 }).events[0].type, 'rejected');
+});
+
+test('every move left over adds to the score, however the finale goes', () => {
+  const goals = [{ type: 'collect', kind: 'moon', left: 3 }];
+  for (const left of [1, 4, 20]) {
+    const { state, events } = swap(draw(ROWS, { goals, movesLeft: left + 1 }), 6, 7);
+    const [won] = ofType(events, 'won'), cleared = ofType(events, 'cleared').reduce((sum, e) => sum + e.points, 0);
+    assert.equal(won.movesLeft, left);
+    assert.equal(won.points, left * SCORE.spareMove);
+    assert.equal(state.score, cleared + won.points, 'the events add up to the score');
+  }
 });
 
 test('a cascade on the last move can still win', () => {

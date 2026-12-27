@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { SCORE } from '../../js/config.js';
 import { suggestMove } from '../../js/core/moves.js';
 import { withTodaysTasks } from '../../js/economy/tasks.js';
 import { calibrate } from '../../js/levels/calibrate.js';
@@ -26,6 +27,7 @@ test('a closed game picks up where it was, and the last move wins it', async () 
   await page.click('.v-chart'); // brings the count and the rewards in at once
   assert.equal(await page.locator('#finalScore').textContent(), game.ending.score.toLocaleString());
   assert.equal(await page.locator('.c-pick.lit').count(), game.ending.stars);
+  assert.equal(await page.locator('.v-stat em').textContent(), `+${(game.ending.movesLeft * SCORE.spareMove).toLocaleString()} points`);
   assert.equal(await page.locator('dialog .v-wait').count(), 0);
   await page.reload();
   await page.waitForSelector('#home:not([hidden])');

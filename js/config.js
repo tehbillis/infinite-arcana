@@ -14,7 +14,7 @@ export const MOON = {
 
 export const SCORE = {
   piece: 10, // times the cascade step it was cleared on
-  spareMove: 100, // for each move left that the finale has no room to turn into a special
+  spareMove: 200, // for each move left at a win, on top of what its special clears
 };
 
 export const FINALE = {
