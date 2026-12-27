@@ -9,7 +9,8 @@ const GOALS = {
   familiars: { icon: () => ({ familiar: 'cat' }), verb: 'Guide', things: () => plural('familiar'), where: ({ flow }) => (isFlowing(flow) ? ' to the lit doorways' : ' to the bottom') },
 };
 
-export const goalIcon = (goal, size) => artIcon(GOALS[goal.type].icon(goal), size);
+export const goalPiece = goal => GOALS[goal.type].icon(goal); // as artIcon takes it
+export const goalIcon = (goal, size) => artIcon(goalPiece(goal), size);
 export const goalVerb = goal => GOALS[goal.type].verb;
 export const goalThings = (goal, count) => GOALS[goal.type].things(goal)(count);
 export const goalCount = (goal, count) => `${count} ${goalThings(goal, count)}`;

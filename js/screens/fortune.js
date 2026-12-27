@@ -1,15 +1,15 @@
-// The Daily Fortune: three face-down cards on a reading cloth. Pick one, and
-// it rises, turns over and gives its gift.
+// The Daily Fortune: three face-down cards. Pick one, and it rises, turns over
+// and gives its gift.
 import { drawFortune, fortuneRun, fortuneWaiting, todaysCards } from '../economy/fortune.js';
-import { uniq } from '../view/art/draw.js';
-import { cardBack, cardFace, cardNumber, cloth } from '../view/art/tarot.js';
+import { cardBack } from '../view/art/cardArt.js';
+import { arcanaNumber, arcanaPicture } from '../view/card.js';
 import { el, painted } from '../view/dom.js';
 import { prefersLessMotion } from '../view/motion.js';
-import { rewardChips, rewardMark } from './rewards.js';
+import { rewardChips } from './rewards.js';
 import { openSheet } from './sheet.js';
 
-const GIFT_AT = 1300, REST_AT = 2100; // ms after picking, to match css/tarot.css
-const LONG_NAME = 14;
+const GIFT_AT = 1300, REST_AT = 2100; // ms after picking, to match css/fortune.css
+const LONG_NAME = 14, WIDEST = 212; // CSS pixels
 
 function untilMidnight() {
   const now = new Date(), midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
@@ -17,28 +17,11 @@ function untilMidnight() {
   return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 }
 
-function cardNode({ name, reward }, i) {
-  const back = painted('span', 'fo-back', uniq(cardBack())), face = painted('span', 'fo-face', uniq(cardFace(name)));
-  face.append(
-    el('span', { class: 'fo-num' }, cardNumber(name)),
-    el('span', { class: `fo-plate${name.length > LONG_NAME ? ' long' : ''}` }, el('b', { class: 'fo-name' }, name), el('i', { class: 'fo-gift' }, rewardMark(reward))),
-    el('i', { class: 'fo-shine' }));
+function cardNode({ name }, i) {
+  const face = el('span', { class: 'fo-face card' }, el('span', { class: 'card-top' }, arcanaNumber(name)), arcanaPicture(name, WIDEST),
+    el('b', { class: `card-name${name.length > LONG_NAME ? ' long' : ''}` }, name), el('i', { class: 'fo-shine' }));
   return el('button', { type: 'button', class: `fo-card c${i}`, 'aria-label': `Face-down card ${i + 1}` },
-    el('i', { class: 'fo-glow' }), el('span', { class: 'fo-lift' }, el('span', { class: 'fo-turn' }, back, face)));
-}
-
-// The eyes on the backs follow a finger over the cloth.
-function watchFinger(root, spread, nodes) {
-  root.addEventListener('pointermove', ({ clientX, clientY }) => {
-    if (root.classList.contains('chosen')) return;
-    spread.classList.add('look');
-    for (const node of nodes) {
-      const box = node.getBoundingClientRect(), dx = clientX - box.left - box.width / 2, dy = clientY - box.top - box.height / 2, far = Math.hypot(dx, dy) || 1;
-      node.style.setProperty('--lx', `${(dx / far) * 4}px`);
-      node.style.setProperty('--ly', `${(dy / far) * 1.6}px`);
-    }
-  });
-  root.addEventListener('pointerleave', () => spread.classList.remove('look'));
+    el('span', { class: 'fo-lift' }, el('span', { class: 'fo-turn' }, el('span', { class: 'fo-back card' }, painted('span', 'card-pic', cardBack('crimson'))), face)));
 }
 
 export function openFortune({ profile, sound, haptics }) {
@@ -46,7 +29,7 @@ export function openFortune({ profile, sound, haptics }) {
   const cards = todaysCards(profile.player, time), nodes = cards.map(cardNode);
   const asking = el('span', { class: 'fo-q' }, run > 1 ? `Day ${run} in a row. Which card calls to you?` : 'Choose a card. Let the stars decide your gift.');
   const meaning = el('span', { class: 'fo-meaning' }), gift = el('div', { class: 'fo-result', 'aria-live': 'polite' });
-  const spread = el('div', { class: 'fo-spread' }, painted('span', 'fo-decor fo-cloth', uniq(cloth)), nodes);
+  const spread = el('div', { class: 'fo-spread' }, nodes);
   const root = el('div', { class: 'fortune' }, el('p', { class: 'fo-ask' }, asking, meaning), spread, gift);
   let sheet = null;
 
@@ -80,7 +63,6 @@ export function openFortune({ profile, sound, haptics }) {
 
   if (waiting) {
     nodes.forEach((node, i) => node.addEventListener('click', () => pick(i)));
-    watchFinger(root, spread, nodes);
   } else {
     const { drawn } = profile.player.fortune;
     root.classList.add('gifted', 'done', 'still');
@@ -89,5 +71,5 @@ export function openFortune({ profile, sound, haptics }) {
     meaning.textContent = 'The cards have spoken for today.';
     gift.append(el('p', { class: 'big-number' }, untilMidnight()), el('p', { class: 'muted small' }, `until your next reading, day ${run + 1} in a row`));
   }
-  sheet = openSheet({ title: 'Daily Fortune', body: [root], actions: [{ label: waiting ? 'Later' : 'Close' }] });
+  sheet = openSheet({ title: 'Daily Fortune', className: 'bare', body: [root], actions: [{ label: waiting ? 'Later' : 'Close' }] });
 }

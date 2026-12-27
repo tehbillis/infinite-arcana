@@ -28,7 +28,7 @@ export function lessonPicture({ picture }, largest = PIECE) {
 
 export const lessonKicker = (lesson, tutorial) => (isTutorial(lesson) ? `Tutorial · ${tutorial.indexOf(lesson) + 1} of ${tutorial.length}` : `New at level ${opensAt(lesson.id)}`);
 
-const lessonFace = (lesson, { kicker, skip }) => begin => el('div', { class: 'sc-face ls-face' },
+const lessonFace = (lesson, { kicker, skip }) => begin => el('div', { class: 'sc-face ls-face card' },
   el('span', { class: 'ls-kicker' }, kicker),
   el('h2', {}, lesson.title),
   el('div', { class: 'ls-window' }, lessonPicture(lesson)),

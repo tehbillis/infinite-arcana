@@ -1,29 +1,33 @@
-// Moon Tasks: three tarot cards on a velvet cloth, on the home screen. Each
-// card's moon waxes as its task fills. Claimed, the card turns over; with all
-// three claimed they gather into The Moon, which gives the bonus.
+// Moon Tasks: three tarot cards on the home screen, each picturing what its task
+// asks for, over a bar that fills. Claimed, the card turns over; with all three
+// claimed they gather into The Moon, which gives the bonus.
 import { bonusWaiting, claimBonus, claimTask, describeTasks } from '../economy/tasks.js';
-import { uniq } from '../view/art/draw.js';
-import { cardBack, cardFace, cardNumber, moonFace } from '../view/art/tarot.js';
+import { cardBack, goldStar } from '../view/art/cardArt.js';
 import { artIcon } from '../view/artIcon.js';
+import { arcanaPicture, roomPicture } from '../view/card.js';
 import { el, painted } from '../view/dom.js';
-import { icon } from '../view/icons.js';
 import { prefersLessMotion } from '../view/motion.js';
 import { price, rewardChips } from './rewards.js';
 
-const BONUS_CARD = 'The Moon';
-const PLATE = 24;
-// The picture on each task's name plate.
-const PLATES = {
-  crystals: () => artIcon({ kind: 'crystal' }, PLATE), potions: () => artIcon({ kind: 'potion' }, PLATE), moons: () => artIcon({ kind: 'moon' }, PLATE),
-  mushrooms: () => artIcon({ kind: 'mushroom' }, PLATE), wins: () => icon('star'), comets: () => artIcon({ special: 'cometRow' }, PLATE), bombs: () => artIcon({ special: 'bomb' }, PLATE),
-  chain: () => icon('chain'), seals: () => artIcon({ seal: 1 }, PLATE), familiars: () => artIcon({ familiar: 'cat' }, PLATE), blockers: () => artIcon({ blocker: 'tombstone' }, PLATE),
+const BONUS_CARD = 'The Moon', WIDE = 110; // CSS pixels
+// The room each task's card is painted as, and what stands in it.
+const PICTURES = {
+  crystals: ['blue', { kind: 'crystal' }], potions: ['green', { kind: 'potion' }], moons: ['indigo', { kind: 'moon' }], mushrooms: ['crimson', { kind: 'mushroom' }],
+  wins: ['amber'], comets: ['pink', { special: 'cometRow' }], bombs: ['violet', { special: 'bomb' }], chain: ['teal', { kind: 'moon' }, { kind: 'crystal' }, { kind: 'potion' }],
+  seals: ['pink', { seal: 1 }], familiars: ['teal', { familiar: 'cat' }], blockers: ['green', { blocker: 'tombstone' }],
 };
 
 const stateOf = task => (task.claimed ? 'claimed' : task.done ? 'ready' : 'going');
-const moonOf = task => uniq(moonFace(task.claimed ? 1 : task.progress / task.goal));
+const bar = task => el('span', { class: 'mc-bar' }, el('i', { style: { width: `${(100 * task.progress) / task.goal}%` } }), el('b', {}, `${task.progress}/${task.goal}`));
 
-// A small card for the win sheet.
-export const taskCard = task => el('div', { class: `mc-mini mc-col ${task.done ? 'ready' : ''}` }, el('div', { class: 'mc-card' }, painted('div', 'mc-front', moonOf(task))));
+function taskPicture({ id }) {
+  const [colour, ...things] = PICTURES[id], root = roomPicture(colour, things, { wide: WIDE, size: things.length > 1 ? 56 : 68 });
+  if (!things.length) root.append(painted('span', 'card-piece mc-star', goldStar));
+  return root;
+}
+
+// What a task asks for, as a small picture for the victory screen.
+export const taskIcon = ({ id }, size) => (PICTURES[id][1] ? artIcon(PICTURES[id][1], size) : painted('span', 'star-icon', goldStar));
 
 export function createMoonCloth({ profile, sound }) {
   const columns = el('div', { class: 'mc-cols' }), note = el('div', { class: 'mc-sub', 'aria-live': 'polite' });
@@ -34,11 +38,11 @@ export function createMoonCloth({ profile, sound }) {
     day = profile.player.tasks.day;
     cloth.classList.remove('blessed');
     cards = describeTasks(profile.player).map(task => {
-      const front = el('div', { class: 'mc-front' }), end = el('div', { class: 'mc-end' }), count = el('span', { class: 'mc-num' });
+      const front = el('div', { class: 'mc-front card' }), end = el('div', { class: 'mc-end' });
       const root = el('div', { class: 'mc-col' },
-        el('div', { class: 'mc-card' }, el('div', { class: 'mc-turn' }, front, painted('div', 'mc-back', uniq(cardBack())))),
+        el('div', { class: 'mc-card' }, el('div', { class: 'mc-turn' }, front, el('div', { class: 'mc-back card' }, painted('div', 'card-pic', cardBack())))),
         el('p', { class: 'mc-words' }, task.text), end);
-      return { root, front, end, count, shown: '' };
+      return { root, front, end, shown: '' };
     });
     columns.replaceChildren(...cards.map(card => card.root));
   }
@@ -51,8 +55,7 @@ export function createMoonCloth({ profile, sound }) {
       if (card.shown === now) return;
       card.shown = now;
       card.root.className = `mc-col ${state}`;
-      card.count.textContent = `${task.progress}/${task.goal}`;
-      card.front.replaceChildren(painted('span', 'mc-art', moonOf(task)).firstChild, card.count, el('span', { class: 'mc-plate' }, PLATES[task.id]()));
+      card.front.replaceChildren(taskPicture(task), bar(task));
       card.end.replaceChildren(task.claimed ? el('span', { class: 'mc-done' }, 'Claimed')
         : task.done ? el('button', { type: 'button', class: 'mc-claim', 'aria-label': `Claim ${task.pays} stardust for: ${task.text}`, onclick: () => claim(task) }, 'Claim', price(task.pays))
         : price(task.pays));
@@ -73,7 +76,7 @@ export function createMoonCloth({ profile, sound }) {
     cloth.classList.add('blessed');
     const { given } = profile.update(claimBonus), pace = prefersLessMotion() ? 0 : 1, middle = cards[1];
     setTimeout(() => {
-      middle.front.replaceChildren(painted('span', 'mc-art', uniq(cardFace(BONUS_CARD))).firstChild, el('span', { class: 'mc-name-num' }, cardNumber(BONUS_CARD)), el('span', { class: 'mc-name' }, BONUS_CARD));
+      middle.front.replaceChildren(arcanaPicture(BONUS_CARD, WIDE), el('b', { class: 'card-name' }, BONUS_CARD));
       middle.root.classList.add('up');
       sound.fullMoon();
     }, 1500 * pace);

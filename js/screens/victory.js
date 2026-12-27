@@ -1,27 +1,22 @@
-// The victory screen: the level's stars light up in a constellation, the score
-// counts up on a gold plate, and every reward is written into a ledger. A tap
-// brings it all in at once.
+// The victory screen: a tarot card where the level's stars land one by one, the
+// score counts up and every reward is listed. A tap brings it all in at once.
 import { SCORE } from '../config.js';
 import { claimTask, describeTasks } from '../economy/tasks.js';
 import { chapterOf, isFullMoonLevel, signOf } from '../levels/chapters.js';
-import { waxSeal } from '../view/art/wax.js';
-import { lightStar, winChart } from '../view/art/winChart.js';
+import { goldStar, hollowStar } from '../view/art/cardArt.js';
 import { artIcon } from '../view/artIcon.js';
+import { roomPicture } from '../view/card.js';
 import { button, el, painted } from '../view/dom.js';
-import { icon } from '../view/icons.js';
 import { prefersLessMotion } from '../view/motion.js';
-import { goalIcon, goalThings } from './goals.js';
-import { taskCard } from './moonTasks.js';
+import { taskIcon } from './moonTasks.js';
 import { price } from './rewards.js';
 import { openSheet } from './sheet.js';
 
-const STARS = 3, STAR_ART = 48;
+const STARS = 3, WIDE = 330, ICON = 30; // the last two in CSS pixels
 const FIRST_STAR = 350, STAR_GAP = 420, STARS_LAND = 500; // ms
 const ROW_GAP = 170, COUNT_TIME = 900;
-// What is struck on each reward's medallion.
-const MEDALS = {
-  level: () => icon('stardust'), stars: () => icon('star'), fullMoon: () => artIcon({ kind: 'moon' }, 26),
-  firstOfDay: () => painted('span', 'wax', waxSeal()),
+const ICONS = {
+  level: () => artIcon({ kind: 'moon' }, ICON), stars: () => painted('span', 'star-icon', goldStar), fullMoon: () => artIcon({ familiar: 'owl' }, ICON), firstOfDay: () => artIcon({ special: 'prism' }, ICON),
 };
 
 // Steps that happen in time, or all at once when hurried.
@@ -55,19 +50,17 @@ function countUp(node, value) {
   };
 }
 
-const stat = (picture, value, words, bonus) => el('div', { class: 'v-stat v-wait' }, picture, el('b', {}, String(value)), el('span', {}, words), bonus && el('em', {}, bonus));
-const row = (medal, title, end, className = '') => el('div', { class: `v-row v-wait ${className}` }, el('span', { class: 'v-medal' }, medal), el('span', { class: 'v-title' }, title), el('span', { class: 'v-end' }, end));
+const row = (picture, title, end, className = '') => el('div', { class: `v-row v-wait ${className}` }, el('span', { class: 'v-icon' }, picture), el('span', { class: 'v-title' }, title), el('span', { class: 'v-end' }, end));
+const starSocket = () => el('span', { class: 'v-star', 'aria-hidden': 'true' }, painted('span', '', hollowStar), painted('span', 'v-gold', goldStar));
 
 export function showWin({ profile, sound, haptics }, { n, state, lines, newBest }, { onNext, onReplay, onHome }) {
   const sign = signOf(chapterOf(n)), moon = isFullMoonLevel(n), sequence = createSequence();
-  const chart = painted('div', 'v-sky', winChart(sign)), score = el('span', { id: 'finalScore' }, '0');
+  const stars = Array.from({ length: STARS }, starSocket), score = el('span', { id: 'finalScore' }, '0');
   const purse = el('p', { class: 'v-purse v-wait' });
   const showPurse = () => purse.replaceChildren('You now have ', price(profile.player.stardust.toLocaleString()));
 
-  const stats = [
-    ...state.goals.map(goal => stat(goalIcon(goal, STAR_ART), goal.total, goalThings(goal, goal.total))),
-    state.movesLeft > 0 && stat(artIcon({ special: 'cometRow' }, STAR_ART), state.movesLeft, state.movesLeft === 1 ? 'move to spare' : 'moves to spare', `+${(state.movesLeft * SCORE.spareMove).toLocaleString()} points`),
-  ].filter(Boolean);
+  const { movesLeft } = state;
+  const spare = movesLeft > 0 && el('p', { class: 'v-spare v-wait' }, `${movesLeft} ${movesLeft === 1 ? 'move' : 'moves'} to spare `, el('b', {}, `+${(movesLeft * SCORE.spareMove).toLocaleString()} points`));
 
   // A finished Moon Task can be claimed without going home for it.
   function taskRow(task) {
@@ -78,34 +71,38 @@ export function showWin({ profile, sound, haptics }, { n, state, lines, newBest 
       claim.replaceWith(el('span', { class: 'v-claimed' }, 'Claimed'));
       showPurse();
     }, { class: 'mc-claim', 'aria-label': `Claim ${task.pays} stardust for: ${task.text}` });
-    return row(taskCard(task), task.text, claim, 'ready');
+    return row(taskIcon(task, ICON), task.text, claim, 'ready');
   }
   const tasks = describeTasks(profile.player), going = tasks.filter(task => !task.done);
   const rows = [
-    ...lines.map(({ id, label, stardust }) => row(MEDALS[id](), label, price(`+${stardust}`), id === 'firstOfDay' ? 'special' : '')),
+    ...lines.map(({ id, label, stardust }) => row(ICONS[id](), label, price(`+${stardust}`))),
     ...tasks.filter(task => task.done && !task.claimed).map(taskRow),
-    going.length > 0 && el('div', { class: 'v-tasks v-wait' }, going.map(task => el('div', {}, taskCard(task), el('b', {}, `${task.progress}/${task.goal}`), task.text))),
+    going.length > 0 && el('div', { class: 'v-tasks v-wait' }, going.map(task => el('div', {}, taskIcon(task, ICON), el('b', {}, `${task.progress}/${task.goal}`), task.text))),
   ].filter(Boolean);
   const best = newBest && el('p', { class: 'v-best v-wait' }, '✦ New best! ✦');
   const complete = lines.some(line => line.id === 'fullMoon') && el('p', { class: 'v-best v-wait' }, `✦ ${sign} is complete! ✦`);
+  const title = moon ? 'Full Moon conquered!' : 'Victory!';
 
-  const body = el('div', { class: 'victory' },
-    el('div', { class: 'v-chart', role: 'img', 'aria-label': `${state.stars} of ${STARS} stars` }, el('p', { class: 'v-sign' }, sign, el('span', {}, ` · level ${n}`)), chart),
-    el('p', { class: 'v-plate' }, score),
-    complete, best,
-    el('div', { class: 'v-stats' }, stats),
-    rows.length > 0 && el('section', { class: 'v-ledger' }, el('h3', {}, lines.length ? 'Rewards' : 'Moon Tasks'), rows),
+  const picture = roomPicture(moon ? 'indigo' : 'amber', [{ familiar: moon ? 'owl' : 'cat' }], { wide: WIDE, size: 28, y: 70, fullMoon: moon });
+  picture.removeAttribute('aria-hidden');
+  picture.append(el('div', { class: 'v-stars', role: 'img', 'aria-label': `${state.stars} of ${STARS} stars` }, stars));
+  const body = el('div', { class: 'victory card' },
+    el('span', { class: 'card-top' }, `${sign} · level ${n}`), picture,
+    el('div', { class: 'ribbon' }, el('h2', {}, title)),
+    el('p', { class: 'v-score' }, score),
+    complete, best, spare,
+    rows.length > 0 && el('section', { class: 'v-ledger', 'aria-label': lines.length ? 'Rewards' : 'Moon Tasks' }, rows),
     purse);
   showPurse();
   const { content } = openSheet({
-    title: moon ? 'Full Moon conquered!' : 'Victory!', className: `win${moon ? ' full-moon' : ''}`, mustChoose: true, body: [body],
+    title, heading: false, className: `bare win${moon ? ' full-moon' : ''}`, mustChoose: true, body: [body],
     actions: [{ label: 'Next level', primary: true, run: onNext }, { label: 'Play again', run: onReplay }, { label: 'Home', run: onHome }],
   });
 
   const settleScore = countUp(score, state.score);
   for (let i = 0; i < state.stars; i++) {
     sequence.at(FIRST_STAR + i * STAR_GAP, hurried => {
-      lightStar(chart, i, hurried);
+      stars[i].classList.add('lit');
       if (hurried) return;
       sound.star(i);
       haptics.buzz(20);
@@ -114,7 +111,7 @@ export function showWin({ profile, sound, haptics }, { n, state, lines, newBest 
   const landed = FIRST_STAR + (state.stars - 1) * STAR_GAP + STARS_LAND;
   sequence.at(Math.max(landed, COUNT_TIME), settleScore);
   // On a small screen it scrolls to keep up with the rewards.
-  [complete, best, ...stats, ...rows, purse].filter(Boolean).forEach((node, i) => sequence.at(landed + i * ROW_GAP, hurried => {
+  [complete, best, spare, ...rows, purse].filter(Boolean).forEach((node, i) => sequence.at(landed + i * ROW_GAP, hurried => {
     node.classList.remove('v-wait');
     if (!hurried && (rows.includes(node) || node === purse)) content.scrollTo({ top: node.offsetTop + node.offsetHeight - content.clientHeight, behavior: 'smooth' });
   }));
