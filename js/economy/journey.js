@@ -1,0 +1,69 @@
+// A player's way through the levels: starting one, playing it, and how it ends.
+// `current` holds the seed and actions of the level in play, so it can be
+// picked up again after the game is closed.
+import { PAY } from '../config.js';
+import { isFullMoonLevel } from '../levels/levels.js';
+import { costsLife, loseLife } from './lives.js';
+import { openPowerups } from './powerups.js';
+import { progressTasks, tally } from './tasks.js';
+import { pay } from './wallet.js';
+
+// Returns the new player and the powerups given for meeting them.
+export function beginLevel(player, n) {
+  const gifts = n === player.unlocked ? openPowerups(player).filter(p => !player.gifted.includes(p.id)) : [];
+  const { player: paid } = pay(player, { powerups: Object.fromEntries(gifts.map(p => [p.id, p.gift])) });
+  return {
+    player: {
+      ...paid,
+      gifted: [...player.gifted, ...gifts.map(p => p.id)],
+      current: { n, attempt: (player.attempts[n] || 0) + 1, actions: [], bought: 0 },
+    },
+    gifts,
+  };
+}
+
+// Note an action and all that came of it, in one step, so that closing the
+// game at any moment keeps both or neither.
+export function recordAction(player, action, events, time) {
+  const { current } = player, powerups = { ...player.powerups };
+  if (action.type in powerups) {
+    if (!powerups[action.type]) throw new Error(`No ${action.type} left`);
+    powerups[action.type]--;
+  }
+  return progressTasks({ ...player, powerups, current: { ...current, actions: [...current.actions, action] } }, tally(events), time);
+}
+
+const useAttempt = player => ({ ...player, attempts: { ...player.attempts, [player.current.n]: player.current.attempt }, current: null });
+
+// Pays for a win. Playing a level again pays only for stars it never had.
+export function winLevel(player, { stars, score }, { today }) {
+  const { n } = player.current, before = player.levels[n], lines = [];
+  const add = (label, stardust) => stardust && lines.push({ label, stardust });
+  if (!before) add(`Level ${n} complete`, PAY.firstWin);
+  add('New stars', Math.max(0, stars - (before?.stars || 0)) * PAY.star);
+  if (!before && isFullMoonLevel(n)) add('Full Moon conquered', PAY.fullMoon);
+  const newDay = player.firstWinDay === null || player.firstWinDay < today;
+  if (newDay) add('First win of the day', PAY.firstWinOfDay);
+
+  const { player: paid } = pay(useAttempt(player), { stardust: lines.reduce((sum, line) => sum + line.stardust, 0) });
+  return {
+    player: {
+      ...paid,
+      unlocked: Math.max(player.unlocked, n + 1),
+      firstWinDay: newDay ? today : player.firstWinDay,
+      levels: { ...player.levels, [n]: { stars: Math.max(stars, before?.stars || 0), score: Math.max(score, before?.score || 0) } },
+    },
+    lines,
+    newBest: !!before && score > before.score,
+  };
+}
+
+// Lost, or left. Leaving before doing anything costs nothing, and keeps the
+// same falls for next time.
+export const isUnderway = ({ current }) => !!current?.actions.length;
+
+export function endLevel(player, time) {
+  if (!isUnderway(player)) return { ...player, current: null };
+  const ended = useAttempt(player);
+  return costsLife(player.current.n) ? loseLife(ended, time) : ended;
+}

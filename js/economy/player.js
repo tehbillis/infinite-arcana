@@ -1,0 +1,69 @@
+// A player's progress: one plain object. Every function in this folder takes
+// one and returns a new one, and is told the time as { now, today }.
+import { LIVES, START_GIFT } from '../config.js';
+import { earlier } from './days.js';
+import { POWERUPS } from './powerups.js';
+
+const none = () => Object.fromEntries(POWERUPS.map(p => [p.id, 0]));
+
+export function newPlayer(id, { now }) {
+  return {
+    id,
+    unlocked: 1, // the highest level open
+    levels: {}, // { [n]: { stars, score } }
+    attempts: {}, // { [n]: how many have been used up }
+    stardust: START_GIFT.stardust,
+    powerups: none(),
+    gifted: [], // powerups whose first gift has been given
+    lives: LIVES.max,
+    lifeClock: now, // when the next life started coming back
+    fortune: { day: null, run: 0, drawn: null },
+    firstWinDay: null,
+    tasks: null, // see tasks.js
+    current: null, // the level in play, as { n, attempt, actions, bought }
+    settings: { sound: true, music: true, haptics: true },
+  };
+}
+
+const isObject = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const isCount = v => Number.isInteger(v) && v >= 0;
+const isDay = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v);
+const isDayOrNone = v => v === null || isDay(v);
+
+const CHECKS = {
+  id: v => typeof v === 'string' && v.length > 0,
+  unlocked: v => isCount(v) && v > 0,
+  levels: v => isObject(v) && Object.values(v).every(l => isObject(l) && isCount(l.stars) && isCount(l.score)),
+  attempts: v => isObject(v) && Object.values(v).every(isCount),
+  stardust: isCount,
+  powerups: v => isObject(v) && POWERUPS.every(p => isCount(v[p.id])),
+  gifted: Array.isArray,
+  lives: v => isCount(v) && v <= LIVES.max,
+  lifeClock: Number.isFinite,
+  fortune: v => isObject(v) && isDayOrNone(v.day) && isCount(v.run),
+  firstWinDay: isDayOrNone,
+  tasks: v => v === null || (isObject(v) && isDay(v.day) && Array.isArray(v.list) && v.list.every(t => isObject(t) && isCount(t.tier) && isCount(t.progress))),
+  current: v => v === null || (isObject(v) && isCount(v.n) && isCount(v.attempt) && Array.isArray(v.actions) && isCount(v.bought)),
+  settings: v => isObject(v) && ['sound', 'music', 'haptics'].every(k => typeof v[k] === 'boolean'),
+};
+
+// Keep every part of a save that makes sense and start the rest afresh, so
+// one damaged field costs only itself.
+export function repairPlayer(saved, id, time) {
+  const fresh = newPlayer(id, time);
+  if (!isObject(saved)) return fresh;
+  return Object.fromEntries(Object.entries(fresh).map(([key, value]) => [key, key in saved && CHECKS[key](saved[key]) ? saved[key] : value]));
+}
+
+// If the device's clock has gone back, nothing may wait for a time it has
+// already passed: treat anything stamped in the future as stamped now.
+export function mendClock(player, { now, today }) {
+  const notAfterToday = day => day && earlier(day, today);
+  return {
+    ...player,
+    lifeClock: Math.min(player.lifeClock, now),
+    firstWinDay: notAfterToday(player.firstWinDay),
+    fortune: { ...player.fortune, day: notAfterToday(player.fortune.day) },
+    tasks: player.tasks && { ...player.tasks, day: notAfterToday(player.tasks.day) },
+  };
+}

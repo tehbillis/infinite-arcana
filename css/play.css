@@ -1,74 +1,78 @@
-/* The play screen: moon dial and score above, the board, and the tools below. */
+/* The play screen: goals and moves, the moon dial and score, the board, a line
+   for lessons, and the powerups. */
 
-.play {
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  padding: calc(8px + var(--safe-top)) 0 calc(10px + var(--safe-bottom));
-}
+.hud { padding: 0 10px; display: grid; gap: 4px; }
+.hud-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 50px; }
 
-.hud {
+.goals { display: flex; gap: 8px; }
+.goal {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: min(100%, 620px);
-  margin: 0 auto;
-  padding: 0 12px;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 12px 0 8px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--card);
 }
-.score, .dial-words { white-space: nowrap; }
-.score { text-align: right; }
-.score-value { font: 400 32px/1 var(--display); color: var(--foil); font-variant-numeric: tabular-nums; }
-.score-note { font-size: 13px; color: var(--muted); }
+.goal-count { min-width: 26px; font-size: 21px; font-variant-numeric: tabular-nums; }
+.goal.met { border-color: var(--foil); }
+.goal.met .goal-count { color: var(--piece-potion); }
+.flying { position: fixed; left: 0; top: 0; z-index: 5; pointer-events: none; }
 
-.dial { display: flex; align-items: center; gap: 10px; min-height: 60px; }
-.dial-moon { width: 56px; height: 56px; flex: none; border-radius: 50%; transition: box-shadow 0.4s; }
-.dial-moon .dark { fill: var(--card2); stroke: var(--rule); stroke-width: 2; }
-.dial-moon .lit { fill: var(--moonlight); }
-.dial-words { font-size: 13px; line-height: 1.25; }
-.dial-title { font: 400 18px/1.15 var(--display); color: var(--moonlight); }
+.moves { min-width: 52px; text-align: center; line-height: 1; color: var(--muted); }
+.moves small { font-size: 12px; }
+.moves-count { font: 400 34px/0.95 var(--display); color: var(--text); font-variant-numeric: tabular-nums; }
+.moves.few .moves-count { color: var(--piece-candle); }
+
+.dial { display: flex; align-items: center; gap: 9px; }
+.dial .dial-moon { width: 42px; height: 42px; flex: none; border-radius: 50%; transition: box-shadow 0.4s; }
+.dial-words { white-space: nowrap; }
+.dial-title { font: 400 17px/1.15 var(--display); color: var(--moonlight); }
 .dial-pips { display: flex; gap: 4px; margin-top: 5px; }
 .dial-pips i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--rule); }
 .dial-pips i.on { background: var(--moonlight); border-color: var(--moonlight); }
-.is-full .dial-moon { box-shadow: 0 0 22px 6px color-mix(in srgb, var(--moonlight) 60%, transparent); }
+.is-full .dial-moon { box-shadow: 0 0 18px 5px color-mix(in srgb, var(--moonlight) 60%, transparent); }
+
+.score { text-align: right; white-space: nowrap; font-size: 14px; }
+.score-value { margin-left: 6px; font: 400 24px/1 var(--display); color: var(--foil); font-variant-numeric: tabular-nums; }
+.marks { display: flex; justify-content: flex-end; gap: 3px; margin-top: 2px; }
+.mark { color: color-mix(in srgb, var(--muted) 45%, var(--card)); line-height: 0; }
+.mark .icon { width: 17px; height: 17px; }
+.mark.on { color: var(--foil); }
 
 .stage { position: relative; flex: 1; min-height: 0; }
 .board { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
 .board:focus-visible { outline: none; } /* the canvas draws its own cursor */
 
-.tools { display: flex; justify-content: center; gap: 12px; padding: 4px 12px; }
+/* Always two lines tall, so the board never moves when a tip comes or goes. */
+.tip { margin: 0; padding: 0 14px; min-height: 44px; display: grid; place-content: center; text-align: center; font-size: 16px; color: var(--moonlight); }
 
-.options {
-  width: min(92vw, 380px);
-  max-height: 88dvh;
-  overflow-y: auto;
-  padding: 20px;
-  border: 1px solid var(--foil);
-  border-radius: var(--radius);
-  background: var(--card);
-  color: var(--text);
-}
-.options::backdrop { background: rgb(4 3 26 / 0.75); }
-.options h2 { font-size: 26px; color: var(--foil); margin-bottom: 8px; }
-.option { display: flex; align-items: center; justify-content: space-between; min-height: 48px; border-top: 1px solid var(--rule); }
-.option input { width: 26px; height: 26px; accent-color: var(--seal); }
-.option select {
-  min-height: 44px;
-  padding: 0 10px;
-  font: inherit;
-  color: var(--text);
-  background: var(--card2);
+.powers { display: flex; justify-content: center; gap: 14px; padding: 6px 10px 0; }
+.power {
+  position: relative;
+  width: 66px;
+  height: 54px;
+  display: grid;
+  place-items: center;
   border: 1px solid var(--rule);
   border-radius: var(--radius);
+  background: var(--card2);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
 }
-.option-note { margin: 6px 0 14px; font-size: 13px; color: var(--muted); }
-.options .button { width: 100%; }
+.power .icon { width: 30px; height: 30px; }
+.power:disabled { color: var(--muted); background: var(--card); cursor: default; }
+.power:disabled .icon { width: 18px; height: 18px; margin-bottom: 12px; }
+.power-count { position: absolute; right: 5px; bottom: 2px; font-size: 14px; }
+.power:disabled .power-count { right: 0; left: 0; bottom: 5px; font-size: 12px; text-align: center; }
+.power.ready { background: var(--seal); border-color: var(--moonlight); }
+.power.new { border-color: var(--moonlight); animation: beckon 1s ease-in-out infinite alternate; }
+@keyframes beckon { to { box-shadow: 0 0 16px 3px color-mix(in srgb, var(--moonlight) 65%, transparent); } }
 
-@media (min-width: 700px) {
-  .hud { padding-top: 10px; }
-  .dial-title { font-size: 22px; }
-  .dial-words { font-size: 16px; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .dial-moon { transition: none; }
+  .dial .dial-moon { transition: none; }
+  .power.new { animation: none; box-shadow: 0 0 14px 2px var(--moonlight); }
 }

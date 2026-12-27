@@ -1,5 +1,6 @@
 // The board: a flat list of cells, row by row. `open[i]` is false where the
-// board's shape leaves a cell out. `pieces[i]` is null or { id, kind, special }.
+// board's shape leaves a cell out. `pieces[i]` is null or { id, kind, special,
+// familiar }, `blockers[i]` null or { type, layers }, `seals[i]` a count of layers.
 // Pieces are never changed in place, so states can share them.
 
 export const colOf = (board, i) => i % board.cols;
@@ -20,44 +21,14 @@ export function areNeighbours(board, a, b) {
 
 export const openCells = board => board.open.flatMap((open, i) => (open ? [i] : []));
 
-// '#' is a cell and anything else is left out.
-export function parseShape(rows) {
-  return {
-    cols: rows[0].length,
-    rows: rows.length,
-    open: rows.flatMap(row => [...row].map(mark => mark === '#')),
-  };
+// The four cells beside one, where they exist.
+export function besides(board, i) {
+  const col = colOf(board, i), row = rowOf(board, i);
+  return [[0, -1], [-1, 0], [1, 0], [0, 1]].map(([dc, dr]) => cellAt(board, col + dc, row + dr)).filter(c => c >= 0);
 }
 
 export function swapped(pieces, a, b) {
   const out = pieces.slice();
   [out[a], out[b]] = [out[b], out[a]];
   return out;
-}
-
-// Let pieces drop to the lowest free cells of their columns, passing over the
-// gaps in the board's shape. Returns what moved and the cells left to fill,
-// lowest first in each column.
-export function dropPieces(board) {
-  const pieces = board.pieces.slice();
-  const falls = [], empty = [];
-  for (let col = 0; col < board.cols; col++) {
-    const cells = [];
-    for (let row = board.rows - 1; row >= 0; row--) {
-      const i = cellAt(board, col, row);
-      if (i >= 0) cells.push(i);
-    }
-    let lowest = 0;
-    for (const from of cells) {
-      const piece = pieces[from];
-      if (!piece) continue;
-      const to = cells[lowest++];
-      if (to === from) continue;
-      pieces[from] = null;
-      pieces[to] = piece;
-      falls.push({ id: piece.id, from, to });
-    }
-    empty.push(...cells.slice(lowest));
-  }
-  return { pieces, falls, empty };
 }

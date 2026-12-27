@@ -3,6 +3,13 @@
 
 const GOLDEN = 0x6d2b79f5;
 
+// Turns text into a seed (FNV-1a).
+export function hash(text) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+  return h >>> 0;
+}
+
 // Mulberry32. `state()` gives the integer to continue from later.
 export function createRng(seed) {
   let a = seed | 0;
@@ -14,6 +21,7 @@ export function createRng(seed) {
   };
   const below = n => Math.floor(next() * n);
   return {
+    next,
     below,
     pick: list => list[below(list.length)],
     shuffle(list) {

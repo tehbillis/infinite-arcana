@@ -2,7 +2,7 @@
 
 A spooky, cosy, witchy match-3 puzzle game: the sister game to Infinite Bubble. Plain HTML, CSS and JavaScript, with no runtime dependencies and no build step.
 
-**Where it is now:** Milestone 1, the toy. One endless board with matching, cascades, special pieces and the moon dial. No goals, levels or saved progress yet. The full brief is in `PROMPT.md`.
+**Where it is now:** Milestone 2, the game. Ten teaching levels and six more that show each blocker and powerup, with lives, stardust, the Apothecary, the Daily Fortune, Moon Tasks and saved progress. Endless levels come next. The full brief is in `PROMPT.md`.
 
 ## Run it
 
@@ -11,7 +11,7 @@ npm start              # http://localhost:8080
 npm run start:phone    # also prints an address for phones on the same Wi-Fi
 ```
 
-`?seed=7` in the address deals a particular board. This needs Node.js 22 or newer, and nothing installed.
+This needs Node.js 22 or newer, and nothing installed.
 
 ## Play it
 
@@ -19,6 +19,8 @@ Swipe a piece, or tap it and then its neighbour. With a keyboard: arrows move, E
 
 - Four in a line makes a **Comet**, an L or T a **Moon Bomb**, five in a line a **Prism**. Swap two of them together for something bigger.
 - Every eighth move is a **Full Moon**: your match leaves at least a Comet behind.
+- Meet the goals before the moves run out. Moves left over become specials that go off in a finale.
+- From level 11, losing or leaving part way uses a life. Lives come back every five minutes. Closing the game doesn't cost one: the level waits for you.
 
 ## Checks
 
@@ -26,6 +28,7 @@ Swipe a piece, or tap it and then its neighbour. With a keyboard: arrows move, E
 npm install
 npx playwright install chromium   # once
 npm run check                     # lint, unit tests, then the game in a phone-sized browser
+npm run sim -- 1 16               # the bot plays levels 1-16: win rates, and the limits that would fit
 npm run cascades                  # how lively boards are with 4, 5 and 6 kinds
 ```
 
@@ -35,14 +38,17 @@ npm run cascades                  # how lively boards are with 4, 5 and 6 kinds
 | --- | --- |
 | `js/config.js` | Every tunable number |
 | `js/core/play.js` | The rules: `play(state, action)` returns the new state and what happened |
-| `js/core/` (the rest) | Board, matching, specials and pairings, moon dial, dealing, legal moves, seeded chance |
-| `js/view/playback.js` | Turns those events into animation, sound and vibration |
+| `js/core/` (the rest) | Board, matching, specials, blockers, goals, falling, nightshade, moon dial, dealing, seeded chance |
+| `js/levels/` | The levels as data, when each new thing appears, and the bot |
+| `js/economy/` | Lives, wallet, shop, Daily Fortune, Moon Tasks, and what a level pays or costs. Pure, with the time passed in |
+| `js/profile.js` | Holds the player's progress and saves every change at once |
+| `js/view/playback.js` | Turns events from the rules into animation, sound and vibration |
 | `js/view/boardView.js` | Draws the board on its canvas |
-| `js/view/pieceArt.js` | All piece art. Replace this one file to change it |
-| `js/view/` (the rest) | Input, particles and beams, tweens, blast timing, the dial, layout |
-| `js/screens/` | The play screen and the toy's options |
-| `js/services/` | Synthesised sound, vibration |
+| `js/view/pieceArt.js` | All the art on the board. Replace this one file to change it |
+| `js/view/` (the rest) | Input, particles and beams, tweens, the dial, icons, building HTML |
+| `js/screens/` | One file each: home, play, results, Apothecary, fortune, Moon Tasks, lives, settings |
+| `js/services/` | Storage, clock, synthesised sound, vibration |
 | `css/theme.css` | Every colour and font |
-| `tools/`, `tests/` | Local server and cascade measurements; unit and browser tests |
+| `tools/`, `tests/` | Local server and simulator; unit and browser tests |
 
 Fonts are IM Fell English SC and Nunito, under the Open Font License (`fonts/`).

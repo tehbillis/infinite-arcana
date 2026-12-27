@@ -57,7 +57,7 @@ export function createEffects() {
     shakeOffset: () => (shake ? [(Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake] : [0, 0]),
 
     // `ctx` has the board's corner as its origin and `cell` pixels to a cell.
-    draw(ctx, cell, sprites, theme) {
+    draw(ctx, cell, cols, sprites, theme) {
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       for (const b of beams) drawBeam(ctx, cell, b);
@@ -69,7 +69,7 @@ export function createEffects() {
         ctx.drawImage(sprites.glow(p.colour), p.x * cell - size / 2, p.y * cell - size / 2, size, size);
       }
       ctx.restore();
-      for (const w of words) drawWords(ctx, cell, w, theme);
+      for (const w of words) drawWords(ctx, cell, cols, w, theme);
     },
   };
 }
@@ -97,14 +97,17 @@ function drawRing(ctx, cell, { x, y, colour, reach, age, life }) {
   ctx.stroke();
 }
 
-function drawWords(ctx, cell, { text, x, y, age, life }, theme) {
+function drawWords(ctx, cell, cols, { text, x, y, age, life }, theme) {
   const t = age / life;
   const pop = prefersLessMotion() ? 1 : Math.min(1, 0.6 + t * 4);
   ctx.save();
   ctx.globalAlpha = Math.min(1, (1 - t) * 2.5);
-  ctx.translate(x * cell, y * cell - (prefersLessMotion() ? 0 : t * cell * 0.6));
-  ctx.scale(pop, pop);
   ctx.font = `${Math.round(cell * 0.95)}px ${theme.display}`;
+  // Long words shrink to the board, and none run off its sides.
+  const room = cols * cell, wide = ctx.measureText(text).width + cell * 0.2, fit = Math.min(1, room / wide);
+  const half = (wide * fit) / 2;
+  ctx.translate(Math.max(half, Math.min(room - half, x * cell)), y * cell - (prefersLessMotion() ? 0 : t * cell * 0.6));
+  ctx.scale(pop * fit, pop * fit);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';

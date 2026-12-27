@@ -3,56 +3,57 @@ import assert from 'node:assert/strict';
 import { isLegalSwap, legalMoves, suggestMove } from '../../js/core/moves.js';
 import { areNeighbours } from '../../js/core/board.js';
 import { play } from '../../js/core/play.js';
-import { assertScore, centreOf, closeBrowser, openBrowser, openGame, sameGame, settled, swipe } from './harness.js';
+import { aPlayer, after, assertShows, centreOf, closeBrowser, openBrowser, openGame, savedPlayer, settled, startLevelFromHome, swipe } from './harness.js';
 
 test.before(openBrowser);
 test.after(closeBrowser);
 
-const after = (state, move) => play(state, { type: 'swap', ...move }).state;
+const LEVEL = 12;
+async function openLevel(options = {}, n = LEVEL) {
+  const { page, errors } = await openGame({ player: aPlayer({ unlocked: 17, gifted: ['athame', 'broom', 'cauldron'], powerups: { athame: 1, broom: 1, cauldron: 1 } }), ...options });
+  return { page, errors, state: await startLevelFromHome(page, n) };
+}
 
 test('tapping one piece and then its neighbour swaps them', async () => {
-  const { page, errors } = await openGame();
-  const state = sameGame(7), move = legalMoves(state)[0];
+  const { page, errors, state } = await openLevel();
+  const move = legalMoves(state)[0];
   await page.touchscreen.tap(...await centreOf(page, state, move.a));
   await page.touchscreen.tap(...await centreOf(page, state, move.b));
   await settled(page, 1);
+  await assertShows(page, after(state, move));
   assert.deepEqual(errors, []);
   await page.close();
 });
 
 test('a swap that makes nothing costs nothing', async () => {
-  const { page, errors } = await openGame();
-  const state = sameGame(7);
-  const a = state.pieces.findIndex((_, i) => areNeighbours(state, i, i + 1) && !isLegalSwap(state, i, i + 1));
+  const { page, errors, state } = await openLevel();
+  const a = state.pieces.findIndex((_, i) => state.pieces[i] && state.pieces[i + 1] && areNeighbours(state, i, i + 1) && !isLegalSwap(state, i, i + 1));
   await swipe(page, state, { a, b: a + 1 });
   await settled(page, 0);
-  await swipe(page, state, suggestMove(state));
-  await settled(page, 1);
+  await assertShows(page, state);
+  assert.equal((await savedPlayer(page)).current.actions.length, 0);
   assert.deepEqual(errors, []);
   await page.close();
 });
 
 test('a swap made while the board is settling is played afterwards', async () => {
-  const { page, errors } = await openGame();
-  const state = sameGame(7);
-  // Two moves at the bottom of the board that leave each other alone.
-  const pair = legalMoves(state).flatMap(first => {
-    const next = after(state, first);
-    return legalMoves(next)
-      .filter(({ a, b }) => state.pieces[a].id === next.pieces[a].id && state.pieces[b].id === next.pieces[b].id)
-      .map(second => [first, second]);
+  const { page, errors, state } = await openLevel();
+  // Two moves that leave each other's pieces where they are.
+  const [first, second] = legalMoves(state).flatMap(one => {
+    const next = after(state, one);
+    return legalMoves(next).filter(({ a, b }) => state.pieces[a]?.id === next.pieces[a].id && state.pieces[b]?.id === next.pieces[b].id).map(two => [one, two]);
   })[0];
-  await swipe(page, state, pair[0]);
-  await swipe(page, state, pair[1]);
+  await swipe(page, state, first);
+  await swipe(page, state, second);
   await settled(page, 2);
-  await assertScore(page, after(after(state, pair[0]), pair[1]));
+  await assertShows(page, after(after(state, first), second));
   assert.deepEqual(errors, []);
   await page.close();
 });
 
 test('the board can be played by keyboard', async () => {
-  const { page, errors } = await openGame();
-  const state = sameGame(7), { a, b } = legalMoves(state)[0];
+  const { page, errors, state } = await openLevel({}, 1);
+  const { a, b } = legalMoves(state)[0];
   await page.focus('#board');
   await page.keyboard.press('ArrowRight'); // shows the cursor in the first cell
   for (let row = 0; row < Math.floor(a / state.cols); row++) await page.keyboard.press('ArrowDown');
@@ -64,14 +65,31 @@ test('the board can be played by keyboard', async () => {
   await page.close();
 });
 
-test('a new board mid-animation starts clean', async () => {
-  const { page, errors } = await openGame();
-  const state = sameGame(7);
-  await swipe(page, state, suggestMove(state));
-  await page.click('#newBoard');
-  await page.waitForTimeout(900);
-  assert.equal(await page.locator('#board').getAttribute('data-moves'), '0');
-  assert.equal(await page.locator('#score').textContent(), '0');
+test('each powerup works, uses one up, and never uses a move', async () => {
+  const { page, errors, state: start } = await openLevel();
+  let state = start;
+  const at = state.pieces.findIndex((piece, i) => piece && !state.blockers[i]);
+  for (const type of ['athame', 'broom', 'cauldron']) {
+    await page.click(`[data-power=${type}]`);
+    await page.mouse.click(...await centreOf(page, state, at));
+    await page.waitForSelector('#board[data-settled=false]');
+    await settled(page, 0);
+    state = play(state, { type, at }).state;
+    await assertShows(page, state);
+  }
+  const player = await savedPlayer(page);
+  assert.deepEqual(player.powerups, { athame: 0, broom: 0, cauldron: 0 });
+  assert.equal(player.current.actions.length, 3);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('the game plays with motion reduced', async () => {
+  const { page, errors, state } = await openLevel({ reducedMotion: 'reduce' });
+  const move = suggestMove(state);
+  await swipe(page, state, move);
+  await settled(page, 1);
+  await assertShows(page, after(state, move));
   assert.deepEqual(errors, []);
   await page.close();
 });

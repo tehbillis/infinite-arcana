@@ -1,0 +1,37 @@
+// Sound, music and vibration, and the player's own record of play.
+import { button, el } from '../view/dom.js';
+import { openSheet } from './sheet.js';
+
+const TOGGLES = [['sound', 'Sound'], ['music', 'Music'], ['haptics', 'Vibration']];
+
+export function applySettings({ sound, haptics }, settings) {
+  sound.setSound(settings.sound);
+  sound.setMusic(settings.music);
+  haptics.enabled = settings.haptics;
+}
+
+function saveFile(name, data) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+  el('a', { href: url, download: name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000); // after the browser has taken it
+}
+
+export function openSettings(app) {
+  const { profile, storage } = app;
+  const toggles = TOGGLES.map(([id, label]) => el('label', { class: 'toggle' }, label, el('input', {
+    type: 'checkbox', name: id, checked: profile.player.settings[id],
+    onchange({ target }) {
+      profile.update(player => ({ ...player, settings: { ...player.settings, [id]: target.checked } }));
+      applySettings(app, profile.player.settings);
+    },
+  })));
+  openSheet({
+    title: 'Settings',
+    body: [
+      ...toggles,
+      button('Save my play data', () => saveFile('infinite-arcana-play.json', storage.attempts())),
+      el('p', { class: 'muted small' }, 'Downloads a list of the levels you have tried and how they went, to help tune the game. Nothing is sent anywhere.'),
+    ],
+    actions: [{ label: 'Close' }],
+  });
+}

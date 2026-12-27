@@ -1,6 +1,7 @@
 // Special pieces: what makes each one, what it clears, and what every pairing does.
 import { SPECIAL_REACH } from '../config.js';
 import { cellAt, colOf, rowOf, openCells } from './board.js';
+import { kindAt } from './blockers.js';
 
 const inRows = (board, at, reach) => openCells(board).filter(i => Math.abs(rowOf(board, i) - rowOf(board, at)) <= reach);
 const inCols = (board, at, reach) => openCells(board).filter(i => Math.abs(colOf(board, i) - colOf(board, at)) <= reach);
@@ -17,12 +18,15 @@ function around(board, at, reach) {
   return cells;
 }
 
-export const cellsOfKind = (board, kind) => openCells(board).filter(i => board.pieces[i]?.kind === kind);
+export const cellsOfKind = (board, kind) => openCells(board).filter(i => kindAt(board, i) === kind);
 
 // A Prism caught in a blast has no partner, so it takes the commonest kind.
 function commonestKind(board) {
   const counts = new Map();
-  for (const piece of board.pieces) if (piece?.kind) counts.set(piece.kind, (counts.get(piece.kind) || 0) + 1);
+  for (const i of openCells(board)) {
+    const kind = kindAt(board, i);
+    if (kind) counts.set(kind, (counts.get(kind) || 0) + 1);
+  }
   return [...counts].reduce((best, entry) => (entry[1] > best[1] ? entry : best), [null, 0])[0];
 }
 
@@ -31,7 +35,7 @@ export const SPECIALS = {
   cometRow: { family: 'comet', area: (board, at) => inRows(board, at, 0) },
   cometCol: { family: 'comet', area: (board, at) => inCols(board, at, 0) },
   bomb: { family: 'bomb', area: (board, at) => around(board, at, SPECIAL_REACH.bomb) },
-  prism: { family: 'prism', area: board => cellsOfKind(board, commonestKind(board)) },
+  prism: { family: 'prism', area: (board, at) => [at, ...cellsOfKind(board, commonestKind(board))] },
 };
 
 const COMETS = ['cometRow', 'cometCol'];

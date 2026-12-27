@@ -10,29 +10,12 @@
   <link rel="preload" href="fonts/im-fell-english-sc.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/home.css">
   <link rel="stylesheet" href="css/play.css">
+  <link rel="stylesheet" href="css/sheet.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <main class="play" id="play">
-    <h1 class="visually-hidden">Infinite Arcana</h1>
-    <header class="hud">
-      <div class="dial" id="dial"></div>
-      <div class="score">
-        <div class="score-value" id="score">0</div>
-        <div class="score-note" id="best">Best chain 0</div>
-      </div>
-    </header>
-    <div class="stage">
-      <canvas class="board" id="board" tabindex="0" role="application"
-        aria-label="Game board. Arrow keys move, Enter picks up a piece, then an arrow swaps it."></canvas>
-    </div>
-    <div class="tools">
-      <button class="button primary" id="newBoard" type="button">New board</button>
-      <button class="button" id="openOptions" type="button">Options</button>
-    </div>
-    <div class="visually-hidden" id="announcer" aria-live="polite"></div>
-  </main>
-  <dialog class="options" id="options" aria-labelledby="optionsTitle"></dialog>
+  <noscript>Infinite Arcana needs JavaScript to run.</noscript>
 </body>
 </html>
