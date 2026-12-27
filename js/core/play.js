@@ -17,7 +17,7 @@ import { PAIRINGS, cellsOfKind, commonestKind, pairingName, specialFor, specialS
 
 // Raise this whenever the same actions could play out differently. A saved
 // level from older rules can't be picked up again.
-export const RULES = 4;
+export const RULES = 5;
 
 const FAMILIARS = ['cat', 'owl'];
 
@@ -165,15 +165,17 @@ function reshuffle(turn) {
   events.push({ type: 'shuffled', pieces: state.pieces.flatMap((piece, index) => (piece ? [{ index, piece }] : [])) });
 }
 
-// Leftover moves turn into specials, and every special on the board goes off.
+// Leftover moves earn points and turn into specials, and every special on the
+// board goes off.
 function win(turn) {
   const { state, rng, events } = turn;
+  const points = state.movesLeft * SCORE.spareMove;
   state.status = 'won';
-  events.push({ type: 'won', movesLeft: state.movesLeft });
+  state.score += points;
+  events.push({ type: 'won', movesLeft: state.movesLeft, points });
   const plain = rng.shuffle(openCells(state).filter(i => isPlain(state, i)));
   const chosen = plain.slice(0, Math.min(state.movesLeft, FINALE.maxSpecials));
   if (chosen.length) transform(turn, chosen, ['cometRow', 'cometCol', 'bomb']);
-  state.score += (state.movesLeft - chosen.length) * SCORE.spareMove;
 
   for (let round = 0; round < FINALE.maxRounds; round++) {
     const specials = openCells(state).filter(i => state.pieces[i]?.special && isFree(state, i));

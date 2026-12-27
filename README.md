@@ -19,7 +19,7 @@ Swipe a piece, or tap it and then its neighbour. With a keyboard: arrows move, E
 
 - Four in a line makes a **Comet**, an L or T a **Moon Bomb**, five in a line a **Prism**. They have no colour: swap one with any neighbour, or line up two alike with it. Swap two specials together for something bigger.
 - Every eighth move is a **Full Moon**: your match leaves at least a Comet behind.
-- Meet the goals before the moves run out. Moves left over become specials that go off in a finale.
+- Meet the goals before the moves run out. Each move left over earns 200 points and becomes a special that goes off in a finale, so quick wins earn more stars.
 - From level 25, some boards **flow**: pieces follow the arrows round the shape, turning up to four corners on later levels. Every Full Moon from level 30 does. Familiars go home by the lit doorways at the ends.
 - From level 11, losing or leaving part way uses a life. Lives come back every five minutes. Closing the game doesn't cost one: the level waits for you.
 

@@ -1,6 +1,7 @@
 // The victory screen: the level's stars light up in a constellation, the score
 // counts up on a gold plate, and every reward is written into a ledger. A tap
 // brings it all in at once.
+import { SCORE } from '../config.js';
 import { claimTask, describeTasks } from '../economy/tasks.js';
 import { chapterOf, isFullMoonLevel, signOf } from '../levels/chapters.js';
 import { waxSeal } from '../view/art/wax.js';
@@ -54,7 +55,7 @@ function countUp(node, value) {
   };
 }
 
-const stat = (picture, value, words) => el('div', { class: 'v-stat v-wait' }, picture, el('b', {}, String(value)), el('span', {}, words));
+const stat = (picture, value, words, bonus) => el('div', { class: 'v-stat v-wait' }, picture, el('b', {}, String(value)), el('span', {}, words), bonus && el('em', {}, bonus));
 const row = (medal, title, end, className = '') => el('div', { class: `v-row v-wait ${className}` }, el('span', { class: 'v-medal' }, medal), el('span', { class: 'v-title' }, title), el('span', { class: 'v-end' }, end));
 
 export function showWin({ profile, sound, haptics }, { n, state, lines, newBest }, { onNext, onReplay, onHome }) {
@@ -65,7 +66,7 @@ export function showWin({ profile, sound, haptics }, { n, state, lines, newBest 
 
   const stats = [
     ...state.goals.map(goal => stat(goalIcon(goal, STAR_ART), goal.total, goalThings(goal, goal.total))),
-    state.movesLeft > 0 && stat(artIcon({ special: 'cometRow' }, STAR_ART), state.movesLeft, state.movesLeft === 1 ? 'move to spare' : 'moves to spare'),
+    state.movesLeft > 0 && stat(artIcon({ special: 'cometRow' }, STAR_ART), state.movesLeft, state.movesLeft === 1 ? 'move to spare' : 'moves to spare', `+${(state.movesLeft * SCORE.spareMove).toLocaleString()} points`),
   ].filter(Boolean);
 
   // A finished Moon Task can be claimed without going home for it.
