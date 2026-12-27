@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { CALIBRATION } from '../../js/config.js';
+import { legalMoves } from '../../js/core/moves.js';
+import { playLevel } from '../../js/levels/bot.js';
+import { calibrate } from '../../js/levels/calibrate.js';
+import { targetWinRate } from '../../js/levels/difficulty.js';
+import { generateBoard } from '../../js/levels/generator.js';
+import { opensAt } from '../../js/levels/introductions.js';
+import { FIRST_GENERATED, isReady, level } from '../../js/levels/levels.js';
+import { startLevel } from '../../js/levels/startLevel.js';
+
+const LAST_BAKED = 300;
+const blockersOf = state => [...new Set(state.blockers.filter(Boolean).map(b => b.type))];
+
+test('every generated level can be started, asks for something, and offers a move', () => {
+  for (let n = FIRST_GENERATED; n <= LAST_BAKED; n++) {
+    const state = startLevel(level(n), 1);
+    assert.ok(state.goals.every(goal => goal.left > 0), `level ${n} has something to do for each goal`);
+    assert.ok(state.goals.every(goal => goal.type !== 'collect' || state.kinds.includes(goal.kind)), `level ${n} deals what it asks for`);
+    assert.ok(legalMoves(state).length, `level ${n} has a move`);
+    assert.ok(level(n).starScores[0] <= level(n).starScores[1]);
+  }
+});
+
+test('no blocker appears before it is introduced, and each first comes alone', () => {
+  const met = new Set();
+  for (let n = FIRST_GENERATED; n <= LAST_BAKED; n++) {
+    const types = blockersOf(startLevel(level(n), 1));
+    for (const type of types) assert.ok(n >= opensAt(type), `${type} on level ${n}`);
+    const fresh = types.filter(type => !met.has(type));
+    if (fresh.length) {
+      assert.deepEqual(types, fresh);
+      assert.equal(n, opensAt(fresh[0]), `${fresh[0]} is explained when it first appears`);
+      assert.ok(level(n).tips.length);
+    }
+    types.forEach(type => met.add(type));
+  }
+  assert.deepEqual([...met].sort(), ['nightshade', 'shell', 'thorns', 'tombstone']);
+});
+
+test('a level is the same every time, with new falls on each attempt', () => {
+  assert.deepEqual(generateBoard(1234, 2), generateBoard(1234, 2));
+  const cells = attempt => startLevel(level(42), attempt).pieces.map(p => p?.kind);
+  assert.deepEqual(cells(1), cells(2));
+  assert.notEqual(startLevel(level(42), 1).rng, startLevel(level(42), 2).rng);
+});
+
+test('levels ask more through a chapter, peak at the Full Moon, then ease off', () => {
+  assert.ok(targetWinRate(31) > targetWinRate(35) && targetWinRate(35) > targetWinRate(39) && targetWinRate(39) > targetWinRate(40));
+  assert.equal(targetWinRate(41), targetWinRate(31));
+  assert.equal(Math.round(targetWinRate(20) * 100), 55);
+  assert.equal(Math.round(targetWinRate(90) * 100), 40);
+});
+
+// Fails when the rules, bot or generator have changed and the levels were not baked again.
+test('the baked levels still win about as often as they should', () => {
+  const sample = [11, 20, 37, 58, 90, 125, 160, 199, 240, 281], games = 60;
+  const gaps = sample.map(n => {
+    const won = Array.from({ length: games }, (_, i) => playLevel(level(n), 5000 + i)).filter(end => end.status === 'won').length;
+    return won / games - targetWinRate(n);
+  });
+  const average = gaps.reduce((sum, gap) => sum + Math.abs(gap), 0) / gaps.length;
+  assert.ok(average < 0.1, `average gap ${average}: run npm run bake`);
+});
+
+test('a level past the baked ones is worked out the same way each time', () => {
+  assert.ok(isReady(LAST_BAKED) && !isReady(LAST_BAKED + 1));
+  const tuning = calibrate(777, 20);
+  assert.deepEqual(calibrate(777, 20), tuning);
+  assert.ok(tuning.limit >= CALIBRATION.shortest && tuning.limit <= CALIBRATION.longest);
+  assert.equal(level(777, tuning).moveLimit, tuning.limit);
+});

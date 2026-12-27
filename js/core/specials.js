@@ -1,4 +1,5 @@
-// Special pieces: what makes each one, what it clears, and what every pairing does.
+// Special pieces: what makes each one, what it clears, and what every pairing
+// does. They have no kind of their own, so they work with any.
 import { SPECIAL_REACH } from '../config.js';
 import { cellAt, colOf, rowOf, openCells } from './board.js';
 import { kindAt } from './blockers.js';
@@ -20,8 +21,9 @@ function around(board, at, reach) {
 
 export const cellsOfKind = (board, kind) => openCells(board).filter(i => kindAt(board, i) === kind);
 
-// A Prism caught in a blast has no partner, so it takes the commonest kind.
-function commonestKind(board) {
+// What a Prism takes when it has no kind to go by: caught in a blast, or
+// swapped with another special.
+export function commonestKind(board) {
   const counts = new Map();
   for (const i of openCells(board)) {
     const kind = kindAt(board, i);
@@ -41,7 +43,7 @@ export const SPECIALS = {
 const COMETS = ['cometRow', 'cometCol'];
 
 // Two specials swapped together. Either one big `area`, or with a Prism, every
-// piece of the partner's kind turns into one of `become` and goes off.
+// piece of the commonest kind turns into one of `become` and goes off.
 export const PAIRINGS = {
   'comet+comet': { area: (board, at) => inBoth(board, at, 0) },
   'bomb+comet': { area: (board, at) => inBoth(board, at, SPECIAL_REACH.cometBomb) },

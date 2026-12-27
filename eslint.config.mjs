@@ -6,7 +6,7 @@ import globals from 'globals';
 // The game's logic must not reach for the screen, a clock or chance: replays,
 // the bot and the tests all depend on the same input giving the same result.
 const pureLogic = {
-  files: ['js/core/**/*.js', 'js/config.js'],
+  files: ['js/core/**/*.js', 'js/economy/**/*.js', 'js/levels/**/*.js', 'js/config.js'],
   languageOptions: { globals: {} },
   rules: {
     'no-restricted-properties': ['error',

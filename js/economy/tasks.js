@@ -4,22 +4,23 @@ import { isOpen, openPowerups } from './powerups.js';
 import { pay } from './wallet.js';
 
 const PER_DAY = 3;
-const PAYS = [20, 30, 45]; // by tier
+const PAYS = [15, 20, 30]; // by tier
 const BONUS = { stardust: 25, powerups: 1 }; // for finishing all three
 
 // stat: what is counted (see tally). best: the best single turn, not a total.
 // needs: something the player must have met.
+const some = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 const TASKS = [
   { id: 'crystals', text: n => `Gather ${n} crystals`, stat: 'crystal', goals: [60, 100, 150] },
   { id: 'potions', text: n => `Gather ${n} potions`, stat: 'potion', goals: [60, 100, 150] },
   { id: 'moons', text: n => `Gather ${n} moons`, stat: 'moon', goals: [60, 100, 150] },
   { id: 'mushrooms', text: n => `Gather ${n} mushrooms`, stat: 'mushroom', goals: [60, 100, 150] },
   { id: 'wins', text: n => `Win ${n} levels`, stat: 'wins', goals: [2, 3, 5] },
-  { id: 'comets', text: n => `Make ${n} Comets`, stat: 'comets', goals: [4, 7, 10], needs: 'moonDial' },
-  { id: 'bombs', text: n => `Make ${n} Moon Bombs`, stat: 'bombs', goals: [1, 3, 5], needs: 'bomb' },
+  { id: 'comets', text: n => `Make ${some(n, 'Comet')}`, stat: 'comets', goals: [4, 7, 10], needs: 'moonDial' },
+  { id: 'bombs', text: n => `Make ${some(n, 'Moon Bomb')}`, stat: 'bombs', goals: [1, 3, 5], needs: 'bomb' },
   { id: 'chain', text: n => `Reach a chain of ${n}`, stat: 'chain', best: true, goals: [4, 5, 6] },
   { id: 'seals', text: n => `Break ${n} wax seals`, stat: 'seals', goals: [12, 20, 30], needs: 'seals' },
-  { id: 'familiars', text: n => `Guide ${n} familiar${n === 1 ? '' : 's'} home`, stat: 'familiars', goals: [1, 2, 4], needs: 'familiars' },
+  { id: 'familiars', text: n => `Guide ${some(n, 'familiar')} home`, stat: 'familiars', goals: [1, 2, 4], needs: 'familiars' },
   { id: 'blockers', text: n => `Clear ${n} blockers`, stat: 'blockers', goals: [6, 12, 18], needs: 'tombstone' },
 ];
 
@@ -51,6 +52,7 @@ export function tally(events) {
     if (event.type === 'won') add('wins', 1);
     if (event.type === 'wentHome') add('familiars', event.familiars.length);
     if (event.type === 'made') event.pieces.forEach(({ piece }) => made[piece.special] && add(made[piece.special], 1));
+    if (event.type === 'transformed') event.pieces.forEach(({ was }) => add(was, 1));
     if (event.type !== 'cleared') continue;
     event.cells.forEach(({ kind }) => kind && add(kind, 1));
     add('seals', event.seals.length);

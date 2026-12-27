@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LAST_LEVEL } from '../../js/levels/levels.js';
-import { aPlayer, assertShows, closeBrowser, endingWith, openBrowser, openGame, savedPlayer, settled, swipe } from './harness.js';
+import { suggestMove } from '../../js/core/moves.js';
+import { calibrate } from '../../js/levels/calibrate.js';
+import { level } from '../../js/levels/levels.js';
+import { startLevel } from '../../js/levels/startLevel.js';
+import { aPlayer, after, assertShows, closeBrowser, endingWith, openBrowser, openGame, savedPlayer, settled, swipe } from './harness.js';
 
 test.before(openBrowser);
 test.after(closeBrowser);
@@ -40,14 +43,19 @@ test('a tap skips the finale', async () => {
   await page.close();
 });
 
-test('the last level ends at home', async () => {
-  const game = endingWith(LAST_LEVEL, 'won');
-  const { page, errors } = await openAt(game, { unlocked: LAST_LEVEL, gifted: ['athame', 'broom', 'cauldron'] });
-  await settled(page, game.state.moves);
-  await swipe(page, game.state, game.last);
-  await page.waitForSelector('dialog.win', { timeout: 20000 });
-  await page.click('dialog .button.primary');
-  assert.match(await page.locator('#home').textContent(), /Every level so far is won/);
+test('a level past the baked ones is worked out in the background, then picked up at once', async () => {
+  const n = 301, tuning = calibrate(n), state = startLevel(level(n, tuning), 1);
+  const { page, errors } = await openGame({ player: aPlayer({ unlocked: n, gifted: ['athame', 'broom', 'cauldron'] }) });
+  await page.click('#playNext');
+  await settled(page, 0);
+  await assertShows(page, state);
+  assert.deepEqual((await savedPlayer(page)).current.tuning, tuning);
+  const move = suggestMove(state);
+  await swipe(page, state, move);
+  await settled(page, 1);
+  await page.reload();
+  await settled(page, 1);
+  await assertShows(page, after(state, move));
   assert.deepEqual(errors, []);
   await page.close();
 });

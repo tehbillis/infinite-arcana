@@ -51,7 +51,7 @@ test('four in a line leaves a Comet where the player moved', () => {
   const [made] = ofType(events, 'made')[0].pieces;
   assert.equal(made.index, 7);
   assert.equal(made.piece.special, 'cometRow');
-  assert.equal(made.piece.kind, 'moon');
+  assert.equal(made.piece.kind, null, 'it belongs to no kind');
 });
 
 test('each special clears its own area when matched', () => {
@@ -60,6 +60,34 @@ test('each special clears its own area when matched', () => {
   assert.deepEqual(matched('cometRow'), [5, 6, 7, 8, 9]);
   assert.deepEqual(matched('cometCol'), [0, 5, 6, 7, 10, 15, 20]);
   assert.deepEqual(matched('bomb'), [0, 1, 5, 6, 7, 10, 11]);
+});
+
+test('a Comet or Moon Bomb goes off when swapped with any neighbour', () => {
+  const goesOff = (special, a, b) => firstClear(swap(draw(QUIET, { specials: { 12: special } }), a, b).events);
+  assert.deepEqual(clearedCells(goesOff('cometRow', 12, 7)), [5, 6, 7, 8, 9], 'where it lands');
+  assert.deepEqual(clearedCells(goesOff('cometCol', 13, 12)), [3, 8, 13, 18, 23], 'whichever of the two was moved');
+  assert.equal(goesOff('bomb', 12, 11).cells.length, 9);
+  const besideCat = draw(QUIET, { specials: { 12: 'cometRow' }, familiars: [7] });
+  assert.equal(firstClear(swap(besideCat, 12, 7).events).cells.length, 5, 'even a familiar');
+});
+
+test('a special stands in for any kind in a line the player makes', () => {
+  const line = draw(['cuma', 'macu', 'pmcu', 'upam'], { specials: { 10: 'cometCol' } });
+  const { events: made } = swap(line, 13, 9);
+  assert.deepEqual(clearedCells(firstClear(made)), [2, 6, 8, 9, 10, 14], 'the line, and the Comet’s column');
+});
+
+test('a special never goes off just because pieces fall beside it', () => {
+  assert.equal(findGroups(draw(['pmp'], { specials: { 1: 'bomb' } })).length, 0);
+});
+
+test('pieces turned by a Prism still count towards a goal', () => {
+  const state = draw(QUIET, { specials: { 11: 'prism', 12: 'cometRow' } });
+  const kind = ofType(swap(state, 11, 12).events, 'transformed')[0].pieces[0].was;
+  const goals = [{ type: 'collect', kind, left: 50 }];
+  const events = swap({ ...state, goals: goals.map(g => ({ ...g, total: 50 })) }, 11, 12).events;
+  const turned = ofType(events, 'transformed')[0].pieces.length;
+  assert.equal(events.find(e => e.type === 'goalProgressed').cells.length, turned);
 });
 
 test('a Prism clears every piece of the kind it is swapped with', () => {
@@ -87,8 +115,8 @@ test('all six pairings', () => {
   const comets = pair('prism', 'cometRow');
   const turned = ofType(comets.events, 'transformed')[0].pieces;
   assert.ok(turned.length > 1);
-  assert.ok(turned.every(t => t.piece.special.startsWith('comet') && t.piece.kind === 'crystal'));
-  assert.equal(firstClear(comets.events).blasts.length, turned.length, 'every one of them goes off');
+  assert.ok(turned.every(t => t.piece.special.startsWith('comet') && t.was === turned[0].was));
+  assert.equal(firstClear(comets.events).blasts.length, turned.length + 1, 'every one of them goes off, and the Comet that was swapped');
 
   const bombs = pair('bomb', 'prism');
   assert.ok(ofType(bombs.events, 'transformed')[0].pieces.every(t => t.piece.special === 'bomb'));

@@ -20,7 +20,7 @@ export function newPlayer(id, { now }) {
     fortune: { day: null, run: 0, drawn: null },
     firstWinDay: null,
     tasks: null, // see tasks.js
-    current: null, // the level in play, as { n, attempt, actions, bought }
+    current: null, // the level in play, as { n, attempt, actions, bought, rules, tuning }
     settings: { sound: true, music: true, haptics: true },
   };
 }

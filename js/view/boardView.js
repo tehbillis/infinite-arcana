@@ -4,6 +4,7 @@ import { cellAt, colOf, rowOf } from '../core/board.js';
 import { createSprites } from './sprites.js';
 import { layoutBoard } from './layout.js';
 
+const FRAME_GILT = ['#ffe7a0', '#d2a64a', '#a8762a', '#d2a64a', '#8a5a1e'];
 const TOUCH_REACH = 0.62; // how far from a piece's centre still counts as touching it
 
 export function createBoardView(canvas, theme, effects) {
@@ -21,7 +22,7 @@ export function createBoardView(canvas, theme, effects) {
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     layout = layoutBoard(width, height, board.cols, board.rows);
-    sprites = createSprites(theme, layout.cell * ratio);
+    sprites = createSprites(layout.cell * ratio);
     backdrop = paintBackdrop();
     moonlitBackdrop = paintGlow(backdrop);
   }
@@ -35,13 +36,23 @@ export function createBoardView(canvas, theme, effects) {
     g.translate(layout.x, layout.y);
     const { cell } = layout;
     const eachCell = draw => board.open.forEach((open, i) => open && draw(colOf(board, i) * cell, rowOf(board, i) * cell, i));
-    // One foil edge around the whole shape: outlined cells, then filled over.
-    g.strokeStyle = theme.foil;
-    g.lineWidth = 5;
-    eachCell((x, y) => g.strokeRect(x, y, cell, cell));
+    // A gilt frame round the whole shape: cells outlined ever thinner, then
+    // filled over.
+    g.lineJoin = 'round';
+    const gilt = g.createLinearGradient(0, 0, 0, board.rows * cell);
+    FRAME_GILT.forEach((colour, i) => gilt.addColorStop(i / (FRAME_GILT.length - 1), colour));
+    for (const [width, colour] of [[16, theme.outline], [12, gilt], [5, theme.outline]]) {
+      g.strokeStyle = colour;
+      g.lineWidth = width;
+      eachCell((x, y) => g.strokeRect(x, y, cell, cell));
+    }
+    g.fillStyle = theme.cellGap;
+    eachCell((x, y) => g.fillRect(x, y, cell, cell));
     eachCell((x, y, i) => {
-      g.fillStyle = (colOf(board, i) + rowOf(board, i)) % 2 ? theme.cell : theme.cellAlt;
-      g.fillRect(x, y, cell, cell);
+      g.fillStyle = (colOf(board, i) + rowOf(board, i)) % 2 ? theme.cellDark : theme.cellLight;
+      g.beginPath();
+      g.roundRect(x + 1, y + 1, cell - 2, cell - 2, cell * 0.16);
+      g.fill();
     });
     return out;
   }
@@ -110,7 +121,9 @@ export function createBoardView(canvas, theme, effects) {
     const { cell } = layout;
     ctx.strokeStyle = colour;
     ctx.lineWidth = 3;
-    ctx.strokeRect(colOf(board, index) * cell + inset, rowOf(board, index) * cell + inset, cell - inset * 2, cell - inset * 2);
+    ctx.beginPath();
+    ctx.roundRect(colOf(board, index) * cell + inset, rowOf(board, index) * cell + inset, cell - inset * 2, cell - inset * 2, cell * 0.16);
+    ctx.stroke();
   }
 
   function draw() {

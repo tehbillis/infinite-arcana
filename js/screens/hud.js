@@ -5,9 +5,7 @@ import { el } from '../view/dom.js';
 import { icon } from '../view/icons.js';
 import { createMoonDial } from '../view/moonDial.js';
 import { prefersLessMotion } from '../view/motion.js';
-import { goalIcon, goalName } from './goals.js';
-
-const FEW_MOVES = 3;
+import { goalIcon, goalText, goalVerb } from './goals.js';
 
 export function createHud({ onBack, sound }) {
   const goals = el('div', { class: 'goals', role: 'group', 'aria-label': 'Goals' });
@@ -15,9 +13,10 @@ export function createHud({ onBack, sound }) {
   const dial = el('div', { class: 'dial' }), showDial = createMoonDial(dial);
   const score = el('span', { class: 'score-value', id: 'score' }), levelName = el('span', { class: 'muted' });
   const marks = [0, 1, 2].map(() => el('span', { class: 'mark' }, icon('star')));
+  const filled = el('i', {});
   const root = el('header', { class: 'hud' },
     el('div', { class: 'hud-row' }, el('button', { class: 'round', type: 'button', id: 'back', 'aria-label': 'Leave the level', onclick: onBack }, icon('back')), goals, movesBox),
-    el('div', { class: 'hud-row' }, dial, el('div', { class: 'score' }, el('div', {}, levelName, ' ', score), el('div', { class: 'marks' }, marks))));
+    el('div', { class: 'hud-row' }, dial, el('div', { class: 'score' }, el('div', {}, levelName, ' ', score), el('div', { class: 'marks' }, el('i', { class: 'marks-bar' }, filled), marks))));
 
   let chips = [], points = 0, thresholds = [];
 
@@ -31,9 +30,17 @@ export function createHud({ onBack, sound }) {
     box.classList.toggle('met', left === 0);
   }
 
+  // How far along the bar a score is; its three stars are evenly spaced.
+  function towardsStars(value) {
+    const [two, three] = thresholds;
+    if (!value) return 0;
+    return value < two ? (1 + value / two) / 3 : Math.min(1, (2 + (value - two) / (three - two)) / 3);
+  }
+
   function setScore(value) {
     points = value;
     score.textContent = points.toLocaleString();
+    filled.style.width = `${100 * towardsStars(points)}%`;
     marks.forEach((mark, i) => mark.classList.toggle('on', points >= [1, ...thresholds][i]));
   }
 
@@ -69,7 +76,7 @@ export function createHud({ onBack, sound }) {
     root,
     setMoves(left) {
       moves.textContent = left;
-      movesBox.classList.toggle('few', left <= FEW_MOVES);
+      movesBox.classList.toggle('few', left <= FEEL.fewMoves);
     },
     setMoon(state) {
       dial.style.visibility = state.moonDial ? 'visible' : 'hidden';
@@ -84,7 +91,7 @@ export function createHud({ onBack, sound }) {
       levelName.textContent = `Level ${n}`;
       chips = state.goals.map(goal => {
         const count = el('span', { class: 'goal-count' });
-        return { goal, count, box: el('div', { class: 'goal', role: 'img', 'aria-label': `${goal.left} ${goalName(goal)} to go` }, goalIcon(goal), count) };
+        return { goal, count, box: el('div', { class: 'goal', role: 'img', 'aria-label': goalText(goal) }, goalIcon(goal), el('div', {}, el('small', {}, goalVerb(goal)), count)) };
       });
       goals.replaceChildren(...chips.map(chip => chip.box));
       state.goals.forEach((goal, i) => setGoal(i, goal.left));

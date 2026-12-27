@@ -4,30 +4,42 @@
 .hud { padding: 0 10px; display: grid; gap: 4px; }
 .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 50px; }
 
-.goals { display: flex; gap: 8px; }
-.goal {
+.goals {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 48px;
-  padding: 0 12px 0 8px;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
+  border: 2px solid var(--foil);
+  border-radius: 10px;
   background: var(--card);
+  box-shadow: inset 0 0 0 2px var(--card), inset 0 0 0 3px var(--rule), 0 3px 0 var(--jet);
 }
-.goal-count { min-width: 26px; font-size: 21px; font-variant-numeric: tabular-nums; }
-.goal.met { border-color: var(--foil); }
+.goal { display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 0 12px 0 8px; }
+.goal + .goal { border-left: 1px solid var(--rule); }
+.goal small { display: block; font-size: 12px; line-height: 1.1; color: var(--muted); }
+.goal-count { display: block; min-width: 28px; font-size: 22px; font-weight: 900; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; }
 .goal.met .goal-count { color: var(--piece-potion); }
 .flying { position: fixed; left: 0; top: 0; z-index: 5; pointer-events: none; }
 
-.moves { min-width: 52px; text-align: center; line-height: 1; color: var(--muted); }
-.moves small { font-size: 12px; }
-.moves-count { font: 400 34px/0.95 var(--display); color: var(--text); font-variant-numeric: tabular-nums; }
-.moves.few .moves-count { color: var(--piece-candle); }
+.moves {
+  width: 56px;
+  height: 56px;
+  flex: none;
+  display: grid;
+  align-content: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #3b2670, var(--card) 75%);
+  box-shadow: inset 0 0 0 2px var(--foil), inset 0 0 0 4px var(--jet), inset 0 0 0 5px var(--rule), 0 3px 0 var(--jet);
+  text-align: center;
+  line-height: 1;
+  color: var(--muted);
+}
+.moves small { font-size: 11px; font-weight: 800; }
+.moves-count { font: 900 23px/1 var(--body); color: #fff; font-variant-numeric: tabular-nums; }
+.moves.few { background: radial-gradient(circle at 40% 30%, #e2485e, #7a1530 80%); color: #ffe3e6; }
 
 .dial { display: flex; align-items: center; gap: 9px; }
 .dial .dial-moon { width: 42px; height: 42px; flex: none; border-radius: 50%; transition: box-shadow 0.4s; }
 .dial-words { white-space: nowrap; }
+.craters { fill: #7a5a2a; opacity: 0.22; }
+.dial .ring { fill: none; stroke: var(--foil); stroke-width: 2.4; }
 .dial-title { font: 400 17px/1.15 var(--display); color: var(--moonlight); }
 .dial-pips { display: flex; gap: 4px; margin-top: 5px; }
 .dial-pips i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--rule); }
@@ -36,43 +48,74 @@
 
 .score { text-align: right; white-space: nowrap; font-size: 14px; }
 .score-value { margin-left: 6px; font: 400 24px/1 var(--display); color: var(--foil); font-variant-numeric: tabular-nums; }
-.marks { display: flex; justify-content: flex-end; gap: 3px; margin-top: 2px; }
-.mark { color: color-mix(in srgb, var(--muted) 45%, var(--card)); line-height: 0; }
-.mark .icon { width: 17px; height: 17px; }
-.mark.on { color: var(--foil); }
+.marks { position: relative; width: 108px; height: 20px; margin: 3px 0 0 auto; }
+.marks-bar { position: absolute; inset: 6px 8px 6px 0; border-radius: 4px; background: var(--jet); box-shadow: 0 0 0 1px var(--rule); overflow: hidden; }
+.marks-bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(#ffe9a0, var(--foil)); transition: width 0.3s; }
+.mark { position: absolute; top: 0; margin-left: -18px; color: #5b4f78; line-height: 0; }
+.mark:nth-child(2) { left: 33%; }
+.mark:nth-child(3) { left: 65%; }
+.mark:nth-child(4) { left: 97%; }
+.mark .icon { width: 20px; height: 20px; stroke: var(--jet); stroke-width: 2.5; paint-order: stroke; }
+.mark.on { color: #ffd66b; }
 
 .stage { position: relative; flex: 1; min-height: 0; }
 .board { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
 .board:focus-visible { outline: none; } /* the canvas draws its own cursor */
 
+/* The goal in words, as a level opens. Touches pass through to the board. */
+.goal-card {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(86%, 340px);
+  height: fit-content;
+  padding: 16px;
+  border: 2px solid var(--foil);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--card) 96%, transparent);
+  box-shadow: inset 0 0 0 4px var(--card), inset 0 0 0 5px var(--foil2), 0 8px 30px rgb(0 0 0 / 0.6);
+  animation: rise 0.35s cubic-bezier(.2, .9, .3, 1.25);
+  text-align: center;
+  pointer-events: none;
+}
+.goal-card h2 { font-size: 24px; color: var(--foil); }
+.goal-card p { margin: 8px 0 0; }
+.goal-line { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 20px; line-height: 1.2; }
+
 /* Always two lines tall, so the board never moves when a tip comes or goes. */
 .tip { margin: 0; padding: 0 14px; min-height: 44px; display: grid; place-content: center; text-align: center; font-size: 16px; color: var(--moonlight); }
 
-.powers { display: flex; justify-content: center; gap: 14px; padding: 6px 10px 0; }
+.powers { display: flex; justify-content: center; gap: 16px; padding: 6px 10px 4px; }
 .power {
   position: relative;
-  width: 66px;
-  height: 54px;
+  width: 72px;
+  height: 60px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  background: var(--card2);
+  border: 2px solid var(--foil);
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 30%, #452f7d, #1c1236 80%);
+  box-shadow: inset 0 0 0 2px var(--jet), inset 0 0 0 3px var(--rule), 0 4px 0 var(--jet);
   color: var(--text);
   font: inherit;
   cursor: pointer;
   touch-action: manipulation;
 }
-.power .icon { width: 30px; height: 30px; }
-.power:disabled { color: var(--muted); background: var(--card); cursor: default; }
-.power:disabled .icon { width: 18px; height: 18px; margin-bottom: 12px; }
-.power-count { position: absolute; right: 5px; bottom: 2px; font-size: 14px; }
-.power:disabled .power-count { right: 0; left: 0; bottom: 5px; font-size: 12px; text-align: center; }
-.power.ready { background: var(--seal); border-color: var(--moonlight); }
+.power:active:not(:disabled) { transform: translateY(3px); }
+.power:disabled { color: var(--muted); border-color: var(--rule); background: var(--card); cursor: default; }
+.power .icon { width: 18px; height: 18px; margin-bottom: 14px; }
+.power-count {
+  position: absolute; right: -7px; bottom: -5px; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 12px;
+  background: var(--seal); color: #fff; box-shadow: 0 0 0 2px var(--foil); font: 900 14px/24px var(--body); text-align: center;
+}
+.power:disabled .power-count { right: 0; left: 0; bottom: 7px; padding: 0; background: none; box-shadow: none; color: inherit; font-size: 12px; }
+.power.ready { background: radial-gradient(circle at 50% 30%, #ff7f92, #a51f3a 85%); border-color: #fff2c4; transform: translateY(-4px); }
 .power.new { border-color: var(--moonlight); animation: beckon 1s ease-in-out infinite alternate; }
 @keyframes beckon { to { box-shadow: 0 0 16px 3px color-mix(in srgb, var(--moonlight) 65%, transparent); } }
 
 @media (prefers-reduced-motion: reduce) {
   .dial .dial-moon { transition: none; }
+  .goal-card { animation: none; }
+  .marks-bar i { transition: none; }
   .power.new { animation: none; box-shadow: 0 0 14px 2px var(--moonlight); }
 }

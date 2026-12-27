@@ -11,17 +11,11 @@ function litPath(lit) {
   return `M0 ${-R}A${R} ${R} 0 0 1 0 ${R}A${bulge} ${R} 0 0 ${lit < 0.5 ? 0 : 1} 0 ${-R}Z`;
 }
 
-// A small moon, lit from 0 to 1.
-export function moonIcon(share) {
-  const holder = document.createElement('div');
-  holder.innerHTML = `<svg class="dial-moon small" viewBox="-30 -30 60 60" aria-hidden="true"><circle class="dark" r="${R}"/><path class="lit" d="${litPath(share)}"/></svg>`;
-  return holder.firstChild;
-}
-
 export function createMoonDial(root) {
   root.innerHTML = `
     <svg class="dial-moon" viewBox="-30 -30 60 60" aria-hidden="true">
       <circle class="dark" r="${R}"/><path class="lit"/>
+      <path class="craters" d="M-9 -8a5 5 0 1 0 .1 0M8 2a6.5 6.5 0 1 0 .1 0M-6 10a3.6 3.6 0 1 0 .1 0M8 -15a3 3 0 1 0 .1 0"/><circle class="ring" r="28"/>
     </svg>
     <div class="dial-words">
       <div class="dial-title"></div>

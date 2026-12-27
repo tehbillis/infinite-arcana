@@ -4,11 +4,11 @@ import { costsLife } from '../economy/lives.js';
 import { moreMovesPrice } from '../economy/shop.js';
 import { describeTasks } from '../economy/tasks.js';
 import { canAfford } from '../economy/wallet.js';
-import { LAST_LEVEL, isFullMoonLevel } from '../levels/levels.js';
+import { isFullMoonLevel } from '../levels/chapters.js';
 import { el } from '../view/dom.js';
 import { icon } from '../view/icons.js';
-import { taskMoon } from './moonTasks.js';
-import { goalIcon, goalName } from './goals.js';
+import { taskCard } from './moonTasks.js';
+import { goalCount, goalIcon, goalText } from './goals.js';
 import { price } from './rewards.js';
 import { openSheet } from './sheet.js';
 
@@ -28,18 +28,19 @@ export function showWin({ profile, sound }, { n, state, lines, newBest }, { onNe
       el('p', { class: 'big-number' }, state.score.toLocaleString()),
       newBest && el('p', { class: 'muted' }, 'A new best'),
       ...lines.map(({ label, stardust }) => el('div', { class: 'line' }, label, price(stardust))),
-      el('div', { class: 'task-strip' }, tasks.map(task => el('div', {}, taskMoon(task), el('small', {}, `${task.progress}/${task.goal}`)))),
+      el('div', { class: 'task-strip' }, tasks.map(task => el('div', {}, taskCard(task), el('small', {}, `${task.progress}/${task.goal}`)))),
     ],
     actions: [
-      n < LAST_LEVEL ? { label: 'Next level', primary: true, run: onNext } : { label: 'Home', primary: true, run: onHome },
-      n < LAST_LEVEL && { label: 'Home', run: onHome },
-    ].filter(Boolean),
+      { label: 'Next level', primary: true, run: onNext },
+      { label: 'Home', run: onHome },
+    ],
   });
 }
 
+// Each goal counts the same, so one still untouched is never glossed over.
 function nearness(goals) {
-  const total = goals.reduce((sum, g) => sum + g.total, 0), left = goals.reduce((sum, g) => sum + g.left, 0);
-  return Math.floor((100 * (total - left)) / total);
+  const shares = goals.map(({ total, left }) => (total - left) / total);
+  return Math.floor((100 * shares.reduce((sum, share) => sum + share, 0)) / goals.length);
 }
 
 export function showLoss({ profile, sound }, { n, state }, { onMore, onRetry, onHome }) {
@@ -50,9 +51,9 @@ export function showLoss({ profile, sound }, { n, state }, { onMore, onRetry, on
     title: 'Out of moves',
     mustChoose: true,
     body: [
-      el('p', {}, `You were ${nearness(state.goals)}% of the way there.`),
-      el('div', { class: 'left-to-do' }, state.goals.filter(g => g.left).map(goal =>
-        el('div', { class: 'line' }, goalIcon(goal), `${goal.left} ${goalName(goal)} to go`))),
+      el('p', {}, `The moves ran out ${nearness(state.goals)}% of the way to the goal.`),
+      ...state.goals.map(goal => el('div', { class: 'line goal-result' }, goalIcon(goal), el('div', {}, el('strong', {}, goalText(goal)),
+        el('small', { class: goal.left ? 'short' : 'done' }, goal.left ? `${goalCount(goal, goal.left)} to go` : 'Done')))),
       el('p', { class: 'muted' }, `You have ${player.stardust} stardust${costsLife(n) ? ` and ${player.lives} ${player.lives === 1 ? 'life' : 'lives'}` : ''}.`),
     ],
     actions: [

@@ -1,0 +1,62 @@
+/* The sky behind every screen, and the Star Map. */
+
+.sky { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.sky svg { width: 100%; height: 100%; display: block; }
+.stars-still { fill: #cfc4f0; opacity: 0.55; }
+.twinkle { fill: var(--moonlight); animation: twinkle 5.4s ease-in-out infinite; }
+@keyframes twinkle { 0%, 100% { opacity: 0.9; } 50% { opacity: 0.15; } }
+
+.map { padding-left: 12px; padding-right: 12px; gap: 10px; }
+.map-top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.map-top h1 { font-size: 32px; line-height: 1; color: var(--foil); }
+.map-total, .chapter-stars { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 44px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.map-total .icon, .chapter-stars .icon { width: 17px; height: 17px; color: var(--foil); }
+.map-list { flex: 1; min-height: 0; overflow-y: auto; display: grid; gap: 14px; align-content: start; padding-bottom: 12px; }
+
+.chapter {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 270px;
+  border: 2px solid var(--foil2);
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 4px color-mix(in srgb, var(--foil2) 60%, var(--card)), 0 4px 0 var(--jet);
+  padding: 8px;
+}
+.chapter header { display: flex; align-items: center; gap: 8px; padding: 0 6px 6px; }
+.chapter h2 { flex: 1; font-size: 23px; line-height: 1.1; color: var(--foil); }
+.chapter-sign svg { display: block; width: 24px; height: 24px; fill: none; stroke: var(--foil); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.chapter-stars { font-size: 14px; }
+.chapter-sky { position: relative; aspect-ratio: 100 / 58; border-radius: 6px; background: linear-gradient(var(--sky-top), var(--sky-mid) 55%, var(--sky-low)); box-shadow: inset 0 0 0 1px var(--foil2); }
+.chapter-art, .chapter-art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map-con { opacity: 0.4; }
+.map-con path { fill: none; stroke: var(--foil); stroke-width: 0.35; }
+.map-con .map-stars { fill: var(--moonlight); stroke: none; }
+.map-path { fill: none; stroke: color-mix(in srgb, var(--foil) 75%, transparent); stroke-width: 0.9; stroke-dasharray: 0.1 2.2; stroke-linecap: round; }
+.chapter.dark { opacity: 0.55; }
+
+.node { position: absolute; width: 48px; height: 48px; margin: -24px 0 0 -24px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; display: grid; place-items: center; }
+.node:disabled { cursor: default; }
+.node-orb {
+  --fill: var(--foil);
+  width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%;
+  font: 400 19px/1 var(--display); color: var(--jet);
+  background:
+    radial-gradient(ellipse 19% 11% at 31% 22%, rgba(255, 255, 255, 0.9) 88%, transparent 100%),
+    radial-gradient(circle at 36% 34%, rgba(255, 255, 255, 0.35), transparent 38%, rgba(0, 0, 0, 0.12) 70%, rgba(0, 0, 0, 0.42) 100%), var(--fill);
+  box-shadow: 0 0 0 2px var(--jet), 0 3px 5px 1px rgb(0 0 0 / 0.5);
+}
+.node:active .node-orb { transform: scale(0.93); }
+.node.next .node-orb { --fill: var(--seal); color: #fff; box-shadow: 0 0 0 2px var(--jet), 0 0 0 4px var(--foil), 0 0 18px 6px color-mix(in srgb, var(--seal) 70%, transparent); animation: nodeCall 1.6s ease-in-out infinite; }
+.node.locked .node-orb { background: color-mix(in srgb, var(--card2) 88%, transparent); color: var(--muted); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--muted) 55%, transparent); }
+.node.moon .node-orb { --fill: var(--moonlight); width: 46px; height: 46px; box-shadow: 0 0 0 2px var(--jet), 0 0 14px 3px color-mix(in srgb, var(--moonlight) 45%, transparent); }
+.node.moon.locked .node-orb { background: color-mix(in srgb, var(--moonlight) 18%, var(--card2)); color: var(--moonlight); box-shadow: 0 0 0 1.5px var(--foil2); }
+.node.moon.next .node-orb { color: var(--jet); }
+@keyframes nodeCall { 50% { transform: scale(1.09); } }
+.node-stars { position: absolute; left: -4px; right: -4px; bottom: -7px; display: flex; justify-content: center; }
+.node-stars i { line-height: 0; }
+.node-stars .icon { width: 13px; height: 13px; color: color-mix(in srgb, var(--muted) 45%, var(--jet)); stroke: var(--jet); stroke-width: 2.5; paint-order: stroke; }
+.node-stars .on .icon { color: #ffd66b; }
+
+@media (prefers-reduced-motion: reduce) {
+  .twinkle, .node.next .node-orb { animation: none; }
+}

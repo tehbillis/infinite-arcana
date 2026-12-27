@@ -1,13 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LIVES, MORE_MOVES, PRICES } from '../../js/config.js';
-import { legalMoves, moveValue } from '../../js/core/moves.js';
-import { aPlayer, closeBrowser, endingWith, openBrowser, openGame, savedPlayer, settled, swipe } from './harness.js';
+import { goalCount, goalText } from '../../js/screens/goals.js';
+import { aPlayer, closeBrowser, endingWith, openBrowser, openGame, savedPlayer, settled, swipe, worstMove } from './harness.js';
 
 test.before(openBrowser);
 test.after(closeBrowser);
 
-const worstMove = state => legalMoves(state).reduce((worst, move) => (moveValue(state, move) < moveValue(state, worst) ? move : worst));
 const lostGame = endingWith(13, 'lost', worstMove);
 const openAt = (game, over = {}) => openGame({ player: aPlayer({ unlocked: 14, gifted: ['athame', 'broom'], current: game.current, ...over }) });
 
@@ -16,6 +15,8 @@ test('losing offers more moves, and closing the game does not escape it', async 
   await settled(page, lostGame.state.moves);
   await swipe(page, lostGame.state, lostGame.last);
   await page.waitForSelector('dialog');
+  const sheet = await page.locator('dialog').textContent();
+  for (const goal of lostGame.ending.goals) assert.ok(sheet.includes(goalText(goal)) && (!goal.left || sheet.includes(`${goalCount(goal, goal.left)} to go`)), sheet);
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(200); // time for a forced close to go through
@@ -51,8 +52,17 @@ test('leaving part way asks first; with no lives left the game rests', async () 
   await page.click('dialog .button:has-text("Leave")');
   await page.waitForSelector('#home:not([hidden])');
   assert.equal((await savedPlayer(page)).lives, 0);
+  await page.click('.sh-map');
   await page.click('[data-level="13"]');
   assert.match(await page.locator('dialog').textContent(), /Rest a moment/);
   assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('a level saved under older rules is let go without costing a life', async () => {
+  const { page } = await openAt({ current: { ...lostGame.current, rules: 1 } });
+  await page.waitForSelector('#home:not([hidden])');
+  const player = await savedPlayer(page);
+  assert.deepEqual([player.current, player.lives], [null, LIVES.max]);
   await page.close();
 });

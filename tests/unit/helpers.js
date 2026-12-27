@@ -13,7 +13,7 @@ export function draw(rows, { specials = {}, blockers = {}, seals = {}, familiars
     if (mark === '.' || mark === ' ') return null;
     if (familiars.includes(i)) return { id: i + 1, kind: null, special: null, familiar: 'cat' };
     const special = specials[i] || null;
-    return { id: i + 1, kind: special === 'prism' ? null : LETTERS[mark], special, familiar: null };
+    return { id: i + 1, kind: special ? null : LETTERS[mark], special, familiar: null };
   });
   return {
     cols, rows: rows.length, open: marks.map(m => m !== '.'), pieces,

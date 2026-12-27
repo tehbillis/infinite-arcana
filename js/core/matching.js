@@ -1,7 +1,7 @@
 // Finding matches: straight runs of one kind, joined into groups where they cross.
 import { BOARD } from '../config.js';
 import { cellAt, colOf, rowOf } from './board.js';
-import { kindAt } from './blockers.js';
+import { isFree, kindAt } from './blockers.js';
 
 const ACROSS = [1, 0], DOWN = [0, 1];
 
@@ -44,28 +44,37 @@ export function findGroups(board) {
     }
     groups.push(merged);
   }
-  return groups.map(g => {
-    const longest = g.runs.reduce((best, run) => (run.cells.length > best.cells.length ? run : best));
-    return { ...g, cells: [...g.cells], longest };
-  });
+  return groups.map(g => groupOf(g.kind, g.runs, g.crossing));
 }
 
-// The cells that would match through one cell. Cheaper than findGroups when
-// only a swapped piece needs checking.
-export function matchThrough(board, i) {
+function groupOf(kind, runs, crossing) {
+  const longest = runs.reduce((best, run) => (run.cells.length > best.cells.length ? run : best));
+  return { kind, runs, crossing, longest, cells: [...new Set(runs.flatMap(run => run.cells))] };
+}
+
+// A Comet or Moon Bomb stands in for any kind in a line the player makes. Not
+// in lines that fall into place, or most would go off before they were used.
+// (A Prism needs no line: it can be swapped with anything.)
+const standsIn = (board, i) => isFree(board, i) && !!board.pieces[i].special && board.pieces[i].special !== 'prism';
+
+// The match through one cell, or null. Cheaper than findGroups when only a
+// swapped piece needs checking. byPlayer: specials may stand in.
+export function groupThrough(board, i, { byPlayer = false } = {}) {
   const kind = kindAt(board, i);
-  if (!kind) return [];
+  if (!kind) return null;
   const reach = (dc, dr) => {
     const cells = [];
     for (let col = colOf(board, i) + dc, row = rowOf(board, i) + dr; ; col += dc, row += dr) {
       const c = cellAt(board, col, row);
-      if (c < 0 || kindAt(board, c) !== kind) return cells;
+      if (c < 0 || !(kindAt(board, c) === kind || (byPlayer && standsIn(board, c)))) return cells;
       cells.push(c);
     }
   };
-  const runs = [[...reach(-1, 0), ...reach(1, 0)], [...reach(0, -1), ...reach(0, 1)]];
-  const long = runs.filter(run => run.length + 1 >= BOARD.minMatch).flat();
-  return long.length ? [i, ...long] : [];
+  const runs = [
+    { across: true, cells: [...reach(-1, 0).reverse(), i, ...reach(1, 0)] },
+    { across: false, cells: [...reach(0, -1).reverse(), i, ...reach(0, 1)] },
+  ].filter(run => run.cells.length >= BOARD.minMatch);
+  return runs.length ? groupOf(kind, runs, runs.length > 1 ? i : -1) : null;
 }
 
-export const matchesAt = (board, i) => matchThrough(board, i).length > 0;
+export const matchesAt = (board, i, options) => groupThrough(board, i, options) !== null;

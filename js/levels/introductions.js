@@ -1,22 +1,25 @@
-// When each new thing first appears. Nothing is offered or asked for before
-// the player has met it.
-const INTRODUCED_AT = {
-  moonDial: 3,
-  bomb: 4,
-  seals: 5,
-  prism: 6,
-  familiars: 8,
-  athame: 9,
-  tombstone: 11,
-  thorns: 12,
-  broom: 13,
-  shell: 14,
-  nightshade: 15,
-  cauldron: 16,
-};
+// When each new thing first appears, and what is said about it then. Nothing
+// is offered or asked for before the player has met it. The teaching levels
+// say their own words (handmade.js).
+const INTRODUCTIONS = [
+  { id: 'moonDial', from: 3 },
+  { id: 'bomb', from: 4 },
+  { id: 'seals', from: 5 },
+  { id: 'prism', from: 6 },
+  { id: 'familiars', from: 8 },
+  { id: 'athame', from: 9 },
+  { id: 'tombstone', from: 11, tip: 'Match beside a tombstone and it crumbles.' },
+  { id: 'broom', from: 16, tip: 'A new gift: the Witch’s Broom. Tap it, then a row, to sweep that row clean.' },
+  { id: 'thorns', from: 22, tip: 'Thorns hold a piece still. Match it where it is to free the cell.' },
+  { id: 'shell', from: 28, tip: 'A crystal shell takes two matches beside it to crack. Then the piece inside is yours.' },
+  { id: 'cauldron', from: 34, tip: 'One last gift: the Cauldron. Give it a stir to shuffle every piece on the board.' },
+  { id: 'nightshade', from: 41, tip: 'Nightshade creeps after every move, unless you match beside it and cut it back.' },
+];
 
 export function opensAt(thing) {
-  const n = INTRODUCED_AT[thing];
-  if (!n) throw new Error(`Not in the introductions: ${thing}`);
-  return n;
+  const found = INTRODUCTIONS.find(({ id }) => id === thing);
+  if (!found) throw new Error(`Not in the introductions: ${thing}`);
+  return found.from;
 }
+
+export const newAt = n => INTRODUCTIONS.find(({ from }) => from === n) || null;

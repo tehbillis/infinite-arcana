@@ -2,20 +2,22 @@
 import { HINT_VALUE } from '../config.js';
 import { areNeighbours, besides, cellAt, colOf, rowOf, swapped } from './board.js';
 import { isFree } from './blockers.js';
-import { matchThrough, matchesAt } from './matching.js';
+import { groupThrough, matchesAt } from './matching.js';
+import { SPECIALS } from './specials.js';
 
-// Specials that act on being swapped, with no match needed.
+// Any special goes off on being swapped, with no match needed. Only a Prism
+// with a familiar does nothing, as there is no kind for it to clear.
 export function isSpecialSwap(board, a, b) {
   const one = board.pieces[a], two = board.pieces[b];
-  if (one.familiar || two.familiar) return false;
-  return !!(one.special && two.special) || one.special === 'prism' || two.special === 'prism';
+  if (one.familiar || two.familiar) return [one, two].some(p => p.special && p.special !== 'prism');
+  return !!(one.special || two.special);
 }
 
 export function isLegalSwap(board, a, b) {
   if (!isFree(board, a) || !isFree(board, b) || !areNeighbours(board, a, b)) return false;
   if (isSpecialSwap(board, a, b)) return true;
   const after = { ...board, pieces: swapped(board.pieces, a, b) };
-  return matchesAt(after, a) || matchesAt(after, b);
+  return matchesAt(after, a, { byPlayer: true }) || matchesAt(after, b, { byPlayer: true });
 }
 
 function neighbourPairs(board) {
@@ -45,11 +47,11 @@ function familiarsAbove(board, cell) {
 function goalValue(board, cells) {
   let value = 0;
   for (const i of cells) {
-    if (wants(board, 'collect', board.pieces[i].kind)) value += HINT_VALUE.collects;
+    if (board.pieces[i]?.kind && wants(board, 'collect', board.pieces[i].kind)) value += HINT_VALUE.collects;
     if (wants(board, 'seals') && board.seals[i]) value += HINT_VALUE.breaksSeal;
     if (wants(board, 'familiars')) value += HINT_VALUE.freesFamiliar * familiarsAbove(board, i);
   }
-  const struck = new Set(cells.flatMap(i => besides(board, i)).filter(i => board.blockers[i]));
+  const struck = new Set(cells.flatMap(i => [i, ...besides(board, i)]).filter(i => board.blockers[i]));
   return value + struck.size * HINT_VALUE.strikesBlocker;
 }
 
@@ -59,10 +61,12 @@ export function moveValue(board, { a, b }) {
   if (specials === 2) return prisms ? HINT_VALUE.prismPair : HINT_VALUE.specialPair;
   if (prisms) return HINT_VALUE.prism;
   const after = { ...board, pieces: swapped(board.pieces, a, b) };
-  return [a, b].map(i => matchThrough(after, i)).filter(cells => cells.length).reduce((sum, cells) => {
-    const crossed = new Set(cells.map(i => colOf(board, i))).size > 1 && new Set(cells.map(i => rowOf(board, i))).size > 1;
-    return sum + cells.length + (crossed ? HINT_VALUE.crossed : 0) + goalValue(after, cells);
-  }, 0);
+  if (specials) {
+    const at = after.pieces[a].special ? a : b, cells = SPECIALS[after.pieces[at].special].area(after, at);
+    return cells.length * HINT_VALUE.blastCell + goalValue(after, cells);
+  }
+  return [a, b].map(i => groupThrough(after, i, { byPlayer: true })).filter(Boolean)
+    .reduce((sum, { cells, crossing }) => sum + cells.length + (crossing >= 0 ? HINT_VALUE.crossed : 0) + goalValue(after, cells), 0);
 }
 
 export function suggestMove(board) {
