@@ -1,10 +1,10 @@
 // What gets in the way: blockers, and the wax seals beneath pieces.
-import { body, dot, down, fillPath, glow, line, oval, star, within } from './paint.js';
+import { body, dot, down, fillPath, glow, line, star, within } from './paint.js';
 
 const STONE = { light: '#c9c3de', base: '#928bb0', dark: '#625b82', line: '#2a2342' };
 const LEAF = { light: '#8fd06a', base: '#4c9a48', dark: '#24613a', line: '#0f2f24' };
 const PETAL = { light: '#d9a8ff', base: '#9a55e6', dark: '#6427b4', line: '#2c0a5c' };
-const WAX = { light: '#e8465a', base: '#bb2440', dark: '#84132f', line: '#3f0718', shade: 'rgba(50, 0, 20, 0.35)' };
+const WAX = { well: '#4a1030', slope: '#7a1a3a', mark: 'rgba(255, 120, 140, 0.4)', rim: '#e0405c', gold: '#ffc84e', line: '#2a0616' };
 
 export const BLOCKER_ART = {
   thorns(ctx) {
@@ -78,24 +78,15 @@ const WAX_SHAPE = `M${Array.from({ length: 48 }, (_, i) => {
   return `${(r * soft(Math.cos(a))).toFixed(1)} ${(r * soft(Math.sin(a))).toFixed(1)}`;
 }).join('L')}Z`;
 
-// A pressed wax seal filling the cell under a piece. A double one has a second
-// rim and a gold edge, so it reads as thicker.
+// Wax lining the cell under a piece: a bright rim round a dark, matt well, so
+// the rim says wax and the piece still stands out. A double one's rim is gold.
 export function paintSeal(ctx, layers) {
-  body(ctx, WAX_SHAPE, WAX, () => {
-    ctx.save();
-    ctx.scale(0.78, 0.78);
-    line(ctx, WAX_SHAPE, 'rgba(60, 0, 20, 0.5)', 4);
-    ctx.translate(0, 2);
-    line(ctx, WAX_SHAPE, 'rgba(255, 150, 150, 0.4)', 2);
-    ctx.restore();
-  });
+  const wax = new Path2D(WAX_SHAPE);
+  ctx.fillStyle = glow(ctx, 0, 0, 62, WAX.well, WAX.well, WAX.slope);
+  ctx.fill(wax);
   star(ctx, 5, 21, 9);
-  ctx.fillStyle = 'rgba(255, 140, 140, 0.35)';
+  ctx.fillStyle = WAX.mark;
   ctx.fill();
-  oval(ctx, -27, -28, 8, 3.4, -0.75, 'rgba(255, 255, 255, 0.55)');
-  if (layers < 2) return;
-  ctx.save();
-  ctx.scale(0.86, 0.86);
-  line(ctx, WAX_SHAPE, '#ffce5c', 6);
-  ctx.restore();
+  line(ctx, WAX_SHAPE, WAX.line, 9);
+  line(ctx, WAX_SHAPE, layers > 1 ? WAX.gold : WAX.rim, 5.5);
 }
