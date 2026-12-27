@@ -57,4 +57,16 @@ for (const [width, height] of [[360, 640], [390, 844], [768, 1024], [1280, 720]]
     assert.deepEqual(await smallControls(page), []);
     await page.close();
   });
+
+  test(`choosing the pieces fits at ${width} x ${height}`, async () => {
+    const { page } = await openGame({ width, height, player: aPlayer({ unlocked: 12 }) });
+    await page.click('[aria-label=Settings]');
+    await page.waitForTimeout(500);
+    assert.deepEqual(await cutOff(page, 'dialog[open]'), []);
+    await page.click('text=Choose your pieces');
+    await page.waitForTimeout(500);
+    assert.deepEqual(await cutOff(page, 'dialog[open]'), []);
+    assert.deepEqual(await smallControls(page), []);
+    await page.close();
+  });
 }

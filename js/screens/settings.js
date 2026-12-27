@@ -2,6 +2,7 @@
 import { button, el } from '../view/dom.js';
 import { openHowToPlay } from './howToPlay.js';
 import { openSheet } from './sheet.js';
+import { openThemes } from './themes.js';
 
 const TOGGLES = [['sound', 'Sound'], ['music', 'Music'], ['haptics', 'Vibration']];
 
@@ -30,6 +31,10 @@ export function openSettings(app) {
     title: 'Settings',
     body: [
       ...toggles,
+      button('Choose your pieces', () => {
+        sheet.close();
+        openThemes(app);
+      }),
       button('How to play', () => {
         sheet.close();
         openHowToPlay(app);
