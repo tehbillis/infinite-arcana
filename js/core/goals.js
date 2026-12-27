@@ -1,6 +1,4 @@
 // What a level asks for: { type, kind, left, total }.
-import { openCells, colOf, cellAt } from './board.js';
-
 const sum = list => list.reduce((a, b) => a + b, 0);
 
 // How many of each goal a fresh board holds. A level gives the count to collect.
@@ -30,13 +28,5 @@ export function progressGoals(turn, type, kind, cells) {
   });
 }
 
-// Familiars that have reached the lowest cell of their column.
-export function familiarsHome(board) {
-  return openCells(board).filter(i => {
-    if (!board.pieces[i]?.familiar) return false;
-    for (let below = i + board.cols; below < board.pieces.length; below += board.cols) {
-      if (cellAt(board, colOf(board, i), Math.floor(below / board.cols)) >= 0) return false;
-    }
-    return true;
-  });
-}
+// Familiars that have reached the end of their lane.
+export const familiarsHome = board => board.flow.lanes.map(lane => lane.at(-1)).filter(i => board.pieces[i]?.familiar);

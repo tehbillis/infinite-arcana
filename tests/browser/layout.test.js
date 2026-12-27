@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { aPlayer, closeBrowser, openBrowser, openGame, startLevelFromHome } from './harness.js';
+import { aPlayer, closeBrowser, openBrowser, openGame, settled, startLevelFromHome } from './harness.js';
 
 test.before(openBrowser);
 test.after(closeBrowser);
@@ -34,6 +34,17 @@ for (const [width, height] of [[360, 640], [390, 844], [768, 1024], [1280, 720]]
     await startLevelFromHome(page, 9); // the longest tip and two goals
     assert.deepEqual(await cutOff(page, '#play'), []);
     assert.deepEqual(await smallControls(page), []);
+    await page.close();
+  });
+
+  test(`the fullest opening card fits at ${width} x ${height}`, async () => {
+    const n = 280; // flowing, two goals, two kinds of blocker
+    const { page } = await openGame({ width, height, player: aPlayer({ unlocked: n, gifted: ['athame', 'broom', 'cauldron'] }) });
+    await page.click('#playNext');
+    await settled(page, 0);
+    await page.waitForTimeout(1300); // dealt and turned over
+    assert.match(await page.locator('.sc').textContent(), /lit doorways/);
+    assert.deepEqual(await cutOff(page, '.sc'), []);
     await page.close();
   });
 }

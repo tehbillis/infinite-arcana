@@ -11,6 +11,9 @@ export const pol = (cx, cy, r, deg) => [r2(cx + r * Math.sin(rad(deg))), r2(cy -
 // A four-pointed star; w its waist.
 export const s4 = (x, y, r, w = r * 0.24) =>
   `M${r2(x)} ${r2(y - r)}L${r2(x + w)} ${r2(y - w)}L${r2(x + r)} ${r2(y)}L${r2(x + w)} ${r2(y + w)}L${r2(x)} ${r2(y + r)}L${r2(x - w)} ${r2(y + w)}L${r2(x - r)} ${r2(y)}L${r2(x - w)} ${r2(y - w)}Z`;
+// A five-pointed star; inner its waist, turn in degrees.
+export const s5 = (x, y, r, inner = r * 0.45, turn = 0) =>
+  Array.from({ length: 10 }, (_, i) => `${i ? 'L' : 'M'}${pol(x, y, i % 2 ? inner : r, turn + i * 36).join(' ')}`).join('') + 'Z';
 // A circle as path data, so many can share one path.
 export const circ = (cx, cy, r) => `M${r2(cx - r)} ${r2(cy)}a${r2(r)} ${r2(r)} 0 1 0 ${r2(2 * r)} 0a${r2(r)} ${r2(r)} 0 1 0 ${r2(-2 * r)} 0Z`;
 // A small seeded random, so a drawing comes out the same every time.

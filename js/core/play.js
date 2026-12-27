@@ -17,18 +17,18 @@ import { PAIRINGS, cellsOfKind, commonestKind, pairingName, specialFor, specialS
 
 // Raise this whenever the same actions could play out differently. A saved
 // level from older rules can't be picked up again.
-export const RULES = 3;
+export const RULES = 4;
 
 const FAMILIARS = ['cat', 'owl'];
 
-// layout: { cols, rows, open, seals, blockers, familiars, fixed }, where
+// layout: { cols, rows, open, flow, seals, blockers, familiars, fixed }, where
 // blockers holds types, familiars is a list of cells, and fixed holds pieces
 // a lesson has placed, as { kind, special }.
 export function createGame({ layout, kinds, boardSeed, fallSeed, goals = [], moveLimit = Infinity, starScores = [0, 0], moonDial = true, moonStart = 0 }) {
   let nextId = 1;
   const makePiece = (kind, familiar = null, special = null) => ({ id: nextId++, kind, special, familiar });
   const board = {
-    cols: layout.cols, rows: layout.rows, open: layout.open, kinds,
+    cols: layout.cols, rows: layout.rows, open: layout.open, flow: layout.flow, kinds,
     seals: layout.seals,
     blockers: layout.blockers.map(type => type && newBlocker(type)),
     pieces: layout.fixed.map(piece => piece && makePiece(piece.kind, null, piece.special)),
@@ -130,7 +130,7 @@ function cascade(turn, first) {
   }
 }
 
-// Pieces fall, and any familiar that reaches the bottom goes home.
+// Pieces flow on, and any familiar that reaches the end of its lane goes home.
 function dropAndWelcome(turn) {
   const { state, events } = turn;
   for (;;) {

@@ -43,7 +43,7 @@ export const HINT_VALUE = {
   collects: 1, // for each piece a goal still wants
   breaksSeal: 2,
   strikesBlocker: 1.5,
-  freesFamiliar: 2, // for each piece cleared from under one
+  freesFamiliar: 2, // for each piece cleared from in front of one
 };
 
 export const INPUT = {
@@ -80,7 +80,6 @@ export const FEEL = {
   tipRepeat: 1900, // between nudges towards a lesson's move
   playStart: 850, // from tapping Play to the level opening; matches css/home.css
   shelfBeat: 260, // a curio's own moment before its screen opens
-  goalCard: 3200,
   fewMoves: 5, // from here the goal is spelled out again
   goalFlight: 520,
   goalFlightMax: 10, // pieces seen flying to a goal from one step
@@ -114,6 +113,8 @@ export const DIFFICULTY = {
 export const GENERATOR = {
   fullStrengthAt: 200, // the level where the late numbers are reached
   twoGoals: 0.4, // share of ordinary levels with two goals; Full Moons always have two
+  flowing: [0.2, 0.6], // share of boards that flow, from a chapter's first level to its ninth; Full Moons always do
+  turnsFrom: [25, 25, 60, 100, 100], // the level from which lanes may turn this many corners: none, one, two...
   smallBoard: 42, // cells: below this, four kinds are lively enough
   sixKindsFrom: 45,
   sixKinds: 0.2,
@@ -123,8 +124,9 @@ export const GENERATOR = {
   blockers: { tombstone: [4, 9], thorns: [4, 10], shell: [3, 8], nightshade: [2, 4] },
   seals: [10, 22],
   doubleSeals: 0.4, // share of seals with two layers, late on
-  sealRows: [0.2, 1],
+  sealsAlong: [0.2, 1], // how far along a lane
   familiars: [1, 4],
+  familiarWalk: 9, // cells from home at the most, however long the lane
   collectAlone: [24, 40],
   collectEach: [14, 24],
 };

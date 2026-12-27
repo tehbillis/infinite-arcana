@@ -16,7 +16,7 @@ test('losing offers more moves, and closing the game does not escape it', async 
   await swipe(page, lostGame.state, lostGame.last);
   await page.waitForSelector('dialog');
   const sheet = await page.locator('dialog').textContent();
-  for (const goal of lostGame.ending.goals) assert.ok(sheet.includes(goalText(goal)) && (!goal.left || sheet.includes(`${goalCount(goal, goal.left)} to go`)), sheet);
+  for (const goal of lostGame.ending.goals) assert.ok(sheet.includes(goalText(goal, lostGame.ending)) && (!goal.left || sheet.includes(`${goalCount(goal, goal.left)} to go`)), sheet);
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(200); // time for a forced close to go through
