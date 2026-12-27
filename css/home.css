@@ -1,73 +1,295 @@
-/* The home screen. */
+/* The home screen: the Play window, the Moon Tasks (css/tarot.css) and a shelf
+   of curios. The window and the shelf are from Infinite Bubble. */
 
 .home { overflow-y: auto; gap: 14px; padding-left: 14px; padding-right: 14px; }
-.top-bar { display: flex; gap: 10px; align-items: center; }
+.home > * { flex: none; }
+/* On a tall screen the spare height is shared out between them. */
+.home > .play-btn { margin-top: auto; margin-bottom: 16px; }
+.home > .mc-cloth { margin-top: auto; }
+.home > .shelf { margin-top: auto; margin-bottom: auto; }
+.top-bar { display: flex; gap: 9px; align-items: center; }
 .top-bar .round { margin-left: auto; }
 .pill {
   display: flex;
   align-items: center;
   gap: 7px;
   min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--rule);
-  border-radius: 22px;
+  padding: 0 13px;
+  border: 2px solid var(--foil2);
+  border-radius: 10px;
   background: var(--card);
   color: var(--text);
-  font: inherit;
+  font: 900 17px/1 var(--body);
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 3px 0 var(--jet);
   cursor: pointer;
 }
-.pill small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.pill:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--jet); }
+.pill small { color: var(--muted); font-size: 13px; }
 
-.title { text-align: center; margin-top: 2vh; }
-.title-art { display: flex; justify-content: center; align-items: end; gap: 4px; }
-.title h1 { font-size: clamp(36px, 11vw, 54px); line-height: 1.05; color: var(--foil); }
-
-.play-spot { text-align: center; }
-.badge { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 12px 0 0; font-size: 14px; color: var(--moonlight); }
-
-.daily { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.daily-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  gap: 5px;
-  min-height: 116px;
-  padding: 10px 4px;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  background: var(--card);
-  color: var(--text);
-  font: 700 14px/1.2 var(--body);
-  cursor: pointer;
+.title { text-align: center; }
+.title h1 {
+  font-size: clamp(38px, 11.6vw, 58px);
+  line-height: 1;
+  background: linear-gradient(color-mix(in srgb, var(--foil) 40%, #fff), var(--foil) 55%, color-mix(in srgb, var(--foil) 70%, #7a3c00));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 0 var(--jet));
 }
-.daily-card small { color: var(--muted); font-size: 12px; }
-.daily-card.waiting { border-color: var(--foil); background: color-mix(in srgb, var(--seal) 28%, var(--card)); }
-.daily-card.waiting small { color: var(--moonlight); }
-.daily-card .icon { width: 42px; height: 42px; color: var(--foil); stroke-width: 1.4; }
-.mini-card { width: 30px; height: 44px; display: grid; place-items: center; border: 1px solid var(--foil); border-radius: 4px; background: var(--card2); color: var(--foil); font-size: 18px; }
-.mini-moons { display: flex; height: 44px; align-items: center; }
-.mini-moons .dial-moon { width: 27px; height: 27px; }
 
-.chapter-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-.chapter-heading h2 { font-size: 24px; color: var(--foil); }
-.chapter-heading .round:disabled { visibility: hidden; }
-.forward .icon { transform: scaleX(-1); }
-.levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; padding-bottom: 10px; }
-.level {
-  min-height: 56px;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  background: var(--card2);
-  color: var(--text);
-  font: 400 21px/1.1 var(--display);
-  cursor: pointer;
+/* ---- The Play window ---- */
+.play-btn {
+  --pb-start: 900ms;
+  position: relative; display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none;
+  color: var(--text); font: inherit; text-align: center; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  /* The paint kit: every colour comes from the theme (plus white and black). */
+  --pbFoil: var(--foil);
+  --pbFoilD: var(--foil2);
+  --pbFoilL: color-mix(in srgb, var(--foil) 45%, #fff);
+  --pbNight: color-mix(in srgb, var(--card) 55%, #000);
+  --pbLight: color-mix(in srgb, var(--foil) 26%, #fff);
+  --pbLine: var(--jet);
 }
-.level:disabled { opacity: 0.4; }
-.level.full-moon { border-color: var(--moonlight); color: var(--moonlight); }
-.level-stars { display: flex; gap: 4px; margin-top: 4px; }
-.level-stars i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--rule); }
-.level-stars i.on { background: var(--foil); border-color: var(--foil); }
+.play-btn:focus-visible { outline: 3px solid var(--foil); outline-offset: 4px; border-radius: 10px; }
+.pb-stage { position: relative; display: block; width: min(100%, var(--pb-max, 440px)); margin: 0 auto; container-type: inline-size; }
+.pb-art { display: block; width: 100%; height: auto; overflow: visible; }
+.pb-art * { transform-box: view-box; }
+.pb-art .m { fill: var(--pbFoil); stroke: var(--pbLine); stroke-width: 0.6; stroke-linejoin: round; }
+.pb-art .md { fill: var(--pbFoilD); }
+.pb-art .ml { fill: var(--pbFoilL); }
+.pb-art .n { fill: var(--pbNight); }
+.pb-art .j { fill: var(--pbLine); }
+.pb-art .lt { fill: var(--pbLight); }
+.pb-art .ln { fill: none; stroke: var(--pbFoil); stroke-width: 0.8; stroke-linecap: round; stroke-linejoin: round; }
+.pb-art .lnd { fill: none; stroke: var(--pbFoilD); stroke-width: 0.6; stroke-linecap: round; stroke-linejoin: round; }
+.pb-art .k { fill: none; stroke: var(--pbLine); stroke-width: 0.6; stroke-linecap: round; stroke-linejoin: round; }
+.pb-art .hl { fill: none; stroke: #fff; stroke-opacity: 0.4; stroke-width: 0.8; stroke-linecap: round; }
+.pb-art .sh { fill: #000; opacity: 0.35; }
+
+/* Text set over the drawing at a place in it (left/top in % of the stage). */
+.pb-at { position: absolute; left: var(--x, 50%); top: var(--y, 50%); transform: translate(-50%, -50%); white-space: nowrap; line-height: 1; pointer-events: none; }
+.pb-label { font-family: var(--display); font-weight: 400; letter-spacing: 0.04em; line-height: 1; }
+.pb-sub { font-weight: 900; line-height: 1.15; }
+/* A foil plate, as the game's foil buttons are: a black inner rule inside the edge. */
+.pb-plate {
+  display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 16px 7px; border-radius: 6px;
+  background: var(--foil); color: var(--jet); border: 2px solid var(--jet);
+  box-shadow: inset 0 0 0 3px var(--foil), inset 0 0 0 4.5px var(--jet), 0 4px 0 var(--jet);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.pb-plate .pb-label { font-size: clamp(1.55rem, 8cqw, 2.1rem); }
+.pb-plate .pb-sub { font-size: clamp(0.8rem, 3.9cqw, 0.98rem); opacity: 0.9; }
+.play-btn:is(:active, .is-down) .pb-plate { transform: translate(-50%, calc(-50% + 3px)); box-shadow: inset 0 0 0 3px var(--foil), inset 0 0 0 4.5px var(--jet), 0 1px 0 var(--jet); }
+
+/* ---------- The first-win seal ----------
+   Wax in the theme's seal colour, pressed onto a corner (each option sets
+   where: top/right/bottom/left and --seal-turn). It stamps down when home
+   opens, and a sheen crosses it now and then. */
+.pb-seal {
+  position: absolute; z-index: 3; width: var(--seal-size, 74px); aspect-ratio: 1; pointer-events: none;
+  transform: rotate(var(--seal-turn, -12deg)); animation: pbStamp 0.55s cubic-bezier(.3, .7, .4, 1.2) 0.25s backwards;
+  --wax: var(--seal);
+  --waxD: color-mix(in srgb, var(--seal) 58%, #000);
+  --waxP: color-mix(in srgb, var(--seal) 86%, #000);
+  --waxL: color-mix(in srgb, var(--seal) 62%, #fff);
+}
+.pb-wax { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pb-wax * { transform-box: view-box; }
+.pb-wax .wxs { fill: #000; opacity: 0.45; }
+.pb-wax .wx { fill: var(--wax); stroke: var(--waxD); stroke-width: 0.8; }
+.pb-wax .wxp { fill: var(--waxP); }
+.pb-wax .wxr { fill: none; stroke: var(--waxD); stroke-width: 1.8; stroke-linecap: round; }
+.pb-wax .wxl { fill: none; stroke: var(--waxL); stroke-width: 1.1; stroke-linecap: round; opacity: 0.8; }
+.pb-wax .wxe { fill: var(--waxD); }
+.pb-wax .wxk { fill: none; stroke: var(--waxD); stroke-width: 1.2; stroke-linecap: round; }
+.pb-wax .sheen { fill: #fff; opacity: 0.22; animation: pbSheen 5.5s ease-in-out 1.2s infinite; }
+.pb-seal-t {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding-top: 9%;
+  color: color-mix(in srgb, var(--text) 40%, #fff); text-shadow: 0 1px 0 var(--waxD), 0 -1px 0 color-mix(in srgb, var(--waxD) 60%, transparent);
+  line-height: 1; white-space: nowrap;
+}
+.pb-seal-t i { font-style: normal; font-size: 0.64rem; font-weight: 900; letter-spacing: 0.01em; }
+.pb-seal-t b { font-size: 1.02rem; font-weight: 900; display: inline-flex; align-items: center; gap: 1px; }
+@keyframes pbStamp {
+  0% { opacity: 0; transform: rotate(var(--seal-turn, -12deg)) scale(1.7); }
+  55% { opacity: 1; transform: rotate(var(--seal-turn, -12deg)) scale(0.9, 0.86); }
+  78% { transform: rotate(var(--seal-turn, -12deg)) scale(1.05); }
+  100% { transform: rotate(var(--seal-turn, -12deg)); }
+}
+@keyframes pbSheen { 0%, 70% { transform: translateX(-30px); } 100% { transform: translateX(64px); } }
+
+/* 1. Constellation portal: an arched window onto the chapter's constellation. */
+.pb-portal { --pb-max: 430px; }
+.pb-portal .pb-seal { right: -4px; top: -16px; --seal-turn: 12deg; }
+.pb-portal .pb-plate { z-index: 2; min-width: 58%; }
+.pb-portal .dust { fill: var(--text); opacity: 0.45; }
+.pb-portal .cl { fill: none; stroke: var(--pbFoilD); stroke-width: 0.55; stroke-dasharray: 1.3 1.7; stroke-linecap: round; opacity: 0.8; }
+.pb-portal .cl.won { stroke: var(--pbLight); stroke-dasharray: none; stroke-width: 0.7; opacity: 0.7; }
+.pb-portal .cl.nx { stroke: var(--pbLight); opacity: 0.55; }
+.pb-portal .draw { fill: none; stroke: var(--pbLight); stroke-width: 0.9; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.pb-portal .todo { fill: var(--text); opacity: 0.5; }
+.pb-portal .minor { fill: var(--text); opacity: 0.3; }
+.pb-portal .moon-off { fill: var(--pbLight); fill-opacity: 0.12; stroke: var(--pbFoilD); stroke-width: 0.6; stroke-dasharray: 1.2 1.2; }
+.pb-portal .crater { fill: var(--pbFoilL); opacity: 0.55; }
+.pb-portal .ring { fill: none; stroke: var(--pbLight); stroke-width: 0.8; }
+.pb-portal .shoot { fill: none; stroke: var(--pbLight); stroke-width: 0.7; stroke-linecap: round; stroke-dasharray: 14 100; stroke-dashoffset: 14; }
+.pb-portal .flash { fill: var(--pbLight); opacity: 0; transition: opacity 0.12s; }
+.pb-portal .flood { opacity: 0; }
+/* Idle: the next level's star pulses, the won ones twinkle, a star shoots by now and then. */
+.pb-portal .cur .ring { animation: pbPtRing 2s ease-out infinite; transform-origin: inherit; }
+.pb-portal .cur .halo { animation: pbPtHalo 2s ease-in-out infinite; transform-origin: inherit; }
+.pb-portal .won { animation: pbPtTwinkle 3.2s ease-in-out var(--d, 0s) infinite; }
+.pb-portal .shoot { animation: pbPtShoot 8s linear 2.5s infinite; }
+@keyframes pbPtRing { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(1.9); opacity: 0; } }
+@keyframes pbPtHalo { 50% { opacity: 0.5; } }
+@keyframes pbPtTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+@keyframes pbPtShoot { 0% { stroke-dashoffset: 14; opacity: 1; } 9% { stroke-dashoffset: -100; opacity: 1; } 10%, 100% { stroke-dashoffset: -100; opacity: 0; } }
+/* Press: the plate goes down, the glass catches the light. */
+.play-btn.pb-portal:is(:active, .is-down) .flash { opacity: 0.12; }
+/* Tap to start: the line to the next star draws in, the star flares, and the
+   window falls towards it as its light floods the glass. */
+.pb-portal.starting .draw { animation: pbPtDraw 0.28s ease-out both; }
+.pb-portal.starting .cur { animation: pbPtFlare 0.9s cubic-bezier(.3, .7, .4, 1) 0.15s both; }
+.pb-portal.starting .cur .ring { animation: pbPtRing 0.45s ease-out 0.15s 2; }
+.pb-portal.starting .glass { animation: pbPtZoom 0.9s cubic-bezier(.55, 0, .8, .45) both; }
+.pb-portal.starting .flood { animation: pbPtFlood 0.9s ease-in both; }
+.pb-portal.starting .pb-plate { transform: translate(-50%, calc(-50% + 3px)); box-shadow: inset 0 0 0 3px var(--foil), inset 0 0 0 4.5px var(--jet), 0 1px 0 var(--jet); }
+@keyframes pbPtDraw { to { stroke-dashoffset: 0; } }
+@keyframes pbPtFlare { 0% { transform: none; } 35% { transform: scale(2.2) rotate(45deg); } 100% { transform: scale(1.6) rotate(90deg); } }
+@keyframes pbPtZoom { 0%, 25% { transform: none; } 100% { transform: scale(3.4); } }
+@keyframes pbPtFlood { 0%, 30% { opacity: 0; } 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .play-btn, .play-btn * { animation: none !important; transition: none !important; }
+}
+
+/* ---- The shelf of curios ---- */
+.shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 0; padding: 0 2px 14px; }
+.shelf .curio { position: relative; display: grid; grid-template-rows: 72px auto; justify-items: center; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; container-type: inline-size; -webkit-tap-highlight-color: transparent; }
+/* The thing, standing on the board, its shadow under it. */
+.sh-obj { position: relative; width: 100%; height: 72px; display: grid; place-items: end center; transition: translate 0.12s; }
+.sh-obj > svg { position: relative; z-index: 1; height: var(--h, 66px); width: auto; margin-bottom: -1px; }
+.sh-obj::after { content: ""; position: absolute; bottom: -3px; left: 50%; width: var(--sw, 46px); height: 7px; margin-left: calc(var(--sw, 46px) / -2); border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent); }
+.sh-map .sh-obj { --h: 70px; --sw: 34px; }
+.sh-fortune .sh-obj { --h: 70px; --sw: 40px; }
+.sh-shop .sh-obj { --h: 68px; --sw: 54px; }
+/* The light behind the Eye while a card waits. */
+.sh-obj::before { content: ""; position: absolute; left: 50%; top: 2px; width: 86px; height: 86px; margin-left: -43px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--seal) 70%, var(--foil)), color-mix(in srgb, var(--seal) 30%, transparent) 55%, transparent); }
+.sh-fortune.waiting .sh-obj::before { opacity: 0.55; animation: shGlow 3.2s ease-in-out infinite; }
+@keyframes shGlow { 50% { opacity: 0.85; } }
+/* The shelf: its top, then its front edge with the plate set in it. One
+   piece per tile, so the three of a row join into one board. */
+.sh-shelf { position: relative; width: 100%; height: 25px; display: grid; place-items: center; z-index: 2;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--foil2) 70%, var(--aBodyL)) 0 4px, var(--foil) 4px 5.5px, var(--aBody) 5.5px calc(100% - 2px), var(--aBodyD) calc(100% - 2px));
+  box-shadow: 0 4px 0 var(--jet); }
+.shelf .curio:nth-child(3n+1) .sh-shelf { border-radius: 3px 0 0 3px; }
+.shelf .curio:nth-child(3n) .sh-shelf { border-radius: 0 3px 3px 0; }
+/* Its corbels, under the two ends of each shelf. */
+.sh-shelf::after { content: none; position: absolute; top: 100%; width: 9px; height: 11px; background: linear-gradient(135deg, var(--foil2) 50%, transparent 51%); filter: drop-shadow(0 1px 0 var(--jet)); }
+.shelf .curio:nth-child(3n+1) .sh-shelf::after { content: ""; left: 8px; }
+.shelf .curio:nth-child(3n) .sh-shelf::after { content: ""; right: 8px; transform: scaleX(-1); }
+.sh-plate { margin-top: 4px; padding: 1px 4px 2px; max-width: calc(100% - 4px); background: var(--jet); box-shadow: 0 -1px 0 var(--foil2), 0 1px 0 var(--foil2); transition: translate 0.12s, box-shadow 0.12s; }
+.sh-name { display: block; font: 400 clamp(11px, 12.9cqw, 15.5px)/1.15 var(--display); color: var(--foil); letter-spacing: 0.02em; white-space: nowrap; text-shadow: 0 1px 0 var(--jet); }
+.shelf .curio:active .sh-obj { translate: 0 2px; }
+.shelf .curio:active .sh-plate { translate: 0 1px; box-shadow: 0 -1px 0 var(--foil), 0 1px 0 var(--foil), inset 0 0 0 1px var(--foil2); }
+.shelf .curio:focus-visible { outline: none; }
+.shelf .curio:focus-visible .sh-plate { outline: 2px solid var(--foil); outline-offset: 3px; }
+/* The paint kit and the six things' moves (js/menu.js). */
+.shelf {
+  --aBody: color-mix(in srgb, var(--seal) 34%, var(--card2));
+  --aBodyL: color-mix(in srgb, var(--seal) 52%, var(--card2));
+  --aBodyD: color-mix(in srgb, var(--seal) 22%, var(--jet));
+  --aMetal: var(--foil);
+  --aMetalD: var(--foil2);
+  --aMetalL: color-mix(in srgb, var(--foil) 45%, #fff);
+  --aNight: color-mix(in srgb, var(--card) 55%, #000);
+  --aLight: color-mix(in srgb, var(--foil) 26%, #fff);
+  --aLine: var(--jet);
+  --aIron: color-mix(in srgb, var(--card2) 62%, #000);
+  --aIronL: color-mix(in srgb, var(--card2) 55%, var(--text) 25%);
+  --aGlassL: color-mix(in srgb, var(--text) 62%, transparent);
+  --aBrew: color-mix(in srgb, var(--seal) 78%, #ff4f6d);
+  --aBrew2: color-mix(in srgb, var(--seal) 50%, #ffc2cf);
+  --aWood: color-mix(in srgb, var(--foil) 22%, #4a2e1c);
+  --aF1: #ff8a3d; --aF2: #ffc14d; --aF3: #fff3c4;
+  --aShadow: rgba(0, 0, 0, 0.42);
+}
+.m-art { display: block; overflow: visible; }
+.m-art .m { fill: var(--aMetal); stroke: var(--aLine); stroke-width: 0.7; stroke-linejoin: round; }
+.m-art .md { fill: var(--aMetalD); stroke: var(--aLine); stroke-width: 0.7; stroke-linejoin: round; }
+.m-art .ln { fill: none; stroke: var(--aMetal); stroke-width: 0.9; stroke-linecap: round; }
+.m-art .hl { fill: none; stroke: #fff; stroke-opacity: 0.5; stroke-width: 1.2; stroke-linecap: round; }
+.m-art .sh { fill: var(--aShadow); }
+.m-art .g { fill: var(--aBrew); stroke: color-mix(in srgb, var(--aBrew) 50%, #000); stroke-width: 0.5; }
+.m-art .glow { pointer-events: none; }
+/* Fire */
+.m-art .f1 { fill: var(--aF1); } .m-art .f2 { fill: var(--aF2); } .m-art .f3 { fill: var(--aF3); }
+.m-art .wood { fill: var(--aWood); stroke: var(--aLine); stroke-width: 0.7; }
+/* The map */
+.m-art .cl { fill: none; stroke: var(--aMetal); stroke-width: 0.5; stroke-dasharray: 1.2 1.4; opacity: 0.55; }
+.m-art .cs { fill: color-mix(in srgb, var(--text) 70%, var(--aMetal)); opacity: 0.7; }
+.m-art .cs.won { fill: var(--aLight); opacity: 1; }
+.m-art .cs.nx { fill: var(--aLight); opacity: 1; }
+.m-art .path { fill: none; stroke: var(--aMetalD); stroke-width: 1; stroke-dasharray: 0.1 2.2; stroke-linecap: round; }
+.m-art .smoke { fill: color-mix(in srgb, var(--aNight) 70%, var(--text) 8%); stroke: color-mix(in srgb, var(--aLight) 50%, transparent); stroke-width: 0.6; }
+.m-art .warm { fill: color-mix(in srgb, var(--aLight) 55%, transparent); opacity: 0.45; }
+.m-art .rd { fill: none; stroke: var(--aMetal); stroke-width: 0.8; stroke-dasharray: 1.6 1.1; }
+.m-art .rs { fill: var(--aLight); stroke: var(--aLine); stroke-width: 0.35; }
+.m-art .eq { fill: none; stroke: var(--aMetalD); stroke-width: 0.6; opacity: 0.6; }
+.m-art .mer { fill: none; stroke: var(--aMetal); stroke-width: 1.8; }
+.m-art .mring { fill: none; stroke: var(--aMetalD); stroke-width: 2.6; stroke-linecap: round; }
+/* The cauldron */
+.m-art .ir { fill: var(--aIron); stroke: var(--aLine); stroke-width: 0.9; stroke-linejoin: round; }
+.m-art .irl { fill: none; stroke: var(--aIronL); stroke-width: 1.4; stroke-linecap: round; opacity: 0.8; }
+.m-art .rim { fill: var(--aMetalD); stroke: var(--aLine); stroke-width: 0.8; }
+.m-art .riml { fill: none; stroke: var(--aMetalL); stroke-width: 0.7; opacity: 0.8; }
+.m-art .brew { fill: var(--aBrew); }
+.m-art .brewl { fill: var(--aBrew2); opacity: 0.6; }
+.m-art .bp { fill: var(--aBrew2); stroke: color-mix(in srgb, var(--aBrew) 60%, #000); stroke-width: 0.4; transform-box: fill-box; transform-origin: 50% 100%; }
+.m-art .hbg { fill: color-mix(in srgb, var(--text) 9%, transparent); stroke: var(--aGlassL); stroke-width: 0.7; }
+
+/* The Eye of Fate (TarotArt.back): open while a card waits, shut once drawn. */
+.m-eye :is(.eye, .lid, .sb) { transform-box: view-box; transform-origin: 50px 80px; }
+.m-eye .lid { scale: 1 0; transition: scale 0.35s ease-in; }
+.m-eye .sb { opacity: 0.6; }
+.curio:not(.waiting) > .sh-obj .m-eye .lid { scale: 1 1; }
+.curio:not(.waiting) > .sh-obj .m-eye .eye { opacity: 0; }
+.curio:not(.waiting) > .sh-obj .m-eye { filter: saturate(0.55) brightness(0.8); }
+.waiting .m-eye .sb { opacity: 1; }
+
+/* ---------- Idle: small and cheap (transform and opacity only) ---------- */
+.m-art .fl { transform-box: fill-box; transform-origin: 50% 100%; animation: mFlick 0.9s ease-in-out infinite alternate; }
+.m-art .fl.b { animation-duration: 0.7s; animation-delay: -0.35s; }
+@keyframes mFlick { to { transform: scale(0.84, 1.14); } }
+.m-art .ring { animation: mTurn 18s linear infinite; }
+@keyframes mTurn { to { rotate: 360deg; } }
+.m-art .tw { transform-box: fill-box; transform-origin: center; animation: mTwinkle 2.6s ease-in-out infinite; }
+@keyframes mTwinkle { 50% { opacity: 0.35; transform: scale(0.6) rotate(45deg); } }
+.m-art .bp { animation: mPop 2.2s ease-in infinite; }
+@keyframes mPop { 0%, 55% { transform: scale(0.4); opacity: 0; } 70% { opacity: 1; } 100% { transform: scale(1.2); opacity: 0; } }
+.m-art .hb { transform-box: fill-box; transform-origin: center; animation: mFloat 4s ease-in-out infinite; }
+@keyframes mFloat { 50% { transform: translateY(-2.5px); } }
+.waiting .m-eye .eye { animation: mBlink 5.2s ease-in-out infinite; }
+.waiting .m-eye .iris { animation: mLook 7s ease-in-out infinite; transform-box: view-box; }
+@keyframes mBlink { 0%, 46%, 54%, 100% { scale: 1 1; } 50% { scale: 1 0.08; } }
+@keyframes mLook { 0%, 100% { translate: 0 0; } 25% { translate: -3px 0; } 60% { translate: 3px 0.5px; } }
+
+/* ---------- The tap: each object's own moment (.tap, about 0.8s) ---------- */
+.tap .m-art .ring { animation: mTurn 0.8s cubic-bezier(.2, .7, .3, 1); }
+.tap .m-art .cur > .o { transform-box: fill-box; transform-origin: center; animation: mFlare 0.6s ease-out; }
+@keyframes mFlare { 40% { transform: scale(1.35); } }
+.tap .m-art .fl { animation: mFlare2 0.25s ease-in-out 3 alternate; }
+@keyframes mFlare2 { to { transform: scale(1.3, 1.6); } }
+.tap .m-eye .eye { animation: mWide 0.6s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes mWide { 50% { scale: 1.3; } }
+.tap .m-eye .sb { animation: mBlaze 0.7s ease-out; }
+@keyframes mBlaze { 40% { scale: 1.25; opacity: 1; } }
+.tap .m-art .bp { animation-duration: 0.5s; }
+.tap .m-art .hb { animation: mHeartUp 0.8s ease-out; }
+@keyframes mHeartUp { 50% { transform: translateY(-7px) scale(1.15); } }
+@media (prefers-reduced-motion: reduce) {
+  .shelf *, .shelf *::before, .shelf *::after { animation: none !important; transition: none !important; }
+}
+

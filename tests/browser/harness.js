@@ -70,7 +70,7 @@ export function endingWith(n, status, choose = suggestMove) {
 }
 
 export async function startLevelFromHome(page, n) {
-  while (!await page.locator(`[data-level="${n}"]`).count()) await page.click('#chapterBack');
+  await page.click('.sh-map');
   await page.click(`[data-level="${n}"]`);
   await settled(page, 0);
   return startLevel(level(n), 1);

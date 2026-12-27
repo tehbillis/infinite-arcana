@@ -14,3 +14,11 @@ export function el(tag, props = {}, ...children) {
 }
 
 export const button = (label, onclick, props = {}) => el('button', { type: 'button', class: 'button', onclick, ...props }, label);
+
+// An element holding one of the game's own drawings (js/view/art), which are
+// markup. Never for text from anywhere else.
+export function painted(tag, className, drawing) {
+  const node = el(tag, { class: className, 'aria-hidden': 'true' });
+  node.innerHTML = drawing;
+  return node;
+}

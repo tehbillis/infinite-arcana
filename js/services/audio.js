@@ -170,6 +170,7 @@ export function createSound() {
     star: n => chord([784, 988, 1318][n], [0, 7], { dur: 0.5, vol: 0.13, type: 'triangle' }),
     reward: () => arpeggio(1047, [0, 7], 0.06, { dur: 0.15, vol: 0.08, type: 'triangle' }),
     click: () => tone({ freq: 660, dur: 0.05, vol: 0.08, type: 'triangle' }),
+    flip: () => noise({ dur: 0.14, vol: 0.22, freq: 1900, q: 0.8 }),
     fullMoon: () => arpeggio(330, [0, 7, 12, 19], 0.09, { dur: 0.9, vol: 0.1 }),
     blast(effect) {
       if (BLASTS[effect]) return BLASTS[effect]();

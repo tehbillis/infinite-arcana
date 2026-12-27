@@ -78,6 +78,8 @@ export const FEEL = {
   shakeFade: 260,
   hintIdle: 5000,
   tipRepeat: 1900, // between nudges towards a lesson's move
+  playStart: 850, // from tapping Play to the level opening; matches css/home.css
+  shelfBeat: 260, // a curio's own moment before its screen opens
   goalCard: 3200,
   fewMoves: 5, // from here the goal is spelled out again
   goalFlight: 520,

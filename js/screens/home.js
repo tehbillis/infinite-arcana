@@ -1,65 +1,81 @@
-// Home: the next level, today's rewards, and the levels a chapter at a time.
-import { LIVES, PAY } from '../config.js';
+// Home: the way into the next level, today's Moon Tasks, and a shelf of
+// curios that open the rest of the game.
+import { FEEL, LIVES, PAY } from '../config.js';
 import { fortuneWaiting } from '../economy/fortune.js';
 import { untilNextLife } from '../economy/lives.js';
-import { describeTasks, tasksToClaim } from '../economy/tasks.js';
-import { chapterOf, isFullMoonLevel, levelsIn, signOf } from '../levels/chapters.js';
-import { artIcon } from '../view/artIcon.js';
-import { button, el } from '../view/dom.js';
+import { chapterOf, isFullMoonLevel, placeInChapter, signOf } from '../levels/chapters.js';
+import { cauldron, eyeOnStand, globe } from '../view/art/curios.js';
+import { playWindow, waxSeal } from '../view/art/playWindow.js';
+import { el, painted } from '../view/dom.js';
 import { icon } from '../view/icons.js';
+import { prefersLessMotion } from '../view/motion.js';
 import { openApothecary } from './apothecary.js';
 import { openFortune } from './fortune.js';
 import { countdown, openLives } from './lives.js';
-import { openMoonTasks, taskMoon } from './moonTasks.js';
+import { createMoonCloth } from './moonTasks.js';
 import { openSettings } from './settings.js';
-
-const STARS = 3;
 
 export function createHome(app) {
   const { profile } = app;
   const root = el('main', { class: 'screen home', id: 'home', hidden: true });
   const lives = el('span', {}), livesNext = el('small', {}), dust = el('span', { id: 'dust' });
-  let chapter = 0; // the one on show
-  const play = el('div', { class: 'play-spot' }), daily = el('div', { class: 'daily' }), levels = el('div', { class: 'chapter' });
+  const play = el('button', { type: 'button', class: 'play-btn pb-portal', id: 'playNext', onclick: start });
+  const cloth = createMoonCloth(app);
+  let starting = false, windowShown = '';
+
+  const curio = (name, art, open) => {
+    const thing = painted('span', 'sh-obj', art);
+    const node = el('button', { type: 'button', class: `curio sh-${name.id}` }, thing, el('span', { class: 'sh-shelf' }, el('span', { class: 'sh-plate' }, el('span', { class: 'sh-name' }, name.text))));
+    // It has its own small moment, then its screen opens.
+    node.addEventListener('click', () => {
+      if (prefersLessMotion()) return open();
+      node.classList.add('tap');
+      setTimeout(() => node.classList.remove('tap'), 950);
+      setTimeout(() => !root.hidden && !document.querySelector('dialog[open]') && open(), FEEL.shelfBeat);
+    });
+    return { node, thing };
+  };
+  const map = curio({ id: 'map', text: 'Star Map' }, '', app.openMap);
+  const fortune = curio({ id: 'fortune', text: 'Daily Fortune' }, eyeOnStand(), () => openFortune(app));
+  const shop = curio({ id: 'shop', text: 'Apothecary' }, cauldron(), () => openApothecary(app));
 
   root.append(
     el('div', { class: 'top-bar' },
-      el('button', { class: 'pill', type: 'button', id: 'lives', onclick: () => openLives(app) }, icon('life'), lives, livesNext),
-      el('button', { class: 'pill', type: 'button', onclick: () => openApothecary(app) }, icon('stardust'), dust),
+      el('button', { class: 'pill', type: 'button', id: 'lives', 'aria-label': 'Lives', onclick: () => openLives(app) }, icon('life'), lives, livesNext),
+      el('button', { class: 'pill', type: 'button', 'aria-label': 'Stardust', onclick: () => openApothecary(app) }, icon('stardust'), dust),
       el('button', { class: 'round', type: 'button', 'aria-label': 'Settings', onclick: () => openSettings(app) }, icon('gear'))),
-    el('div', { class: 'title' }, el('div', { class: 'title-art' }, artIcon({ kind: 'crystal' }, 44), artIcon({ kind: 'moon' }, 72), artIcon({ kind: 'potion' }, 44)), el('h1', {}, 'Infinite Arcana')),
-    play, daily, levels);
+    el('div', { class: 'title' }, el('h1', {}, 'Infinite Arcana')),
+    play, cloth.root, el('nav', { class: 'shelf', 'aria-label': 'More' }, map.node, fortune.node, shop.node));
 
   function showPlay({ unlocked, firstWinDay }, { today }) {
-    play.replaceChildren(
-      button(isFullMoonLevel(unlocked) ? `Level ${unlocked}: Full Moon` : `Play level ${unlocked}`, () => app.playLevel(unlocked), { class: 'button primary big', id: 'playNext' }),
-      ...(firstWinDay === today ? [] : [el('p', { class: 'badge' }, icon('stardust'), `${PAY.firstWinOfDay} for your first win today`)]));
+    const bonus = firstWinDay !== today, now = `${unlocked} ${bonus}`;
+    if (now === windowShown) return;
+    windowShown = now;
+    const sign = signOf(chapterOf(unlocked)), title = isFullMoonLevel(unlocked) ? 'Full Moon' : sign;
+    const stage = painted('span', 'pb-stage', playWindow(sign, placeInChapter(unlocked)));
+    stage.append(el('span', { class: 'pb-at pb-plate', style: { '--y': '88%' } }, el('span', { class: 'pb-label' }, 'Play'), el('span', { class: 'pb-sub' }, `Level ${unlocked} · ${title}`)));
+    if (bonus) {
+      const seal = painted('span', 'pb-seal', waxSeal());
+      seal.append(el('span', { class: 'pb-seal-t' }, el('i', {}, 'First win'), el('b', {}, `+${PAY.firstWinOfDay}`, icon('stardust'))));
+      stage.append(seal);
+    }
+    play.replaceChildren(stage);
+    play.setAttribute('aria-label', `Play level ${unlocked}, ${title}${bonus ? `. First win today: ${PAY.firstWinOfDay} stardust` : ''}`);
+    map.thing.innerHTML = globe(sign.toLowerCase());
   }
 
-  function showDaily(player, time) {
-    const card = (title, note, waiting, onclick, art) => el('button', { type: 'button', class: `daily-card${waiting ? ' waiting' : ''}`, onclick }, art, el('strong', {}, title), el('small', {}, note));
-    const waiting = fortuneWaiting(player, time), claims = tasksToClaim(player);
-    daily.replaceChildren(
-      card('Daily Fortune', waiting ? 'Draw a card' : 'Back tomorrow', waiting, () => openFortune(app), el('div', { class: 'mini-card' }, '☾')),
-      card('Moon Tasks', claims ? 'Ready to claim' : 'Three for today', claims > 0, () => openMoonTasks(app), el('div', { class: 'mini-moons' }, describeTasks(player).map(taskMoon))),
-      card('Apothecary', 'Spend stardust', false, () => openApothecary(app), icon('cauldron')));
-  }
-
-  function showLevels({ unlocked, levels: won }) {
-    const turn = by => () => {
-      chapter += by;
-      showLevels(profile.player);
+  // The next star flares and the window falls towards it, then the level opens.
+  function start() {
+    if (starting) return;
+    const go = () => {
+      starting = false;
+      play.classList.remove('starting');
+      app.playLevel(profile.player.unlocked);
     };
-    const heading = el('div', { class: 'chapter-heading' },
-      button(icon('back'), turn(-1), { class: 'round', id: 'chapterBack', 'aria-label': 'Earlier levels', disabled: chapter === 0 }),
-      el('h2', {}, signOf(chapter)),
-      button(icon('back'), turn(1), { class: 'round forward', 'aria-label': 'Later levels', disabled: chapter >= chapterOf(unlocked) }));
-    const grid = el('div', { class: 'levels', role: 'group', 'aria-label': `Levels in ${signOf(chapter)}` }, levelsIn(chapter).map(n => {
-      const stars = won[n]?.stars || 0;
-      return el('button', { type: 'button', class: `level${isFullMoonLevel(n) ? ' full-moon' : ''}`, 'data-level': n, disabled: n > unlocked, 'aria-label': `Level ${n}, ${stars} of ${STARS} stars`, onclick: () => app.playLevel(n) },
-        String(n), el('span', { class: 'level-stars' }, Array.from({ length: STARS }, (_, i) => el('i', { class: i < stars ? 'on' : '' }))));
-    }));
-    levels.replaceChildren(heading, grid);
+    if (prefersLessMotion()) return go();
+    starting = true;
+    play.classList.add('starting');
+    setTimeout(go, FEEL.playStart);
   }
 
   function showLives(player, time) {
@@ -72,8 +88,8 @@ export function createHome(app) {
     dust.textContent = player.stardust.toLocaleString();
     showLives(player, time);
     showPlay(player, time);
-    showDaily(player, time);
-    showLevels(player);
+    cloth.show();
+    fortune.node.classList.toggle('waiting', fortuneWaiting(player, time));
   }
 
   profile.watch(() => !root.hidden && show());
@@ -83,7 +99,6 @@ export function createHome(app) {
     root,
     open() {
       root.hidden = false;
-      chapter = chapterOf(profile.player.unlocked);
       show();
     },
     hide() { root.hidden = true; },

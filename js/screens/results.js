@@ -7,7 +7,7 @@ import { canAfford } from '../economy/wallet.js';
 import { isFullMoonLevel } from '../levels/chapters.js';
 import { el } from '../view/dom.js';
 import { icon } from '../view/icons.js';
-import { taskMoon } from './moonTasks.js';
+import { taskCard } from './moonTasks.js';
 import { goalCount, goalIcon, goalText } from './goals.js';
 import { price } from './rewards.js';
 import { openSheet } from './sheet.js';
@@ -28,7 +28,7 @@ export function showWin({ profile, sound }, { n, state, lines, newBest }, { onNe
       el('p', { class: 'big-number' }, state.score.toLocaleString()),
       newBest && el('p', { class: 'muted' }, 'A new best'),
       ...lines.map(({ label, stardust }) => el('div', { class: 'line' }, label, price(stardust))),
-      el('div', { class: 'task-strip' }, tasks.map(task => el('div', {}, taskMoon(task), el('small', {}, `${task.progress}/${task.goal}`)))),
+      el('div', { class: 'task-strip' }, tasks.map(task => el('div', {}, taskCard(task), el('small', {}, `${task.progress}/${task.goal}`)))),
     ],
     actions: [
       { label: 'Next level', primary: true, run: onNext },
