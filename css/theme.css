@@ -1,0 +1,46 @@
+/* Every colour and font in the game. Midnight Zodiac, from Infinite Bubble:
+   black card stock, flat foil rules and a seal colour for things to tap.
+   The canvas reads these too (js/view/theme.js). */
+
+@font-face {
+  font-family: "IM Fell English SC";
+  src: url("../fonts/im-fell-english-sc.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nunito";
+  src: url("../fonts/nunito.woff2") format("woff2");
+  font-weight: 600 900;
+  font-display: swap;
+}
+
+:root {
+  --bg: #090620;
+  --sky-top: #04031a;
+  --sky-mid: #160c43;
+  --sky-low: #3b1764;
+  --text: #ddd8ea;
+  --muted: #a89fc0;
+  --card: #140f1c;
+  --card2: #201829;
+  --foil: #d2a64a;
+  --seal: #b42a40;
+  --moonlight: #fff2c4;
+  --outline: #150b26;
+  --rule: color-mix(in srgb, var(--foil) 44%, var(--card));
+  --jet: color-mix(in srgb, var(--card) 35%, #000);
+
+  --piece-moon: #ffc93c;
+  --piece-crystal: #45b8ff;
+  --piece-potion: #3fdc86;
+  --piece-mushroom: #ff4f6d;
+  --piece-candle: #ff9a4d;
+  --piece-eye: #a672ff;
+  --piece-cream: #fff1dc;
+
+  --radius: 8px;
+  --display: "IM Fell English SC", Georgia, serif;
+  --body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
