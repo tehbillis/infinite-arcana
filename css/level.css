@@ -184,3 +184,49 @@
 @media (prefers-reduced-motion: reduce) {
   .sc, .sc *, .victory * { animation-duration: 0s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
 }
+
+/* ---- A chapter's sky (js/view/art/chapterSky.js) ---- */
+/* The paint kit: every colour comes from the theme (plus white and black). */
+.sc {
+  --pbFoilD: var(--foil2);
+  --pbFoilL: color-mix(in srgb, var(--foil) 45%, #fff);
+  --pbLight: color-mix(in srgb, var(--foil) 26%, #fff);
+}
+.pb-art { display: block; width: 100%; height: auto; overflow: visible; }
+.pb-art * { transform-box: view-box; }
+.pb-art .lt { fill: var(--pbLight); }
+.pb-art .dust { fill: var(--text); opacity: 0.45; }
+.pb-art .cl { fill: none; stroke: var(--pbFoilD); stroke-width: 0.55; stroke-dasharray: 1.3 1.7; stroke-linecap: round; opacity: 0.8; }
+.pb-art .cl.won { stroke: var(--pbLight); stroke-dasharray: none; stroke-width: 0.7; opacity: 0.7; }
+.pb-art .cl.nx { stroke: var(--pbLight); opacity: 0.55; }
+.pb-art .todo { fill: var(--text); opacity: 0.5; }
+.pb-art .minor { fill: var(--text); opacity: 0.3; }
+.pb-art .moon-off { fill: var(--pbLight); fill-opacity: 0.12; stroke: var(--pbFoilD); stroke-width: 0.6; stroke-dasharray: 1.2 1.2; }
+.pb-art .crater { fill: var(--pbFoilL); opacity: 0.55; }
+.pb-art .ring { fill: none; stroke: var(--pbLight); stroke-width: 0.8; }
+.pb-art .cur .ring { animation: pbPtRing 2s ease-out infinite; transform-origin: inherit; }
+.pb-art .cur .halo { animation: pbPtHalo 2s ease-in-out infinite; transform-origin: inherit; }
+.pb-art .won { animation: pbPtTwinkle 3.2s ease-in-out var(--d, 0s) infinite; }
+
+/* ---- Sealing wax (js/view/art/wax.js) ---- */
+.pb-wax {
+  --wax: var(--seal);
+  --waxD: color-mix(in srgb, var(--seal) 58%, #000);
+  --waxP: color-mix(in srgb, var(--seal) 86%, #000);
+  --waxL: color-mix(in srgb, var(--seal) 62%, #fff);
+}
+.pb-wax { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pb-wax * { transform-box: view-box; }
+.pb-wax .wxs { fill: #000; opacity: 0.45; }
+.pb-wax .wx { fill: var(--wax); stroke: var(--waxD); stroke-width: 0.8; }
+.pb-wax .wxp { fill: var(--waxP); }
+.pb-wax .wxr { fill: none; stroke: var(--waxD); stroke-width: 1.8; stroke-linecap: round; }
+.pb-wax .wxl { fill: none; stroke: var(--waxL); stroke-width: 1.1; stroke-linecap: round; opacity: 0.8; }
+.pb-wax .wxe { fill: var(--waxD); }
+.pb-wax .wxst { fill: #ffcf55; stroke: var(--waxD); stroke-width: 0.8; }
+.pb-wax .wxk { fill: none; stroke: var(--waxD); stroke-width: 1.2; stroke-linecap: round; }
+.pb-wax .sheen { fill: #fff; opacity: 0.22; animation: pbSheen 5.5s ease-in-out 1.2s infinite; }
+@keyframes pbSheen { 0%, 70% { transform: translateX(-30px); } 100% { transform: translateX(64px); } }
+@keyframes pbPtRing { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(1.9); opacity: 0; } }
+@keyframes pbPtHalo { 50% { opacity: 0.5; } }
+@keyframes pbPtTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
