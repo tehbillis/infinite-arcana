@@ -4,7 +4,7 @@ import { FEEL, LIVES, PAY } from '../config.js';
 import { fortuneWaiting } from '../economy/fortune.js';
 import { untilNextLife } from '../economy/lives.js';
 import { CHAPTER_LENGTH, chapterOf, isFullMoonLevel, placeInChapter, signOf } from '../levels/chapters.js';
-import { cauldron, eyeOnStand, globe } from '../view/art/curios.js';
+import { cardOnStand, cauldron, globe } from '../view/art/curios.js';
 import { el, painted } from '../view/dom.js';
 import { icon } from '../view/icons.js';
 import { prefersLessMotion } from '../view/motion.js';
@@ -36,7 +36,7 @@ export function createHome(app) {
     return { node, thing };
   };
   const map = curio({ id: 'map', text: 'Star Map' }, '', app.openMap);
-  const fortune = curio({ id: 'fortune', text: 'Daily Fortune' }, eyeOnStand(), () => openFortune(app));
+  const fortune = curio({ id: 'fortune', text: 'Daily Fortune' }, cardOnStand(), () => openFortune(app));
   const shop = curio({ id: 'shop', text: 'Apothecary' }, cauldron(), () => openApothecary(app));
 
   root.append(

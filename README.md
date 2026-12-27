@@ -54,7 +54,7 @@ npm run cascades                  # how lively boards are with 4, 5 and 6 kinds
 | `js/view/boardView.js` | Draws the board on its canvas |
 | `js/view/lanes.js` | The lanes, moonbeams and doorways of a flowing board |
 | `js/view/pieces/` | All the art on the board. Each file in `themes/` draws every piece in one look, and the player picks one in Settings. Reached only through `js/view/pieceArt.js` |
-| `js/view/art/` | Drawings for the other screens, as SVG: tarot cards, the shelf, the cauldron, constellations |
+| `js/view/art/` | Drawings for the other screens, as SVG: tarot cards, the shelf, the cauldron, constellations. `js/view/card.js` lays the board’s pieces over a card |
 | `js/view/` (the rest) | Input, particles and beams, tweens, the dial, icons, building HTML |
 | `js/screens/` | One file each: home, Star Map, the card that opens a level, play (a level or a lesson), victory, losing, How to Play, choosing the pieces, Apothecary, fortune, Moon Tasks, lives, settings |
 | `js/services/` | Storage, clock, synthesised sound, vibration, and making later levels in the background |

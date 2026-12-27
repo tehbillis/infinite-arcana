@@ -37,7 +37,6 @@
 .cd-plate small { font: 800 0.7rem/1 var(--body); }
 .cd-erow { display: flex; align-items: center; gap: 12px; margin-top: -6px; }
 .cd-erow p { flex: 1; font-size: 0.86rem; line-height: 1.3; color: var(--muted); text-wrap: balance; }
-.cd-erow [data-price] { flex: none; min-width: 46%; display: grid; }
 /* The scroll of recipes. */
 .cd-scroll { position: relative; margin: 6px 10px 8px; width: calc(100% - 20px); padding: 14px 14px 10px; color: var(--ink);
   background: radial-gradient(40% 30% at 85% 20%, color-mix(in srgb, var(--paperD) 60%, transparent), transparent), radial-gradient(30% 20% at 10% 80%, color-mix(in srgb, var(--paperD) 50%, transparent), transparent), var(--paper);
@@ -53,7 +52,6 @@
 .cd-have { font-size: 0.78rem; font-weight: 800; color: color-mix(in srgb, var(--ink) 75%, var(--paper)); }
 .cd-have b { font-weight: 900; color: var(--ink); display: inline-block; font-variant-numeric: tabular-nums; }
 .cd-rdesc { grid-column: 2 / -1; margin-top: 4px; font-size: 0.8rem; line-height: 1.3; color: color-mix(in srgb, var(--ink) 85%, var(--paper)); text-wrap: pretty; }
-.cd-rec [data-price] { min-width: 92px; display: grid; }
 .cd-rec.faded { opacity: 0.8; }
 .cd-rec.faded .cd-round { background: transparent; box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 35%, transparent); color: color-mix(in srgb, var(--ink) 50%, transparent); font: 400 1.5rem/1 var(--display); }
 .cd-rec.faded .cd-name { color: color-mix(in srgb, var(--ink) 55%, var(--paper)); }
@@ -76,6 +74,8 @@
 }
 .cd-btn { min-height: 48px; padding: 5px 10px; font-size: 15px; line-height: 1.15; }
 .cd-btn .icon { width: 13px; height: 13px; vertical-align: -2px; color: inherit; }
+.cd-rec .cd-btn { min-width: 92px; margin-bottom: 9px; }
+.cd-erow .cd-btn { flex: none; min-width: 46%; margin-bottom: 16px; }
 .cd-btn small { white-space: nowrap; }
 .cd-btn.short { background: color-mix(in srgb, var(--seal) 70%, var(--jet)); color: #fff; opacity: 1; }
 .cd p { margin: 0; }

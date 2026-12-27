@@ -17,29 +17,23 @@ body {
 h1, h2 { font-family: var(--display); font-weight: 400; margin: 0; }
 [hidden] { display: none !important; }
 
-.button {
+/* Glossy, like the Play button: violet, or gold for the main one. */
+.button, .mc-claim {
+  --lit: var(--violet1); --mid: var(--violet2); --low: var(--violet3); --edge: var(--violet4);
   min-height: 48px;
-  padding: 0 18px;
-  border: 2px solid var(--foil2);
-  border-radius: var(--radius);
-  background: var(--card);
-  color: var(--foil);
+  padding: 2px 20px 4px;
+  border: 3px solid var(--outline);
+  border-radius: 26px;
+  background: linear-gradient(var(--lit), var(--mid) 48%, var(--low));
+  color: #fff;
   font: 900 16px/1.2 var(--body);
   cursor: pointer;
-  box-shadow: 0 4px 0 var(--jet);
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.55), inset 0 -3px 0 rgb(60 20 20 / 0.3), 0 4px 0 var(--edge), 0 4px 0 3px var(--outline);
   touch-action: manipulation;
   transition: transform 0.1s, box-shadow 0.1s;
 }
-.button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--jet); }
-/* A stamped foil plate, with a black rule inside its edge. */
-.button.primary {
-  --plate: inset 0 0 0 3px var(--foil), inset 0 0 0 4.5px var(--jet);
-  border-color: var(--jet);
-  background: linear-gradient(color-mix(in srgb, var(--foil) 82%, #fff), var(--foil) 45%, color-mix(in srgb, var(--foil) 88%, #6a3b00));
-  color: var(--jet);
-  box-shadow: var(--plate), 0 4px 0 var(--jet);
-}
-.button.primary:active { box-shadow: var(--plate), 0 1px 0 var(--jet); }
+.button.primary, .mc-claim { --lit: var(--gold1); --mid: var(--gold2); --low: var(--gold3); --edge: var(--gold4); color: var(--gold5); }
+:is(.button, .mc-claim):active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.4), inset 0 -2px 0 rgb(60 20 20 / 0.3), 0 1px 0 var(--edge), 0 1px 0 3px var(--outline); }
 :focus-visible { outline: 3px solid var(--moonlight); outline-offset: 2px; }
 
 .visually-hidden {
@@ -53,7 +47,6 @@ h1, h2 { font-family: var(--display); font-weight: 400; margin: 0; }
 
 .button:disabled { opacity: 0.5; cursor: default; }
 .button small { display: block; font-size: 13px; opacity: 0.85; }
-.button.big { min-height: 64px; padding: 0 34px; font: 400 26px/1 var(--display); }
 .round {
   width: 44px;
   height: 44px;
@@ -82,3 +75,11 @@ h1, h2 { font-family: var(--display); font-weight: 400; margin: 0; }
 }
 .dial-moon .dark { fill: var(--card2); stroke: var(--rule); stroke-width: 2; }
 .dial-moon .lit { fill: var(--moonlight); }
+
+/* A moon part lit (js/view/art/draw.js). */
+.mn-dk { fill: var(--mdark); }
+.mn-lt { fill: var(--moon); }
+.mn-cr { fill: var(--moon2); opacity: 0.5; }
+.mn-rim { fill: none; stroke: var(--foil); stroke-width: 1; }
+.paints { position: absolute; }
+@keyframes fade { from { opacity: 0; } }
