@@ -44,7 +44,9 @@
   position: relative; display: block; width: 100%; margin: 0; padding: 0; border: 0; background: none;
   color: var(--text); font: inherit; text-align: center; cursor: pointer;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent;
-  /* The paint kit: every colour comes from the theme (plus white and black). */
+}
+/* The paint kit: every colour comes from the theme (plus white and black). */
+.play-btn, .sc {
   --pbFoil: var(--foil);
   --pbFoilD: var(--foil2);
   --pbFoilL: color-mix(in srgb, var(--foil) 45%, #fff);
@@ -90,6 +92,8 @@
 .pb-seal {
   position: absolute; z-index: 3; width: var(--seal-size, 74px); aspect-ratio: 1; pointer-events: none;
   transform: rotate(var(--seal-turn, -12deg)); animation: pbStamp 0.55s cubic-bezier(.3, .7, .4, 1.2) 0.25s backwards;
+}
+.pb-wax {
   --wax: var(--seal);
   --waxD: color-mix(in srgb, var(--seal) 58%, #000);
   --waxP: color-mix(in srgb, var(--seal) 86%, #000);
@@ -103,11 +107,12 @@
 .pb-wax .wxr { fill: none; stroke: var(--waxD); stroke-width: 1.8; stroke-linecap: round; }
 .pb-wax .wxl { fill: none; stroke: var(--waxL); stroke-width: 1.1; stroke-linecap: round; opacity: 0.8; }
 .pb-wax .wxe { fill: var(--waxD); }
+.pb-wax .wxst { fill: #ffcf55; stroke: var(--waxD); stroke-width: 0.8; }
 .pb-wax .wxk { fill: none; stroke: var(--waxD); stroke-width: 1.2; stroke-linecap: round; }
 .pb-wax .sheen { fill: #fff; opacity: 0.22; animation: pbSheen 5.5s ease-in-out 1.2s infinite; }
 .pb-seal-t {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding-top: 9%;
-  color: color-mix(in srgb, var(--text) 40%, #fff); text-shadow: 0 1px 0 var(--waxD), 0 -1px 0 color-mix(in srgb, var(--waxD) 60%, transparent);
+  color: color-mix(in srgb, var(--text) 40%, #fff); text-shadow: 0 1px 0 color-mix(in srgb, var(--seal) 58%, #000);
   line-height: 1; white-space: nowrap;
 }
 .pb-seal-t i { font-style: normal; font-size: 0.64rem; font-weight: 900; letter-spacing: 0.01em; }
@@ -124,24 +129,24 @@
 .pb-portal { --pb-max: 430px; }
 .pb-portal .pb-seal { right: -4px; top: -16px; --seal-turn: 12deg; }
 .pb-portal .pb-plate { z-index: 2; min-width: 58%; }
-.pb-portal .dust { fill: var(--text); opacity: 0.45; }
-.pb-portal .cl { fill: none; stroke: var(--pbFoilD); stroke-width: 0.55; stroke-dasharray: 1.3 1.7; stroke-linecap: round; opacity: 0.8; }
-.pb-portal .cl.won { stroke: var(--pbLight); stroke-dasharray: none; stroke-width: 0.7; opacity: 0.7; }
-.pb-portal .cl.nx { stroke: var(--pbLight); opacity: 0.55; }
-.pb-portal .draw { fill: none; stroke: var(--pbLight); stroke-width: 0.9; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
-.pb-portal .todo { fill: var(--text); opacity: 0.5; }
-.pb-portal .minor { fill: var(--text); opacity: 0.3; }
-.pb-portal .moon-off { fill: var(--pbLight); fill-opacity: 0.12; stroke: var(--pbFoilD); stroke-width: 0.6; stroke-dasharray: 1.2 1.2; }
-.pb-portal .crater { fill: var(--pbFoilL); opacity: 0.55; }
-.pb-portal .ring { fill: none; stroke: var(--pbLight); stroke-width: 0.8; }
-.pb-portal .shoot { fill: none; stroke: var(--pbLight); stroke-width: 0.7; stroke-linecap: round; stroke-dasharray: 14 100; stroke-dashoffset: 14; }
+.pb-art .dust { fill: var(--text); opacity: 0.45; }
+.pb-art .cl { fill: none; stroke: var(--pbFoilD); stroke-width: 0.55; stroke-dasharray: 1.3 1.7; stroke-linecap: round; opacity: 0.8; }
+.pb-art .cl.won { stroke: var(--pbLight); stroke-dasharray: none; stroke-width: 0.7; opacity: 0.7; }
+.pb-art .cl.nx { stroke: var(--pbLight); opacity: 0.55; }
+.pb-art .draw { fill: none; stroke: var(--pbLight); stroke-width: 0.9; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.pb-art .todo { fill: var(--text); opacity: 0.5; }
+.pb-art .minor { fill: var(--text); opacity: 0.3; }
+.pb-art .moon-off { fill: var(--pbLight); fill-opacity: 0.12; stroke: var(--pbFoilD); stroke-width: 0.6; stroke-dasharray: 1.2 1.2; }
+.pb-art .crater { fill: var(--pbFoilL); opacity: 0.55; }
+.pb-art .ring { fill: none; stroke: var(--pbLight); stroke-width: 0.8; }
+.pb-art .shoot { fill: none; stroke: var(--pbLight); stroke-width: 0.7; stroke-linecap: round; stroke-dasharray: 14 100; stroke-dashoffset: 14; }
 .pb-portal .flash { fill: var(--pbLight); opacity: 0; transition: opacity 0.12s; }
 .pb-portal .flood { opacity: 0; }
 /* Idle: the next level's star pulses, the won ones twinkle, a star shoots by now and then. */
-.pb-portal .cur .ring { animation: pbPtRing 2s ease-out infinite; transform-origin: inherit; }
-.pb-portal .cur .halo { animation: pbPtHalo 2s ease-in-out infinite; transform-origin: inherit; }
-.pb-portal .won { animation: pbPtTwinkle 3.2s ease-in-out var(--d, 0s) infinite; }
-.pb-portal .shoot { animation: pbPtShoot 8s linear 2.5s infinite; }
+.pb-art .cur .ring { animation: pbPtRing 2s ease-out infinite; transform-origin: inherit; }
+.pb-art .cur .halo { animation: pbPtHalo 2s ease-in-out infinite; transform-origin: inherit; }
+.pb-art .won { animation: pbPtTwinkle 3.2s ease-in-out var(--d, 0s) infinite; }
+.pb-art .shoot { animation: pbPtShoot 8s linear 2.5s infinite; }
 @keyframes pbPtRing { 0% { transform: scale(0.5); opacity: 1; } 100% { transform: scale(1.9); opacity: 0; } }
 @keyframes pbPtHalo { 50% { opacity: 0.5; } }
 @keyframes pbPtTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }

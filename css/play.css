@@ -62,26 +62,6 @@
 .board { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: pointer; }
 .board:focus-visible { outline: none; } /* the canvas draws its own cursor */
 
-/* The goal in words, as a level opens. Touches pass through to the board. */
-.goal-card {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: min(86%, 340px);
-  height: fit-content;
-  padding: 16px;
-  border: 2px solid var(--foil);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--card) 96%, transparent);
-  box-shadow: inset 0 0 0 4px var(--card), inset 0 0 0 5px var(--foil2), 0 8px 30px rgb(0 0 0 / 0.6);
-  animation: rise 0.35s cubic-bezier(.2, .9, .3, 1.25);
-  text-align: center;
-  pointer-events: none;
-}
-.goal-card h2 { font-size: 24px; color: var(--foil); }
-.goal-card p { margin: 8px 0 0; }
-.goal-line { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 20px; line-height: 1.2; }
-
 /* Always two lines tall, so the board never moves when a tip comes or goes. */
 .tip { margin: 0; padding: 0 14px; min-height: 44px; display: grid; place-content: center; text-align: center; font-size: 16px; color: var(--moonlight); }
 
@@ -115,7 +95,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .dial .dial-moon { transition: none; }
-  .goal-card { animation: none; }
   .marks-bar i { transition: none; }
   .power.new { animation: none; box-shadow: 0 0 14px 2px var(--moonlight); }
 }
