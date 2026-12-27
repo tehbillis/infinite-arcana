@@ -14,6 +14,7 @@
     "cascades": "node tools/cascades.js",
     "sim": "node tools/sim.js",
     "economy": "node tools/economy.js",
+    "icons": "node tools/icons.js",
     "bake": "node tools/bake.js"
   },
   "devDependencies": {

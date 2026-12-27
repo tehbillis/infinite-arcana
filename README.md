@@ -24,7 +24,7 @@ Swipe a piece, or tap it and then its neighbour. With a keyboard: arrows move, E
 
 ## Publishing
 
-The repo is on GitHub, and GitHub Pages serves `main` at https://tehbillis.github.io/infinite-arcana/. Pushing `main` publishes it; a phone may keep the old files for about ten minutes.
+The repo is on GitHub, and GitHub Pages serves `main` at https://tehbillis.github.io/infinite-arcana/. Pushing `main` publishes it; a phone may keep the old files for about ten minutes. "Add to Home Screen" opens it full screen, but it still needs a connection.
 
 ## Checks
 
@@ -35,6 +35,7 @@ npm run check                     # lint, unit tests, then the game in a phone-s
 npm run sim -- 11 60              # the bot plays levels 11-60: win rates against their targets
 npm run economy                   # stardust earned and spent over 30 days
 npm run bake                      # work out levels 11-300 again (a few minutes)
+npm run icons                     # paint the app icons from the game's art again
 npm run cascades                  # how lively boards are with 4, 5 and 6 kinds
 ```
 

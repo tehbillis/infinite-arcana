@@ -24,7 +24,7 @@ export function showWin({ profile, sound }, { n, state, lines, newBest }, { onNe
     mustChoose: true,
     className: 'win',
     body: [
-      stars,
+      el('div', { class: 'star-stage' }, el('i', { class: 'rays' }), stars),
       el('p', { class: 'big-number' }, state.score.toLocaleString()),
       newBest && el('p', { class: 'muted' }, 'A new best'),
       ...lines.map(({ label, stardust }) => el('div', { class: 'line' }, label, price(stardust))),

@@ -3,16 +3,16 @@
 import { body, dot, down, fillPath, glow, line, oval } from './paint.js';
 
 const TONES = {
-  moon: { light: '#fff6b8', base: '#ffd23f', dark: '#f39a1e', line: '#7a3c08' },
-  crystal: { light: '#a8ecff', base: '#3db4ff', dark: '#1f6fe0', line: '#0f2f7a' },
-  potion: { light: '#d8fff0', base: '#4be39a', dark: '#12a56b', line: '#07493a' },
-  mushroom: { light: '#ff8b96', base: '#f8365a', dark: '#c3123f', line: '#5e0a2a' },
-  stem: { light: '#fffaf0', base: '#ffeccc', dark: '#e2b98c', line: '#5e0a2a' },
-  candle: { light: '#ffd39a', base: '#ff9440', dark: '#e2621c', line: '#6a2606' },
-  brass: { light: '#ffe9a0', base: '#d99a3a', dark: '#9a5a1c', line: '#4e2407' },
+  moon: { light: '#fff6b8', base: '#ffd23f', dark: '#f39a1e', line: '#7a3c08', shade: 'rgba(214, 96, 0, 0.32)' },
+  crystal: { light: '#a8ecff', base: '#3db4ff', dark: '#1f6fe0', line: '#0f2f7a', shade: 'rgba(0, 40, 150, 0.3)' },
+  potion: { light: '#d8fff0', base: '#4be39a', dark: '#12a56b', line: '#07493a', shade: 'rgba(0, 90, 70, 0.3)' },
+  mushroom: { light: '#ff8b96', base: '#f8365a', dark: '#c3123f', line: '#5e0a2a', shade: 'rgba(110, 0, 50, 0.3)' },
+  stem: { light: '#fffaf0', base: '#ffeccc', dark: '#e2b98c', line: '#5e0a2a', shade: 'rgba(170, 90, 40, 0.3)' },
+  candle: { light: '#ffd39a', base: '#ff9440', dark: '#e2621c', line: '#6a2606', shade: 'rgba(150, 40, 0, 0.3)' },
+  brass: { light: '#ffe9a0', base: '#d99a3a', dark: '#9a5a1c', line: '#4e2407', shade: 'rgba(100, 45, 0, 0.35)' },
   eye: { light: '#d9b8ff', base: '#a05cf5', dark: '#6a2bcb', line: '#300d6b' },
   cat: { light: '#6a5a96', base: '#3a2d5e', dark: '#211838', line: '#efe2ff' },
-  owl: { light: '#e0b47c', base: '#b07a48', dark: '#7a4c2a', line: '#fff0d8' },
+  owl: { light: '#e0b47c', base: '#b07a48', dark: '#7a4c2a', line: '#fff0d8', shade: 'rgba(90, 40, 10, 0.3)' },
 };
 
 const shine = (ctx, x, y, rx, ry, turn = -0.6) => oval(ctx, x, y, rx, ry, turn, 'rgba(255, 255, 255, 0.92)');
