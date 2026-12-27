@@ -8,6 +8,8 @@
 //   { text, use: true }  swap a special piece with anything
 //   { text, power, at }  use a powerup, on that cell if one is given
 //   { text }             any move; the last step lasts until the lesson is over
+// deal: which of the board's many deals to use: one where the move shown does
+// only what it says (tests/unit/shownMoves.test.js).
 // A lesson is over when its goals are met, when its blockers are gone (clear:
 // true), or otherwise when every step is done.
 import { hash } from '../core/rng.js';
@@ -31,25 +33,25 @@ export const LESSONS = [
     steps: [{ text: 'Swipe the glowing potion up to line up three.', move: [[3, 4], [3, 3]] }, { text: 'The goal at the top counts down as you gather. Match three more potions.' }],
   },
   {
-    id: 'comet', from: 1, title: 'Comets', cheer: 'What a streak!', picture: [...three('crystal'), 'crystal', '>', { special: 'cometRow' }],
+    id: 'comet', deal: 24, from: 1, title: 'Comets', cheer: 'What a streak!', picture: [...three('crystal'), 'crystal', '>', { special: 'cometRow' }],
     text: 'Line up four and they leave a Comet, which clears a whole row or column.',
     limit: 6, rows: PLAIN, pieces: at('crystal', [1, 3], [2, 3], [4, 3], [3, 4]),
     steps: [{ text: 'Swipe the crystal up to make a line of four.', move: [[3, 4], [3, 3]] }, { text: 'There’s your Comet. Swap it with any neighbour to set it off.', use: true }],
   },
   {
-    id: 'bomb', from: 1, title: 'Moon Bombs', cheer: 'Boom!', picture: [...five('mushroom'), '>', { special: 'bomb' }],
+    id: 'bomb', deal: 3, from: 1, title: 'Moon Bombs', cheer: 'Boom!', picture: [...five('mushroom'), '>', { special: 'bomb' }],
     text: 'Five in an L or a T make a Moon Bomb. It bursts everything around it.',
     limit: 6, rows: PLAIN, pieces: at('mushroom', [2, 1], [0, 2], [1, 2], [2, 3], [2, 4]),
     steps: [{ text: 'Swipe the mushroom down to join the corner.', move: [[2, 1], [2, 2]] }, { text: 'Now swap the Moon Bomb with any neighbour.', use: true }],
   },
   {
-    id: 'prism', from: 1, title: 'Prisms', cheer: 'Dazzling!', picture: [...five('candle'), '>', { special: 'prism' }],
+    id: 'prism', deal: 12, from: 1, title: 'Prisms', cheer: 'Dazzling!', picture: [...five('candle'), '>', { special: 'prism' }],
     text: 'Five in a line make a Prism, the rarest of all. Swap it with a piece to clear every one of that kind.',
     limit: 6, kinds: 5, rows: PLAIN, pieces: at('candle', [0, 3], [1, 3], [3, 3], [4, 3], [2, 4]),
     steps: [{ text: 'Swipe the candle up to line up all five.', move: [[2, 4], [2, 3]] }, { text: 'Swap the Prism with any piece, and watch that kind vanish.', use: true }],
   },
   {
-    id: 'spare', from: 1, title: 'Moves to spare', cheer: 'Ready for the stars!', picture: ['moves', '>', { special: 'cometCol' }, { special: 'bomb' }, '>', 'star', 'star', 'star'],
+    id: 'spare', deal: 21, from: 1, title: 'Moves to spare', cheer: 'Ready for the stars!', picture: ['moves', '>', { special: 'cometCol' }, { special: 'bomb' }, '>', 'star', 'star', 'star'],
     text: 'Meet every goal before your moves run out. Each move you have left goes off with a bang and adds to your score, and a better score earns more stars.',
     limit: 8, goals: [collect('moon', 3)], rows: PLAIN, pieces: at('moon', [2, 2], [3, 2], [4, 3]),
     steps: [{ text: 'One match meets this goal, with seven moves to spare. Watch what they do!', move: [[4, 3], [4, 2]] }],
@@ -57,13 +59,13 @@ export const LESSONS = [
 
   // ---- New things, as they come ----
   {
-    id: 'moonDial', title: 'The Full Moon', cheer: 'Moonstruck!', picture: ['moonDial', ...three('crystal'), '>', { special: 'cometRow' }],
+    id: 'moonDial', deal: 2, title: 'The Full Moon', cheer: 'Moonstruck!', picture: ['moonDial', ...three('crystal'), '>', { special: 'cometRow' }],
     text: 'Every move turns the moon dial. Under a Full Moon, even a match of three leaves a Comet.',
     limit: 8, moonStart: 6, rows: PLAIN,
     steps: [{ text: 'The moon is nearly full. Make any match to turn it.' }, { text: 'Full Moon! Match any three and see what they leave.' }, { text: 'A Comet, from only three. Set it off!', use: true }],
   },
   {
-    id: 'seals', title: 'Wax seals', cheer: 'Unsealed!', picture: ['gold', '>', 'seal', '>', 'stardust'],
+    id: 'seals', deal: 3, title: 'Wax seals', cheer: 'Unsealed!', picture: ['gold', '>', 'seal', '>', 'stardust'],
     text: 'Match on top of a wax seal to break it. A seal with a gold rim takes two matches.',
     limit: 14, goals: [{ type: 'seals' }], rows: ['######', '######', '######', '######', '#121##', '######'], pieces: at('potion', [1, 4], [2, 3], [3, 4]),
     steps: [{ text: 'Match the potions on top of the seals.', move: [[2, 3], [2, 4]] }, { text: 'The gold one is a plain seal now. Match on it once more.' }],
@@ -87,7 +89,7 @@ export const LESSONS = [
     steps: [{ text: 'Tap the Athame below, then the piece under the cat.', power: 'athame', at: [2, 4] }],
   },
   {
-    id: 'tombstone', title: 'Tombstones', cheer: 'Rest in pieces!', picture: [{ blocker: 'tombstone' }, ...three('mushroom')],
+    id: 'tombstone', deal: 1, title: 'Tombstones', cheer: 'Rest in pieces!', picture: [{ blocker: 'tombstone' }, ...three('mushroom')],
     text: 'Tombstones block the way and can’t be moved. Make a match right beside one and it crumbles.',
     limit: 14, clear: true, rows: ['######', '######', '#####T', '###T##', '######', '######'], pieces: at('mushroom', [0, 3], [1, 3], [2, 4]),
     steps: [{ text: 'Make this match beside the tombstone.', move: [[2, 4], [2, 3]] }, { text: 'One down. Now match beside the other.' }],
@@ -99,7 +101,7 @@ export const LESSONS = [
     steps: [{ text: 'Tap the Broom below, then the row of tombstones.', power: 'broom', at: [2, 3] }],
   },
   {
-    id: 'thorns', title: 'Thorns', cheer: 'Free!', picture: [{ blocker: 'thorns' }, ...three('crystal')],
+    id: 'thorns', deal: 6, title: 'Thorns', cheer: 'Free!', picture: [{ blocker: 'thorns' }, ...three('crystal')],
     text: 'Thorns hold a piece still, so you can’t swap it. Match it where it is to cut it free.',
     limit: 14, clear: true, rows: ['######', '######', '######', '#B####', '######', 'B#####'], pieces: [...at('potion', [1, 3], [2, 3], [3, 4]), ...at('crystal', [0, 5], [1, 5], [2, 4])],
     steps: [{ text: 'Bring the potion to its thorny friends.', move: [[3, 4], [3, 3]] }, { text: 'Now free the other piece the same way.' }],
@@ -112,7 +114,7 @@ export const LESSONS = [
     steps: [{ text: 'Make any match, and watch how new pieces arrive.' }, { text: 'Clear the pieces ahead of the cat to bring them to the lit doorway.' }],
   },
   {
-    id: 'shell', title: 'Crystal shells', cheer: 'Cracked it!', picture: [{ blocker: 'shell' }, ...three('eye')],
+    id: 'shell', deal: 7, title: 'Crystal shells', cheer: 'Cracked it!', picture: [{ blocker: 'shell' }, ...three('eye')],
     text: 'A crystal shell keeps its piece locked away. Two matches beside it crack it open.',
     limit: 16, clear: true, rows: ['######', '######', '######', '##C###', '######', '######'], pieces: at('mushroom', [4, 3], [5, 3], [3, 4]),
     steps: [{ text: 'Make this match beside the shell.', move: [[3, 4], [3, 3]] }, { text: 'It’s cracking! One more match beside it.' }],
@@ -124,7 +126,7 @@ export const LESSONS = [
     steps: [{ text: 'Tap the Cauldron below, then the board.', power: 'cauldron' }],
   },
   {
-    id: 'nightshade', title: 'Nightshade', cheer: 'Cut back!', picture: [{ blocker: 'nightshade' }, '>', { blocker: 'nightshade' }, { blocker: 'nightshade' }],
+    id: 'nightshade', deal: 6, title: 'Nightshade', cheer: 'Cut back!', picture: [{ blocker: 'nightshade' }, '>', { blocker: 'nightshade' }, { blocker: 'nightshade' }],
     text: 'Nightshade creeps into another cell after every move. Match right beside it to cut it back, before it takes over.',
     limit: 20, clear: true, rows: ['######', '######', '######', '######', '######', '##N###'], pieces: at('moon', [1, 0], [2, 0], [3, 1]),
     steps: [{ text: 'Make this match, and keep an eye on the nightshade.', move: [[3, 1], [3, 0]] }, { text: 'Match right beside it until it’s all gone.' }],
@@ -143,10 +145,10 @@ export const learn = (player, lessons) => ({ ...player, lessons: [...new Set([..
 
 // ---- Playing one ----
 
-export function startLesson({ id, rows, pieces, flow, kinds, goals, limit, moonStart }) {
+export function startLesson({ id, deal = 0, rows, pieces, flow, kinds, goals, limit, moonStart }) {
   return createGame({
     layout: parseLayout(rows, pieces, flow), kinds: kindsUpTo(kinds), goals, moveLimit: limit, moonDial: moonStart !== undefined, moonStart,
-    boardSeed: hash(`lesson ${id}`), fallSeed: hash(`lesson falls ${id}`),
+    boardSeed: hash(`lesson ${id} ${deal}`), fallSeed: hash(`lesson falls ${id} ${deal}`),
   });
 }
 

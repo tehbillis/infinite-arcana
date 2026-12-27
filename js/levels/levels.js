@@ -12,7 +12,7 @@ import { kindsUpTo, parseLayout } from './layout.js';
 function handmadeLevel(n) {
   const def = HANDMADE[n - 1];
   return {
-    n, layout: parseLayout(def.rows, def.specials), kinds: def.palette || kindsUpTo(def.kinds), goals: def.goals, tips: def.tips,
+    n, deal: def.deal, layout: parseLayout(def.rows, def.specials), kinds: def.palette || kindsUpTo(def.kinds), goals: def.goals, tips: def.tips,
     moveLimit: def.limit, starScores: def.stars, moonDial: MOON.enabled && n >= opensAt('moonDial'), moonStart: def.moonStart || 0,
   };
 }
