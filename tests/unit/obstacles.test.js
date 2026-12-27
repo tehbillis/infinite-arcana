@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { play } from '../../js/core/play.js';
 import { legalMoves } from '../../js/core/moves.js';
-import { besides, cellAt, colOf, rowOf } from '../../js/core/board.js';
+import { familiarsHome } from '../../js/core/goals.js';
 import { findGroups } from '../../js/core/matching.js';
 import { createRng } from '../../js/core/rng.js';
 import { level } from '../../js/levels/levels.js';
@@ -136,20 +136,18 @@ test('blasts pass over a familiar', () => {
 
 // Every open cell is filled unless nothing can reach it.
 function assertFilled(state) {
+  const { feeds, slides } = state.flow, free = c => state.pieces[c] && !state.blockers[c];
   state.open.forEach((open, i) => {
     if (!open) return assert.equal(state.pieces[i], null);
     if (state.pieces[i] || state.blockers[i]) return;
-    const free = c => c >= 0 && state.pieces[c] && !state.blockers[c];
-    const col = colOf(state, i), row = rowOf(state, i);
-    assert.ok(!free(cellAt(state, col - 1, row - 1)) && !free(cellAt(state, col + 1, row - 1)), 'nothing could slide in');
-    let above = row - 1;
-    while (above >= 0 && cellAt(state, col, above) < 0) above--;
-    assert.ok(above >= 0 && !free(cellAt(state, col, above)), 'nothing could drop in');
+    assert.ok(!slides[i].some(free), 'nothing could slide in');
+    assert.ok(feeds[i] >= 0 && !free(feeds[i]), 'nothing could run in');
   });
 }
 
-// The teaching levels, each blocker's first level, and a spread of the rest.
-const PLAYED = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 22, 28, 41, 60, 80, 100, 140, 180, 220, 260, 300];
+// The teaching levels, the first of each blocker and of flowing boards, and a
+// spread of the rest. The later Full Moons all flow.
+const PLAYED = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 22, 25, 28, 41, 60, 80, 100, 140, 180, 220, 260, 300];
 
 test('levels hold together through hundreds of random turns', () => {
   const powers = ['athame', 'broom', 'cauldron'];
@@ -169,7 +167,7 @@ test('levels hold together through hundreds of random turns', () => {
         state = result.state;
         assert.equal(findGroups(state).length, 0);
         assertFilled(state);
-        assert.ok(!state.pieces.some((p, i) => p?.familiar && besides(state, i).every(b => b < i) && rowOf(state, i) === state.rows - 1), 'no familiar is left at the bottom');
+        assert.equal(familiarsHome(state).length, 0, 'no familiar is left at the end of its lane');
       }
       assert.deepEqual(state, twin);
     }

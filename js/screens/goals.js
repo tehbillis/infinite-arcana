@@ -1,15 +1,16 @@
 // How each kind of goal is pictured and put into words.
+import { isFlowing } from '../core/flow.js';
 import { artIcon } from '../view/artIcon.js';
 
 const plural = (one, many = `${one}s`) => count => (count === 1 ? one : many);
 const GOALS = {
   collect: { icon: ({ kind }) => ({ kind }), verb: 'Gather', things: ({ kind }) => plural(kind) },
   seals: { icon: () => ({ seal: 1 }), verb: 'Break', things: () => plural('wax seal') },
-  familiars: { icon: () => ({ familiar: 'cat' }), verb: 'Guide', things: () => plural('familiar'), after: ' to the bottom' },
+  familiars: { icon: () => ({ familiar: 'cat' }), verb: 'Guide', things: () => plural('familiar'), where: ({ flow }) => (isFlowing(flow) ? ' to the lit doorways' : ' to the bottom') },
 };
 
 export const goalIcon = (goal, size) => artIcon(GOALS[goal.type].icon(goal), size);
 export const goalVerb = goal => GOALS[goal.type].verb;
 export const goalCount = (goal, count) => `${count} ${GOALS[goal.type].things(goal)(count)}`;
-// The whole goal, such as "Gather 12 potions".
-export const goalText = goal => `${goalVerb(goal)} ${goalCount(goal, goal.total)}${GOALS[goal.type].after || ''}`;
+// The whole goal, such as "Gather 12 potions". `state` is the board it is played on.
+export const goalText = (goal, state) => `${goalVerb(goal)} ${goalCount(goal, goal.total)}${GOALS[goal.type].where?.(state) || ''}`;

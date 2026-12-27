@@ -11,6 +11,7 @@ const INTRODUCTIONS = [
   { id: 'tombstone', from: 11, tip: 'Match beside a tombstone and it crumbles.' },
   { id: 'broom', from: 16, tip: 'A new gift: the Witch’s Broom. Tap it, then a row, to sweep that row clean.' },
   { id: 'thorns', from: 22, tip: 'Thorns hold a piece still. Match it where it is to free the cell.' },
+  { id: 'flow', from: 25, tip: 'Pieces don’t always fall. Here they flow the way the arrows point.' },
   { id: 'shell', from: 28, tip: 'A crystal shell takes two matches beside it to crack. Then the piece inside is yours.' },
   { id: 'cauldron', from: 34, tip: 'One last gift: the Cauldron. Give it a stir to shuffle every piece on the board.' },
   { id: 'nightshade', from: 41, tip: 'Nightshade creeps after every move, unless you match beside it and cut it back.' },

@@ -20,7 +20,7 @@ export function createGoalCard() {
     show(state, n) {
       root.replaceChildren(
         el('h2', {}, `Level ${n}`),
-        ...state.goals.map(goal => el('p', { class: 'goal-line' }, goalIcon(goal, ICON), goalText(goal))),
+        ...state.goals.map(goal => el('p', { class: 'goal-line' }, goalIcon(goal, ICON), goalText(goal, state))),
         el('p', { class: 'muted' }, `in ${state.movesLeft} moves`));
       root.hidden = false;
       clearTimeout(timer);
