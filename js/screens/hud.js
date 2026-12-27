@@ -85,15 +85,15 @@ export function createHud({ onBack, sound }) {
     },
     addScore: value => setScore(points + value),
     flyToGoal,
-    // Show a state exactly.
-    show(state, n) {
+    // Show a state exactly. title: shown where there are no goals.
+    show(state, name, title = '') {
       thresholds = state.starScores;
-      levelName.textContent = `Level ${n}`;
+      levelName.textContent = name;
       chips = state.goals.map(goal => {
         const count = el('span', { class: 'goal-count' });
         return { goal, count, box: el('div', { class: 'goal', role: 'img', 'aria-label': goalText(goal, state) }, goalIcon(goal), el('div', {}, el('small', {}, goalVerb(goal)), count)) };
       });
-      goals.replaceChildren(...chips.map(chip => chip.box));
+      goals.replaceChildren(...(chips.length ? chips.map(chip => chip.box) : [el('span', { class: 'hud-title' }, title)]));
       state.goals.forEach((goal, i) => setGoal(i, goal.left));
       this.setMoves(state.movesLeft);
       this.setMoon(state);

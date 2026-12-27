@@ -15,6 +15,7 @@ export function newPlayer(id, { now }) {
     stardust: START_GIFT.stardust,
     powerups: none(),
     gifted: [], // powerups whose first gift has been given
+    lessons: [], // ids of the lessons played or skipped (levels/lessons.js)
     lives: LIVES.max,
     lifeClock: now, // when the next life started coming back
     fortune: { day: null, run: 0, drawn: null },
@@ -38,6 +39,7 @@ const CHECKS = {
   stardust: isCount,
   powerups: v => isObject(v) && POWERUPS.every(p => isCount(v[p.id])),
   gifted: Array.isArray,
+  lessons: Array.isArray,
   lives: v => isCount(v) && v <= LIVES.max,
   lifeClock: Number.isFinite,
   fortune: v => isObject(v) && isDayOrNone(v.day) && isCount(v.run),

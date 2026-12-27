@@ -2,9 +2,14 @@
 import { beginLevel, isUnderway } from './economy/journey.js';
 import { canPlay } from './economy/lives.js';
 import { createProfile } from './profile.js';
+import { TUTORIAL, isTutorial, learn, lessonsDue } from './levels/lessons.js';
+import { campaignLevel } from './screens/campaign.js';
 import { createHome } from './screens/home.js';
+import { openHowToPlay } from './screens/howToPlay.js';
+import { lessonKicker } from './screens/lessonCard.js';
 import { openLives } from './screens/lives.js';
 import { createPlayScreen } from './screens/play.js';
+import { practiceBoard } from './screens/practice.js';
 import { applySettings } from './screens/settings.js';
 import { openSheet } from './screens/sheet.js';
 import { createStarMap } from './screens/starMap.js';
@@ -24,7 +29,7 @@ const deviceStore = { getItem: key => localStorage.getItem(key), setItem: (key, 
 const storage = openStorage(deviceStore, newId);
 const profile = createProfile(storage, readClock);
 const levelMaker = createLevelMaker();
-const app = { storage, profile, sound: createSound(), haptics: createHaptics(), playLevel, goHome, openMap };
+const app = { storage, profile, sound: createSound(), haptics: createHaptics(), playLevel, goHome, openMap, practise };
 
 await document.fonts.load('20px "IM Fell English SC"').catch(() => {}); // the fallback font will do
 const home = createHome(app), playScreen = createPlayScreen(app), starMap = createStarMap(app);
@@ -49,14 +54,41 @@ async function playLevel(n) {
     goHome();
     return openLives(app, () => playLevel(n));
   }
+  const due = lessonsDue(profile.player, n);
+  if (due.length) return teach(due, n);
   const waiting = levelMaker.isMade(n) ? null : openSheet({ title: 'Reading the stars…', mustChoose: true });
   const tuning = await levelMaker.prepare(n);
   waiting?.close();
   const { gifts } = profile.update(player => beginLevel(player, n, tuning));
   home.hide();
   starMap.hide();
-  playScreen.open(gifts);
+  playScreen.open(campaignLevel(app, gifts));
   levelMaker.prepare(n + 1); // while this one is being played
+}
+
+function openPractice(lesson, options) {
+  home.hide();
+  starMap.hide();
+  playScreen.open(practiceBoard(lesson, { kicker: lessonKicker(lesson, TUTORIAL), ...options }));
+}
+
+// The lessons due before level n, one after another, and then the level.
+function teach(due, n) {
+  const [lesson] = due, goOn = met => () => {
+    profile.update(player => learn(player, met));
+    playLevel(n);
+  };
+  levelMaker.prepare(n); // while the lesson is being played
+  openPractice(lesson, { skip: { label: isTutorial(lesson) ? 'Skip the tutorial' : 'Skip this lesson', run: goOn(due) }, onDone: goOn([lesson]), onLeave: goHome });
+}
+
+// A lesson played again, from How to Play.
+function practise(lesson) {
+  const goBack = () => {
+    goHome();
+    openHowToPlay(app);
+  };
+  openPractice(lesson, { skip: { label: 'Back', run: goBack }, onDone: goBack, onLeave: goBack });
 }
 
 // Pick up a level left part way. If the rules have changed since and it can't
@@ -64,7 +96,7 @@ async function playLevel(n) {
 function resume() {
   if (!isUnderway(profile.player)) return goHome();
   try {
-    playScreen.open();
+    playScreen.open(campaignLevel(app));
     levelMaker.prepare(profile.player.current.n + 1);
   } catch (error) {
     console.warn('The level in play could not be picked up again.', error);
