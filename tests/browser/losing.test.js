@@ -56,3 +56,11 @@ test('leaving part way asks first; with no lives left the game rests', async () 
   assert.deepEqual(errors, []);
   await page.close();
 });
+
+test('a level saved under older rules is let go without costing a life', async () => {
+  const { page } = await openAt({ current: { ...lostGame.current, rules: 1 } });
+  await page.waitForSelector('#home:not([hidden])');
+  const player = await savedPlayer(page);
+  assert.deepEqual([player.current, player.lives], [null, LIVES.max]);
+  await page.close();
+});

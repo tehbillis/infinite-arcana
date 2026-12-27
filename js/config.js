@@ -39,6 +39,7 @@ export const HINT_VALUE = {
   specialPair: 20,
   prism: 12,
   crossed: 5,
+  blastCell: 0.45, // for each cell a special would clear
   collects: 1, // for each piece a goal still wants
   breaksSeal: 2,
   strikesBlocker: 1.5,

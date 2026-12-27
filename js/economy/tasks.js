@@ -51,6 +51,7 @@ export function tally(events) {
     if (event.type === 'won') add('wins', 1);
     if (event.type === 'wentHome') add('familiars', event.familiars.length);
     if (event.type === 'made') event.pieces.forEach(({ piece }) => made[piece.special] && add(made[piece.special], 1));
+    if (event.type === 'transformed') event.pieces.forEach(({ was }) => add(was, 1));
     if (event.type !== 'cleared') continue;
     event.cells.forEach(({ kind }) => kind && add(kind, 1));
     add('seals', event.seals.length);

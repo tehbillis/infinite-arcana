@@ -2,6 +2,7 @@
 // `current` holds the seed and actions of the level in play, so it can be
 // picked up again after the game is closed.
 import { PAY } from '../config.js';
+import { RULES } from '../core/play.js';
 import { isFullMoonLevel } from '../levels/levels.js';
 import { costsLife, loseLife } from './lives.js';
 import { openPowerups } from './powerups.js';
@@ -16,7 +17,7 @@ export function beginLevel(player, n) {
     player: {
       ...paid,
       gifted: [...player.gifted, ...gifts.map(p => p.id)],
-      current: { n, attempt: (player.attempts[n] || 0) + 1, actions: [], bought: 0 },
+      current: { n, attempt: (player.attempts[n] || 0) + 1, actions: [], bought: 0, rules: RULES },
     },
     gifts,
   };
