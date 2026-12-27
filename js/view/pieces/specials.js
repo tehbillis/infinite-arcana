@@ -2,8 +2,8 @@
 // colour of their own, because they work with any piece.
 import { body, dot, glow, star } from './paint.js';
 
-const GOLD = { light: '#fffbe2', base: '#ffdd7a', dark: '#f0a530', line: '#5a2c08' };
-const GOLD_DEEP = { light: '#ffe08a', base: '#f4a93a', dark: '#c96f1c', line: '#5a2c08' };
+const GOLD = { light: '#fffbe2', base: '#ffdd7a', dark: '#f7b23c', line: '#5a2c08', shade: 'rgba(200, 110, 0, 0.25)' };
+const GOLD_DEEP = { light: '#ffd873', base: '#ff9a3a', dark: '#f0641e', line: '#5a1c08', shade: 'rgba(160, 30, 0, 0.25)' };
 const SPECTRUM = ['#ff5f7e', '#ffa14a', '#ffe14d', '#54e69a', '#4cc0ff', '#a970ff', '#ff5f7e'];
 
 // The tails point along the line it will clear.

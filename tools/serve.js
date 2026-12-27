@@ -10,10 +10,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const SERVED = /^(index\.html|(js|css|fonts)\/[\w/.-]+)$/; // the game's own files and nothing else
+const SERVED = /^(index\.html|manifest\.webmanifest|(js|css|fonts|icons)\/[\w/.-]+)$/; // the game's own files and nothing else
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8',
+  '.png': 'image/png', '.webmanifest': 'application/manifest+json',
 };
 
 export function createGameServer() {

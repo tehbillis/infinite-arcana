@@ -9,15 +9,15 @@ const WAX = { light: '#e8465a', base: '#bb2440', dark: '#84132f', line: '#3f0718
 export const BLOCKER_ART = {
   thorns(ctx) {
     const vines = 'M-47 -30C-16 -52 10 -8 47 -34M-47 30C-10 10 14 52 47 26M-34 -47C-52 -10 -14 14 -36 47M34 -47C16 -14 52 10 32 47';
-    line(ctx, vines, '#0f2a1c', 13);
-    line(ctx, vines, '#3f8a44', 8);
-    line(ctx, vines, 'rgba(190, 245, 150, 0.55)', 2.4);
+    line(ctx, vines, '#2a0c22', 13);
+    line(ctx, vines, '#8a4a5e', 8);
+    line(ctx, vines, 'rgba(255, 205, 190, 0.6)', 2.4);
     for (const [x, y, turn] of [[-18, -36, -0.4], [12, -25, 0.7], [-16, 23, -0.5], [16, 35, 2.8], [-37, -6, -1.6], [36, 4, 1.4], [-27, 26, 1.2], [27, -18, -1.2]]) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(turn);
-      fillPath(ctx, 'M-6 2L0 -14L6 2Z', '#0f2a1c');
-      fillPath(ctx, 'M-3 0L0 -9L3 0Z', '#e8f6c0');
+      fillPath(ctx, 'M-6 2L0 -14L6 2Z', '#2a0c22');
+      fillPath(ctx, 'M-3 0L0 -9L3 0Z', '#ffe3cf');
       ctx.restore();
     }
   },
