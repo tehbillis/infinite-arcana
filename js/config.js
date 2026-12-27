@@ -139,7 +139,7 @@ export const CALIBRATION = {
   closeEnough: 0.03, // to the target win rate; otherwise roll again
   maxRolls: 10,
   starGames: 0.5, // share of the games, played again for the star scores
-  starShares: [0.4, 0.78], // of wins that fall short of two and three stars
+  starShares: [0.15, 0.5], // of wins that fall short of two and three stars
 };
 
 // ---- Lives, stardust and rewards ----
