@@ -24,10 +24,10 @@ test('a closed game picks up where it was, and the last move wins it', async () 
   assert.equal(paid.levels[12].stars, game.ending.stars);
   assert.equal(paid.current, null);
   await page.waitForSelector('dialog.win');
-  await page.click('.v-chart'); // brings the count and the rewards in at once
+  await page.click('.victory .card-pic'); // brings the count and the rewards in at once
   assert.equal(await page.locator('#finalScore').textContent(), game.ending.score.toLocaleString());
-  assert.equal(await page.locator('.c-pick.lit').count(), game.ending.stars);
-  assert.equal(await page.locator('.v-stat em').textContent(), `+${(game.ending.movesLeft * SCORE.spareMove).toLocaleString()} points`);
+  assert.equal(await page.locator('.v-star.lit').count(), game.ending.stars);
+  assert.equal(await page.locator('.v-spare b').textContent(), `+${(game.ending.movesLeft * SCORE.spareMove).toLocaleString()} points`);
   assert.equal(await page.locator('dialog .v-wait').count(), 0);
   await page.reload();
   await page.waitForSelector('#home:not([hidden])');
@@ -73,7 +73,7 @@ test('a finished Moon Task can be claimed on the victory screen, and the level p
   const { page, errors } = await openGame({ player });
   await swipe(page, game.state, game.last);
   await page.waitForSelector('dialog.win');
-  await page.click('.v-chart');
+  await page.click('.victory .card-pic');
   const { stardust } = await savedPlayer(page);
   await page.click('.v-ledger .mc-claim >> nth=0');
   assert.ok((await savedPlayer(page)).stardust > stardust);

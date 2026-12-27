@@ -1,5 +1,5 @@
 /* The home screen: the Play button (css/playButton.css), the Moon Tasks
-   (css/tarot.css) and a shelf of curios, from Infinite Bubble. */
+   (css/moonTasks.css) and a shelf of curios, from Infinite Bubble. */
 
 .home { overflow-y: auto; gap: 14px; padding-left: 14px; padding-right: 14px; }
 .home > * { flex: none; }
@@ -48,7 +48,7 @@
 .sh-map .sh-obj { --h: 70px; --sw: 34px; }
 .sh-fortune .sh-obj { --h: 70px; --sw: 40px; }
 .sh-shop .sh-obj { --h: 68px; --sw: 54px; }
-/* The light behind the Eye while a card waits. */
+/* The light behind the card while it waits. */
 .sh-obj::before { content: ""; position: absolute; left: 50%; top: 2px; width: 86px; height: 86px; margin-left: -43px; border-radius: 50%; opacity: 0;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--seal) 70%, var(--foil)), color-mix(in srgb, var(--seal) 30%, transparent) 55%, transparent); }
 .sh-fortune.waiting .sh-obj::before { opacity: 0.55; animation: shGlow 3.2s ease-in-out infinite; }
@@ -124,14 +124,8 @@
 .m-art .bp { fill: var(--aBrew2); stroke: color-mix(in srgb, var(--aBrew) 60%, #000); stroke-width: 0.4; transform-box: fill-box; transform-origin: 50% 100%; }
 .m-art .hbg { fill: color-mix(in srgb, var(--text) 9%, transparent); stroke: var(--aGlassL); stroke-width: 0.7; }
 
-/* The Eye of Fate (TarotArt.back): open while a card waits, shut once drawn. */
-.m-eye :is(.eye, .lid, .sb) { transform-box: view-box; transform-origin: 50px 80px; }
-.m-eye .lid { scale: 1 0; transition: scale 0.35s ease-in; }
-.m-eye .sb { opacity: 0.6; }
-.curio:not(.waiting) > .sh-obj .m-eye .lid { scale: 1 1; }
-.curio:not(.waiting) > .sh-obj .m-eye .eye { opacity: 0; }
-.curio:not(.waiting) > .sh-obj .m-eye { filter: saturate(0.55) brightness(0.8); }
-.waiting .m-eye .sb { opacity: 1; }
+/* The card on its stand: bright while a fortune waits, dim once it is drawn. */
+.curio:not(.waiting) > .sh-obj .m-card { filter: saturate(0.6) brightness(0.75); }
 
 /* ---------- Idle: small and cheap (transform and opacity only) ---------- */
 .m-art .fl { transform-box: fill-box; transform-origin: 50% 100%; animation: mFlick 0.9s ease-in-out infinite alternate; }
@@ -145,10 +139,6 @@
 @keyframes mPop { 0%, 55% { transform: scale(0.4); opacity: 0; } 70% { opacity: 1; } 100% { transform: scale(1.2); opacity: 0; } }
 .m-art .hb { transform-box: fill-box; transform-origin: center; animation: mFloat 4s ease-in-out infinite; }
 @keyframes mFloat { 50% { transform: translateY(-2.5px); } }
-.waiting .m-eye .eye { animation: mBlink 5.2s ease-in-out infinite; }
-.waiting .m-eye .iris { animation: mLook 7s ease-in-out infinite; transform-box: view-box; }
-@keyframes mBlink { 0%, 46%, 54%, 100% { scale: 1 1; } 50% { scale: 1 0.08; } }
-@keyframes mLook { 0%, 100% { translate: 0 0; } 25% { translate: -3px 0; } 60% { translate: 3px 0.5px; } }
 
 /* ---------- The tap: each object's own moment (.tap, about 0.8s) ---------- */
 .tap .m-art .ring { animation: mTurn 0.8s cubic-bezier(.2, .7, .3, 1); }
@@ -156,10 +146,6 @@
 @keyframes mFlare { 40% { transform: scale(1.35); } }
 .tap .m-art .fl { animation: mFlare2 0.25s ease-in-out 3 alternate; }
 @keyframes mFlare2 { to { transform: scale(1.3, 1.6); } }
-.tap .m-eye .eye { animation: mWide 0.6s cubic-bezier(.3, 1.6, .5, 1); }
-@keyframes mWide { 50% { scale: 1.3; } }
-.tap .m-eye .sb { animation: mBlaze 0.7s ease-out; }
-@keyframes mBlaze { 40% { scale: 1.25; opacity: 1; } }
 .tap .m-art .bp { animation-duration: 0.5s; }
 .tap .m-art .hb { animation: mHeartUp 0.8s ease-out; }
 @keyframes mHeartUp { 50% { transform: translateY(-7px) scale(1.15); } }
