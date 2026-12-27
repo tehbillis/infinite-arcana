@@ -23,6 +23,7 @@ export function newPlayer(id, { now }) {
     tasks: null, // see tasks.js
     current: null, // the level in play, as { n, attempt, actions, bought, rules, tuning }
     settings: { sound: true, music: true, haptics: true },
+    theme: null, // how the pieces look, once chosen (view/pieceArt.js)
   };
 }
 
@@ -46,6 +47,7 @@ const CHECKS = {
   firstWinDay: isDayOrNone,
   tasks: v => v === null || (isObject(v) && isDay(v.day) && Array.isArray(v.list) && v.list.every(t => isObject(t) && isCount(t.tier) && isCount(t.progress))),
   current: v => v === null || (isObject(v) && isCount(v.n) && isCount(v.attempt) && Array.isArray(v.actions) && isCount(v.bought)),
+  theme: v => v === null || typeof v === 'string',
   settings: v => isObject(v) && ['sound', 'music', 'haptics'].every(k => typeof v[k] === 'boolean'),
 };
 
