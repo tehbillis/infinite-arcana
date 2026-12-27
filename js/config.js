@@ -43,7 +43,7 @@ export const HINT_VALUE = {
   collects: 1, // for each piece a goal still wants
   breaksSeal: 2,
   strikesBlocker: 1.5,
-  freesFamiliar: 2, // for each piece cleared from under one
+  freesFamiliar: 2, // for each piece cleared from in front of one
 };
 
 export const INPUT = {

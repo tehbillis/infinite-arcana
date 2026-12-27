@@ -37,9 +37,10 @@ export const hasLegalMove = board => neighbourPairs(board).some(({ a, b }) => is
 
 const wants = (board, type, kind) => board.goals.some(g => g.type === type && g.left > 0 && (!kind || g.kind === kind));
 
-function familiarsAbove(board, cell) {
+// Familiars further back in a cell's lane, who move up when it is cleared.
+function familiarsBehind({ pieces, flow }, cell) {
   let count = 0;
-  for (let i = cell - board.cols; i >= 0; i -= board.cols) if (board.pieces[i]?.familiar) count++;
+  for (let i = flow.feeds[cell]; i >= 0; i = flow.feeds[i]) if (pieces[i]?.familiar) count++;
   return count;
 }
 
@@ -49,7 +50,7 @@ function goalValue(board, cells) {
   for (const i of cells) {
     if (board.pieces[i]?.kind && wants(board, 'collect', board.pieces[i].kind)) value += HINT_VALUE.collects;
     if (wants(board, 'seals') && board.seals[i]) value += HINT_VALUE.breaksSeal;
-    if (wants(board, 'familiars')) value += HINT_VALUE.freesFamiliar * familiarsAbove(board, i);
+    if (wants(board, 'familiars')) value += HINT_VALUE.freesFamiliar * familiarsBehind(board, i);
   }
   const struck = new Set(cells.flatMap(i => [i, ...besides(board, i)]).filter(i => board.blockers[i]));
   return value + struck.size * HINT_VALUE.strikesBlocker;
