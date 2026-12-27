@@ -73,6 +73,7 @@ export async function startLevelFromHome(page, n) {
   await page.click('.sh-map');
   await page.click(`[data-level="${n}"]`);
   await settled(page, 0);
+  await begin(page);
   return startLevel(level(n), 1);
 }
 
@@ -82,7 +83,15 @@ export async function centreOf(page, state, index) {
   return [box.x + x + ((index % state.cols) + 0.5) * cell, box.y + y + (Math.floor(index / state.cols) + 0.5) * cell];
 }
 
+// Send away the card that opens a level.
+export async function begin(page) {
+  const card = page.locator('.sc');
+  if (await card.isVisible()) await card.locator('.sc-begin').click();
+  await card.waitFor({ state: 'hidden' });
+}
+
 export async function swipe(page, state, { a, b }) {
+  await begin(page);
   const from = await centreOf(page, state, a), to = await centreOf(page, state, b);
   await page.mouse.move(...from);
   await page.mouse.down();

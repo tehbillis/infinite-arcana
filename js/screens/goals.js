@@ -11,6 +11,7 @@ const GOALS = {
 
 export const goalIcon = (goal, size) => artIcon(GOALS[goal.type].icon(goal), size);
 export const goalVerb = goal => GOALS[goal.type].verb;
-export const goalCount = (goal, count) => `${count} ${GOALS[goal.type].things(goal)(count)}`;
+export const goalThings = (goal, count) => GOALS[goal.type].things(goal)(count);
+export const goalCount = (goal, count) => `${count} ${goalThings(goal, count)}`;
 // The whole goal, such as "Gather 12 potions". `state` is the board it is played on.
 export const goalText = (goal, state) => `${goalVerb(goal)} ${goalCount(goal, goal.total)}${GOALS[goal.type].where?.(state) || ''}`;

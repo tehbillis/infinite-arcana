@@ -40,12 +40,12 @@ const useAttempt = player => ({ ...player, attempts: { ...player.attempts, [play
 // Pays for a win. Playing a level again pays only for stars it never had.
 export function winLevel(player, { stars, score }, { today }) {
   const { n } = player.current, before = player.levels[n], lines = [];
-  const add = (label, stardust) => stardust && lines.push({ label, stardust });
-  if (!before) add(`Level ${n} complete`, PAY.firstWin);
-  add('New stars', Math.max(0, stars - (before?.stars || 0)) * PAY.star);
-  if (!before && isFullMoonLevel(n)) add('Full Moon conquered', PAY.fullMoon);
+  const add = (id, label, stardust) => stardust && lines.push({ id, label, stardust });
+  if (!before) add('level', `Level ${n} complete`, PAY.firstWin);
+  add('stars', 'New stars', Math.max(0, stars - (before?.stars || 0)) * PAY.star);
+  if (!before && isFullMoonLevel(n)) add('fullMoon', 'Full Moon conquered', PAY.fullMoon);
   const newDay = player.firstWinDay === null || player.firstWinDay < today;
-  if (newDay) add('First win of the day', PAY.firstWinOfDay);
+  if (newDay) add('firstOfDay', 'First win of the day', PAY.firstWinOfDay);
 
   const { player: paid } = pay(useAttempt(player), { stardust: lines.reduce((sum, line) => sum + line.stardust, 0) });
   return {

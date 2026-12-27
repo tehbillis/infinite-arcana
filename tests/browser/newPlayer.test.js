@@ -15,14 +15,13 @@ test('a new player plays from the first tap to level 2', async () => {
   await settled(page, 0);
   let state = startLevel(level(1), 1), move = { a: 27, b: 21 }; // the one the lesson shows
   assert.match(await page.locator('#tip').textContent(), /Swipe the potion/);
-  assert.match(await page.locator('.goal-card').textContent(), /Gather 12 potions.*in 10 moves/);
+  assert.match(await page.locator('.sc').textContent(), /Gather 12 potions.*in 10 moves/);
   for (let n = 1; ; n++) {
     await swipe(page, state, move);
     state = after(state, move);
     if (state.status !== 'playing') break;
     await settled(page, n);
     await assertShows(page, state);
-    assert.equal(await page.locator('.goal-card').isVisible(), false, 'the first touch clears it');
     move = suggestMove(state);
   }
   assert.equal(state.status, 'won');
@@ -40,5 +39,22 @@ test('the goal is spelled out again when moves run low', async () => {
   const { page } = await openGame({ player: aPlayer({ unlocked: 13, current }) });
   assert.equal(state.movesLeft, 1);
   assert.match(await page.locator('#tip').textContent(), /^Last move\. Still to go: /);
+  await page.close();
+});
+
+test('a touch beside the opening card sends it away, and one on it does not play the board', async () => {
+  const { page, errors } = await openGame({ player: aPlayer({ unlocked: 12, levels: { 11: { stars: 2, score: 4321 } } }) });
+  await page.click('.sh-map');
+  await page.click('[data-level="11"]');
+  await settled(page, 0);
+  assert.match(await page.locator('.sc').textContent(), /Your best4,321/);
+  const card = await page.locator('.sc-card').boundingBox();
+  await page.waitForTimeout(1200); // dealt and turned over
+  await page.mouse.click(card.x + card.width / 2, card.y + 60);
+  assert.ok(await page.locator('.sc').isVisible());
+  const board = await page.locator('#board').boundingBox();
+  await page.mouse.click(board.x + 3, board.y + board.height / 2);
+  await page.waitForSelector('.sc', { state: 'hidden' });
+  assert.deepEqual(errors, []);
   await page.close();
 });

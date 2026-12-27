@@ -19,12 +19,13 @@ import { createPlayback } from '../view/playback.js';
 import { readTheme } from '../view/theme.js';
 import { createTimeline } from '../view/timeline.js';
 import { offerPowerup } from './apothecary.js';
-import { createGoalCard } from './goalCard.js';
 import { goalCount } from './goals.js';
 import { createHud } from './hud.js';
 import { createPowerBar } from './powerBar.js';
-import { confirmLeaving, showLoss, showWin } from './results.js';
+import { confirmLeaving, showLoss } from './results.js';
 import { sheetIsOpen } from './sheet.js';
+import { createStartCard } from './startCard.js';
+import { showWin } from './victory.js';
 
 const KEYBOARD_HELP = 'Game board. Arrow keys move, Enter picks up a piece, then an arrow swaps it.';
 
@@ -33,9 +34,9 @@ export function createPlayScreen(app) {
   const canvas = el('canvas', { class: 'board', id: 'board', tabindex: 0, role: 'application', 'aria-label': KEYBOARD_HELP });
   const tip = el('p', { class: 'tip', id: 'tip', 'aria-live': 'polite' }), announcer = el('div', { class: 'visually-hidden', 'aria-live': 'polite' });
   const hud = createHud({ onBack: leave, sound });
-  const goalCard = createGoalCard();
+  const startCard = createStartCard({ onBegin: () => canvas.focus({ preventScroll: true }) });
   const powers = createPowerBar({ profile, onReady: showTip, onEmpty: id => offerPowerup(app, id, () => powers.setReady(id)) });
-  const root = el('main', { class: 'screen play', id: 'play', hidden: true }, hud.root, el('div', { class: 'stage' }, canvas, goalCard.root), tip, powers.root, announcer);
+  const root = el('main', { class: 'screen play', id: 'play', hidden: true }, hud.root, el('div', { class: 'stage' }, canvas), tip, powers.root, announcer, startCard.root);
 
   const timeline = createTimeline(), effects = createEffects();
   const view = createBoardView(canvas, readTheme(), effects);
@@ -52,7 +53,7 @@ export function createPlayScreen(app) {
     isPicking: () => powers.ready() !== null,
     onTouch() {
       idle = 0;
-      goalCard.hide();
+      startCard.dismiss();
       if (busy && state.status === 'won') playback.skip();
     },
     announce(text) { announcer.textContent = text; },
@@ -79,7 +80,7 @@ export function createPlayScreen(app) {
     if (gifts.length) powers.glow(gifts[0].id);
     markSettled();
     if (state.status === 'lost') lose();
-    else goalCard.show(state, n);
+    else startCard.show(state, n, profile.player.levels[n]);
     last = performance.now();
   }
 
@@ -197,7 +198,7 @@ export function createPlayScreen(app) {
   function win({ lines, newBest }) {
     hud.show(state, def.n);
     canvas.dataset.settled = 'true';
-    showWin(app, { n: def.n, state, lines, newBest }, { onNext: () => app.playLevel(def.n + 1), onHome: app.goHome });
+    showWin(app, { n: def.n, state, lines, newBest }, { onNext: () => app.playLevel(def.n + 1), onReplay: () => app.playLevel(def.n), onHome: app.goHome });
   }
 
   function lose() {
@@ -251,7 +252,7 @@ export function createPlayScreen(app) {
     last = now;
     timeline.update(dt);
     effects.update(dt);
-    const waiting = busy || input.isHolding() || powers.ready() || state.status !== 'playing' || sheetIsOpen();
+    const waiting = busy || startCard.isShowing() || input.isHolding() || powers.ready() || state.status !== 'playing' || sheetIsOpen();
     idle = waiting ? 0 : idle + dt;
     if (idle >= (lesson()?.move ? FEEL.tipRepeat : FEEL.hintIdle)) {
       idle = 0;
@@ -264,7 +265,7 @@ export function createPlayScreen(app) {
   return {
     root, open,
     hide() {
-      goalCard.hide();
+      startCard.hide();
       root.hidden = true;
     },
   };

@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { suggestMove } from '../../js/core/moves.js';
+import { withTodaysTasks } from '../../js/economy/tasks.js';
 import { calibrate } from '../../js/levels/calibrate.js';
 import { level } from '../../js/levels/levels.js';
 import { startLevel } from '../../js/levels/startLevel.js';
+import { readClock } from '../../js/services/clock.js';
 import { aPlayer, after, assertShows, closeBrowser, endingWith, openBrowser, openGame, savedPlayer, settled, swipe } from './harness.js';
 
 test.before(openBrowser);
@@ -21,7 +23,10 @@ test('a closed game picks up where it was, and the last move wins it', async () 
   assert.equal(paid.levels[12].stars, game.ending.stars);
   assert.equal(paid.current, null);
   await page.waitForSelector('dialog.win');
-  assert.equal(await page.locator('dialog .big-number').textContent(), game.ending.score.toLocaleString());
+  await page.click('.v-chart'); // brings the count and the rewards in at once
+  assert.equal(await page.locator('#finalScore').textContent(), game.ending.score.toLocaleString());
+  assert.equal(await page.locator('.c-pick.lit').count(), game.ending.stars);
+  assert.equal(await page.locator('dialog .v-wait').count(), 0);
   await page.reload();
   await page.waitForSelector('#home:not([hidden])');
   assert.equal((await savedPlayer(page)).stardust, paid.stardust, 'closing at the finale neither loses nor repeats the reward');
@@ -56,6 +61,23 @@ test('a level past the baked ones is worked out in the background, then picked u
   await page.reload();
   await settled(page, 1);
   await assertShows(page, after(state, move));
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('a finished Moon Task can be claimed on the victory screen, and the level played again', async () => {
+  const game = endingWith(12, 'won'), player = withTodaysTasks(aPlayer({ unlocked: 14, gifted: ['athame', 'broom'], current: game.current }), readClock());
+  player.tasks.list[0].progress = 999;
+  const { page, errors } = await openGame({ player });
+  await swipe(page, game.state, game.last);
+  await page.waitForSelector('dialog.win');
+  await page.click('.v-chart');
+  const { stardust } = await savedPlayer(page);
+  await page.click('.v-ledger .mc-claim >> nth=0');
+  assert.ok((await savedPlayer(page)).stardust > stardust);
+  await page.click('dialog >> text=Play again');
+  await settled(page, 0);
+  assert.equal((await savedPlayer(page)).current.n, 12);
   assert.deepEqual(errors, []);
   await page.close();
 });
