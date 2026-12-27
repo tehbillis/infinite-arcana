@@ -1,6 +1,6 @@
 // A chapter's constellation: each of its first nine levels a star, lit once
-// won, the next one pulsing, and its Full Moon waiting. Used by the Play
-// window and the card that opens a level. Styled as .pb-art in css/home.css.
+// won, the next one pulsing, and its Full Moon waiting. Used by the card that
+// opens a level. Styled as .pb-art in css/level.css.
 import { circ, levelStars, r2, rg, rgo, rng, s4, uniq } from './draw.js';
 
 export const LIGHT = 'var(--pbLight)';
@@ -33,12 +33,10 @@ export function chapterSky(sign, place, box, moon) {
   const next = isMoon ? moon : points.find(point => point.next);
   const joined = lines.map(([a, b]) => [points[a], points[b]]);
   const drawn = joined.map(([a, b]) => `<path class="cl${a.won && b.won ? ' won' : (a.won && b.next) || (b.won && a.next) ? ' nx' : ''}" d="M${a.x} ${a.y}L${b.x} ${b.y}"/>`).join('');
-  const drawing = joined.filter(([a, b]) => (a.won && b.next) || (b.won && a.next)).map(([a, b]) => (a.won ? [a, b] : [b, a]))
-    .map(([from, to]) => `<path class="draw" pathLength="1" d="M${from.x} ${from.y}L${to.x} ${to.y}"/>`).join('');
   return {
     next,
     defs: rg('pbGlow', next.x, next.y, isMoon ? 15 : 9, LIGHT) + rgo('pbSoft', LIGHT, 0.5),
-    markup: `${drawn}${drawing}${moonAt(moon, isMoon)}${points.map(starOf).join('')}`,
+    markup: `${drawn}${moonAt(moon, isMoon)}${points.map(starOf).join('')}`,
   };
 }
 

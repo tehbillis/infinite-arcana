@@ -1,5 +1,5 @@
 // Discs of sealing wax, pressed with a picture. Styled as .pb-wax in
-// css/home.css, in the colours --wax*. From Infinite Bubble.
+// css/level.css, in the colours --wax*. From Infinite Bubble.
 import { blob, circ, pol, rg, s5, uniq } from './draw.js';
 
 function disc(seed, pressed) {
