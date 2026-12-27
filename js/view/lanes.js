@@ -1,14 +1,16 @@
 // Shows which way a flowing board flows: each lane is one unbroken ribbon, with
-// arrows where it turns, and doorways lit where familiars go home.
+// moonbeams sweeping round where it turns, and doorways lit where familiars go home.
 import { colOf, rowOf } from '../core/board.js';
 import { HEADINGS, isCorner } from '../core/flow.js';
 import { prefersLessMotion } from './motion.js';
 
 const GAP = 4; // pixels between lanes
-const ARROW = 0.1; // half the width of an arrow, in cells
-const CURVE = 0.23; // how widely the arrow at a corner sweeps round it, in cells: small enough to clear the piece
-const HEAD = 0.07; // half the width of that arrow's head
-const WAVE = { cells: 5, ms: 1500, faint: 0.35 }; // brightness runs down the lane, a crest every few cells
+const SPILL = 0.7; // how far a beam reaches before and after its corner, in cells
+// A front of light with a tail behind it. peak: how solid it is at its brightest.
+// Beams set off one after another: `stagger` later each lane, and a whole turn
+// later every `cells` along one.
+const BEAM = { ms: 2600, tail: 1.5, soft: 0.35, peak: 0.72, stagger: 0.17, cells: 9 };
+const STOPS = 8; // colour stops across each part of a beam
 const DOOR = { depth: 0.55, sill: 5 }; // how far the light reaches into the cell, and the sill's pixels
 
 const middle = (board, i) => [colOf(board, i) + 0.5, rowOf(board, i) + 0.5];
@@ -52,63 +54,81 @@ export function paintDoors(g, board, cell, theme) {
   }
 }
 
-// Three arrows to each corner: as a piece comes in, a curved one as it turns,
-// and as it leaves. A lane that never turns has one where pieces come in.
-// Each is { x, y, turn, at }, `at` being how far along its lane it is. A curved
-// one is placed by the point it sweeps round, and bends right (1) or left (-1).
-export const arrowsOf = board => board.flow.lanes.flatMap(lane => {
+// Where moonbeams show which way pieces go: round each corner a lane turns, or
+// at the way in to a lane that never does. Each beam is { parts, wait }, `wait`
+// being how far behind the first it runs, in turns. A beam is measured by u: a
+// corner is from 0, coming in, to 1, going out.
+export const beamsOf = board => board.flow.lanes.flatMap((lane, n) => {
   const corners = lane.flatMap((i, at) => (isCorner(board.flow, i) ? [at] : []));
-  if (!corners.length) return [arrowBy(board, lane[0], headingOf(board, lane[0]), -0.5, 0)];
-  return corners.flatMap(at => {
-    const into = headingOf(board, lane[at - 1]), out = headingOf(board, lane[at]), [x, y] = middle(board, lane[at]);
-    return [
-      arrowBy(board, lane[at], into, -0.5, at),
-      { x: x + (out[0] - into[0]) / 2, y: y + (out[1] - into[1]) / 2, turn: Math.atan2(into[1], into[0]), bend: into[0] * out[1] - into[1] * out[0], at: at + 0.5 },
-      arrowBy(board, lane[at], out, 0.5, at + 1),
-    ];
+  if (!corners.length) return [{ parts: [straight(board, lane[0], headingOf(board, lane[0]), -0.5, 0, 1 + SPILL)], wait: n * BEAM.stagger }];
+  return corners.map(at => {
+    const into = headingOf(board, lane[at - 1]), out = headingOf(board, lane[at]);
+    return {
+      parts: [straight(board, lane[at], into, -0.5, -SPILL, 0), bend(board, lane[at], into, out), straight(board, lane[at], out, 0.5, 1, 1 + SPILL)],
+      wait: n * BEAM.stagger + at / BEAM.cells,
+    };
   });
 });
 
-// An arrow pointing along a heading, `along` cells that way from a cell's middle.
-function arrowBy(board, i, [dc, dr], along, at) {
-  const [x, y] = middle(board, i);
-  return { x: x + dc * along, y: y + dr * along, turn: Math.atan2(dr, dc), at };
+// Light along a heading. It is at `from` when `along` cells that way from the
+// middle of cell i, except before a corner, where it is at `to`.
+function straight(board, i, [dc, dr], along, from, to) {
+  const [x, y] = middle(board, i), start = from < 0 ? along + from : along;
+  return { x: x + dc * start, y: y + dr * start, turn: Math.atan2(dr, dc), from, to };
 }
 
-export function drawArrows(ctx, arrows, cell, theme, now) {
-  ctx.save();
-  ctx.lineCap = ctx.lineJoin = 'round';
-  for (const { x, y, turn, bend, at } of arrows) {
-    const wave = prefersLessMotion() ? 0.5 : Math.max(0, Math.cos(((at / WAVE.cells) - (now / WAVE.ms)) * Math.PI * 2));
-    ctx.save();
-    ctx.globalAlpha = WAVE.faint + (1 - WAVE.faint) * wave;
-    ctx.translate(x * cell, y * cell);
-    ctx.rotate(turn);
-    ctx.scale(cell, cell);
-    ctx.beginPath();
-    if (bend) traceCurve(ctx, bend);
-    else traceArrow(ctx);
-    for (const [colour, width] of [[theme.outline, 0.09], [theme.moonlight, 0.045]]) {
-      ctx.strokeStyle = colour;
-      ctx.lineWidth = width;
-      ctx.stroke();
+// Light sweeping round the inner corner of cell i, to the right (1) or left (-1).
+function bend(board, i, into, out) {
+  const [x, y] = middle(board, i), side = into[0] * out[1] - into[1] * out[0];
+  const openX = out[0] - into[0], openY = out[1] - into[1]; // towards the two sides the lane passes through
+  // The lit floor, for roundRect: inset by the gap on its two closed sides, and
+  // rounded where they meet.
+  const floor = inset => {
+    const size = 1 - inset, corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    return [x - 0.5 + (openX > 0 ? inset : 0), y - 0.5 + (openY > 0 ? inset : 0), size, size, corners.map(([cx, cy]) => (cx === -openX && cy === -openY ? size / 2 : 0))];
+  };
+  return { pivot: [x + openX / 2, y + openY / 2], floor, side, start: Math.atan2(into[1], into[0]) - side * Math.PI / 2, from: 0, to: 1 };
+}
+
+// How bright a beam is at u when its front has reached `front`.
+function brightness(u, front) {
+  const behind = front - u, edge = Math.min(1, Math.max(0, (u + SPILL) / SPILL), Math.max(0, (1 + SPILL - u) / SPILL));
+  return behind < 0 ? edge * Math.max(0, 1 + behind / BEAM.soft) : edge * Math.max(0, 1 - behind / BEAM.tail) ** 1.4;
+}
+
+export function drawBeams(ctx, beams, cell, theme, now) {
+  const width = 1 - GAP / cell, first = -SPILL - BEAM.soft, last = 1 + SPILL + BEAM.tail;
+  const shine = (gradient, { from, to }, front, place) => {
+    for (let k = 0; k <= STOPS; k++) {
+      const alpha = Math.round(BEAM.peak * brightness(from + (to - from) * k / STOPS, front) * 255);
+      gradient.addColorStop(place(k / STOPS), theme.moonbeam + alpha.toString(16).padStart(2, '0'));
     }
-    ctx.restore();
+    ctx.fillStyle = gradient;
+  };
+  ctx.save();
+  ctx.scale(cell, cell);
+  for (const { parts, wait } of beams) {
+    // Standing still, it is brightest where pieces go.
+    const turn = now / BEAM.ms - wait, front = prefersLessMotion() ? 1.2 : first + (last - first) * (turn - Math.floor(turn));
+    for (const part of parts) {
+      if (front < part.from - BEAM.soft || front > part.to + BEAM.tail) continue;
+      ctx.save();
+      if (part.pivot) {
+        // A conic gradient always runs clockwise, so a left turn is laid in backwards.
+        const { side, start, pivot, floor } = part;
+        shine(ctx.createConicGradient(side > 0 ? start : start - Math.PI / 2, ...pivot), part, front, k => (side > 0 ? k : 1 - k) / 4);
+        ctx.beginPath();
+        ctx.roundRect(...floor(GAP / cell / 2));
+        ctx.fill();
+      } else {
+        const length = part.to - part.from;
+        ctx.translate(part.x, part.y);
+        ctx.rotate(part.turn);
+        shine(ctx.createLinearGradient(0, 0, length, 0), part, front, k => k);
+        ctx.fillRect(0, -width / 2, length, width);
+      }
+      ctx.restore();
+    }
   }
   ctx.restore();
-}
-
-// Both are traced in cells, for a piece heading right.
-function traceArrow(ctx) {
-  ctx.moveTo(-ARROW / 2, -ARROW);
-  ctx.lineTo(ARROW / 2, 0);
-  ctx.lineTo(-ARROW / 2, ARROW);
-}
-
-function traceCurve(ctx, bend) {
-  ctx.moveTo(0, -bend * CURVE);
-  ctx.quadraticCurveTo(CURVE, -bend * CURVE, CURVE, 0);
-  ctx.moveTo(CURVE - HEAD, -bend * HEAD);
-  ctx.lineTo(CURVE, 0);
-  ctx.lineTo(CURVE + HEAD, -bend * HEAD);
 }
