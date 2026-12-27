@@ -1,6 +1,8 @@
 // Draws the board on its canvas. Holds one "actor" per piece on screen, which
 // animations move about; it knows nothing of the rules.
 import { cellAt, colOf, rowOf } from '../core/board.js';
+import { isFlowing } from '../core/flow.js';
+import { arrowsOf, drawArrows, paintDoors, paintLanes } from './lanes.js';
 import { createSprites } from './sprites.js';
 import { layoutBoard } from './layout.js';
 
@@ -13,6 +15,7 @@ export function createBoardView(canvas, theme, effects) {
   let board, layout, sprites, backdrop, moonlitBackdrop, ratio;
   let cursor = null; // keyboard cursor: { index, picked }
   let selected = null, full = false, highlights = [];
+  let arrows = []; // only a flowing board has any
   let blockers = [], seals = []; // as shown, which can lag behind the rules
 
   function resize() {
@@ -48,7 +51,10 @@ export function createBoardView(canvas, theme, effects) {
     }
     g.fillStyle = theme.cellGap;
     eachCell((x, y) => g.fillRect(x, y, cell, cell));
-    eachCell((x, y, i) => {
+    if (isFlowing(board.flow)) {
+      paintLanes(g, board, cell, theme);
+      if (board.goals.some(goal => goal.type === 'familiars')) paintDoors(g, board, cell, theme);
+    } else eachCell((x, y, i) => {
       g.fillStyle = (colOf(board, i) + rowOf(board, i)) % 2 ? theme.cellDark : theme.cellLight;
       g.beginPath();
       g.roundRect(x + 1, y + 1, cell - 2, cell - 2, cell * 0.16);
@@ -81,6 +87,7 @@ export function createBoardView(canvas, theme, effects) {
     blockers = state.blockers.slice();
     seals = state.seals.slice();
     board = state;
+    arrows = isFlowing(state.flow) ? arrowsOf(state) : [];
     actors.clear();
     state.pieces.forEach((piece, i) => piece && put(piece, colOf(state, i), rowOf(state, i)));
     if (resized) resize();
@@ -89,11 +96,9 @@ export function createBoardView(canvas, theme, effects) {
   function drawActor(actor) {
     const { cell } = layout, sprite = sprites.piece(actor.piece);
     const lift = actor.held ? 1.12 : 1;
-    // New pieces fade in as they pass the top of the board.
-    const alpha = actor.alpha * Math.max(0, Math.min(1, actor.y + 1));
-    if (alpha <= 0) return;
+    if (actor.alpha <= 0) return;
     ctx.save();
-    ctx.globalAlpha = alpha;
+    ctx.globalAlpha = actor.alpha;
     ctx.translate((actor.x + actor.dx + 0.5) * cell, (actor.y + actor.dy + 0.5) * cell);
     if (actor.turn) ctx.rotate(actor.turn);
     ctx.scale(actor.scale * actor.sx * lift, actor.scale * actor.sy * lift);
@@ -140,6 +145,7 @@ export function createBoardView(canvas, theme, effects) {
     for (const index of highlights) outlineCell(index, theme.moonlight, 2);
     for (const actor of actors.values()) if (!actor.held) drawActor(actor);
     drawInCells(blockers, sprites.blocker);
+    drawArrows(ctx, arrows, layout.cell, theme, performance.now());
     for (const actor of actors.values()) if (actor.held) drawActor(actor);
     if (cursor) outlineCell(cursor.index, cursor.picked ? '#fff' : theme.moonlight, cursor.picked ? 5 : 2);
     effects.draw(ctx, layout.cell, board.cols, sprites, theme);

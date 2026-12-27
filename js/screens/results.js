@@ -52,7 +52,7 @@ export function showLoss({ profile, sound }, { n, state }, { onMore, onRetry, on
     mustChoose: true,
     body: [
       el('p', {}, `The moves ran out ${nearness(state.goals)}% of the way to the goal.`),
-      ...state.goals.map(goal => el('div', { class: 'line goal-result' }, goalIcon(goal), el('div', {}, el('strong', {}, goalText(goal)),
+      ...state.goals.map(goal => el('div', { class: 'line goal-result' }, goalIcon(goal), el('div', {}, el('strong', {}, goalText(goal, state)),
         el('small', { class: goal.left ? 'short' : 'done' }, goal.left ? `${goalCount(goal, goal.left)} to go` : 'Done')))),
       el('p', { class: 'muted' }, `You have ${player.stardust} stardust${costsLife(n) ? ` and ${player.lives} ${player.lives === 1 ? 'life' : 'lives'}` : ''}.`),
     ],
