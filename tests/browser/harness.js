@@ -8,6 +8,7 @@ import { RULES, play } from '../../js/core/play.js';
 import { legalMoves, moveValue, suggestMove } from '../../js/core/moves.js';
 import { newPlayer } from '../../js/economy/player.js';
 import { readClock } from '../../js/services/clock.js';
+import { LESSONS } from '../../js/levels/lessons.js';
 import { level } from '../../js/levels/levels.js';
 import { startLevel } from '../../js/levels/startLevel.js';
 
@@ -24,7 +25,8 @@ export async function closeBrowser() {
   server?.close();
 }
 
-export const aPlayer = (over = {}) => ({ ...newPlayer('tester', readClock()), ...over });
+// Someone who has met every lesson, unless told otherwise.
+export const aPlayer = (over = {}) => ({ ...newPlayer('tester', readClock()), lessons: LESSONS.map(({ id }) => id), ...over });
 
 // player: progress to start from. Omit it for someone new.
 export async function openGame({ width = 390, height = 780, player = null, ...context } = {}) {

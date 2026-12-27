@@ -1,5 +1,6 @@
 // Sound, music and vibration, and the player's own record of play.
 import { button, el } from '../view/dom.js';
+import { openHowToPlay } from './howToPlay.js';
 import { openSheet } from './sheet.js';
 
 const TOGGLES = [['sound', 'Sound'], ['music', 'Music'], ['haptics', 'Vibration']];
@@ -25,10 +26,14 @@ export function openSettings(app) {
       applySettings(app, profile.player.settings);
     },
   })));
-  openSheet({
+  const sheet = openSheet({
     title: 'Settings',
     body: [
       ...toggles,
+      button('How to play', () => {
+        sheet.close();
+        openHowToPlay(app);
+      }),
       button('Save my play data', () => saveFile('infinite-arcana-play.json', storage.attempts())),
       el('p', { class: 'muted small' }, 'Downloads a list of the levels you have tried and how they went, to help tune the game. Nothing is sent anywhere.'),
     ],

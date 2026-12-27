@@ -78,6 +78,8 @@ export const FEEL = {
   shakeFade: 260,
   hintIdle: 5000,
   tipRepeat: 1900, // between nudges towards a lesson's move
+  cheer: 1500, // how long a finished lesson's cheer stays up
+  tryAgain: 1800, // from running out of moves in a lesson to starting it again
   playStart: 850, // from tapping Play to the level opening; matches css/playButton.css
   shelfBeat: 260, // a curio's own moment before its screen opens
   fewMoves: 5, // from here the goal is spelled out again
@@ -139,7 +141,7 @@ export const CALIBRATION = {
   closeEnough: 0.03, // to the target win rate; otherwise roll again
   maxRolls: 10,
   starGames: 0.5, // share of the games, played again for the star scores
-  starShares: [0.4, 0.78], // of wins that fall short of two and three stars
+  starShares: [0.15, 0.5], // of wins that fall short of two and three stars
 };
 
 // ---- Lives, stardust and rewards ----

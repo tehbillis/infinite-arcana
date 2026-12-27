@@ -47,4 +47,14 @@ for (const [width, height] of [[360, 640], [390, 844], [768, 1024], [1280, 720]]
     assert.deepEqual(await cutOff(page, '.sc'), []);
     await page.close();
   });
+
+  test(`the wordiest lesson fits at ${width} x ${height}`, async () => {
+    const { page } = await openGame({ width, height, player: aPlayer({ unlocked: 1, lessons: ['match', 'comet', 'bomb', 'prism'] }) });
+    await page.click('#playNext');
+    await page.waitForSelector('.sc >> text=Moves to spare');
+    await page.waitForTimeout(1300);
+    assert.deepEqual(await cutOff(page, '.sc'), []);
+    assert.deepEqual(await smallControls(page), []);
+    await page.close();
+  });
 }
