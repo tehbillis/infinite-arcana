@@ -1,6 +1,7 @@
 // When each new thing first appears, and what is said about it on that level.
 // Nothing is offered or asked for before the player has met it. The teaching
 // levels say their own words (handmade.js). Most have a lesson first (lessons.js).
+// onBoard: false for what doesn't change how a level's board is made.
 export const INTRODUCTIONS = [
   { id: 'moonDial', from: 3 },
   { id: 'bomb', from: 4 },
@@ -10,6 +11,7 @@ export const INTRODUCTIONS = [
   { id: 'familiars', from: 8 },
   { id: 'athame', from: 9 },
   { id: 'tombstone', from: 11, tip: 'Match beside a tombstone and it crumbles.' },
+  { id: 'streak', from: 12, onBoard: false },
   { id: 'broom', from: 16, tip: 'A new gift: the Witch’s Broom. Tap it, then a row, to sweep that row clean.' },
   { id: 'thorns', from: 22, tip: 'Thorns hold a piece still. Match it where it is to free the cell.' },
   { id: 'flow', from: 25, tip: 'Pieces don’t always fall. Here they flow the way the moonbeams sweep.' },
@@ -24,4 +26,4 @@ export function opensAt(thing) {
   return found.from;
 }
 
-export const newAt = n => INTRODUCTIONS.find(({ from }) => from === n) || null;
+export const newAt = n => INTRODUCTIONS.find(({ from, onBoard = true }) => onBoard && from === n) || null;

@@ -6,6 +6,8 @@ import { RULES } from '../core/play.js';
 import { isFullMoonLevel } from '../levels/chapters.js';
 import { costsLife, loseLife } from './lives.js';
 import { openPowerups } from './powerups.js';
+import { fillReward } from './reward.js';
+import { luckFor, streakAfter } from './streak.js';
 import { progressTasks, tally } from './tasks.js';
 import { pay } from './wallet.js';
 
@@ -18,7 +20,7 @@ export function beginLevel(player, n, tuning = null) {
     player: {
       ...paid,
       gifted: [...player.gifted, ...gifts.map(p => p.id)],
-      current: { n, attempt: (player.attempts[n] || 0) + 1, actions: [], bought: 0, rules: RULES, tuning },
+      current: { n, attempt: (player.attempts[n] || 0) + 1, actions: [], bought: 0, rules: RULES, tuning, luck: luckFor(player, n) },
     },
     gifts,
   };
@@ -38,24 +40,29 @@ export function recordAction(player, action, events, time) {
 const useAttempt = player => ({ ...player, attempts: { ...player.attempts, [player.current.n]: player.current.attempt }, current: null });
 
 // Pays for a win. Playing a level again pays only for stars it never had.
+// lines: what earned stardust. reward: what became of the Astral Reward.
 export function winLevel(player, { stars, score }, { today }) {
   const { n } = player.current, before = player.levels[n], lines = [];
   const add = (id, label, stardust) => stardust && lines.push({ id, label, stardust });
   if (!before) add('level', `Level ${n} complete`, PAY.firstWin);
-  add('stars', 'New stars', Math.max(0, stars - (before?.stars || 0)) * PAY.star);
+  const newStars = Math.max(0, stars - (before?.stars || 0));
+  add('stars', 'New stars', newStars * PAY.star);
   if (!before && isFullMoonLevel(n)) add('fullMoon', 'Full Moon conquered', PAY.fullMoon);
   const newDay = player.firstWinDay === null || player.firstWinDay < today;
   if (newDay) add('firstOfDay', 'First win of the day', PAY.firstWinOfDay);
 
-  const { player: paid } = pay(useAttempt(player), { stardust: lines.reduce((sum, line) => sum + line.stardust, 0) });
+  const filled = fillReward(useAttempt(player), newStars);
+  const { player: paid } = pay(filled.player, { stardust: lines.reduce((sum, line) => sum + line.stardust, 0) });
   return {
     player: {
       ...paid,
+      streak: streakAfter(player, n, true),
       unlocked: Math.max(player.unlocked, n + 1),
       firstWinDay: newDay ? today : player.firstWinDay,
       levels: { ...player.levels, [n]: { stars: Math.max(stars, before?.stars || 0), score: Math.max(score, before?.score || 0) } },
     },
     lines,
+    reward: filled.reward,
     newBest: !!before && score > before.score,
   };
 }
@@ -66,6 +73,6 @@ export const isUnderway = ({ current }) => !!current?.actions.length;
 
 export function endLevel(player, time) {
   if (!isUnderway(player)) return { ...player, current: null };
-  const ended = useAttempt(player);
+  const ended = { ...useAttempt(player), streak: streakAfter(player, player.current.n, false) };
   return costsLife(player.current.n) ? loseLife(ended, time) : ended;
 }

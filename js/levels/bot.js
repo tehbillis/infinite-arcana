@@ -16,10 +16,10 @@ export function chooseMove(state, rng) {
   return best;
 }
 
-// Plays a level to its end. onTurn(events) sees every turn.
-export function playLevel(def, attempt, onTurn = () => {}) {
+// Plays a level to its end. onTurn(events) sees every turn. luck: as startLevel takes.
+export function playLevel(def, attempt, onTurn = () => {}, luck = null) {
   const rng = createRng(attempt * 7919 + def.n);
-  let state = startLevel(def, attempt);
+  let state = startLevel(def, attempt, luck);
   while (state.status === 'playing') {
     const result = play(state, { type: 'swap', ...chooseMove(state, rng) });
     state = result.state;
