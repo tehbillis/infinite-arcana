@@ -171,9 +171,9 @@ function assertFilled(state) {
   });
 }
 
-// The teaching levels, the first of each blocker and of flowing boards, and a
-// spread of the rest. The later Full Moons all flow.
-const PLAYED = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 22, 25, 28, 41, 60, 80, 100, 140, 180, 220, 260, 300];
+// The teaching levels, the first of each blocker, of flowing boards and of
+// mirrors, and a spread of the rest. The later Full Moons all flow.
+const PLAYED = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 22, 25, 28, 41, 60, 80, 91, 100, 115, 140, 153, 180, 220, 260, 300];
 
 function aPower(choose, state) {
   const type = choose.pick(['athame', 'broom', 'cauldron', 'moonCharm', 'wands', 'quill']), at = choose.below(state.open.length);

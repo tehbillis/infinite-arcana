@@ -62,7 +62,8 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
   }
 
   // Travel through a list of cells, gathering speed the whole way. A new piece
-  // starts `outside` cells before its lane, and fades in as it enters.
+  // starts `outside` cells before its lane, and fades in as it enters. A piece
+  // sinks into one mirror and swells out of the other, with no way in between.
   async function fall(actor, path, board, outside = 0) {
     const stops = [[actor.x, actor.y], ...path.map(i => [colOf(board, i), rowOf(board, i)])];
     if (prefersLessMotion()) {
@@ -70,15 +71,21 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
       await tween({ duration: FEEL.fade, update(t) { actor.alpha = t; } });
       return;
     }
-    const legs = stops.slice(1).map(([x, y], n) => Math.hypot(x - stops[n][0], y - stops[n][1]));
+    const pairs = board.flow.mirrors, enters = path.map(i => pairs.some(({ into }) => into === i)); // at the end of each leg
+    const legs = stops.slice(1).map(([x, y], n) => (enters[n - 1] ? 0 : Math.hypot(x - stops[n][0], y - stops[n][1])));
     const distance = legs.reduce((sum, leg) => sum + leg, 0);
     await tween({ duration: Math.sqrt((2 * distance) / FEEL.gravity) * 1000 / speed, ease: ease.in, update(t) {
       let gone = t * distance, leg = 0;
-      if (outside) actor.alpha = Math.max(0, Math.min(1, gone - outside + 1));
+      const shown = outside ? Math.max(0, Math.min(1, gone - outside + 1)) : 1;
+      if (outside) actor.alpha = shown;
       while (leg < legs.length - 1 && gone > legs[leg]) gone -= legs[leg++];
       const along = legs[leg] ? Math.min(1, gone / legs[leg]) : 1;
       actor.x = stops[leg][0] + (stops[leg + 1][0] - stops[leg][0]) * along;
       actor.y = stops[leg][1] + (stops[leg + 1][1] - stops[leg][1]) * along;
+      if (!enters.includes(true)) return;
+      const fromGlass = Math.min(1, enters[leg] ? legs[leg] - gone : 1, enters[leg - 1] ? 0 : 1, enters[leg - 2] ? gone : 1); // in cells
+      actor.alpha = shown * fromGlass;
+      actor.scale = 0.35 + 0.65 * fromGlass;
     } });
     squash(actor);
   }

@@ -72,11 +72,17 @@ function shapeFor(rng, n, fresh) {
 
 const pairsOf = new Map(LOOKING_GLASS.map(shape => [shape, parseLayout(shape).flow.mirrors.length]));
 
-// Some boards have mirrors, with more pairs later on. This is drawn from a seed
-// of its own, so that the boards without any are just as they were before.
+// Some levels have mirrors, whichever board they roll, with more pairs later on.
+// This is drawn from seeds of its own, so that the levels without any are just
+// as they were before.
+function hasMirrors(n, fresh) {
+  if (fresh) return fresh.id === 'mirrors';
+  return n > opensAt('mirrors') && createRng(hash(`mirrors ${n}`)).next() < GENERATOR.mirrors;
+}
+
 function mirrorShapeFor(n, roll, fresh) {
-  const rng = createRng(hash(`mirrors ${n} roll ${roll}`)), isLesson = fresh?.id === 'mirrors';
-  if (!isLesson && (fresh || n < opensAt('mirrors') || rng.next() >= GENERATOR.mirrors)) return null;
+  if (!hasMirrors(n, fresh)) return null;
+  const rng = createRng(hash(`mirrors ${n} roll ${roll}`));
   const most = GENERATOR.mirrorsFrom.findLastIndex(from => n >= from);
   const shape = rng.pick(LOOKING_GLASS.filter(one => pairsOf.get(one) <= most));
   return rng.next() < 0.5 ? mirrored(shape) : shape;

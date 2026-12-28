@@ -1,13 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { legalMoves } from '../../js/core/moves.js';
+import { legalMoves, suggestMove } from '../../js/core/moves.js';
 import { play } from '../../js/core/play.js';
 import { LESSONS, TUTORIAL, isLearnt, moveFor, startLesson, stepAt, targetOf } from '../../js/levels/lessons.js';
-import { aPlayer, begin, centreOf, closeBrowser, openBrowser, openGame, savedPlayer, settled, swipe } from './harness.js';
+import { level } from '../../js/levels/levels.js';
+import { startLevel } from '../../js/levels/startLevel.js';
+import { aPlayer, assertShows, begin, centreOf, closeBrowser, openBrowser, openGame, savedPlayer, settled, swipe } from './harness.js';
 
 test.before(openBrowser);
 test.after(closeBrowser);
 
+const MANY_MIRRORS = Array.from({ length: 200 }, (_, i) => 101 + i).find(n => level(n).layout.flow.mirrors.length > 1);
 const others = ids => LESSONS.map(({ id }) => id).filter(id => !ids.includes(id));
 
 // Do what the lesson says, from its card to its cheer.
@@ -46,7 +49,7 @@ test('a new player is taught the basics, one board at a time, and then plays lev
   await page.close();
 });
 
-for (const id of ['raven', 'athame', 'broom', 'cauldron', 'flow']) {
+for (const id of ['raven', 'athame', 'broom', 'cauldron', 'flow', 'mirrors']) {
   test(`the lesson on ${id} comes before its level, and uses up nothing of the player's`, async () => {
     const lesson = LESSONS.find(one => one.id === id), { page, errors } = await openGame({ player: aPlayer({ unlocked: lesson.from, lessons: others([id]) }) });
     const { lives, stardust, powerups } = await savedPlayer(page);
@@ -59,6 +62,23 @@ for (const id of ['raven', 'athame', 'broom', 'cauldron', 'flow']) {
     await page.close();
   });
 }
+
+test('a board with mirrors says so on its card, and shows what the rules say', async () => {
+  const n = MANY_MIRRORS, { page, errors } = await openGame({ player: aPlayer({ unlocked: n, lessons: others([]) }) });
+  let state = startLevel(level(n), 1);
+  await page.click('#playNext');
+  await page.waitForSelector(`.sc-badges >> text=${state.flow.mirrors.length} pairs of mirrors`);
+  await begin(page);
+  for (let turn = 0; turn < 3; turn++) {
+    const move = suggestMove(state);
+    await swipe(page, state, move);
+    ({ state } = play(state, { type: 'swap', ...move }));
+    await settled(page, state.moves);
+    await assertShows(page, state);
+  }
+  assert.deepEqual(errors, []);
+  await page.close();
+});
 
 test('a lesson takes only the swap it shows, and comes again if it is left', async () => {
   const { page, errors } = await openGame({ player: aPlayer({ unlocked: 5, lessons: others(['seals']) }) });

@@ -35,6 +35,8 @@ function badges({ blockers, flow }, n) {
     if (!count) return [];
     return el('li', {}, artIcon({ blocker: type }, BADGE_ICON), `${count} ${count === 1 ? one : many}`, newTag(type, n));
   });
+  const pairs = flow.mirrors.length;
+  if (pairs) return [el('li', {}, artIcon({ mirror: 'out' }, BADGE_ICON), pairs === 1 ? '1 pair of mirrors' : `${pairs} pairs of mirrors`, newTag('mirrors', n)), ...held];
   return isFlowing(flow) ? [el('li', { class: 'flows' }, 'Pieces follow the moonbeams', newTag('flow', n)), ...held] : held;
 }
 

@@ -1,7 +1,7 @@
 // Shows which way a flowing board flows: each lane is one unbroken ribbon, with
-// moonbeams sweeping round where it turns, and doorways lit where familiars go home.
+// moonbeams sweeping round where it turns or goes through mirrors, and doorways lit where familiars go home.
 import { colOf, rowOf } from '../core/board.js';
-import { HEADINGS, isCorner } from '../core/flow.js';
+import { HEADINGS, isCorner, mirrorsTo } from '../core/flow.js';
 import { prefersLessMotion } from './motion.js';
 
 const GAP = 4; // pixels between lanes
@@ -18,11 +18,17 @@ const DOOR = { depth: 0.55, sill: 5 }; // how far the light reaches into the cel
 const middle = (board, i) => [colOf(board, i) + 0.5, rowOf(board, i) + 0.5];
 const headingOf = (board, i) => HEADINGS[board.flow.headings[i]];
 
+// A lane in the stretches between its mirrors.
+function stretches({ flow }, lane) {
+  const starts = [0, ...lane.flatMap((i, at) => (mirrorsTo(flow, i) ? [at] : []))];
+  return starts.map((start, n) => lane.slice(start, starts[n + 1]));
+}
+
 export function paintLanes(g, board, cell, theme) {
   g.save();
   g.lineJoin = 'round';
   g.lineWidth = cell - GAP;
-  for (const lane of board.flow.lanes) {
+  for (const lane of board.flow.lanes.flatMap(whole => stretches(board, whole))) {
     const [first, last] = [lane[0], lane.at(-1)], [[inX, inY], [outX, outY]] = [first, last].map(i => headingOf(board, i));
     const [startX, startY] = middle(board, first), [endX, endY] = middle(board, last);
     g.strokeStyle = (colOf(board, first) + rowOf(board, first)) % 2 ? theme.cellDark : theme.cellLight;
@@ -56,17 +62,19 @@ export function paintDoors(g, board, cell, theme) {
   }
 }
 
-// Where moonbeams show which way pieces go: round each corner a lane turns, or
-// at the way in to a lane that never does. Each beam is { parts, wait }, `wait`
+// Where moonbeams show which way pieces go: round each corner a lane turns, into
+// each mirror and out of its twin, or at the way in to a lane with neither. Each beam is { parts, wait }, `wait`
 // being how many ms behind the first it runs. A beam is measured by u: a corner
 // is from 0, coming in, to 1, going out.
 export const beamsOf = board => board.flow.lanes.flatMap((lane, n) => {
-  const corners = lane.flatMap((i, at) => (isCorner(board.flow, i) ? [at] : []));
-  if (!corners.length) return [{ parts: [straight(board, lane[0], headingOf(board, lane[0]), -0.5, 0, 1 + SPILL)], wait: n * BEAM.lane }];
-  return corners.map(at => {
+  const shown = lane.flatMap((i, at) => (isCorner(board.flow, i) || mirrorsTo(board.flow, i) ? [at] : []));
+  if (!shown.length) return [{ parts: [straight(board, lane[0], headingOf(board, lane[0]), -0.5, 0, 1 + SPILL)], wait: n * BEAM.lane }];
+  return shown.map(at => {
     const into = headingOf(board, lane[at - 1]), out = headingOf(board, lane[at]);
     return {
-      parts: [straight(board, lane[at], into, -0.5, -SPILL, 0), bend(board, lane[at], into, out), straight(board, lane[at], out, 0.5, 1, 1 + SPILL)],
+      parts: mirrorsTo(board.flow, lane[at])
+        ? [straight(board, lane[at - 1], into, 0.5, -SPILL, 0), straight(board, lane[at], out, -0.5, 1, 1 + SPILL)]
+        : [straight(board, lane[at], into, -0.5, -SPILL, 0), bend(board, lane[at], into, out), straight(board, lane[at], out, 0.5, 1, 1 + SPILL)],
       wait: n * BEAM.lane + at * BEAM.along,
     };
   });

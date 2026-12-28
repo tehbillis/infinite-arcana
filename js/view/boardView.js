@@ -5,6 +5,7 @@ import { isFlowing } from '../core/flow.js';
 import { beamsOf, drawBeams, paintDoors, paintLanes } from './lanes.js';
 import { createSprites } from './sprites.js';
 import { layoutBoard } from './layout.js';
+import { paintMirrors } from './mirrors.js';
 
 const FRAME_GILT = ['#ffe7a0', '#d2a64a', '#a8762a', '#d2a64a', '#8a5a1e'];
 const TOUCH_REACH = 0.62; // how far from a piece's centre still counts as touching it
@@ -38,7 +39,8 @@ export function createBoardView(canvas, theme, effects) {
     g.scale(ratio, ratio);
     g.translate(layout.x, layout.y);
     const { cell } = layout;
-    const eachCell = draw => board.open.forEach((open, i) => open && draw(colOf(board, i) * cell, rowOf(board, i) * cell, i));
+    const glass = board.flow.mirrors.flatMap(({ into, out }) => [into, out]); // framed with the cells
+    const eachCell = draw => board.open.forEach((open, i) => (open || glass.includes(i)) && draw(colOf(board, i) * cell, rowOf(board, i) * cell, i));
     // A gilt frame round the whole shape: cells outlined ever thinner, then
     // filled over.
     g.lineJoin = 'round';
@@ -53,6 +55,7 @@ export function createBoardView(canvas, theme, effects) {
     eachCell((x, y) => g.fillRect(x, y, cell, cell));
     if (isFlowing(board.flow)) {
       paintLanes(g, board, cell, theme);
+      paintMirrors(g, board, cell, theme);
       if (board.goals.some(goal => goal.type === 'familiars')) paintDoors(g, board, cell, theme);
     } else eachCell((x, y, i) => {
       g.fillStyle = (colOf(board, i) + rowOf(board, i)) % 2 ? theme.cellDark : theme.cellLight;
@@ -167,6 +170,7 @@ export function createBoardView(canvas, theme, effects) {
     actor: id => actors.get(id),
     remove: id => actors.delete(id),
     colourOf: piece => (piece?.kind ? theme.pieces[piece.kind] : theme.moonlight),
+    mirrorColour: n => theme.mirrors[n],
     sealColour: theme.seal,
     dustColour: '#a99fc6',
     centreOf: index => [colOf(board, index) + 0.5, rowOf(board, index) + 0.5],

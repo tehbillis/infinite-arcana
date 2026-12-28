@@ -158,6 +158,7 @@ self.GAME_FILES = [
   'js/view/input.js',
   'js/view/lanes.js',
   'js/view/layout.js',
+  'js/view/mirrors.js',
   'js/view/moonDial.js',
   'js/view/motion.js',
   'js/view/pieceArt.js',

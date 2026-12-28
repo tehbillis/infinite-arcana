@@ -58,6 +58,9 @@
   --piece-eye: #a672ff;
   --piece-cream: #fff1dc;
 
+  /* The glass of each pair of mirrors. */
+  --mirror-1: #5fd8ff; --mirror-2: #ff86c0; --mirror-3: #a9ec5c; --mirror-4: #ffb347;
+
   --radius: 8px;
   --display: "IM Fell English SC", Georgia, serif;
   --body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
