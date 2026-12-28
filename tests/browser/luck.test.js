@@ -10,6 +10,13 @@ test.after(closeBrowser);
 const onStreak = (n, over = {}) => aPlayer({ unlocked: n, gifted: ['athame', 'broom'], streak: 2, ...over });
 const luckOn = n => luckFor(onStreak(n), n);
 const lucky = Array.from({ length: 8 }, (_, i) => i + 13).find(n => luckOn(n).pieces), moonlit = lucky % 2 ? lucky - 1 : lucky + 1;
+// How far a bar's words are from its middle, in pixels.
+const offCentre = (page, selector) => page.locator(selector).evaluate(bar => {
+  const words = document.createRange();
+  words.selectNodeContents(bar.querySelector('b'));
+  const [box, text] = [bar, words].map(thing => thing.getBoundingClientRect());
+  return text.x + text.width / 2 - box.x - box.width / 2;
+});
 const tops = (page, selector) => page.locator(selector).evaluateAll(nodes => nodes.map(node => Math.round(node.getBoundingClientRect().top)));
 
 test('home shows the streak and the Astral Reward, level with each other, and says what they do', async () => {
@@ -18,6 +25,7 @@ test('home shows the streak and the Astral Reward, level with each other, and sa
   assert.match(await page.locator('#reward').textContent(), /Astral Reward.*9\/15/);
   const [one, two] = await tops(page, '.luck-tile strong');
   assert.equal(one, two);
+  assert.ok(Math.abs(await offCentre(page, '#reward .mc-bar')) < 1, 'the count sits in the middle of its bar');
   await page.click('#streak');
   assert.match(await page.locator('dialog').textContent(), /You start with a Comet and a Moon Bomb/);
   await page.click('dialog >> text=Close');
