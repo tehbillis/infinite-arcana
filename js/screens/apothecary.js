@@ -66,7 +66,7 @@ export function openApothecary({ profile, sound }) {
   }
 
   function brew(id) {
-    profile.update(player => buyPowerup(player, id));
+    profile.update(player => buyPowerup(player, id), id);
     const lands = pour();
     if (prefersLessMotion()) return;
     setTimeout(() => {
@@ -85,7 +85,7 @@ export function openApothecary({ profile, sound }) {
 
   function brewLives() {
     const before = profile.player.lives;
-    profile.update(buyLives);
+    profile.update(buyLives, 'lives');
     pour();
     pot.querySelectorAll('.life').forEach((life, i) => {
       if (i < before) return;
@@ -112,7 +112,7 @@ export function offerPowerup({ profile, sound }, id, onBought) {
     ],
     actions: [
       { label: 'Brew one', note: `${cost} stardust`, primary: true, disabled: !affordable, run() {
-        profile.update(player => buyPowerup(player, id));
+        profile.update(player => buyPowerup(player, id), id);
         sound.reward();
         onBought();
       } },

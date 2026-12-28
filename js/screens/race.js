@@ -89,7 +89,7 @@ export function openRace(app, first = 'stars') {
       }
       return busy(async () => {
         const { id, key } = await racing.join(card);
-        const { given } = profile.update(player => joinRace(player, { id, key, ...card }));
+        const { given } = profile.update(player => joinRace(player, { id, key, ...card }), 'joining');
         showBoards(given);
       });
     };

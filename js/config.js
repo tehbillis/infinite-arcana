@@ -236,6 +236,14 @@ export const UPDATES = {
 
 export const PROTECT_FROM = 11; // the level from which the browser is asked never to clear progress by itself
 
+// Anonymous play data (js/services/playData.js). The last three keep within what the server takes.
+export const PLAY_DATA = {
+  tellFrom: 3, // the level from which the notice is shown, once the game has been met
+  sendAfter: 8000, // ms after the latest change
+  most: 200, // tries at levels kept while there is no connection
+  batch: 50, counts: 200, errors: 20, // sent at a time
+};
+
 export const START_GIFT = { stardust: 60 };
 
 export const PRICES = {

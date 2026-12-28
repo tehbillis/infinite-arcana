@@ -14,6 +14,7 @@ import { createHome } from './screens/home.js';
 import { openHowToPlay } from './screens/howToPlay.js';
 import { lessonKicker } from './screens/lessonCard.js';
 import { openLives } from './screens/lives.js';
+import { tellAboutPlayData } from './screens/playData.js';
 import { createPlayScreen } from './screens/play.js';
 import { practiceBoard } from './screens/practice.js';
 import { applySettings } from './screens/settings.js';
@@ -26,6 +27,7 @@ import { readClock } from './services/clock.js';
 import { createHaptics } from './services/haptics.js';
 import { createLevelMaker } from './services/levelMaker.js';
 import { keepForOffline } from './services/offline.js';
+import { createPlayData } from './services/playData.js';
 import { createRacing } from './services/racing.js';
 import { takeChallenge } from './services/share.js';
 import { openStorage, protectProgress } from './services/storage.js';
@@ -47,8 +49,8 @@ const storage = openStorage(deviceStore, newId);
 // starts again from the save. Out of sight, it waits until it is looked at.
 const catchUp = () => document.hidden || location.reload();
 const profile = createProfile(storage, readClock, catchUp);
-const levelMaker = createLevelMaker();
-const app = { storage, profile, sound: createSound(), haptics: createHaptics(), racing: createRacing(profile), levelMaker, playLevel, goHome, openMap, practise, playWeekly, playForged, restart: () => location.reload() };
+const levelMaker = createLevelMaker(), playData = createPlayData(profile, deviceStore);
+const app = { storage, profile, sound: createSound(), haptics: createHaptics(), racing: createRacing(profile, playData.id), playData, levelMaker, playLevel, goHome, openMap, practise, playWeekly, playForged, restart: () => location.reload() };
 
 useTheme(themeToWear(profile.player));
 await document.fonts.load('20px "IM Fell English SC"').catch(() => {}); // the fallback font will do
@@ -74,6 +76,7 @@ function goHome() {
   levelMaker.prepare(profile.player.unlocked);
   if (tried) offerTheme(app, tried);
   else if (challenge) meetChallenge();
+  else if (playData.mustTell()) tellAboutPlayData(app);
 }
 
 function openMap() {
@@ -127,6 +130,7 @@ function practise(lesson) {
 }
 
 function playWeekly() {
+  playData.used('weekly');
   home.hide();
   starMap.hide();
   playScreen.open(weeklyMoon(app));
@@ -139,6 +143,7 @@ function playForged(forged) {
     goHome();
     return openLives(app, () => playForged(forged));
   }
+  playData.used('forged');
   home.hide();
   starMap.hide();
   playScreen.open(forgedSession(app, forged));

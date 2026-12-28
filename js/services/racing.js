@@ -14,7 +14,8 @@ function friendsIn(circles) {
   return [...new Map(others.map(friend => [friend.id, friend])).values()];
 }
 
-export function createRacing(profile) {
+// playId(): the number the player's anonymous play data is under, if it is on.
+export function createRacing(profile, playId = () => null) {
   let sent = '', waiting = null;
   let seen = null; // the circles when last looked at: { week, at, friends, now, last }, the last two being their fullest cauldrons
   const racer = () => profile.player.race.racer;
@@ -35,7 +36,7 @@ export function createRacing(profile) {
     const { player } = profile, { now } = readClock(), { name, emblem, global } = racer();
     const card = {
       period: weekOf(now), scores: { ...thisWeek(player, now), gathered: gatheredThisWeek(player, now) }, name, emblem, global,
-      level: player.unlocked, stars: totalStars(player),
+      level: player.unlocked, stars: totalStars(player), ...(playId() && { anon: playId() }),
     };
     const text = JSON.stringify([racer().id, card]);
     if (text === sent) return;

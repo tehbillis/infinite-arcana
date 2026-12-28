@@ -17,7 +17,7 @@ const purse = player => el('p', { class: 'theme-purse' }, 'You have ', price(pla
 // The art changes first, so that whatever watches the player draws the new one.
 function put({ profile }, id, change) {
   useTheme(id);
-  profile.update(player => change(player, id));
+  profile.update(player => change(player, id), `theme-${id}`);
 }
 
 export function openThemes(app) {

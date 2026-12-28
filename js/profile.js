@@ -33,12 +33,13 @@ export function createProfile(storage, readClock, onBehind = () => {}) {
     get player() { return player; },
     refresh,
     // change(player, time) returns the new player, or { player, ...anything
-    // else the caller wants back }.
-    update(change) {
-      const time = refresh(), result = change(player, time);
+    // else the caller wants back }. why: what stardust was earned from or spent
+    // on, for the play data. Watchers are told of it all.
+    update(change, why = '') {
+      const time = refresh(), before = player, result = change(player, time);
       player = result.player || result;
       save();
-      watchers.forEach(watch => watch(player));
+      watchers.forEach(watch => watch(player, { before, result, why }));
       return result;
     },
     // Take on other progress, from a backup code. Nothing is told: the game

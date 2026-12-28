@@ -36,6 +36,7 @@ export function createHome(app) {
     const node = el('button', { type: 'button', class: `curio sh-${name.id}` }, thing, el('span', { class: 'sh-shelf' }, el('span', { class: 'sh-plate' }, el('span', { class: 'sh-name' }, name.text))));
     // It has its own small moment, then its screen opens.
     node.addEventListener('click', () => {
+      app.playData.used(name.id);
       if (prefersLessMotion()) return open();
       node.classList.add('tap');
       setTimeout(() => node.classList.remove('tap'), 950);

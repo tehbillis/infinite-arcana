@@ -43,7 +43,7 @@ export function openFortune({ profile, sound, haptics }) {
 
   function pick(choice) {
     if (root.classList.contains('chosen')) return;
-    const { given } = profile.update((player, at) => drawFortune(player, choice, at)); // saved before it is shown
+    const { given } = profile.update((player, at) => drawFortune(player, choice, at), 'fortune'); // saved before it is shown
     const pace = prefersLessMotion() ? 0 : 1;
     sound.flip();
     haptics.buzz(15);

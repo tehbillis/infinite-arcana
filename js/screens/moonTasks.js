@@ -67,7 +67,7 @@ export function createMoonCloth({ profile, sound }) {
   }
 
   function claim({ id }) {
-    profile.update(player => claimTask(player, id));
+    profile.update(player => claimTask(player, id), 'tasks');
     sound.reward();
     show();
   }
@@ -75,7 +75,7 @@ export function createMoonCloth({ profile, sound }) {
   // The gift is saved at once; the cards then gather and turn up as The Moon.
   function bless() {
     cloth.classList.add('blessed');
-    const { given } = profile.update(claimBonus), pace = prefersLessMotion() ? 0 : 1, middle = cards[1];
+    const { given } = profile.update(claimBonus, 'tasks'), pace = prefersLessMotion() ? 0 : 1, middle = cards[1];
     setTimeout(() => {
       middle.front.replaceChildren(arcanaPicture(BONUS_CARD, WIDE), el('b', { class: 'card-name' }, BONUS_CARD));
       middle.root.classList.add('up');

@@ -68,7 +68,7 @@ export function showWin({ profile, sound, haptics }, { n, state, lines, reward, 
   // A finished Moon Task can be claimed without going home for it.
   function taskRow(task) {
     const claim = button(['Claim', price(task.pays)], () => {
-      profile.update(player => claimTask(player, task.id));
+      profile.update(player => claimTask(player, task.id), 'tasks');
       sound.reward();
       haptics.buzz(20);
       claim.replaceWith(el('span', { class: 'v-claimed' }, 'Claimed'));

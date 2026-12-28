@@ -36,7 +36,7 @@ export function brewPrize({ profile, racing, sound }) {
     // Asked for afresh: another copy of the game may have taken it.
     const now = readClock();
     if (!prizeWaiting(profile.player, racing.totals(), now)) return box.remove();
-    const { given } = profile.update((p, at) => takePrize(p, racing.totals(), at));
+    const { given } = profile.update((p, at) => takePrize(p, racing.totals(), at), 'brew');
     sound.reward();
     box.replaceChildren(el('span', {}, 'Yours!'), rewardChips(given));
   }, { class: 'button primary' }));

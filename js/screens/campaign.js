@@ -30,15 +30,23 @@ function reminder({ status, movesLeft, goals }) {
 // The level the player's progress says is in play, wherever it had got to.
 // See play.js for what a session is.
 export function campaignLevel(app, gifts = []) {
-  const { profile, storage } = app, { n, attempt, actions, rules, tuning, luck } = profile.player.current;
+  const { profile, storage, playData } = app, { n, attempt, actions, rules, tuning, luck } = profile.player.current;
   if (rules !== RULES) throw new Error('This level was saved under older rules');
   const def = level(n, tuning);
 
+  const opened = Date.now();
+
   function keepAttempt(end) {
-    const { current } = profile.player;
+    const { current, levels, streak } = profile.player, powerups = current.actions.filter(a => a.type !== 'swap' && a.type !== 'moreMoves').length;
+    const done = end.goals.reduce((sum, goal) => sum + (goal.total - goal.left) / goal.total, 0) / end.goals.length;
+    playData.attempt({
+      level: n, attempt, ended: { won: 'won', lost: 'lost' }[end.status] || 'quit', replay: !!levels[n], stars: end.stars || 0, score: end.score,
+      allowed: def.moveLimit, used: end.moves, left: end.movesLeft, done: Math.floor(100 * done), bought: current.bought, powerups, streak,
+      gift: luck ? (luck.moon ? `moon${luck.moon}` : `pieces${luck.pieces.length}`) : '', seconds: Math.round((Date.now() - opened) / 1000),
+    });
     storage.recordAttempt({
       level: n, attempt, won: end.status === 'won', moves: end.moves, limit: def.moveLimit, movesLeft: end.movesLeft, score: end.score, stars: end.stars,
-      goalsLeft: end.goals.map(goal => goal.left), powerups: current.actions.filter(a => a.type !== 'swap' && a.type !== 'moreMoves').length, bought: current.bought, luck, at: Date.now(),
+      goalsLeft: end.goals.map(goal => goal.left), powerups, bought: current.bought, luck, at: Date.now(),
     });
   }
 
@@ -80,7 +88,7 @@ export function campaignLevel(app, gifts = []) {
     lost(state, resume) {
       showLoss(app, { n, state }, {
         onMore() {
-          profile.update(buyMoreMoves);
+          profile.update(buyMoreMoves, 'moves');
           resume(profile.player.current.actions.at(-1));
         },
         onRetry() {
