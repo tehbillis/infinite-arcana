@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { opensAt } from '../../js/levels/introductions.js';
-import { PRICES } from '../../js/config.js';
+import { FEEL, PRICES } from '../../js/config.js';
 import { describeTasks } from '../../js/economy/tasks.js';
 import { powerup } from '../../js/economy/powerups.js';
-import { aPlayer, closeBrowser, openBrowser, openGame, savedPlayer } from './harness.js';
+import { aPlayer, closeBrowser, openBrowser, openGame, savedPlayer, startLevelFromHome } from './harness.js';
 
 test.before(openBrowser);
 test.after(closeBrowser);
@@ -109,4 +109,25 @@ test('the page names an icon and a manifest that load', async () => {
   });
   assert.deepEqual(missing, []);
   await page.close();
+});
+
+test('a move is hinted at after a while, unless hints are off', async () => {
+  for (const hints of [true, false]) {
+    const player = aPlayer({ unlocked: 12 });
+    const { page, errors } = await openGame({ player: { ...player, settings: { ...player.settings, hints } }, prepare: page => page.clock.install() });
+    const board = () => page.evaluate(() => document.querySelector('#board').toDataURL());
+    await startLevelFromHome(page, 12);
+    await page.clock.runFor(2000);
+    const still = await board();
+    await page.clock.runFor(FEEL.hintIdle - 3000);
+    assert.equal(await board(), still, 'nothing stirs before then');
+    let stirred = false;
+    for (let i = 0; i < 12; i++) {
+      await page.clock.runFor(200);
+      stirred ||= await board() !== still;
+    }
+    assert.equal(stirred, hints);
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
 });

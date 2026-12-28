@@ -49,7 +49,7 @@ export function draw(theme, build) {
     const stroke = (layer, colour, width) => rims[layer].push(turn(open ? line(d, colour, width) : `<path d="${d}" fill="${colour}" stroke="${colour}" stroke-width="${r2(width)}" stroke-linejoin="round"/>`));
     if (theme === 'tarot') { stroke(0, '#3a1c08', 9.4 * w); stroke(1, 'url(#ch-foil)', 7 * w); }
     if (theme === 'gilded') stroke(0, '#3a1a05', 8.4 * w);
-    if (theme === 'bakery') { stroke(0, '#7c3f14', 11.6 * w); stroke(1, 'url(#ch-crust)', 8.8 * w); }
+    if (theme === 'bakery') stroke(0, '#3d1526', 6.4 * w);
   };
   const g = {
     theme,
@@ -62,7 +62,7 @@ export function draw(theme, build) {
         friends: () => line(d, outline(key), 5 * w) + fill + over('soft'),
         gilded: () => fill + over('rays') + line(d, INK.gilded, 5.4 * w) + line(d, 'url(#ch-bezel)', 3.6 * w) + line(d, '#fffbd0', 0.7 * w, 0.75),
         // Not iced yet: bare biscuit, with its own baked edge and nothing on it.
-        bakery: () => (hue === 'dim' && edged ? line(d, '#7c3f14', 11.6 * w) + `<path d="${d}" fill="url(#ch-crust)" stroke="url(#ch-crust)" stroke-width="${r2(8.8 * w)}" stroke-linejoin="round"/>` : fill + over('soft') + line(d, outline(key), 1.7 * w)),
+        bakery: () => (hue === 'dim' && edged ? line(d, '#3d1526', 11.6 * w) + `<path d="${d}" fill="url(#ch-crust)" stroke="url(#ch-crust)" stroke-width="${r2(8.8 * w)}" stroke-linejoin="round"/>` : fill + over('soft') + line(d, outline(key), 1.7 * w)),
       }[theme]());
       return g;
     },
