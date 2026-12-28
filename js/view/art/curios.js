@@ -1,7 +1,7 @@
 // The curios on the home shelf: a celestial globe for the Star Map, a card on
 // its stand for the Daily Fortune, and the Apothecary's cauldron.
 // Styled in css/home.css. From Infinite Bubble.
-import { heart, levelStars, lg, pol, r2, rg, s4, s5, sky, uniq } from './draw.js';
+import { heart, levelStars, pol, r2, rg, s4, sky, uniq } from './draw.js';
 import { framedBack } from './cardArt.js';
 
 // Orbs lit as the board's (one pair of gradients in each svg).
@@ -65,14 +65,6 @@ const cauldronInner = (cx = 36, top = 40, { hearts = true, fire = true } = {}) =
 };
 const cauldronDefs = (cx = 36, top = 40) => `<clipPath id="cBrew@"><ellipse cx="${cx}" cy="${top}" rx="19.6" ry="3.6"/></clipPath>` + rg('cGlow', cx, top + 32, 26, 'var(--aF1)', 0.75, [0.45, 0.3]);
 export const cauldron = () => svg('0 0 72 80', cauldronDefs(), cauldronInner());
-
-// Two witches either side of one gold star: playing with others.
-const witch = (x, cloak, shade, skin) => `<path d="M${x - 13} 74Q${x - 14} 51 ${x} 49Q${x + 14} 51 ${x + 13} 74Z" fill="${cloak}" stroke="var(--jet)" stroke-width="1.6"/><path d="M${x} 50Q${x + 9} 54 ${x + 9} 73H${x + 13}Q${x + 14} 51 ${x} 49Z" fill="${shade}"/>`
-  + `<circle cx="${x}" cy="44" r="7.6" fill="${skin}" stroke="var(--jet)" stroke-width="1.4"/><path d="M${x - 12} 40Q${x} 45 ${x + 12} 40L${x + 5} 37L${x + 2} 22L${x - 5} 37Z" fill="${cloak}" stroke="var(--jet)" stroke-width="1.6" stroke-linejoin="round"/><path d="M${x - 5.4} 38Q${x} 40.4 ${x + 5.2} 38L${x + 4.6} 34.6Q${x} 37 ${x - 3.8} 34.6Z" fill="#ffd977"/>`
-  + `<path d="M${x - 3} 45v1.6M${x + 3} 45v1.6" stroke="#2a1430" stroke-width="1.8" stroke-linecap="round"/><path d="M${x - 2} 48.4Q${x} 50 ${x + 2} 48.4" fill="none" stroke="#2a1430" stroke-width="1.1" stroke-linecap="round"/>`;
-export const rivals = () => svg('0 0 84 80', lg('cupG', 30, 2, 54, 30, [[0, '#fff3b8'], [0.5, '#f3bd4b'], [1, '#a8601a']]),
-  `<ellipse class="sh" cx="42" cy="76" rx="32" ry="3"/>${witch(20, '#8f5ff0', '#5a31b0', '#ffe0c2')}${witch(64, '#1fae9b', '#0f6f69', '#c98d62')}`
-  + `<path d="${s5(42, 18, 17, 8.2)}" fill="url(#cupG@)" stroke="#5a2c0a" stroke-width="1.8" stroke-linejoin="round"/><path d="${s4(36, 12, 3.4)}" fill="#fff"/>`);
 
 export function cardOnStand() {
   const card = framedBack('crimson').replace('<svg class="ct-art ', '<svg x="11.5" y="6" width="37" height="59.2" class="m-card ');
