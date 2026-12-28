@@ -32,7 +32,7 @@ function timeLeft(ms) {
 export function openRace(app) {
   const { profile, racing } = app;
   const said = el('p', { class: 'rc-said', role: 'status' });
-  const sheet = openSheet({ title: 'The Star Race', className: 'race' });
+  const sheet = openSheet({ title: 'Multiplayer Star Race', className: 'race' });
   let tab = 'circles', turn = 0;
 
   const show = (...parts) => {
@@ -82,7 +82,9 @@ export function openRace(app) {
       });
     };
     show(
-      !racer && el('p', {}, 'Win the most new stars each week, against your friends or everyone. It starts afresh every Monday.'),
+      !racer && el('div', { class: 'rc-rivals', 'aria-hidden': 'true' }, [['owl', 'A friend', 21], ['cat', 'You', 18], ['moon', 'Anyone', 15]].map(([emblem, who, stars]) =>
+        el('span', {}, emblemIcon(emblem, 46), el('b', {}, who), el('small', {}, icon('star'), String(stars))))),
+      !racer && el('p', {}, 'Race real people! Win more new stars this week than your friends, or everyone who plays. A new race starts every Monday.'),
       !racer && !gifted && el('div', { class: 'rc-gift' }, el('span', {}, 'A gift for joining'), rewardChips(fitReward(profile.player, RACE.gift))),
       el('label', { class: 'rc-field' }, 'Your race name', name),
       el('div', { class: 'rc-emblems', role: 'radiogroup', 'aria-label': 'Your emblem' }, emblems),

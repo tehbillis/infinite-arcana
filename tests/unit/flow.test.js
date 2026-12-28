@@ -101,3 +101,13 @@ test('hundreds of random moves leave every flowing board sound', () => {
     }
   }
 });
+
+globalThis.matchMedia ||= () => ({ matches: false }); // lanes.js asks about motion
+const { BEAM, beamsOf } = await import('../../js/view/lanes.js');
+
+test('moonbeams come in waves, with quiet between them on every shape', () => {
+  for (const shape of BOTH_WAYS) {
+    const wave = Math.max(...beamsOf(parseLayout(shape)).map(beam => beam.wait)) + BEAM.sweep;
+    assert.ok(wave < BEAM.every * 0.75, `${Math.round(wave)} ms of ${BEAM.every} on ${shape.join('/')}`);
+  }
+});

@@ -55,7 +55,7 @@ const text = page => page.locator('dialog[open]').innerText();
 
 test('the race invites a player once, and joining brings the gift and sends their week', async () => {
   const { page, errors } = await openIt({ race: racing({ racer: null, asked: false, gifted: false }), stardust: 5 });
-  await page.waitForSelector('dialog[open] >> text=The Star Race'); // by itself
+  await page.waitForSelector('dialog[open] >> text=Multiplayer Star Race'); // by itself
   await page.click('text=Join the race');
   assert.match(await text(page), /Give yourself a name first/);
   await page.fill('#raceName', 'Moth!');
