@@ -18,7 +18,7 @@ export function newPlayer(id, { now }) {
     gifted: [], // powerups whose first gift has been given
     lessons: [], // ids of the lessons played or skipped (levels/lessons.js)
     lives: LIVES.max,
-    lifeClock: now, // when the next life started coming back
+    lifeClock: now, // when the next life started coming back; it means nothing while lives are full
     fortune: { day: null, run: 0, drawn: null },
     firstWinDay: null,
     tasks: null, // see tasks.js
