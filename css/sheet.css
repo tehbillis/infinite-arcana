@@ -91,4 +91,5 @@
 .theme-buy { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .theme-buy > :first-child:not(:last-child) { margin-right: auto; }
 .theme-buy .button { min-height: 44px; padding: 6px 14px; font-size: 15px; width: auto; }
+.theme-buy .primary .price .icon { color: inherit; }
 .theme-purse { display: flex; align-items: center; justify-content: center; gap: 5px; }
