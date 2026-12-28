@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { powerup } from '../../js/economy/powerups.js';
-import { LIVES, PAY, PRICES } from '../../js/config.js';
+import { BREW, LIVES, PAY, PRICES, REWARD } from '../../js/config.js';
 import { canPlay, loseLife, regrowLives, untilNextLife } from '../../js/economy/lives.js';
 import { mendClock, newPlayer, repairPlayer } from '../../js/economy/player.js';
 import { pay, spend } from '../../js/economy/wallet.js';
@@ -16,10 +16,10 @@ const player = (over = {}) => ({ ...newPlayer('p1', at(0)), ...over });
 
 test('a life comes back every five minutes, even while the game is closed', () => {
   let p = loseLife(loseLife(player(), at(0)), at(1));
-  assert.equal(p.lives, 8);
+  assert.equal(p.lives, LIVES.max - 2);
   assert.equal(untilNextLife(p, at(1)), 4 * MINUTE, 'the first one is already on its way');
   p = regrowLives(p, at(7));
-  assert.equal(p.lives, 9);
+  assert.equal(p.lives, LIVES.max - 1);
   assert.equal(untilNextLife(p, at(7)), 3 * MINUTE, 'time already waited is kept');
   p = regrowLives(p, at(600));
   assert.equal(p.lives, LIVES.max);
@@ -74,7 +74,7 @@ test('more moves cost more each time within one try', () => {
 });
 
 test('rewards a player cannot use become stardust', () => {
-  const { player: p, given } = pay(player({ lives: 9, stardust: 0 }), { lives: 3, powerups: { athame: 2 } });
+  const { player: p, given } = pay(player({ lives: LIVES.max - 1, stardust: 0 }), { lives: 3, powerups: { athame: 2 } });
   assert.equal(p.lives, LIVES.max);
   assert.equal(p.stardust, 2 * PAY.spareLife + 2 * PAY.spareStock);
   assert.equal(given.stardust, p.stardust);
@@ -116,6 +116,13 @@ test('today’s cards stay the same however often the game is opened', () => {
   assert.deepEqual(todaysCards(p, at(0)), todaysCards(p, at(99)));
   const kinds = todaysCards(p, at(0)).map(c => Object.keys(c.reward)[0]).sort();
   assert.deepEqual(kinds, ['lives', 'powerups', 'stardust']);
+});
+
+test('no reward holds more lives than a player can', () => {
+  const run = 30, fortune = { day: '2027-01-09', run, drawn: 0 };
+  const cards = todaysCards(player({ fortune }), at(0)).map(card => card.reward);
+  const all = [...cards, REWARD.gift, REWARD.grand, ...BREW.marks.map(({ prize }) => prize)];
+  assert.ok(all.some(({ lives }) => lives) && all.every(({ lives = 0 }) => lives <= LIVES.max));
 });
 
 test('a clock that ran ahead does not lock the daily rewards away', () => {
