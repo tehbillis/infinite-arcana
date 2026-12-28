@@ -35,6 +35,17 @@ function circleCard(circle, contest, act, say) {
 // contest: as race.js lists them. One with a `board` of its own draws each circle itself.
 // act(route, body) makes the change and shows the circles again.
 export function circleList({ circles, contest, act, say }) {
+  return [
+    !circles.length && el('p', {}, `${contest.about} Join one with a code, or start your own and invite people.`),
+    ...circles.map(circle => circleCard(circle, contest, act, say)),
+    ...circleStart({ act, say }),
+  ].filter(Boolean);
+}
+
+export const inviteTo = (circle, say) => button(`Invite to ${circle.name}`, () => invite(circle, say), { class: 'button ch-invite' });
+
+// Joining a friend's circle, or starting one.
+export function circleStart({ act, say }) {
   const code = el('input', { type: 'text', maxlength: 6, autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', placeholder: 'ABC234', 'aria-label': 'Code from a friend' });
   const name = el('input', { type: 'text', maxlength: RACE.circleName, autocomplete: 'off', placeholder: 'Our circle', 'aria-label': 'Name for a new circle' });
   const make = () => {
@@ -42,9 +53,7 @@ export function circleList({ circles, contest, act, say }) {
     return wanted ? act('circle_make', { name: wanted }) : say('Give the circle a name first.');
   };
   return [
-    !circles.length && el('p', {}, `${contest.about} Join one with a code, or start your own and invite people.`),
-    ...circles.map(circle => circleCard(circle, contest, act, say)),
     el('div', { class: 'rc-field rc-new' }, 'Join a friend’s circle', el('span', {}, code, button('Join', () => act('circle_join', { code: code.value.trim() }), { class: 'rc-small' }))),
     el('div', { class: 'rc-field rc-new' }, 'Start a circle', el('span', {}, name, button('Start', make, { class: 'rc-small' }))),
-  ].filter(Boolean);
+  ];
 }

@@ -155,7 +155,7 @@ To move your progress, or keep a copy of it, use Settings → *Back up or move y
 - **Four looks for the pieces.** Tarot foil is free; the other three are bought with stardust, after a try for one level.
 - **Multiplayer: the Shared Cauldron.** Every piece gathered in a level goes into the cauldron of each circle a player is in. It fills together from Monday to Sunday, with a prize at each of four marks for everyone who gathered at least 500 of the pieces.
 - **Multiplayer: the Weekly Moon.** One board a week, the same pieces and the same falls for everybody, played for the best score in 25 moves. It costs no life and can be tried as often as you like.
-- **Multiplayer: charms.** Send each friend one a day: a life, which is free, or a powerup from your own stock.
+- **Multiplayer: charms.** Send each friend one a day: a life, which is free, or a powerup from your own stock. Friends are the people in your circles, and up to five lives a day can be taken from them.
 - **Multiplayer: friends on the Star Map.** Everyone in a player’s circles stands at the level they have reached, and those beyond the map are listed under it.
 - **Moon Tasks.** Three small goals a day. Finish all three and the cards gather into The Moon, with a bonus gift.
 - **Daily Fortune.** Three cards lie face down. Pick one of nine to turn over, with gifts that grow the more days you come back in a row.

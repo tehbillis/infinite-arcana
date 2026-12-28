@@ -69,7 +69,7 @@ const CHECKS = {
   race: v => isObject(v) && isCount(v.stars) && isCount(v.wins) && isCount(v.weekly ?? 0) && ['asked', 'gifted'].every(k => typeof v[k] === 'boolean')
     && (v.week === null || typeof v.week === 'string') && (v.racer === null || isObject(v.racer) && isCount(v.racer.id) && typeof v.racer.key === 'string' && typeof v.racer.name === 'string'),
   forge: v => isObject(v) && Array.isArray(v.kept) && v.kept.every(code => typeof code === 'string') && isObject(v.scores) && Object.values(v.scores).every(s => isObject(s) && isCount(s.stars) && isCount(s.score)),
-  charms: v => isObject(v) && Array.isArray(v.taken),
+  charms: v => isObject(v) && Array.isArray(v.taken) && isObject(v.lives) && isDayOrNone(v.lives.day) && isCount(v.lives.count),
   brew: v => isObject(v) && Object.values(v).every(part => isObject(part) && isCount(part.gathered) && isCount(part.taken)),
   settings: v => isObject(v) && ['sound', 'music', 'haptics', 'hints'].every(k => typeof v[k] === 'boolean'),
 };

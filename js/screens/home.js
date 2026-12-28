@@ -9,6 +9,7 @@ import { raceIsOpen } from '../economy/race.js';
 import { CHAPTER_LENGTH, chapterOf, isFullMoonLevel, placeInChapter, signOf } from '../levels/chapters.js';
 import { cardOnStand, cauldron, flask, globe } from '../view/art/curios.js';
 import { multiplayerIcon } from '../view/charm.js';
+import { readClock } from '../services/clock.js';
 import { el, painted } from '../view/dom.js';
 import { icon } from '../view/icons.js';
 import { prefersLessMotion } from '../view/motion.js';
@@ -74,7 +75,7 @@ export function createHome(app) {
   async function lookForGifts() {
     const [prize, { waiting }] = await Promise.all([app.racing.prizeWaits(), app.racing.findCharms()]), { player } = profile;
     prizeWaits = prize;
-    race.node.classList.toggle('waiting', prize || charmsWaiting(player, waiting).some(charm => canTake(player, charm)));
+    race.node.classList.toggle('waiting', prize || charmsWaiting(player, waiting).some(charm => canTake(player, charm, readClock())));
   }
 
   function showPlay({ unlocked, firstWinDay }, { today }) {

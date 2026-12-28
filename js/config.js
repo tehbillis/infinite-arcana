@@ -188,6 +188,11 @@ export const RACE = {
   inviteAfter: 900, // ms on the home screen before the invitation
 };
 
+// Charms sent between friends.
+export const CHARMS = {
+  livesADay: 5, // the most lives taken from friends in a day; powerups come out of the sender's own, so they have no limit
+};
+
 // The Weekly Moon: one board a week, the same for everybody, played for score.
 export const WEEKLY = {
   moves: 25,

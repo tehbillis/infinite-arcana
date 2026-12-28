@@ -126,12 +126,14 @@ export function openRace(app, first = 'stars') {
     ]);
   }
 
-  function showCharms() {
-    const sender = charmSender(app, (friend, what) => busy(async () => {
+  function showCharms(circles) {
+    const send = (friend, what) => busy(async () => {
       await racing.sendCharm(friend, what);
       profile.update(player => sendCharm(player, what)); // only once the server has it
       app.sound.reward();
-    }).then(() => sender.show()));
+    }).then(() => sender.show());
+    const act = (route, body) => busy(async () => showCharms(await racing.circles(route, body)));
+    const sender = charmSender(app, { circles, send, act, say });
     show(sender.nodes);
     sheet.setActions([{ label: 'Back', primary: true, stays: true, run: () => showBoards() }]);
   }
@@ -162,7 +164,7 @@ export function openRace(app, first = 'stars') {
     );
     sheet.setActions([{ label: 'My race card', stays: true, run: showCard }, { label: 'Close' }]);
     const mine = turn;
-    const inCircles = circles => [charmsBox(app), racing.canSendCharms() && racing.friends().length > 0 && button('Send a charm to a friend', showCharms, { class: 'button ch-open' }), together && brewPrize(app), ...circleList({ circles, contest, act, say })].filter(Boolean);
+    const inCircles = circles => [charmsBox(app), racing.canSendCharms() && button('Send a charm to a friend', () => showCharms(circles), { class: 'button ch-open' }), together && brewPrize(app), ...circleList({ circles, contest, act, say })].filter(Boolean);
     const fill = async () => {
       const parts = tab === 'circles' || together ? inCircles((await Promise.all([racing.circles(), racing.findCharms()]))[0]) : everyone(await racing.everyone(contest.what));
       if (mine === turn) list.replaceChildren(...parts);
