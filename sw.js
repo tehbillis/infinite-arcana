@@ -25,7 +25,7 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   const { request } = event, { origin, pathname } = new URL(request.url);
-  if (request.method !== 'GET' || origin !== self.location.origin) return;
+  if (request.method !== 'GET' || origin !== self.location.origin || request.cache === 'no-store') return; // no-store: a look at what is live (js/services/updates.js)
   const key = request.mode === 'navigate' ? self.registration.scope : origin + pathname;
   event.respondWith((async () => {
     try {

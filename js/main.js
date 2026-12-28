@@ -21,9 +21,10 @@ import { createLevelMaker } from './services/levelMaker.js';
 import { keepForOffline } from './services/offline.js';
 import { createRacing } from './services/racing.js';
 import { REPLACED_KEY, openStorage, protectProgress } from './services/storage.js';
+import { watchForUpdates } from './services/updates.js';
 import { paints } from './view/art/cardArt.js';
 import { charmPaints } from './view/charms/kit.js';
-import { painted } from './view/dom.js';
+import { button, painted } from './view/dom.js';
 import { useTheme } from './view/pieceArt.js';
 import { createSky } from './view/sky.js';
 
@@ -122,4 +123,6 @@ document.addEventListener('click', event => event.target.closest('button') && ap
 
 resume();
 keepForOffline();
+// Shown on the menus only (css/home.css). Every file is asked for afresh on the way back in.
+watchForUpdates(() => document.body.append(button('✨ New version ready: tap to update', app.restart, { class: 'button primary update-notice' })));
 if (profile.player.unlocked >= PROTECT_FROM) protectProgress();

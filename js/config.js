@@ -187,6 +187,13 @@ export const RACE = {
   inviteAfter: 900, // ms on the home screen before the invitation
 };
 
+// Looking for a newer release while the game is open (services/updates.js).
+export const UPDATES = {
+  every: 30 * MINUTE,
+  atLeast: MINUTE, // between looks, however often the game is left and come back to
+  settle: 2 * MINUTE, // a release goes up file by file: how long until it is all there
+};
+
 export const PROTECT_FROM = 11; // the level from which the browser is asked never to clear progress by itself
 
 export const START_GIFT = { stardust: 60 };
