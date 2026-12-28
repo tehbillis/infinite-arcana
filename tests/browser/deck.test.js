@@ -20,6 +20,7 @@ test('a Full Moon paints a card on the victory screen, and it is in the deck', a
   await shot(page, 'deck-win');
   await page.click('dialog.win >> text=Home');
   await page.click('.sh-map');
+  await page.waitForSelector('#map:not([hidden])');
   assert.match(await page.locator('.map-deck').innerText(), /2\/22/);
   await page.click('.map-deck');
   assert.equal(await page.locator('.dk-place.painted').count(), 2);
@@ -35,6 +36,7 @@ for (const [width, height] of [[320, 568], [390, 780], [1280, 720]]) {
   test(`the deck and a card fit at ${width} x ${height}`, async () => {
     const { page } = await openGame({ width, height, player: aPlayer({ unlocked: 221, levels: won(220) }) });
     await page.click('.sh-map');
+    await page.waitForSelector('#map:not([hidden])');
     await shot(page, `deck-map-${width}`);
     await page.click('.map-deck');
     const cut = () => page.evaluate(() => [...document.querySelectorAll('dialog *')].filter(node => node.checkVisibility() && !node.closest('svg, .card-pic') && (node.getBoundingClientRect().right > innerWidth + 0.5 || node.getBoundingClientRect().left < -0.5)).map(node => node.className || node.tagName));
