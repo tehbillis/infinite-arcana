@@ -5,9 +5,10 @@ import { CALIBRATION, MOON } from '../config.js';
 import { playLevel } from './bot.js';
 import { starMisses, targetWinRate } from './difficulty.js';
 import { generateBoard } from './generator.js';
+import { opensAt } from './introductions.js';
 
 export const generatedLevel = (n, { roll, limit, stars }) => ({
-  n, ...generateBoard(n, roll), moveLimit: limit, starScores: stars, moonDial: MOON.enabled, moonStart: 0,
+  n, ...generateBoard(n, roll), moveLimit: limit, starScores: stars, moonDial: MOON.enabled, moonStart: 0, squares: n >= opensAt('raven'),
 });
 
 const attempts = count => Array.from({ length: count }, (_, i) => i + 1);

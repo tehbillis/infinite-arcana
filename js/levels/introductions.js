@@ -12,6 +12,7 @@ export const INTRODUCTIONS = [
   { id: 'athame', from: 9 },
   { id: 'tombstone', from: 11, tip: 'Match beside a tombstone and it crumbles.' },
   { id: 'streak', from: 12, onBoard: false },
+  { id: 'raven', from: 14, tip: 'Match four in a square and a Raven appears. Swap it, and it flies off to help.' },
   { id: 'broom', from: 16, tip: 'A new gift: the Witch’s Broom. Tap it, then a row, to sweep that row clean.' },
   { id: 'thorns', from: 22, tip: 'Thorns hold a piece still. Match it where it is to free the cell.' },
   { id: 'flow', from: 25, tip: 'Pieces don’t always fall. Here they flow the way the moonbeams sweep.' },
