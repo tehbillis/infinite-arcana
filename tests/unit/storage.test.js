@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { openStorage } from '../../js/services/storage.js';
+import { VERSION, openStorage } from '../../js/services/storage.js';
 import { createProfile } from '../../js/profile.js';
 import { drawFortune } from '../../js/economy/fortune.js';
 import { newPlayer } from '../../js/economy/player.js';
@@ -70,4 +70,67 @@ test('a save from before move hints had a switch keeps its other settings, and h
   const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 3, player: { ...newPlayer('old', time), settings } }) });
   assert.deepEqual(open(store).loadPlayer(time).settings, { ...settings, hints: true });
   assert.equal(store.items['infiniteArcana.damaged'], undefined);
+});
+
+// Two copies of the game open at once share one save, as a browser tab and
+// the installed app do. Returns a way to open copies, each counting how often
+// it has been told that it is behind.
+function sharing(store = memory()) {
+  let now = time.now;
+  const clock = () => ({ ...time, now: now += 1000 });
+  return () => {
+    const copy = { behind: 0 };
+    copy.profile = createProfile(open(store), clock, () => { copy.behind += 1; });
+    return copy;
+  };
+}
+const kept = store => JSON.parse(store.items['infiniteArcana.save']).player;
+
+test('a copy left open never saves its old progress over newer progress', () => {
+  const store = memory(), openCopy = sharing(store), old = openCopy();
+  old.profile.update(p => ({ ...p, unlocked: 12, lives: 3 }));
+  const app = openCopy();
+  app.profile.update(p => ({ ...p, unlocked: 29 }));
+  old.profile.refresh();
+  old.profile.update(p => ({ ...p, stardust: 9999 }));
+  assert.equal(kept(store).unlocked, 29);
+  assert.notEqual(kept(store).stardust, 9999);
+  assert.ok(old.behind >= 2, 'and is told each time');
+  assert.equal(app.behind, 0);
+  assert.equal(openCopy().profile.player.unlocked, 29);
+});
+
+test('the copy that saved last carries on saving', () => {
+  const store = memory(), openCopy = sharing(store), one = openCopy(), two = openCopy();
+  for (let n = 2; n < 6; n++) two.profile.update(p => ({ ...p, unlocked: n }));
+  assert.equal(two.behind, 0);
+  assert.equal(kept(store).unlocked, 5);
+  one.profile.refresh();
+  assert.equal(one.behind, 1);
+});
+
+test('waiting on the home screen with full lives saves nothing', () => {
+  const store = memory(), one = sharing(store)();
+  one.profile.update(p => ({ ...p, stardust: 5 }));
+  const before = store.items['infiniteArcana.save'];
+  for (let i = 0; i < 5; i++) one.profile.refresh();
+  assert.equal(store.items['infiniteArcana.save'], before);
+});
+
+test('a copy from before saves were counted cannot undo a newer one', () => {
+  const store = memory(), app = sharing(store)();
+  app.profile.update(p => ({ ...p, unlocked: 29 }));
+  store.items['infiniteArcana.save'] = JSON.stringify({ version: VERSION, player: { ...newPlayer('mine', time), unlocked: 12 } });
+  app.profile.update(p => ({ ...p, stardust: 7 }));
+  assert.equal(app.behind, 0);
+  assert.equal(kept(store).unlocked, 29);
+});
+
+test('a save that was cleared away is written again', () => {
+  const store = memory(), one = sharing(store)();
+  one.profile.update(p => ({ ...p, unlocked: 29 }));
+  delete store.items['infiniteArcana.save'];
+  one.profile.update(p => ({ ...p, stardust: 7 }));
+  assert.equal(one.behind, 0);
+  assert.equal(kept(store).unlocked, 29);
 });

@@ -1,15 +1,27 @@
 // The one place the player's progress is held. Every change is saved at once.
+// The game can be open twice, as a browser tab and the installed app, sharing
+// one save. A copy that finds the other has saved since it did never saves
+// again: what it holds is old. It calls onBehind, to start again from the save.
 import { regrowLives } from './economy/lives.js';
 import { mendClock } from './economy/player.js';
 import { withTodaysTasks } from './economy/tasks.js';
 
-export function createProfile(storage, readClock) {
+export function createProfile(storage, readClock, onBehind = () => {}) {
   let player = storage.loadPlayer(readClock());
   const watchers = new Set();
+
+  function save() {
+    if (storage.isBehind()) onBehind();
+    else storage.savePlayer(player);
+  }
 
   // Bring lives, tasks and the clock up to date.
   function refresh() {
     const time = readClock();
+    if (storage.isBehind()) {
+      onBehind();
+      return time;
+    }
     const before = player;
     player = withTodaysTasks(regrowLives(mendClock(player, time), time), time);
     if (JSON.stringify(before) !== JSON.stringify(player)) storage.savePlayer(player);
@@ -25,7 +37,7 @@ export function createProfile(storage, readClock) {
     update(change) {
       const time = refresh(), result = change(player, time);
       player = result.player || result;
-      storage.savePlayer(player);
+      save();
       watchers.forEach(watch => watch(player));
       return result;
     },

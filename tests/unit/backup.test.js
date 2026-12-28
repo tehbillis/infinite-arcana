@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { newPlayer, totalStars } from '../../js/economy/player.js';
 import { createProfile } from '../../js/profile.js';
 import { fromCode, toCode } from '../../js/services/backup.js';
-import { REPLACED_KEY, VERSION, openStorage } from '../../js/services/storage.js';
+import { VERSION, openStorage } from '../../js/services/storage.js';
 
-const SAVE = 'infiniteArcana.save';
+const SAVE = 'infiniteArcana.save', REPLACED = 'infiniteArcana.replaced';
 const time = { now: 1e12, today: '2027-01-10' };
 function memory(items = {}) {
   return { items, getItem: key => items[key] ?? null, setItem(key, value) { items[key] = value; } };
@@ -56,7 +56,7 @@ test('using a code saves at once, and sets aside what was there', () => {
   assert.equal(profile.replace(played), true);
   assert.equal(profile.player.stardust, 4321);
   assert.equal(createProfile(open(store), () => time).player.unlocked, 61);
-  assert.equal(store.items[REPLACED_KEY], before);
+  assert.equal(store.items[REPLACED], before);
 });
 
 test('where nothing can be saved, a code changes nothing', t => {

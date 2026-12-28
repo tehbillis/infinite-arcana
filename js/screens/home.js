@@ -108,7 +108,7 @@ export function createHome(app) {
   }
 
   profile.watch(() => !root.hidden && show());
-  setInterval(() => !root.hidden && showLives(profile.player, profile.refresh()), 1000);
+  setInterval(() => !root.hidden && !document.hidden && showLives(profile.player, profile.refresh()), 1000);
 
   return {
     root,
