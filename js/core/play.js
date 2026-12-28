@@ -3,10 +3,11 @@
 // events back; it never decides anything.
 import { FINALE, SCORE } from '../config.js';
 import { areNeighbours, besides, colOf, openCells, rowOf, swapped } from './board.js';
-import { BLOCKERS, isFree, isPlain, newBlocker } from './blockers.js';
+import { BLOCKERS, canBreak, isFree, isPlain, newBlocker } from './blockers.js';
 import { blastFrom, clearPieces, clearingOf, hitsOn } from './clearing.js';
 import { dealPieces, reshufflePieces } from './deal.js';
 import { drift } from './ghosts.js';
+import { openGates } from './gates.js';
 import { allGoalsMet, familiarsHome, openGoals, progressGoals } from './goals.js';
 import { findGroups, groupsMade } from './matching.js';
 import { isFullMoon, moonPhase, movesToFullMoon } from './moon.js';
@@ -91,7 +92,7 @@ function playSwap(state, action) {
 // Removes any one piece, or one layer of a blocker.
 function playAthame(state, action) {
   const { at } = action;
-  if (state.status !== 'playing' || state.pieces[at]?.familiar || !(state.pieces[at] || state.blockers[at])) return reject(state, action);
+  if (state.status !== 'playing' || state.pieces[at]?.familiar || !(state.pieces[at] || canBreak(state.blockers[at]))) return reject(state, action);
   const turn = beginTurn(state);
   turn.events.push({ type: 'powerup', power: 'athame', at });
   cascade(turn, clearingOf({ hits: hitsOn([at]) }));
@@ -195,14 +196,19 @@ function dropAndWelcome(turn) {
   }
 }
 
+// After the board itself has changed: pieces run into what has opened up, and
+// any matches they make are cleared.
+function comeToRest(turn) {
+  dropAndWelcome(turn);
+  cascade(turn, matchClearing(turn, findGroups(turn.state)));
+}
+
 function finishTurn(turn, { isMove }) {
   const { state, events } = turn, isWon = () => state.goals.length > 0 && allGoalsMet(state);
+  if (!isWon() && openGates(turn)) comeToRest(turn); // before the tide turns, or they would shut out what comes in
   if (isMove && !isWon()) {
     creep(turn);
-    if (drift(turn)) {
-      dropAndWelcome(turn);
-      cascade(turn, matchClearing(turn, findGroups(state)));
-    }
+    if (drift(turn)) comeToRest(turn);
   }
   if (!isWon() && state.ebb && state.moon !== turn.moonBefore && isFullMoon(state.moon)) turnTide(turn);
   if (isWon()) win(turn);
@@ -224,8 +230,7 @@ function turnTide(turn) {
   const { state, events } = turn;
   [state.flow, state.ebb] = [state.ebb, state.flow];
   events.push({ type: 'tideTurned' });
-  dropAndWelcome(turn);
-  cascade(turn, matchClearing(turn, findGroups(state)));
+  comeToRest(turn);
 }
 
 function reshuffle(turn) {

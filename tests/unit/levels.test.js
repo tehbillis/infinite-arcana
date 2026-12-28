@@ -38,7 +38,7 @@ test('no blocker appears before it is introduced, and each first comes alone', (
     }
     types.forEach(type => met.add(type));
   }
-  assert.deepEqual([...met].sort(), ['ghost', 'lantern', 'nightshade', 'shell', 'thorns', 'tombstone']);
+  assert.deepEqual([...met].sort(), ['gate', 'ghost', 'lantern', 'nightshade', 'shell', 'thorns', 'tombstone']);
 });
 
 test('boards flow from their lesson on, turn more corners later, and always at a Full Moon', () => {
@@ -74,7 +74,8 @@ test('the tide comes with its lesson, never with familiars or mirrors, and leave
   for (const n of tidal) {
     const { layout: { flow, ebb, familiars, blockers } } = level(n);
     assert.deepEqual([flow.mirrors.length, familiars.length], [0, 0], `level ${n}`);
-    for (const lane of [...flow.lanes, ...ebb.lanes]) assert.ok(!blockers[lane[0]], `level ${n}: a way in is blocked`);
+    for (const lane of flow.lanes) assert.ok(!blockers[lane[0]], `level ${n}: a way in is blocked`);
+    for (const lane of ebb.lanes) assert.ok(!blockers[lane[0]] || blockers[lane[0]] === 'gate', `level ${n}: a way in is blocked once the tide turns`); // gates are open by then
   }
 });
 

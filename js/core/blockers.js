@@ -4,6 +4,7 @@
 // breaks it; the others break when a match is made beside them.
 // coloured: it has a kind, and only a match of that kind breaks it from beside.
 // drifts: it moves to a cell beside it after every move (ghosts.js).
+// moonlit: nothing breaks it, but a Full Moon opens it (gates.js).
 export const BLOCKERS = {
   thorns: { layers: 1, holds: true, matches: true },
   shell: { layers: 2, holds: true, matches: false },
@@ -11,12 +12,16 @@ export const BLOCKERS = {
   nightshade: { layers: 1, holds: false, matches: false, spreads: true },
   lantern: { layers: 1, holds: false, matches: false, coloured: true },
   ghost: { layers: 1, holds: false, matches: false, drifts: true },
+  gate: { layers: 1, holds: false, matches: false, moonlit: true },
 };
 
 export const newBlocker = (type, kind = null) => ({ type, layers: BLOCKERS[type].layers, ...(kind && { kind }) });
 
-// Whether a match beside a blocker reaches it. A blast always does.
-export const answersTo = (blocker, kind) => !BLOCKERS[blocker.type].coloured || blocker.kind === kind;
+// Whether anything but the moon can break a blocker.
+export const canBreak = blocker => !!blocker && !BLOCKERS[blocker.type].moonlit;
+
+// Whether a match beside a blocker reaches it. A blast always does, if it can be broken.
+export const answersTo = (blocker, kind) => canBreak(blocker) && (!BLOCKERS[blocker.type].coloured || blocker.kind === kind);
 
 // The kind of piece that can be matched in a cell, or null.
 export function kindAt(board, i) {

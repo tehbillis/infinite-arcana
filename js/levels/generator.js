@@ -25,6 +25,7 @@ const PLACING = {
   nightshade: { mark: 'N', along: [0.5, 1] },
   lantern: { mark: 'L', along: [0.25, 1] },
   ghost: { mark: 'G', along: [0.25, 1] },
+  gate: { mark: 'D', place: placeGates },
 };
 
 export const within = (rng, [low, high]) => low + rng.below(high - low + 1);
@@ -142,8 +143,27 @@ function placeMirrored(rng, { cols, lanes, marks }, count, [from, to], markFor) 
 
 // Where the tide turns, pieces come in at either end of a lane, so both stay clear.
 const roomFor = board => (board.tide ? { ...board, lanes: board.lanes.map(lane => lane.slice(1, -1)) } : board);
-export const placeBlocker = (rng, board, type, count) => placeMirrored(rng, roomFor(board), count, PLACING[type].along, () => PLACING[type].mark);
+export function placeBlocker(rng, board, type, count) {
+  const { mark, along, place } = PLACING[type];
+  if (place) place(rng, board, count);
+  else placeMirrored(rng, roomFor(board), count, along, () => mark);
+}
 export const placeSeals = (rng, board, count, double) => placeMirrored(rng, board, count, GENERATOR.sealsAlong, () => (rng.next() < double ? '2' : '1'));
+
+// Shuts the ends of lanes side by side, in the middle of the board or at both
+// edges, so that the shut part is all of a piece.
+function placeGates(rng, { cols, lanes, marks }, count) {
+  const across = lane => lane.at(-1) % cols * marks.length + lane.at(-1); // by column, then row
+  const depth = within(rng, GENERATOR.gateDepth), long = lanes.filter(lane => lane.length >= GENERATOR.gateLanes).sort((a, b) => across(a) - across(b));
+  const pairs = Array.from({ length: Math.ceil(long.length / 2) }, (_, i) => [...new Set([long[i], long.at(-1 - i)])]); // from the edges in
+  let placed = 0;
+  for (const pair of rng.next() < 0.5 ? pairs : pairs.reverse()) {
+    if (placed >= count) return;
+    const cells = pair.flatMap(lane => lane.slice(-depth)).filter(i => marks[i] === PLAIN);
+    for (const i of cells) marks[i] = PLACING.gate.mark;
+    placed += cells.length;
+  }
+}
 
 // Each in a lane of its own: at its start, or part way along a long one.
 export function placeFamiliars(rng, { lanes, marks }, count) {

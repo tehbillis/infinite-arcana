@@ -543,6 +543,20 @@ const OBSTACLES = {
   },
 };
 
+// A locked gate of night enamel and gold bars, with a moonstone seal.
+OBSTACLES.gate = ctx => {
+  const arch = 'M-41 44V-12C-41 -34 -24 -45 0 -45S41 -34 41 -12V44Z';
+  set(ctx, arch, E.night, { y: 0, r: 46, w: 6, shine: 0.4, inlay: () => engrave(ctx, 0, 4, 40, 0.14) });
+  ctx.save();
+  ctx.clip(new Path2D('M-37 41V-12C-37 -31 -22 -41 0 -41S37 -31 37 -12V41Z'));
+  for (const x of [-24, -12, 0, 12, 24]) rail(ctx, new Path2D(`M${x} -46V46`), 4, { x, y: 0 });
+  for (const y of [-20, 31]) rail(ctx, new Path2D(`M-42 ${y}H42`), 4, { x: 0, y });
+  ctx.restore();
+  set(ctx, disc(0, 5, 18), E.eye, { y: 5, r: 19, w: 4.4, shine: 0.5, inlay: () => engrave(ctx, 0, 5, 24, 0.16) });
+  turned(ctx, -0.4, () => set(ctx, 'M6.6 -9.6A12 12 0 1 0 6.6 9.6A10 10 0 1 1 6.6 -9.6Z', E.crescent, { r: 12, w: 2.2, shine: 0 }), 0, 5);
+  for (const s of [-1, 1]) gem(ctx, s * 32, 37, 3.6, E.crystal);
+};
+
 // A ghost in moonstone enamel, hung with pearls.
 const MOONSTONE = { hi: '#ffffff', base: '#dcd8ff', deep: '#8f86d8', line: '#2a2068' };
 OBSTACLES.ghost = ctx => {

@@ -84,6 +84,7 @@ The rest arrive one at a time:
     <td align="center"><img src=".github/media/lessons/ghost.avif" width="200" alt="Lesson: a ghost is caught by a match beside it, while another drifts to the next cell"><br><sub><img src=".github/media/icons/ghost.webp" height="20" alt=""> Wandering ghosts</sub></td>
   </tr>
   <tr>
+    <td align="center"><img src=".github/media/lessons/gate.avif" width="200" alt="Lesson: the moon turns full, and gates across the bottom of the board open for pieces to run in"><br><sub><img src=".github/media/icons/gate.webp" height="20" alt=""> Moon gates</sub></td>
     <td align="center"><img src=".github/media/lessons/mirrors.avif" width="200" alt="Lesson: a match on the right draws a cat into the mirror on the left, and it comes out of the twin above the match"><br><sub><img src=".github/media/icons/mirrors.webp" height="20" alt=""> Mirror pairs</sub></td>
     <td align="center"><img src=".github/media/lessons/tide.avif" width="200" alt="Lesson: the moon comes full, light runs up the board, and from then on pieces rise from below"><br><sub><img src=".github/media/icons/moon.webp" height="20" alt=""> The turning tide</sub></td>
   </tr>
@@ -149,6 +150,7 @@ To move your progress, or keep a copy of it, use Settings → *Back up or move y
   | 51 | <img src=".github/media/icons/lantern.webp" height="20" alt=""> Colour lanterns, which open only for their own kind |
   | 57 | <img src=".github/media/icons/quill.webp" height="20" alt=""> The Star Quill, which turns a piece into a Comet |
   | 61 | <img src=".github/media/icons/ghost.webp" height="20" alt=""> Wandering ghosts, which drift after every move, and the goal of catching them |
+  | 71 | <img src=".github/media/icons/gate.webp" height="20" alt=""> Moon gates, which open at the Full Moon |
   | 91 | <img src=".github/media/icons/mirrors.webp" height="20" alt=""> Mirror pairs: what runs into one comes out of its twin |
   | 131 | <img src=".github/media/icons/moon.webp" height="20" alt=""> The turning tide: at each Full Moon, pieces start to flow the other way |
 
@@ -196,7 +198,7 @@ The upload logs in with three repository secrets, `FTP_SERVER`, `FTP_USERNAME` a
 | --- | --- |
 | `js/config.js` | Every tunable number |
 | `js/core/play.js` | The rules: `play(state, action)` returns the new state and what happened |
-| `js/core/` (the rest) | Board, matching, specials, blockers, goals, flow (which way pieces travel) and falling, nightshade, drifting ghosts, where a raven flies, moon dial, dealing, seeded chance |
+| `js/core/` (the rest) | Board, matching, specials, blockers, goals, flow (which way pieces travel) and falling, nightshade, drifting ghosts, moon gates, where a raven flies, moon dial, dealing, seeded chance |
 | `js/levels/` | The teaching levels, lessons, the generator, how hard each level should be, the bot that tunes them, and the baked results |
 | `js/economy/` | Lives, wallet, shop, Daily Fortune, Moon Tasks, and what a level pays or costs. Pure, with the time passed in |
 | `js/profile.js` | Holds the player's progress and saves every change at once |

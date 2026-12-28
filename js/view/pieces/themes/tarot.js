@@ -592,6 +592,22 @@ function nightshade(ctx) {
   dot(ctx, 0, 0, 4.4, '#7a4310'); dot(ctx, 0, 0, 3.4, glow(ctx, -1, -1, 4, '#fffbe0', '#ffd257'));
 }
 
+// A shut gate of night and gilt, with the moon for a lock.
+function gate(ctx) {
+  const arch = 'M-44 47V-14C-44 -36 -26 -47 0 -47S44 -36 44 -14V47Z', inner = 'M-34 44V-12C-34 -28 -20 -37 0 -37S34 -28 34 -12V44Z';
+  mount(ctx, arch);
+  plate(ctx, arch, STONE, () => cut(ctx, 'rgba(32, 32, 74, 0.6)', 1.6, ...mirrored([[44, 24, 39, 25, 33, 24], [44, 2, 39, 2, 33, 0], [41, -22, 36, -18, 31, -17], [27, -39, 24, -34, 22, -29], [9, -47, 8, -42, 7, -36]])), { depth: 4 });
+  plate(ctx, inner, NIGHT, () => dot(ctx, 0, -4, 40, glow(ctx, 0, -4, 38, 'rgba(150, 130, 255, 0.55)', 'rgba(90, 80, 200, 0)')), { depth: 3, shine: 0.25 });
+  within(ctx, new Path2D(inner), () => {
+    for (const x of [-25, -12.5, 0, 12.5, 25]) { stroke(ctx, `M${x} -44V48`, '#2c1505', 6); stroke(ctx, `M${x} -44V48`, foil(ctx), 3.4); }
+    for (const y of [-19, 30]) { stroke(ctx, `M-40 ${y}H40`, '#2c1505', 6); stroke(ctx, `M-40 ${y}H40`, foil(ctx), 3.4); }
+  });
+  dot(ctx, 0, 6, 20.6, '#2c1505'); dot(ctx, 0, 6, 18.8, foil(ctx, 20)); dot(ctx, 0, 6, 15.4, NIGHT.ink);
+  dot(ctx, 0, 6, 14.4, glow(ctx, -3, 2, 18, '#5a57b8', '#2b2a72', '#141542'));
+  at(ctx, -0.6, 6, -0.5, () => shape(ctx, crescent(10.4), '#ffe07a'));
+  spark(ctx, 6, 5, 4, '#fff6cf');
+}
+
 // A little lost ghost, a moon on its brow.
 const SPIRIT = { light: '#ffffff', base: '#e9e6ff', dark: '#a7a2e2', ink: '#231b57' };
 function ghost(ctx) {
@@ -770,6 +786,6 @@ export default {
   art: {
     moon, crystal, potion, mushroom, candle, eye, cat, owl,
     cometRow: ctx => comet(ctx, 0), cometCol: ctx => comet(ctx, Math.PI / 2), bomb, prism, raven,
-    thorns, shell, tombstone, nightshade, lantern, ghost, seal, athame, broom, cauldron, moonCharm, wands, quill,
+    thorns, shell, tombstone, nightshade, lantern, ghost, gate, seal, athame, broom, cauldron, moonCharm, wands, quill,
   },
 };

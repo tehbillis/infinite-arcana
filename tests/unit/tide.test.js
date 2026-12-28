@@ -76,3 +76,10 @@ test('a ghost keeps off both ends of a lane where the tide turns, as pieces will
   assert.ok(ends(false).length > 0, 'elsewhere it may stop at the end of one');
   assert.deepEqual(ends(true), []);
 });
+
+test('moon gates open before the tide turns, so new pieces are never shut out', () => {
+  const start = draw(['cpua', 'mmcm', 'cpua', 'u  c'], { blockers: { 13: 'gate', 14: 'gate' }, moonDial: true, moon: NEARLY, tide: true });
+  const { state, events } = swap(start, 6, 7), types = events.map(event => event.type);
+  assert.ok(types.includes('opened') && types.indexOf('opened') < types.indexOf('tideTurned'));
+  assert.ok(state.pieces.every(Boolean) && !state.blockers.some(Boolean));
+});

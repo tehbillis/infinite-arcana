@@ -184,6 +184,12 @@ export const LESSONS = [
     steps: [{ text: 'Make this match right beside the ghost.', move: [[2, 4], [2, 3]] }, { text: 'Caught! Follow the other one, and match right beside it.' }],
   },
   {
+    id: 'gate', deal: 2, late: true, title: 'Moon gates', cheer: 'Open sesame!', picture: [{ blocker: 'gate' }, '>', 'moonDial'],
+    text: 'Moon gates shut off part of the board, and no match or blast will break them. At the Full Moon they all swing open, for good.',
+    limit: 12, moonStart: 5, clear: true, rows: ['######', '######', '######', '######', '#DDDD#', '#DDDD#'], pieces: at('potion', [0, 2], [1, 2], [2, 3]),
+    steps: [{ text: 'Make this match, and watch the moon dial turn.', move: [[2, 3], [2, 2]] }, { text: 'One more move brings the Full Moon.' }],
+  },
+  {
     id: 'mirrors', deal: 9, late: true, title: 'Mirror pairs', cheer: 'Through the looking glass!', picture: [{ familiar: 'cat' }, { mirror: 'into' }, '>', { mirror: 'out' }, { familiar: 'cat' }],
     text: 'Mirrors come in pairs. Whatever runs into one comes out of its twin, so a match on one side of the board can move pieces on the other.',
     limit: 20, goals: [{ type: 'familiars' }],

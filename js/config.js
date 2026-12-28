@@ -63,6 +63,7 @@ export const FEEL = {
   goHome: 420,
   creep: 220,
   drift: 300,
+  gates: 480, // for one to rise out of the way
   beforeFinale: 500,
   finaleSpeed: 1.6,
   skipSpeed: 40,
@@ -137,7 +138,9 @@ export const GENERATOR = {
   plainLevels: 0.2, // levels with no blockers, for breathing room
   twoBlockersFrom: 50,
   twoBlockers: 0.4,
-  blockers: { tombstone: [4, 9], thorns: [4, 10], shell: [3, 8], nightshade: [2, 4], lantern: [3, 7], ghost: [2, 4] },
+  blockers: { tombstone: [4, 9], thorns: [4, 10], shell: [3, 8], nightshade: [2, 4], lantern: [3, 7], ghost: [2, 4], gate: [6, 12] },
+  gateDepth: [2, 3], // cells shut at the end of each gated lane
+  gateLanes: 6, // cells: a lane shorter than this keeps its end open
   ghosts: [4, 6], // when catching them is the goal
   seals: [10, 22],
   doubleSeals: 0.4, // share of seals with two layers, late on
