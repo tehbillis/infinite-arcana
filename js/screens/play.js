@@ -232,9 +232,10 @@ export function createPlayScreen(app) {
     effects.update(dt);
     const waiting = busy || card.isShowing() || input.isHolding() || powers.ready() || state.status !== 'playing' || sheetIsOpen();
     idle = waiting ? 0 : idle + dt;
-    if (idle >= (session.tip(state).move ? FEEL.tipRepeat : FEEL.hintIdle)) {
+    const { move: taught } = session.tip(state); // a lesson always shows its move
+    if (idle >= (taught ? FEEL.tipRepeat : FEEL.hintIdle)) {
       idle = 0;
-      hint();
+      if (taught || app.profile.player.settings.hints) hint();
     }
     view.draw();
   }

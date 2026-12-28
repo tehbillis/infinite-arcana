@@ -1,4 +1,4 @@
-// Sound, music and vibration, and the player's own record of play.
+// Sound, music, vibration and move hints, and the player's own record of play.
 import { button, el } from '../view/dom.js';
 import { isInstalled } from '../services/install.js';
 import { openHowToPlay } from './howToPlay.js';
@@ -6,7 +6,7 @@ import { openInstall } from './install.js';
 import { openSheet } from './sheet.js';
 import { openThemes } from './themes.js';
 
-const TOGGLES = [['sound', 'Sound'], ['music', 'Music'], ['haptics', 'Vibration']];
+const TOGGLES = [['sound', 'Sound'], ['music', 'Music'], ['haptics', 'Vibration'], ['hints', 'Move hints']];
 
 export function applySettings({ sound, haptics }, settings) {
   sound.setSound(settings.sound);

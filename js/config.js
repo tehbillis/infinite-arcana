@@ -76,7 +76,7 @@ export const FEEL = {
   shake: { cometRow: 4, cometCol: 4, broom: 4, bomb: 7, prism: 8, pair: 12 }, // pixels
   shakeMax: 14,
   shakeFade: 260,
-  hintIdle: 5000,
+  hintIdle: 15000, // without a touch before a move is hinted at, and again after that
   tipRepeat: 1900, // between nudges towards a lesson's move
   cheer: 1500, // how long a finished lesson's cheer stays up
   tryAgain: 1800, // from running out of moves in a lesson to starting it again
