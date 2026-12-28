@@ -35,7 +35,7 @@ The sister game to [Infinite Bubble](https://github.com/tehbillis/infinite-bubbl
 <table>
   <tr>
     <td align="center" width="33%"><img src=".github/media/home.webp" width="240" alt="The home screen: the pieces drifting in a crystal ball above the Play button, three Moon Tasks as tarot cards, and a shelf with the Star Map, the Daily Fortune and the Apothecary"><br><sub><b>Home.</b> The next level, today's Moon Tasks and a shelf of curios.</sub></td>
-    <td align="center" width="33%"><img src=".github/media/card.webp" width="240" alt="The tarot card that opens level 57: the goal to gather 19 moons and bring the familiars home in 29 moves, and the scores for two and three stars"><br><sub><b>A level's card.</b> What to do, and the scores to aim for.</sub></td>
+    <td align="center" width="33%"><img src=".github/media/card.webp" width="240" alt="The tarot card that opens level 57: the goal to gather 19 moons and bring the familiars home in 30 moves, and the scores for two and three stars"><br><sub><b>A level's card.</b> What to do, and the scores to aim for.</sub></td>
     <td align="center" width="33%"><img src=".github/media/victory.webp" width="240" alt="The victory card: three gold stars over a black cat, the score, the points for moves to spare, and the stardust earned"><br><sub><b>Victory.</b> Moves to spare turn into points.</sub></td>
   </tr>
   <tr>
