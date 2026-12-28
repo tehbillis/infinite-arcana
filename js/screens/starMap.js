@@ -6,8 +6,10 @@ import { levelStars, s4 } from '../view/art/draw.js';
 import { signPath } from '../view/art/signs.js';
 import { el, painted } from '../view/dom.js';
 import { icon } from '../view/icons.js';
+import { emblemIcon } from './raceBoard.js';
 
 const STARS = 3;
+const FACES = 3; // friends drawn at one level, before the rest are only counted
 const W = 100, H = 58; // a chapter's panel, in its own units
 // Five along the top, then five back along the bottom.
 const PLACES = Array.from({ length: 10 }, (_, i) => {
@@ -27,12 +29,23 @@ function chapterSky(sign) {
 <path class="map-path" d="${PATH}"/></svg>`;
 }
 
+// The friends who have reached one level, drawn above it.
+const friendsHere = friends => el('span', { class: 'map-friends' },
+  el('span', { class: 'map-faces' }, friends.slice(0, FACES).map(({ emblem }) => el('i', {}, emblemIcon(emblem, 20)))),
+  el('span', { class: 'map-who' }, friends.length > 1 ? `${friends.length} friends` : friends[0].name));
+
+// Those further on than the map shows, nearest first.
+const furtherOn = friends => el('section', { class: 'map-further' }, el('h2', {}, 'Further on'),
+  el('ul', {}, friends.map(({ name, emblem, level }) => el('li', {}, emblemIcon(emblem, 30), el('b', {}, name), el('span', {}, `Level ${level}`)))));
+
 export function createStarMap(app) {
   const { profile } = app;
   const total = el('span', { class: 'map-total' }), list = el('div', { class: 'map-list' });
   const root = el('main', { class: 'screen map', id: 'map', hidden: true },
     el('div', { class: 'map-top' }, el('button', { type: 'button', class: 'round', 'aria-label': 'Home', id: 'mapBack', onclick: app.goHome }, icon('back')), el('h1', {}, 'Star Map'), total),
     list);
+
+  let labels = new Map(); // each level's own words, before any friends are added
 
   function levelNode(n, i, { unlocked, levels }) {
     const stars = levels[n]?.stars || 0, state = n > unlocked ? 'locked' : stars ? 'won' : n === unlocked ? 'next' : 'open';
@@ -52,12 +65,30 @@ export function createStarMap(app) {
       el('div', { class: 'chapter-sky' }, painted('div', 'chapter-art', chapterSky(sign)), levels.map((n, i) => levelNode(n, i, player))));
   }
 
+  function showFriends(friends) {
+    list.querySelectorAll('.map-friends, .map-further').forEach(node => node.remove());
+    const beyond = [], at = new Map();
+    for (const friend of [...friends].sort((a, b) => a.level - b.level)) {
+      const node = list.querySelector(`[data-level="${friend.level}"]`);
+      if (node) at.set(node, [...(at.get(node) || []), friend]);
+      else if (friend.level > profile.player.unlocked) beyond.push(friend);
+    }
+    for (const [node, here] of at) {
+      node.append(friendsHere(here));
+      node.setAttribute('aria-label', `${labels.get(node)}. Here: ${here.map(({ name }) => name).join(', ')}`);
+    }
+    if (beyond.length) list.append(furtherOn(beyond));
+  }
+
   return {
     root,
     open() {
       const { player } = profile, now = chapterOf(player.unlocked);
       total.replaceChildren(icon('star'), String(totalStars(player)));
       list.replaceChildren(...Array.from({ length: now + 2 }, (_, chapter) => chapterPanel(chapter, player)));
+      labels = new Map([...list.querySelectorAll('.node')].map(node => [node, node.getAttribute('aria-label')]));
+      showFriends(app.racing.friends());
+      app.racing.findFriends().then(friends => !root.hidden && showFriends(friends));
       root.hidden = false;
       list.querySelector(`[data-chapter="${now}"]`).scrollIntoView({ block: 'center' });
     },

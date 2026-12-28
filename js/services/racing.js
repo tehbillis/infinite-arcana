@@ -8,9 +8,15 @@ import { lastWeekOf, leaveRace, thisWeek, weekOf } from '../economy/race.js';
 import { readClock } from './clock.js';
 import { ask, hasServer } from './together.js';
 
+// Someone in two of the circles is still one friend.
+function friendsIn(circles) {
+  const others = circles.flatMap(({ members }) => members).filter(({ you }) => !you);
+  return [...new Map(others.map(friend => [friend.id, friend])).values()];
+}
+
 export function createRacing(profile) {
   let sent = '', waiting = null;
-  let seen = null; // the circles' cauldrons when last looked at: { week, at, now, last }
+  let seen = null; // the circles when last looked at: { week, at, friends, now, last }, the last two being their fullest cauldrons
   const racer = () => profile.player.race.racer;
 
   // As the racer. If the server no longer knows them, they are not racing.
@@ -53,7 +59,7 @@ export function createRacing(profile) {
     await send();
     const { now } = readClock(), week = weekOf(now);
     const { circles: all } = await asRacer(action, { period: week, last: lastWeekOf(now), ...body });
-    seen = { week, at: now, ...fullest(all) };
+    seen = { week, at: now, friends: friendsIn(all), ...fullest(all) };
     return all;
   }
 
@@ -62,16 +68,25 @@ export function createRacing(profile) {
     return seen?.week === weekOf(readClock().now) && racer() ? seen : { now: 0, last: 0 };
   }
 
+  const seenLately = () => readClock().now - seen?.at < RACE.lookEvery;
+
   return {
     hasServer,
     circles,
     totals,
+    // Everyone who shares a circle with this player: { name, emblem, level }.
+    // Those already known come at once; the promise brings the latest.
+    friends: () => (racer() && seen?.friends) || [],
+    async findFriends() {
+      if (racer() && hasServer() && !seenLately()) await circles().catch(() => {});
+      return this.friends();
+    },
     // Whether the Shared Cauldron has a prize waiting. It looks again now and
     // then, and only for someone who has gathered enough to have a share.
     async prizeWaits() {
-      const time = readClock(), { player } = profile;
+      const { player } = profile;
       const hasShare = Object.values(player.brew).some(({ gathered }) => gathered >= BREW.share);
-      if (racer() && hasServer() && hasShare && !(time.now - seen?.at < BREW.lookEvery)) await circles().catch(() => {});
+      if (racer() && hasServer() && hasShare && !seenLately()) await circles().catch(() => {});
       return !!prizeWaiting(profile.player, totals(), readClock());
     },
     join: ({ name, emblem, global }) => ask('join', { name, emblem, global }),

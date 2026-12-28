@@ -183,6 +183,7 @@ export const RACE = {
   name: 16, // letters in a name
   circleName: 24,
   timeout: 8000, // ms to wait for the server
+  lookEvery: 3 * MINUTE, // between looks at the circles, from the home screen and the Star Map
   sendAfter: 2500, // ms after a change to send it, so a win goes in one
   inviteAfter: 900, // ms on the home screen before the invitation
 };
@@ -199,7 +200,6 @@ export const WEEKLY = {
 export const BREW = {
   share: 500, // pieces a player must gather themselves for a share of the prizes
   most: 500000, // the most one player's week can hold; the server takes no more
-  lookEvery: 3 * MINUTE, // between looks at whether a prize waits, from the home screen
   marks: [
     { at: 4000, prize: { stardust: 50 } },
     { at: 12000, prize: { stardust: 100, powerups: { athame: 1 } } },
