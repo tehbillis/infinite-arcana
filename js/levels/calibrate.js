@@ -14,12 +14,13 @@ export const generatedLevel = (n, { roll, limit, stars }) => ({
 const attempts = count => Array.from({ length: count }, (_, i) => i + 1);
 
 // The limit whose share of wins is nearest the target.
-function fitLimit(def, target, games) {
+// range: the shortest and longest limit it may set. The level must end by the longest.
+export function fitLimit(def, target, games, [shortest, longest] = [CALIBRATION.shortest, CALIBRATION.longest]) {
   const needed = attempts(games).map(attempt => playLevel(def, attempt)).map(end => (end.status === 'won' ? end.moves : Infinity));
   let best = null;
-  for (let limit = CALIBRATION.shortest; limit <= CALIBRATION.longest; limit++) {
-    const miss = Math.abs(needed.filter(moves => moves <= limit).length / games - target);
-    if (!best || miss < best.miss) best = { limit, miss };
+  for (let limit = shortest; limit <= longest; limit++) {
+    const wins = needed.filter(moves => moves <= limit).length / games, miss = Math.abs(wins - target);
+    if (!best || miss < best.miss) best = { limit, miss, wins };
   }
   return best;
 }

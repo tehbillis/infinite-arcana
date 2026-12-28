@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { VERSION, openStorage } from '../../js/services/storage.js';
 import { createProfile } from '../../js/profile.js';
 import { drawFortune } from '../../js/economy/fortune.js';
+import { newForge } from '../../js/economy/forge.js';
 import { newPlayer } from '../../js/economy/player.js';
 import { newRace } from '../../js/economy/race.js';
 
@@ -52,16 +53,18 @@ test('a save from before streaks keeps all its progress', () => {
   delete old.streak;
   delete old.reward;
   delete old.race;
+  delete old.forge;
   const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 1, player: old }) });
-  assert.deepEqual(open(store).loadPlayer(time), { ...old, streak: 0, reward: { stars: 0, opened: 0 }, race: newRace() });
+  assert.deepEqual(open(store).loadPlayer(time), { ...old, streak: 0, reward: { stars: 0, opened: 0 }, race: newRace(), forge: newForge() });
   assert.equal(store.items['infiniteArcana.damaged'], undefined, 'and is not taken for a damaged one');
 });
 
 test('a save from before the Star Race keeps all its progress', () => {
   const old = { ...newPlayer('mine', time), stardust: 321, unlocked: 40, streak: 4 };
   delete old.race;
+  delete old.forge;
   const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 2, player: old }) });
-  assert.deepEqual(open(store).loadPlayer(time), { ...old, race: newRace() });
+  assert.deepEqual(open(store).loadPlayer(time), { ...old, race: newRace(), forge: newForge() });
   assert.equal(store.items['infiniteArcana.damaged'], undefined);
 });
 
@@ -69,6 +72,14 @@ test('a save from before move hints had a switch keeps its other settings, and h
   const settings = { sound: false, music: true, haptics: false };
   const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 3, player: { ...newPlayer('old', time), settings } }) });
   assert.deepEqual(open(store).loadPlayer(time).settings, { ...settings, hints: true });
+  assert.equal(store.items['infiniteArcana.damaged'], undefined);
+});
+
+test('a save from before the Moon Forge keeps all its progress, its race included', () => {
+  const old = { ...newPlayer('mine', time), stardust: 321, unlocked: 40, race: { ...newRace(), week: '2026-W53', stars: 5, wins: 2, weekly: 8240 } };
+  delete old.forge;
+  const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 4, player: old }) });
+  assert.deepEqual(open(store).loadPlayer(time), { ...old, forge: newForge() });
   assert.equal(store.items['infiniteArcana.damaged'], undefined);
 });
 
