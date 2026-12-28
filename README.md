@@ -97,12 +97,12 @@ This needs Node.js 22 or newer, and nothing installed.
 
 ## <img src=".github/media/icons/crystal.webp" height="28" alt=""> Install it on your phone
 
-Infinite Arcana is a Progressive Web App (PWA), so you can install it from https://tehbillis.github.io/infinite-arcana/ and it opens full screen like any other app, even offline.
+Infinite Arcana is a Progressive Web App (PWA), so you can install it from https://tehbillis.github.io/infinite-arcana/ or https://infinitearcana.williamgreen.dev/ and it opens full screen like any other app, even offline.
 
 - **Android (Chrome):** open the browser menu and choose *Install app* or *Add to Home screen*.
 - **iPhone / iPad (Safari):** tap Share, then *Add to Home Screen*.
 
-Installed copies update themselves: with a connection, opening the game always gets the newest version. Progress stays on the device. On iPhone the installed app keeps its own progress, separate from Safari's.
+Installed copies update themselves: with a connection, opening the game always gets the newest version. Progress stays on the device, and each address keeps its own. On iPhone the installed app keeps its own progress, separate from Safari's.
 
 ## <img src=".github/media/icons/cauldron.webp" height="28" alt=""> Everything in it
 
@@ -153,7 +153,12 @@ npm run icons                     # paint the app icons from the game's art agai
 npm run media                     # film this page's pictures again (a few minutes; needs ffmpeg)
 ```
 
-GitHub Pages serves `main`, so pushing `main` publishes the game.
+Pushing `main` publishes the game to two addresses:
+
+- **https://tehbillis.github.io/infinite-arcana/**: GitHub Pages serves `main` by itself.
+- **https://infinitearcana.williamgreen.dev/**: once the checks pass, the `deploy` job in `.github/workflows/checks.yml` gathers the game's files (`node tools/site.js site`), uploads what changed over FTPS, and checks that the address serves the new version. To publish again without a push, use **Actions → Checks → Run workflow** on `main`.
+
+The upload logs in with three repository secrets, `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD`. The FTP account must open in the subdomain's own folder. Until they are set, the job only leaves a note. The server in `server/` is uploaded by hand.
 
 | Where | What it does |
 | --- | --- |

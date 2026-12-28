@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 
-const SERVER = 'https://infinitearcanaapi.williamgreen.dev/', GAME = 'https://tehbillis.github.io';
+const SERVER = 'https://infinitearcanaapi.williamgreen.dev/', GAME = 'https://tehbillis.github.io', OWN = 'https://infinitearcana.williamgreen.dev'; // both play the game
 const KEY_FILE = path.join(homedir(), '.config/infinite-arcana/read-key');
 const HELP = {
   setup: 'The server can’t find infinite-arcana-config.php. It belongs in the home folder, above the web folders.',
@@ -38,6 +38,7 @@ async function check(address) {
   if (!ping.ok) return 1;
   const ask = (route, body) => call(address, route, body), period = ping.week;
   expect(ping.allows === GAME, 'the game is allowed in');
+  expect((await call(address, 'ping', {}, OWN)).allows === OWN, 'the game is allowed in from its own address');
   expect(!(await call(address, 'ping', {}, 'https://somewhere.example')).allows, 'other websites are not');
 
   const anon = randomBytes(8).toString('hex'), at = Math.floor(Date.now() / 1000), day = new Date().toISOString().slice(0, 10);
