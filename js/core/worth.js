@@ -2,7 +2,7 @@
 // flies, and to weigh up moves.
 import { HINT_VALUE } from '../config.js';
 import { besides, openCells } from './board.js';
-import { BLOCKERS } from './blockers.js';
+import { BLOCKERS, answersTo } from './blockers.js';
 
 const wants = (board, type, kind) => board.goals.some(g => g.type === type && g.left > 0 && (!kind || g.kind === kind));
 
@@ -24,7 +24,7 @@ function towardsGoals(board, i) {
 
 // What a match or blast over these cells does, with the blockers it touches.
 export function goalValue(board, cells) {
-  const struck = new Set(cells.flatMap(i => [i, ...besides(board, i)]).filter(i => board.blockers[i]));
+  const struck = new Set(cells.flatMap(i => [i, ...besides(board, i).filter(j => board.blockers[j] && answersTo(board.blockers[j], board.pieces[i]?.kind))]).filter(i => board.blockers[i]));
   return cells.reduce((sum, i) => sum + towardsGoals(board, i), 0) + struck.size * HINT_VALUE.strikesBlocker;
 }
 

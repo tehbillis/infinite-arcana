@@ -4,7 +4,7 @@ import { mendClock, repairPlayer } from '../economy/player.js';
 
 const KEY = 'infiniteArcana.save', DAMAGED_KEY = 'infiniteArcana.damaged', ATTEMPTS_KEY = 'infiniteArcana.attempts';
 const REPLACED_KEY = 'infiniteArcana.replaced'; // the save a backup code last took the place of
-export const VERSION = 6;
+export const VERSION = 10;
 const MAX_ATTEMPTS = 1000;
 // MIGRATIONS[v] turns a save of version v into version v + 1.
 const MIGRATIONS = {
@@ -13,6 +13,10 @@ const MIGRATIONS = {
   3: player => ({ ...player, settings: { ...player.settings, hints: true } }),
   4: player => ({ ...player, forge: { kept: [], scores: {} } }),
   5: player => ({ ...player, brew: {} }),
+  6: player => ({ ...player, themes: { owned: player.theme ? [player.theme] : [], tried: [], trying: null } }), // themes were free: they keep the one they wear
+  7: player => ({ ...player, charms: { taken: [] } }),
+  8: player => ({ ...player, powerups: { ...player.powerups, moonCharm: 0, wands: 0, quill: 0 } }),
+  9: player => ({ ...player, charms: { ...player.charms, lives: { day: null, count: 0 } } }),
 };
 
 function upgrade(save) {

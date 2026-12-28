@@ -15,6 +15,7 @@ const ROUTES = {
   join: () => ({ id: 7, key: KEY }),
   send: () => ({}),
   leave: () => ({}),
+  charms: () => ({ ok: false, error: 'no_route' }), // as a server from before there were any
   board: ({ what }) => (what === 'weekly' ? { top: [{ ...person(2, 'Hazel', 'owl', 80), value: 12400 }], you: { value: 0, rank: null }, racers: 3 } : { top: [{ ...person(2, 'Hazel', 'owl', 80), value: 31 }, { ...person(3, '<i>Rook</i>', 'moon', 44), value: 31 }, { ...person(7, 'Moth', 'cat', 16), value: 6 }], you: { value: 6, rank: 3 }, racers: 3 }),
   circles: () => ({ circles }),
   circle_make: ({ name }) => {
@@ -66,9 +67,11 @@ test('the race invites a player once, and joining brings the gift and sends thei
   assert.deepEqual(player.race.racer, { id: 7, key: KEY, name: 'Moth', emblem: 'owl', global: true });
   assert.deepEqual([player.stardust, player.powerups.broom], [105, 1]);
   await page.waitForSelector('text=Start a circle');
-  assert.deepEqual(calls.map(call => call.route), ['join', 'send', 'circles']);
-  assert.deepEqual(calls[1].body.scores, { stars: 6, wins: 3, weekly: 0, gathered: 0 });
-  assert.equal(calls[1].body.period, week());
+  assert.deepEqual(calls.map(call => call.route).filter(route => route !== 'charms'), ['join', 'send', 'circles']);
+  assert.equal(calls.filter(({ route }) => route === 'charms').length, 1, 'a server without charms is not asked again and again');
+  const { body: sent } = calls.find(({ route }) => route === 'send');
+  assert.deepEqual(sent.scores, { stars: 6, wins: 3, weekly: 0, gathered: 0 });
+  assert.equal(sent.period, week());
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -157,7 +160,7 @@ for (const [width, height] of [[360, 640], [390, 844], [1280, 720]]) {
 }
 
 test('the way in shows the cat and owl of the theme in use, and changes with it', async () => {
-  const { page, errors } = await openIt({ race: racing() });
+  const { page, errors } = await openIt({ race: racing(), themes: { owned: ['bakery'], tried: [], trying: null } });
   const pictures = () => page.locator('.sh-race image').evaluateAll(all => all.map(image => image.getAttribute('href')));
   const seen = new Set(await pictures());
   await page.click('[aria-label=Settings]');

@@ -1,6 +1,7 @@
 // Home: the way into the next level, today's Moon Tasks, and a shelf of
 // curios that open the rest of the game.
 import { FEEL, LIVES, PAY, RACE } from '../config.js';
+import { canTake, charmsWaiting } from '../economy/charms.js';
 import { forgeIsOpen } from '../economy/forge.js';
 import { fortuneWaiting } from '../economy/fortune.js';
 import { untilNextLife } from '../economy/lives.js';
@@ -8,9 +9,11 @@ import { raceIsOpen } from '../economy/race.js';
 import { CHAPTER_LENGTH, chapterOf, isFullMoonLevel, placeInChapter, signOf } from '../levels/chapters.js';
 import { cardOnStand, cauldron, flask, globe } from '../view/art/curios.js';
 import { multiplayerIcon } from '../view/charm.js';
+import { readClock } from '../services/clock.js';
 import { el, painted } from '../view/dom.js';
 import { icon } from '../view/icons.js';
 import { prefersLessMotion } from '../view/motion.js';
+import { wornTheme } from '../view/pieceArt.js';
 import { playOrb, rosette } from '../view/playOrb.js';
 import { openApothecary } from './apothecary.js';
 import { openForge } from './forge.js';
@@ -35,6 +38,7 @@ export function createHome(app) {
     const node = el('button', { type: 'button', class: `curio sh-${name.id}` }, thing, el('span', { class: 'sh-shelf' }, el('span', { class: 'sh-plate' }, el('span', { class: 'sh-name' }, name.text))));
     // It has its own small moment, then its screen opens.
     node.addEventListener('click', () => {
+      app.playData.used(name.id);
       if (prefersLessMotion()) return open();
       node.classList.add('tap');
       setTimeout(() => node.classList.remove('tap'), 950);
@@ -62,18 +66,20 @@ export function createHome(app) {
   function showRace(player) {
     if (!raceIsOpen(player) || !app.racing.hasServer()) return;
     shelf.append(race.node);
-    if (raceShown !== player.theme) race.thing.innerHTML = multiplayerIcon(raceShown = player.theme);
+    if (raceShown !== wornTheme()) race.thing.innerHTML = multiplayerIcon(raceShown = wornTheme());
     if (!player.race.asked) setTimeout(() => !root.hidden && !profile.player.race.asked && !sheetIsOpen() && openRace(app), RACE.inviteAfter);
   }
 
-  // The way in glows while the Shared Cauldron has a prize to give, and opens on it.
-  async function lookAtCauldron() {
-    prizeWaits = await app.racing.prizeWaits();
-    race.node.classList.toggle('waiting', prizeWaits);
+  // The way in glows while the Shared Cauldron has a prize to give, and opens on
+  // it, or while a charm from a friend waits that can be taken.
+  async function lookForGifts() {
+    const [prize, { waiting }] = await Promise.all([app.racing.prizeWaits(), app.racing.findCharms()]), { player } = profile;
+    prizeWaits = prize;
+    race.node.classList.toggle('waiting', prize || charmsWaiting(player, waiting).some(charm => canTake(player, charm, readClock())));
   }
 
-  function showPlay({ unlocked, firstWinDay, theme }, { today }) {
-    const bonus = firstWinDay !== today, now = `${unlocked} ${bonus} ${theme}`;
+  function showPlay({ unlocked, firstWinDay }, { today }) {
+    const bonus = firstWinDay !== today, now = `${unlocked} ${bonus} ${wornTheme()}`;
     if (now === playShown) return;
     playShown = now;
     const sign = signOf(chapterOf(unlocked)), title = isFullMoonLevel(unlocked) ? 'Full Moon' : sign;
@@ -113,7 +119,7 @@ export function createHome(app) {
     cloth.show();
     if (forgeIsOpen(player) && !forge.node.isConnected) shop.node.after(forge.node);
     showRace(player);
-    lookAtCauldron();
+    lookForGifts();
     shelf.classList.toggle('four', shelf.children.length === 4);
     shelf.classList.toggle('five', shelf.children.length === 5);
     fortune.node.classList.toggle('waiting', fortuneWaiting(player, time));

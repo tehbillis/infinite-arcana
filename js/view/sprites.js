@@ -25,7 +25,7 @@ export function createSprites(cell) {
   };
   const sprites = {
     piece: piece => stamp(`${piece.kind}|${piece.special}|${piece.familiar}`, PIECE_FILL, (ctx, size) => drawPiece(ctx, piece, size)),
-    blocker: blocker => stamp(`${blocker.type}|${blocker.layers}`, BLOCKER_FILL, (ctx, size) => drawBlocker(ctx, blocker, size)),
+    blocker: blocker => stamp(`${blocker.type}|${blocker.layers}|${blocker.kind}`, BLOCKER_FILL, (ctx, size) => drawBlocker(ctx, blocker, size)),
     raven: beat => stamp(`raven|${beat}`, PIECE_FILL, (ctx, size) => drawRaven(ctx, WING_BEAT[beat], size)),
     seal: layers => stamp(`seal|${layers}`, 1, (ctx, size) => drawSeal(ctx, layers, size)),
     glow(colour) {

@@ -35,7 +35,7 @@ The sister game to [Infinite Bubble](https://github.com/tehbillis/infinite-bubbl
 <table>
   <tr>
     <td align="center" width="33%"><img src=".github/media/home.webp" width="240" alt="The home screen: the pieces drifting in a crystal ball above the Play button, three Moon Tasks as tarot cards, and a shelf with the Star Map, the Daily Fortune and the Apothecary"><br><sub><b>Home.</b> The next level, today's Moon Tasks and a shelf of curios.</sub></td>
-    <td align="center" width="33%"><img src=".github/media/card.webp" width="240" alt="The tarot card that opens level 57: the goal to gather 19 moons and bring the familiars home in 30 moves, and the scores for two and three stars"><br><sub><b>A level's card.</b> What to do, and the scores to aim for.</sub></td>
+    <td align="center" width="33%"><img src=".github/media/card.webp" width="240" alt="The tarot card that opens level 57: the goals to gather 16 moons and guide 2 familiars home in 19 moves, the charms to start with, and the scores for two and three stars"><br><sub><b>A level's card.</b> What to do, and the scores to aim for.</sub></td>
     <td align="center" width="33%"><img src=".github/media/victory.webp" width="240" alt="The victory card: three gold stars over a black cat, the score, the points for moves to spare, and the stardust earned"><br><sub><b>Victory.</b> Moves to spare turn into points.</sub></td>
   </tr>
   <tr>
@@ -80,6 +80,7 @@ The rest arrive one at a time:
   </tr>
   <tr>
     <td align="center"><img src=".github/media/lessons/nightshade.avif" width="200" alt="Lesson: nightshade creeps into another cell after a move, and a match beside it cuts it back"><br><sub><img src=".github/media/icons/nightshade.webp" height="20" alt=""> Nightshade</sub></td>
+    <td align="center"><img src=".github/media/lessons/lantern.avif" width="200" alt="Lesson: a lantern showing a potion opens when three potions are matched beside it"><br><sub><img src=".github/media/icons/lantern.webp" height="20" alt=""> Colour lanterns</sub></td>
   </tr>
 </table>
 
@@ -131,12 +132,17 @@ To move your progress, or keep a copy of it, use Settings → *Back up or move y
   | 11 | <img src=".github/media/icons/tombstone.webp" height="20" alt=""> Tombstones |
   | 12 | Winning streaks, and the gifts they bring |
   | 14 | <img src=".github/media/icons/raven.webp" height="20" alt=""> Ravens, from four in a square |
-  | 16 | <img src=".github/media/icons/broom.webp" height="20" alt=""> The Witch's Broom, which sweeps a row |
+  | 16 | <img src=".github/media/icons/broom.webp" height="20" alt=""> The Witch's Broom, which sweeps a row or a column |
+  | 19 | <img src=".github/media/icons/comet.webp" height="20" alt=""> Opening charms: a Comet, a Moon Bomb or a Prism to start a level with, for stardust |
   | 22 | <img src=".github/media/icons/thorns.webp" height="20" alt=""> Thorns |
   | 25 | <img src=".github/media/icons/crystal.webp" height="20" alt=""> Boards that flow |
   | 28 | <img src=".github/media/icons/shell.webp" height="20" alt=""> Crystal shells |
   | 34 | <img src=".github/media/icons/cauldron.webp" height="20" alt=""> The Cauldron, which stirs the whole board |
+  | 37 | <img src=".github/media/icons/moonCharm.webp" height="20" alt=""> The Moon Charm, which makes the next move a Full Moon |
   | 41 | <img src=".github/media/icons/nightshade.webp" height="20" alt=""> Nightshade |
+  | 47 | <img src=".github/media/icons/wands.webp" height="20" alt=""> The Crossed Wands, which swap any two neighbours |
+  | 51 | <img src=".github/media/icons/lantern.webp" height="20" alt=""> Colour lanterns, which open only for their own kind |
+  | 57 | <img src=".github/media/icons/quill.webp" height="20" alt=""> The Star Quill, which turns a piece into a Comet |
 
 - **Lives.** Ten of them, and one comes back every five minutes. From level 11, losing a level or leaving it part way uses one. Closing the game doesn't: the level waits for you.
 - **Stardust.** Earned by winning levels and new stars, from Moon Tasks and from the Daily Fortune. It buys powerups, lives and five more moves. There is nothing to buy with real money.
@@ -144,8 +150,12 @@ To move your progress, or keep a copy of it, use Settings → *Back up or move y
 - **Astral Reward.** Every new star goes in, and 15 open it for stardust and a powerup. Every third one is a Grand Reward, with lives too.
 - **The Moon Forge.** From level 18, make a level to order: how hard, a falling or flowing board, the goal, the colours and the blockers, with anything left to the dice. The board and the goal can be rolled again on their own. The bot plays each one to set fair moves and says how many in ten would win. A code of eight letters is the whole level, so it can be kept on a shelf or sent to a friend as a link with a score to beat. It costs a life only if lost, and pays once.
 - **Multiplayer: the Star Race.** From level 16, and only for those who choose to join. Whoever wins the most new stars from Monday to Sunday leads, in your own circles of friends (joined with a code) or against everyone. Others see your race name, emblem, level and stars. Leaving deletes all of it.
+- **Play data, if you agree.** The published game can send how levels go under a random number, with no name. It asks first, and turning it off in Settings deletes what was sent.
+- **The tarot deck.** Each chapter’s Full Moon paints one of the 22 Major Arcana to keep, seen from the Star Map.
+- **Four looks for the pieces.** Tarot foil is free; the other three are bought with stardust, after a try for one level.
 - **Multiplayer: the Shared Cauldron.** Every piece gathered in a level goes into the cauldron of each circle a player is in. It fills together from Monday to Sunday, with a prize at each of four marks for everyone who gathered at least 500 of the pieces.
 - **Multiplayer: the Weekly Moon.** One board a week, the same pieces and the same falls for everybody, played for the best score in 25 moves. It costs no life and can be tried as often as you like.
+- **Multiplayer: charms.** Send each friend one a day: a life, which is free, or a powerup from your own stock. Friends are the people in your circles, and up to five lives a day can be taken from them.
 - **Multiplayer: friends on the Star Map.** Everyone in a player’s circles stands at the level they have reached, and those beyond the map are listed under it.
 - **Moon Tasks.** Three small goals a day. Finish all three and the cards gather into The Moon, with a bonus gift.
 - **Daily Fortune.** Three cards lie face down. Pick one of nine to turn over, with gifts that grow the more days you come back in a row.

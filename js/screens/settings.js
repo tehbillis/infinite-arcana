@@ -4,6 +4,7 @@ import { isInstalled } from '../services/install.js';
 import { openBackup } from './backup.js';
 import { openHowToPlay } from './howToPlay.js';
 import { openInstall } from './install.js';
+import { PLAY_DATA_WORDS } from './playData.js';
 import { openSheet } from './sheet.js';
 import { openThemes } from './themes.js';
 
@@ -22,7 +23,7 @@ function saveFile(name, data) {
 }
 
 export function openSettings(app) {
-  const { profile, storage } = app;
+  const { profile, storage, playData, racing } = app;
   const toggles = TOGGLES.map(([id, label]) => el('label', { class: 'toggle' }, label, el('input', {
     type: 'checkbox', name: id, checked: profile.player.settings[id],
     onchange({ target }) {
@@ -35,6 +36,8 @@ export function openSettings(app) {
     className: 'settings',
     body: [
       ...toggles,
+      racing.hasServer() && el('label', { class: 'toggle' }, 'Send anonymous play data', el('input', { type: 'checkbox', name: 'playData', checked: playData.isOn(), onchange: ({ target }) => playData.set(target.checked) })),
+      racing.hasServer() && el('p', { class: 'muted small' }, `${PLAY_DATA_WORDS} Turning it off also deletes what was sent.`),
       button('Choose your pieces', () => {
         sheet.close();
         openThemes(app);
@@ -52,7 +55,7 @@ export function openSettings(app) {
         openBackup(app);
       }),
       button('Save my play data', () => saveFile('infinite-arcana-play.json', storage.attempts())),
-      el('p', { class: 'muted small' }, 'Downloads a list of the levels you have tried and how they went, to help tune the game. It is not sent anywhere.'),
+      el('p', { class: 'muted small' }, 'Downloads a list of the levels you have tried and how they went, for you to keep or share.'),
     ].filter(Boolean),
     actions: [{ label: 'Close' }],
   });

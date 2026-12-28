@@ -7,8 +7,9 @@ import { areNeighbours, cellAt, colOf, rowOf } from '../core/board.js';
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const PICK = ['Enter', ' '];
 
-export function attachInput(canvas, view, { getState, onSwap, onPick, isPicking, onTouch, announce }) {
+export function attachInput(canvas, view, { getState, onSwap, onPick, isPicking, isAiming, onTouch, announce }) {
   let drag = null; // { pointer, actor, x, y }
+  let aim = null; // { pointer, cell, x, y }: a powerup being swiped along a row or down a column
   let selected = null;
   let cursor = null;
 
@@ -52,13 +53,16 @@ export function attachInput(canvas, view, { getState, onSwap, onPick, isPicking,
   }
 
   canvas.addEventListener('pointerdown', event => {
-    if (drag || event.button > 0) return;
+    if (drag || aim || event.button > 0) return;
     onTouch();
     hideCursor();
     const [x, y] = view.toCells(event.clientX, event.clientY);
     if (isPicking()) {
       const cell = view.cellNear(x, y);
-      if (cell >= 0) onPick(cell);
+      if (cell < 0) return;
+      if (!isAiming()) return onPick(cell);
+      canvas.setPointerCapture(event.pointerId);
+      aim = { pointer: event.pointerId, cell, x, y };
       return;
     }
     const actor = view.pieceNear(x, y);
@@ -68,7 +72,19 @@ export function attachInput(canvas, view, { getState, onSwap, onPick, isPicking,
     drag = { pointer: event.pointerId, actor, x, y };
   });
 
+  // Across unless it was swiped up or down.
+  function release(down) {
+    const { cell } = aim;
+    aim = null;
+    onPick(cell, down);
+  }
+
   canvas.addEventListener('pointermove', event => {
+    if (event.pointerId === aim?.pointer) {
+      const [x, y] = view.toCells(event.clientX, event.clientY), across = Math.abs(x - aim.x), down = Math.abs(y - aim.y);
+      if (Math.max(across, down) >= INPUT.swipe) release(down > across);
+      return;
+    }
     if (event.pointerId !== drag?.pointer) return;
     const [x, y] = view.toCells(event.clientX, event.clientY);
     const dx = x - drag.x, dy = y - drag.y;
@@ -79,6 +95,7 @@ export function attachInput(canvas, view, { getState, onSwap, onPick, isPicking,
   });
 
   canvas.addEventListener('pointerup', event => {
+    if (event.pointerId === aim?.pointer) return release(false);
     if (event.pointerId !== drag?.pointer) return;
     const { actor } = drag;
     letGo();
@@ -86,6 +103,7 @@ export function attachInput(canvas, view, { getState, onSwap, onPick, isPicking,
   });
 
   canvas.addEventListener('pointercancel', event => {
+    if (event.pointerId === aim?.pointer) aim = null;
     if (event.pointerId === drag?.pointer) letGo();
   });
 
@@ -94,7 +112,7 @@ export function attachInput(canvas, view, { getState, onSwap, onPick, isPicking,
     const { pieces, blockers, seals } = getState();
     const { kind, special, familiar } = pieces[index] || {};
     const names = { cometRow: 'comet across', cometCol: 'comet down', bomb: 'moon bomb', prism: 'prism', raven: 'raven' };
-    const name = [kind, names[special], familiar, blockers[index]?.type, seals[index] && 'on a wax seal'].filter(Boolean).join(', ');
+    const name = [kind, names[special], familiar, blockers[index]?.kind, blockers[index]?.type, seals[index] && 'on a wax seal'].filter(Boolean).join(', ');
     return `${name}, row ${rowOf(getState(), index) + 1}, column ${colOf(getState(), index) + 1}`;
   };
 
@@ -128,7 +146,7 @@ export function attachInput(canvas, view, { getState, onSwap, onPick, isPicking,
       showCursor({ index: state.open.indexOf(true), picked: false });
       return announce(describe(cursor.index));
     }
-    if (pick && isPicking()) return onPick(cursor.index);
+    if (pick && isPicking()) return onPick(cursor.index, isAiming() && event.shiftKey);
     if (pick) {
       showCursor({ ...cursor, picked: !cursor.picked });
       return announce(cursor.picked ? `Picked up ${describe(cursor.index)}` : 'Put down');
@@ -142,9 +160,9 @@ export function attachInput(canvas, view, { getState, onSwap, onPick, isPicking,
   canvas.addEventListener('blur', hideCursor);
 
   return {
-    isHolding: () => drag !== null,
+    isHolding: () => drag !== null || aim !== null,
     reset() {
-      drag = null;
+      drag = aim = null;
       select(null);
       hideCursor();
     },

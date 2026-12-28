@@ -57,6 +57,21 @@ CREATE TABLE IF NOT EXISTS circle_members (
   CONSTRAINT members_racer FOREIGN KEY (racer_id) REFERENCES racers (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- A charm from one racer to another: one a day at most.
+CREATE TABLE IF NOT EXISTS charms (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  from_id INT UNSIGNED NOT NULL,
+  to_id INT UNSIGNED NOT NULL,
+  day DATE NOT NULL,
+  what VARCHAR(12) NOT NULL,
+  taken TINYINT(1) NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  UNIQUE KEY once_a_day (from_id, to_id, day),
+  KEY waiting (to_id, taken, day),
+  CONSTRAINT charms_from FOREIGN KEY (from_id) REFERENCES racers (id) ON DELETE CASCADE,
+  CONSTRAINT charms_to FOREIGN KEY (to_id) REFERENCES racers (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Calls counted by address, hashed so no address can be read back.
 CREATE TABLE IF NOT EXISTS rate_limits (
   bucket CHAR(64) NOT NULL,

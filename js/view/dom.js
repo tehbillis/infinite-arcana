@@ -15,6 +15,17 @@ export function el(tag, props = {}, ...children) {
 
 export const button = (label, onclick, props = {}) => el('button', { type: 'button', class: 'button', onclick, ...props }, label);
 
+// A button that asks once more, in place, before it acts.
+export function sure(label, question, run, props = {}) {
+  const node = button(label, () => {
+    if (node.classList.contains('sure')) return run();
+    node.classList.add('sure');
+    node.removeAttribute('aria-label');
+    node.textContent = question;
+  }, props);
+  return node;
+}
+
 // An element holding one of the game's own drawings (js/view/art), which are
 // markup. Never for text from anywhere else.
 export function painted(tag, className, drawing) {

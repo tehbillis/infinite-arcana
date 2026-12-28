@@ -78,14 +78,14 @@ test('each powerup works, uses one up, and never uses a move', async () => {
     await assertShows(page, state);
   }
   const player = await savedPlayer(page);
-  assert.deepEqual(player.powerups, { athame: 0, broom: 0, cauldron: 0 });
+  assert.deepEqual(player.powerups, { athame: 0, broom: 0, cauldron: 0, moonCharm: 0, wands: 0, quill: 0 });
   assert.equal(player.current.actions.length, 3);
   assert.deepEqual(errors, []);
   await page.close();
 });
 
 test('each powerup has a card: how many are left, face down when there are none or it is still locked', async () => {
-  const { page, errors } = await openGame({ player: aPlayer({ unlocked: 17, gifted: ['athame', 'broom'], powerups: { athame: 2, broom: 0, cauldron: 0 } }) });
+  const { page, errors } = await openGame({ player: aPlayer({ unlocked: 17, gifted: ['athame', 'broom'], powerups: { ...aPlayer().powerups, athame: 2 } }) });
   await page.click('#playNext');
   await settled(page, 0);
   await begin(page);

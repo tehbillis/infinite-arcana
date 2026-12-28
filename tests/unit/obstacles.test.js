@@ -81,6 +81,20 @@ test('the Broom sweeps a row, and the Cauldron moves pieces without losing any',
   assert.notDeepEqual(stirred.pieces, state.pieces);
 });
 
+test('a lantern opens for a match of its own kind beside it, or for any blast', () => {
+  const board = kind => draw(ROWS, { blockers: { 9: ['lantern', kind] } });
+  assert.deepEqual(firstClear(swap(board('moon'), 6, 7).events).blockers, [{ index: 9, type: 'lantern', layers: 0, kind: 'moon' }]);
+  assert.deepEqual(firstClear(swap(board('eye'), 6, 7).events).blockers, []);
+  assert.equal(firstClear(play(board('eye'), { type: 'athame', at: 9 }).events).blockers.length, 1);
+  assert.equal(firstClear(play(board('eye'), { type: 'broom', at: 9 }).events).blockers.length, 1);
+});
+
+test('lanterns want only kinds the level deals, and are the same on every try', () => {
+  const [one, two] = [1, 2].map(attempt => startLevel(level(51), attempt)), lanterns = one.blockers.filter(b => b?.type === 'lantern');
+  assert.ok(lanterns.length >= 3 && lanterns.every(({ kind }) => one.kinds.includes(kind)));
+  assert.deepEqual(one.blockers, two.blockers);
+});
+
 test('pieces slide in from the side beneath a blocker', () => {
   const state = draw(['cpua', 'uapc', 'mmcm', 'cpua'], { blockers: { 5: 'tombstone' } });
   state.pieces[5] = null;
@@ -161,8 +175,12 @@ function assertFilled(state) {
 // spread of the rest. The later Full Moons all flow.
 const PLAYED = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 22, 25, 28, 41, 60, 80, 100, 140, 180, 220, 260, 300];
 
+function aPower(choose, state) {
+  const type = choose.pick(['athame', 'broom', 'cauldron', 'moonCharm', 'wands', 'quill']), at = choose.below(state.open.length);
+  return type === 'wands' ? { type, a: at, b: at + choose.pick([1, state.cols]) } : { type, at, down: !choose.below(2) };
+}
+
 test('levels hold together through hundreds of random turns', () => {
-  const powers = ['athame', 'broom', 'cauldron'];
   for (const n of PLAYED) {
     for (let attempt = 1; attempt <= 9; attempt++) {
       const choose = createRng(n * 1000 + attempt);
@@ -171,7 +189,7 @@ test('levels hold together through hundreds of random turns', () => {
       while (state.status === 'playing') {
         const legal = legalMoves(state);
         assert.ok(legal.length, `level ${n} has a move`);
-        const action = choose.below(8) ? { type: 'swap', ...choose.pick(legal) } : { type: choose.pick(powers), at: choose.below(state.open.length) };
+        const action = choose.below(8) ? { type: 'swap', ...choose.pick(legal) } : aPower(choose, state);
         const frozen = JSON.stringify(state);
         const result = play(state, action);
         assert.equal(JSON.stringify(state), frozen, 'the state passed in is untouched');

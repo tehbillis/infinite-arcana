@@ -14,9 +14,12 @@ function friendsIn(circles) {
   return [...new Map(others.map(friend => [friend.id, friend])).values()];
 }
 
-export function createRacing(profile) {
+// playId(): the number the player's anonymous play data is under, if it is on.
+export function createRacing(profile, playId = () => null) {
   let sent = '', waiting = null;
   let seen = null; // the circles when last looked at: { week, at, friends, now, last }, the last two being their fullest cauldrons
+  let postAt = -Infinity; // when charms were last asked about, answered or not
+  let post = null; // the charms then: { waiting: [{ id, what, name, emblem }], sent: ids sent one today }
   const racer = () => profile.player.race.racer;
 
   // As the racer. If the server no longer knows them, they are not racing.
@@ -35,7 +38,7 @@ export function createRacing(profile) {
     const { player } = profile, { now } = readClock(), { name, emblem, global } = racer();
     const card = {
       period: weekOf(now), scores: { ...thisWeek(player, now), gathered: gatheredThisWeek(player, now) }, name, emblem, global,
-      level: player.unlocked, stars: totalStars(player),
+      level: player.unlocked, stars: totalStars(player), ...(playId() && { anon: playId() }),
     };
     const text = JSON.stringify([racer().id, card]);
     if (text === sent) return;
@@ -70,6 +73,12 @@ export function createRacing(profile) {
 
   const seenLately = () => readClock().now - seen?.at < RACE.lookEvery;
 
+  async function askCharms(route = 'charms', body = {}) {
+    postAt = readClock().now;
+    const { charms: waiting = [], sent: to = [] } = await asRacer(route, body);
+    post = { waiting, sent: to };
+  }
+
   return {
     hasServer,
     circles,
@@ -81,6 +90,17 @@ export function createRacing(profile) {
       if (racer() && hasServer() && !seenLately()) await circles().catch(() => {});
       return this.friends();
     },
+    // Charms between friends. A server from before there were any refuses the
+    // question, and then there are none and none can be sent.
+    charms: () => (racer() && post) || { waiting: [], sent: [] },
+    canSendCharms: () => !!racer() && post !== null,
+    async findCharms() {
+      if (racer() && hasServer() && readClock().now - postAt >= RACE.lookEvery) await askCharms().catch(() => {});
+      return this.charms();
+    },
+    sendCharm: (friend, what) => askCharms('charm_send', { to: friend.id, what }),
+    // If this doesn't get through, the save still knows it has been taken.
+    tookCharm: id => askCharms('charm_take', { charm: id }).catch(() => {}),
     // Whether the Shared Cauldron has a prize waiting. It looks again now and
     // then, and only for someone who has gathered enough to have a share.
     async prizeWaits() {

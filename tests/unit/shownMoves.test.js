@@ -23,7 +23,7 @@ function check(name, state, [from, to]) {
   return chain;
 }
 
-for (const lesson of LESSONS.filter(({ steps }) => steps[0].move)) {
+for (const lesson of LESSONS.filter(({ steps }) => steps[0].move && !steps[0].power)) {
   test(`the move shown in the lesson on ${lesson.id} does only what it says`, () => {
     const chain = check(lesson.id, startLesson(lesson), lesson.steps[0].move);
     assert.ok(chain.length <= 1, 'no chain follows to muddle it');

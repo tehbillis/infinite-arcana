@@ -20,10 +20,11 @@ async function follow(page, lesson) {
     await settled(page, state.moves);
     assert.equal(await page.locator('#tip').textContent(), step.text);
     if (step.power) {
-      const at = targetOf(step, state) ?? 0;
+      const how = step.move ? moveFor(step, state) : { at: targetOf(step, state) ?? 0 };
       await page.click(`[data-power=${step.power}]`);
-      await page.mouse.click(...await centreOf(page, state, at));
-      state = play(state, { type: step.power, at }).state;
+      if (step.move) await swipe(page, state, how);
+      else await page.mouse.click(...await centreOf(page, state, how.at));
+      state = play(state, { type: step.power, ...how }).state;
     } else {
       const move = moveFor(step, state);
       await swipe(page, state, move);

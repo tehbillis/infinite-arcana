@@ -3,6 +3,7 @@ import { FORGE, PROTECT_FROM } from './config.js';
 import { keepForged } from './economy/forge.js';
 import { beginLevel, isUnderway } from './economy/journey.js';
 import { canPlay } from './economy/lives.js';
+import { ownsTheme, themeToWear } from './economy/themes.js';
 import { createProfile } from './profile.js';
 import { fromCode as isForged } from './levels/forge.js';
 import { TUTORIAL, isTutorial, learn, lessonsDue } from './levels/lessons.js';
@@ -13,17 +14,20 @@ import { createHome } from './screens/home.js';
 import { openHowToPlay } from './screens/howToPlay.js';
 import { lessonKicker } from './screens/lessonCard.js';
 import { openLives } from './screens/lives.js';
+import { tellAboutPlayData } from './screens/playData.js';
 import { createPlayScreen } from './screens/play.js';
 import { practiceBoard } from './screens/practice.js';
 import { applySettings } from './screens/settings.js';
 import { openSheet, sheetIsOpen } from './screens/sheet.js';
 import { createStarMap } from './screens/starMap.js';
+import { offerTheme } from './screens/themes.js';
 import { weeklyMoon } from './screens/weekly.js';
 import { createSound } from './services/audio.js';
 import { readClock } from './services/clock.js';
 import { createHaptics } from './services/haptics.js';
 import { createLevelMaker } from './services/levelMaker.js';
 import { keepForOffline } from './services/offline.js';
+import { createPlayData } from './services/playData.js';
 import { createRacing } from './services/racing.js';
 import { takeChallenge } from './services/share.js';
 import { openStorage, protectProgress } from './services/storage.js';
@@ -31,7 +35,7 @@ import { watchForUpdates } from './services/updates.js';
 import { paints } from './view/art/cardArt.js';
 import { charmPaints } from './view/charms/kit.js';
 import { button, el, painted } from './view/dom.js';
-import { useTheme } from './view/pieceArt.js';
+import { themeOf, useTheme, wornTheme } from './view/pieceArt.js';
 import { createSky } from './view/sky.js';
 
 // Not crypto.randomUUID, which is missing over plain http on a home network.
@@ -45,10 +49,10 @@ const storage = openStorage(deviceStore, newId);
 // starts again from the save. Out of sight, it waits until it is looked at.
 const catchUp = () => document.hidden || location.reload();
 const profile = createProfile(storage, readClock, catchUp);
-const levelMaker = createLevelMaker();
-const app = { storage, profile, sound: createSound(), haptics: createHaptics(), racing: createRacing(profile), levelMaker, playLevel, goHome, openMap, practise, playWeekly, playForged, restart: () => location.reload() };
+const levelMaker = createLevelMaker(), playData = createPlayData(profile, deviceStore);
+const app = { storage, profile, sound: createSound(), haptics: createHaptics(), racing: createRacing(profile, playData.id), playData, levelMaker, playLevel, goHome, openMap, practise, playWeekly, playForged, restart: () => location.reload() };
 
-useTheme(profile.player.theme);
+useTheme(themeToWear(profile.player));
 await document.fonts.load('20px "IM Fell English SC"').catch(() => {}); // the fallback font will do
 const home = createHome(app), playScreen = createPlayScreen(app), starMap = createStarMap(app);
 document.body.append(painted('div', 'paints', paints + charmPaints), createSky(), home.root, starMap.root, playScreen.root);
@@ -56,12 +60,23 @@ applySettings(app, profile.player.settings);
 
 let challenge = null; // from a friend's link, until there is a moment to show it
 
+// A level has ended, and with it the try of a theme. Takes it off, and returns
+// its id if there is one to offer. The level itself was drawn in it to the last.
+function endedTry() {
+  const worn = wornTheme(), own = themeOf(themeToWear(profile.player)).id;
+  useTheme(own);
+  return worn !== own && !ownsTheme(profile.player, worn) ? worn : null;
+}
+
 function goHome() {
+  const tried = endedTry();
   playScreen.hide();
   starMap.hide();
   home.open();
   levelMaker.prepare(profile.player.unlocked);
-  if (challenge) meetChallenge();
+  if (tried) offerTheme(app, tried);
+  else if (challenge) meetChallenge();
+  else if (playData.mustTell()) tellAboutPlayData(app);
 }
 
 function openMap() {
@@ -71,6 +86,8 @@ function openMap() {
 
 async function playLevel(n) {
   profile.refresh();
+  const tried = endedTry();
+  if (tried) return offerTheme(app, tried, () => playLevel(n));
   if (!canPlay(profile.player, n)) {
     goHome();
     return openLives(app, () => playLevel(n));
@@ -113,6 +130,7 @@ function practise(lesson) {
 }
 
 function playWeekly() {
+  playData.used('weekly');
   home.hide();
   starMap.hide();
   playScreen.open(weeklyMoon(app));
@@ -125,6 +143,7 @@ function playForged(forged) {
     goHome();
     return openLives(app, () => playForged(forged));
   }
+  playData.used('forged');
   home.hide();
   starMap.hide();
   playScreen.open(forgedSession(app, forged));

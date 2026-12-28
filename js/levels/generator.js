@@ -21,6 +21,7 @@ const PLACING = {
   thorns: { mark: 'B', along: [0.2, 1] },
   shell: { mark: 'C', along: [0.25, 1] },
   nightshade: { mark: 'N', along: [0.5, 1] },
+  lantern: { mark: 'L', along: [0.25, 1] },
 };
 
 export const within = (rng, [low, high]) => low + rng.below(high - low + 1);

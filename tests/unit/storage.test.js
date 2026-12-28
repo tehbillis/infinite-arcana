@@ -2,10 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { VERSION, openStorage } from '../../js/services/storage.js';
 import { createProfile } from '../../js/profile.js';
+import { newCharms } from '../../js/economy/charms.js';
 import { drawFortune } from '../../js/economy/fortune.js';
 import { newForge } from '../../js/economy/forge.js';
 import { newPlayer } from '../../js/economy/player.js';
 import { newRace } from '../../js/economy/race.js';
+import { newThemes } from '../../js/economy/themes.js';
 
 const time = { now: 1e12, today: '2027-01-10' };
 function memory(items = {}) {
@@ -55,8 +57,10 @@ test('a save from before streaks keeps all its progress', () => {
   delete old.race;
   delete old.forge;
   delete old.brew;
+  delete old.themes;
+  delete old.charms;
   const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 1, player: old }) });
-  assert.deepEqual(open(store).loadPlayer(time), { ...old, streak: 0, reward: { stars: 0, opened: 0 }, race: newRace(), forge: newForge(), brew: {} });
+  assert.deepEqual(open(store).loadPlayer(time), { ...old, streak: 0, reward: { stars: 0, opened: 0 }, race: newRace(), forge: newForge(), brew: {}, themes: newThemes(), charms: newCharms() });
   assert.equal(store.items['infiniteArcana.damaged'], undefined, 'and is not taken for a damaged one');
 });
 
@@ -65,8 +69,10 @@ test('a save from before the Star Race keeps all its progress', () => {
   delete old.race;
   delete old.forge;
   delete old.brew;
+  delete old.themes;
+  delete old.charms;
   const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 2, player: old }) });
-  assert.deepEqual(open(store).loadPlayer(time), { ...old, race: newRace(), forge: newForge(), brew: {} });
+  assert.deepEqual(open(store).loadPlayer(time), { ...old, race: newRace(), forge: newForge(), brew: {}, themes: newThemes(), charms: newCharms() });
   assert.equal(store.items['infiniteArcana.damaged'], undefined);
 });
 
@@ -81,16 +87,29 @@ test('a save from before the Moon Forge keeps all its progress, its race include
   const old = { ...newPlayer('mine', time), stardust: 321, unlocked: 40, race: { ...newRace(), week: '2026-W53', stars: 5, wins: 2, weekly: 8240 } };
   delete old.forge;
   delete old.brew;
+  delete old.themes;
+  delete old.charms;
   const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 4, player: old }) });
-  assert.deepEqual(open(store).loadPlayer(time), { ...old, forge: newForge(), brew: {} });
+  assert.deepEqual(open(store).loadPlayer(time), { ...old, forge: newForge(), brew: {}, themes: newThemes(), charms: newCharms() });
   assert.equal(store.items['infiniteArcana.damaged'], undefined);
 });
 
 test('a save from before the Shared Cauldron keeps all its progress', () => {
   const old = { ...newPlayer('mine', time), stardust: 321, unlocked: 40, forge: { kept: ['ABCDEFGH'], scores: {} } };
   delete old.brew;
+  delete old.themes;
+  delete old.charms;
   const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 5, player: old }) });
-  assert.deepEqual(open(store).loadPlayer(time), { ...old, brew: {} });
+  assert.deepEqual(open(store).loadPlayer(time), { ...old, brew: {}, themes: newThemes(), charms: newCharms() });
+  assert.equal(store.items['infiniteArcana.damaged'], undefined);
+});
+
+test('a save from when themes were free keeps the one it wears', () => {
+  const old = { ...newPlayer('mine', time), stardust: 321, theme: 'bakery' };
+  delete old.themes;
+  delete old.charms;
+  const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 6, player: old }) });
+  assert.deepEqual(open(store).loadPlayer(time), { ...old, themes: { owned: ['bakery'], tried: [], trying: null }, charms: newCharms() });
   assert.equal(store.items['infiniteArcana.damaged'], undefined);
 });
 

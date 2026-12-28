@@ -86,3 +86,10 @@
 .theme:has(:checked) .theme-name::after { content: ' ✓'; font: 900 17px/1 var(--body); color: var(--moonlight); }
 .theme-pieces { display: flex; justify-content: space-between; }
 .theme-pieces canvas { flex: 0 1 auto; min-width: 0; }
+.theme.for-sale { cursor: default; }
+.theme.for-sale .theme-pieces { opacity: 0.8; }
+.theme-buy { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.theme-buy > :first-child:not(:last-child) { margin-right: auto; }
+.theme-buy .button { min-height: 44px; padding: 6px 14px; font-size: 15px; width: auto; }
+.theme-buy .primary .price .icon { color: inherit; }
+.theme-purse { display: flex; align-items: center; justify-content: center; gap: 5px; }

@@ -1,6 +1,7 @@
 // The victory screen: a tarot card where the level's stars land one by one, the
 // score counts up and every reward is listed. A tap brings it all in at once.
 import { SCORE } from '../config.js';
+import { cardOfLevel } from '../economy/deck.js';
 import { claimTask, describeTasks } from '../economy/tasks.js';
 import { chapterOf, isFullMoonLevel, signOf } from '../levels/chapters.js';
 import { goldStar, hollowStar } from '../view/art/cardArt.js';
@@ -8,6 +9,7 @@ import { artIcon } from '../view/artIcon.js';
 import { roomPicture } from '../view/card.js';
 import { button, el, painted } from '../view/dom.js';
 import { prefersLessMotion } from '../view/motion.js';
+import { newCard } from './deck.js';
 import { luckWon } from './luck.js';
 import { taskIcon } from './moonTasks.js';
 import { price } from './rewards.js';
@@ -66,7 +68,7 @@ export function showWin({ profile, sound, haptics }, { n, state, lines, reward, 
   // A finished Moon Task can be claimed without going home for it.
   function taskRow(task) {
     const claim = button(['Claim', price(task.pays)], () => {
-      profile.update(player => claimTask(player, task.id));
+      profile.update(player => claimTask(player, task.id), 'tasks');
       sound.reward();
       haptics.buzz(20);
       claim.replaceWith(el('span', { class: 'v-claimed' }, 'Claimed'));
@@ -76,7 +78,9 @@ export function showWin({ profile, sound, haptics }, { n, state, lines, reward, 
   }
   const tasks = describeTasks(profile.player), going = tasks.filter(task => !task.done);
   const luck = reward && luckWon(profile.player, { reward, isNew: lines.some(line => line.id === 'level') });
+  const card = lines.some(line => line.id === 'fullMoon') && cardOfLevel(n);
   const rows = [
+    card && newCard(card, profile.player),
     ...lines.map(({ id, label, stardust }) => row(ICONS[id](), label, price(`+${stardust}`))),
     ...tasks.filter(task => task.done && !task.claimed).map(taskRow),
     luck && luck.node,

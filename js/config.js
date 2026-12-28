@@ -132,7 +132,7 @@ export const GENERATOR = {
   plainLevels: 0.2, // levels with no blockers, for breathing room
   twoBlockersFrom: 50,
   twoBlockers: 0.4,
-  blockers: { tombstone: [4, 9], thorns: [4, 10], shell: [3, 8], nightshade: [2, 4] },
+  blockers: { tombstone: [4, 9], thorns: [4, 10], shell: [3, 8], nightshade: [2, 4], lantern: [3, 7] },
   seals: [10, 22],
   doubleSeals: 0.4, // share of seals with two layers, late on
   sealsAlong: [0.2, 1], // how far along a lane
@@ -188,6 +188,11 @@ export const RACE = {
   inviteAfter: 900, // ms on the home screen before the invitation
 };
 
+// Charms sent between friends.
+export const CHARMS = {
+  livesADay: 5, // the most lives taken from friends in a day; powerups come out of the sender's own, so they have no limit
+};
+
 // The Weekly Moon: one board a week, the same for everybody, played for score.
 export const WEEKLY = {
   moves: 25,
@@ -236,6 +241,14 @@ export const UPDATES = {
 
 export const PROTECT_FROM = 11; // the level from which the browser is asked never to clear progress by itself
 
+// Anonymous play data (js/services/playData.js). The last three keep within what the server takes.
+export const PLAY_DATA = {
+  tellFrom: 3, // the level from which the notice is shown, once the game has been met
+  sendAfter: 8000, // ms after the latest change
+  most: 200, // tries at levels kept while there is no connection
+  batch: 50, counts: 200, errors: 20, // sent at a time
+};
+
 export const START_GIFT = { stardust: 60 };
 
 export const PRICES = {
@@ -243,6 +256,10 @@ export const PRICES = {
   moreMoves: 50, // each time costs this much again on top, within one try
 };
 export const MORE_MOVES = 5;
+// Special pieces to start a level with (js/economy/openings.js).
+export const OPENING_PRICES = { comet: 40, bomb: 60, prism: 120 };
+// By theme (js/view/pieces/themes/). One that isn't here is free.
+export const THEME_PRICES = { friends: 2500, gilded: 5000, bakery: 7500 };
 
 export const PAY = {
   firstWin: 5, // for a level never won before
