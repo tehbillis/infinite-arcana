@@ -9,7 +9,7 @@ return [
   'db_pass' => 'the password you gave that database user',
 
   // Where the game is played. No folder, and no slash at the end.
-  'origins' => ['https://tehbillis.github.io'],
+  'origins' => ['https://tehbillis.github.io', 'https://infinitearcana.williamgreen.dev'],
 
   // Any long random text. It keeps visitors' addresses unreadable.
   'salt' => 'replace this with long random text',

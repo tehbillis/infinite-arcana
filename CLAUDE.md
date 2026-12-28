@@ -35,7 +35,7 @@ Match-3 game in plain ES modules. The brief is `PROMPT.md`; work goes milestone 
 - Browser tests run the same rules as the page, and start from a save made just before the moment they check. They need no hooks beyond `data-moves` and `data-settled` on the canvas.
 - Past about 400 lines, check whether a file is doing two jobs.
 - `../infinite-bubble` is the sister game: read it, never change it.
-- Small commits that explain why. Don't push or deploy unless asked: pushing `main` publishes the site.
+- Small commits that explain why. Don't push or deploy unless asked: pushing `main` publishes the site, to GitHub Pages and to infinitearcana.williamgreen.dev.
 
 ## Branches
 
