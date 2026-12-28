@@ -35,6 +35,13 @@ test('a step that shows a swap takes no other', () => {
   assert.ok(!suits(step, state, { type: 'swap', a, b: a + 1 }));
 });
 
+test('someone already past level 14 still meets the Raven, once', () => {
+  const far = { ...newPlayer('p', { now: 0 }), unlocked: 60 }, due = lessonsDue(far, 60);
+  assert.deepEqual(due.map(({ id }) => id), ['raven']);
+  assert.deepEqual(lessonsDue(far, 20), []);
+  assert.deepEqual(lessonsDue(learn(far, due), 60), []);
+});
+
 test('lessons come once, the first time a level is reached', () => {
   const fresh = newPlayer('p', { now: 0 });
   assert.deepEqual(lessonsDue(fresh, 1), TUTORIAL);

@@ -45,7 +45,7 @@ test('a new player is taught the basics, one board at a time, and then plays lev
   await page.close();
 });
 
-for (const id of ['athame', 'broom', 'cauldron', 'flow']) {
+for (const id of ['raven', 'athame', 'broom', 'cauldron', 'flow']) {
   test(`the lesson on ${id} comes before its level, and uses up nothing of the player's`, async () => {
     const lesson = LESSONS.find(one => one.id === id), { page, errors } = await openGame({ player: aPlayer({ unlocked: lesson.from, lessons: others([id]) }) });
     const { lives, stardust, powerups } = await savedPlayer(page);

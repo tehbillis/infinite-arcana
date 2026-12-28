@@ -7,7 +7,7 @@ import { artIcon } from '../view/artIcon.js';
 import { el } from '../view/dom.js';
 import { icon } from '../view/icons.js';
 
-const ICON = 46, TILT = 3; // degrees between one card and the next
+const ICON = 36, TILT = 3; // degrees between one card and the next
 
 export function createPowerBar({ getPlayer, onEmpty, onReady }) {
   let ready = null, glowing = null;

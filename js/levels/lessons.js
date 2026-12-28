@@ -10,6 +10,7 @@
 //   { text }             any move; the last step lasts until the lesson is over
 // deal: which of the board's many deals to use: one where the move shown does
 // only what it says (tests/unit/shownMoves.test.js).
+// late: it came to the game after some had passed its level, who still get it.
 // A lesson is over when its goals are met, when its blockers are gone (clear:
 // true), or otherwise when every step is done.
 import { hash } from '../core/rng.js';
@@ -101,6 +102,12 @@ export const LESSONS = [
     steps: [{ text: 'This board starts with a gift. Swap a special piece to set it off.', use: true }, { text: 'And there’s another. Use it when you like.', use: true }],
   },
   {
+    id: 'raven', deal: 30, late: true, title: 'Ravens', cheer: 'Clever bird!', picture: [...Array(4).fill('mushroom'), '>', { special: 'raven' }],
+    text: 'Four in a square leave a Raven. It clears what’s beside it, then flies off to whatever helps you most. Swap it with another special piece and it takes that along.',
+    limit: 8, rows: ['######', '######', '######', '######', '######', '#####T'], pieces: at('mushroom', [1, 2], [2, 2], [1, 3], [2, 4]),
+    steps: [{ text: 'Swipe the mushroom up to finish the square.', move: [[2, 4], [2, 3]] }, { text: 'Now swap the Raven with any neighbour, and watch where it goes.', use: true }],
+  },
+  {
     id: 'broom', title: 'The Witch’s Broom', cheer: 'Swept clean!', picture: [{ tool: 'broom' }, 'eye', { blocker: 'tombstone' }, 'potion'],
     text: 'A new gift! The Witch’s Broom sweeps a whole row clean, tombstones and all.',
     limit: 6, clear: true, rows: ['######', '######', '######', 'T##T#T', '######', '######'],
@@ -120,7 +127,7 @@ export const LESSONS = [
     steps: [{ text: 'Make any match, and watch how new pieces arrive.' }, { text: 'Clear the pieces ahead of the cat to bring them to the lit doorway.' }],
   },
   {
-    id: 'shell', deal: 7, title: 'Crystal shells', cheer: 'Cracked it!', picture: [{ blocker: 'shell' }, ...three('eye')],
+    id: 'shell', deal: 15, title: 'Crystal shells', cheer: 'Cracked it!', picture: [{ blocker: 'shell' }, ...three('eye')],
     text: 'A crystal shell keeps its piece locked away. Two matches beside it crack it open.',
     limit: 16, clear: true, rows: ['######', '######', '######', '##C###', '######', '######'], pieces: at('mushroom', [4, 3], [5, 3], [3, 4]),
     steps: [{ text: 'Make this match beside the shell.', move: [[3, 4], [3, 3]] }, { text: 'It’s cracking! One more match beside it.' }],
@@ -144,16 +151,16 @@ export const TUTORIAL = LESSONS.filter(isTutorial);
 
 // ---- Which lessons a player has met ----
 
-export const hasMet = (player, { id, from }) => from < player.unlocked || player.lessons.includes(id);
+export const hasMet = (player, { id, from, late }) => (!late && from < player.unlocked) || player.lessons.includes(id);
 // Those to come before level n: only the first time the player gets that far.
-export const lessonsDue = (player, n) => (n === player.unlocked ? LESSONS.filter(lesson => lesson.from === n && !hasMet(player, lesson)) : []);
+export const lessonsDue = (player, n) => (n === player.unlocked ? LESSONS.filter(lesson => (lesson.late ? lesson.from <= n : lesson.from === n) && !hasMet(player, lesson)) : []);
 export const learn = (player, lessons) => ({ ...player, lessons: [...new Set([...player.lessons, ...lessons.map(({ id }) => id)])] });
 
 // ---- Playing one ----
 
-export function startLesson({ id, deal = 0, rows, pieces, flow, kinds, goals, limit, moonStart }) {
+export function startLesson({ id, deal = 0, rows, pieces, flow, kinds, goals, limit, moonStart, from }) {
   return createGame({
-    layout: parseLayout(rows, pieces, flow), kinds: kindsUpTo(kinds), goals, moveLimit: limit, moonDial: moonStart !== undefined, moonStart,
+    layout: parseLayout(rows, pieces, flow), kinds: kindsUpTo(kinds), goals, moveLimit: limit, moonDial: moonStart !== undefined, moonStart, squares: from >= opensAt('raven'),
     boardSeed: hash(`lesson ${id} ${deal}`), fallSeed: hash(`lesson falls ${id} ${deal}`),
   });
 }

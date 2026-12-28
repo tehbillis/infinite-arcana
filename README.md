@@ -13,7 +13,7 @@ Line up moons, potions and crystals, set off Comets under a Full Moon, and guide
 ![PWA: installs and plays offline](https://img.shields.io/badge/PWA-installs_%26_plays_offline-6f4fd8)
 ![No build step, no dependencies](https://img.shields.io/badge/build_step-none-3fd6b8)
 
-<img src=".github/media/gameplay.avif" width="320" alt="A level in play: pieces are matched into Comets, Moon Bombs and Prisms, specials are swapped together for bigger blasts, the last wax seals break, a cat goes home, and the moves left over go off as a finale before the victory card">
+<img src=".github/media/gameplay.avif" width="320" alt="A level in play: pieces are matched into Ravens, Comets and Moon Bombs, specials are swapped together for bigger blasts, the wax seals break, and the moves left over go off as a finale before the victory card">
 
 </div>
 
@@ -22,7 +22,7 @@ The sister game to [Infinite Bubble](https://github.com/tehbillis/infinite-bubbl
 ## <img src=".github/media/icons/prism.webp" height="28" alt=""> Highlights
 
 - <img src=".github/media/icons/moon.webp" height="22" alt=""> **Endless levels.** Every ten make a zodiac chapter that ends in a *Full Moon*, and after Pisces the wheel turns again. They get slowly harder up to level 150, and then no harder.
-- <img src=".github/media/icons/bomb.webp" height="22" alt=""> **Specials for any colour.** Comets, Moon Bombs and Prisms work with whatever is beside them, and swapping two together does something bigger. There are six pairings to find.
+- <img src=".github/media/icons/bomb.webp" height="22" alt=""> **Specials for any colour.** Comets, Moon Bombs, Prisms and Ravens work with whatever is beside them, and swapping two together does something bigger. There are ten pairings to find.
 - <img src=".github/media/icons/crystal.webp" height="22" alt=""> **Boards that flow.** Pieces don't always fall. On some boards they follow the moonbeams, round as many as four corners.
 - <img src=".github/media/icons/cat.webp" height="22" alt=""> **Lost familiars.** Clear the way for cats and owls, and see them safely home.
 - <img src=".github/media/icons/potion.webp" height="22" alt=""> **Learn by playing.** Each new thing arrives with a small practice board of its own, just before the first level that has it.
@@ -35,7 +35,7 @@ The sister game to [Infinite Bubble](https://github.com/tehbillis/infinite-bubbl
 <table>
   <tr>
     <td align="center" width="33%"><img src=".github/media/home.webp" width="240" alt="The home screen: the pieces drifting in a crystal ball above the Play button, three Moon Tasks as tarot cards, and a shelf with the Star Map, the Daily Fortune and the Apothecary"><br><sub><b>Home.</b> The next level, today's Moon Tasks and a shelf of curios.</sub></td>
-    <td align="center" width="33%"><img src=".github/media/card.webp" width="240" alt="The tarot card that opens level 57: a violet eye on green rays, the goal to gather 28 eyes in 18 moves, and the scores for two and three stars"><br><sub><b>A level's card.</b> What to do, and the scores to aim for.</sub></td>
+    <td align="center" width="33%"><img src=".github/media/card.webp" width="240" alt="The tarot card that opens level 57: the goal to gather 19 moons and bring the familiars home in 29 moves, and the scores for two and three stars"><br><sub><b>A level's card.</b> What to do, and the scores to aim for.</sub></td>
     <td align="center" width="33%"><img src=".github/media/victory.webp" width="240" alt="The victory card: three gold stars over a black cat, the score, the points for moves to spare, and the stardust earned"><br><sub><b>Victory.</b> Moves to spare turn into points.</sub></td>
   </tr>
   <tr>
@@ -71,11 +71,14 @@ The rest arrive one at a time:
   <tr>
     <td align="center"><img src=".github/media/lessons/familiars.avif" width="200" alt="Lesson: the pieces beneath a cat are cleared and it drops to the bottom and home"><br><sub><img src=".github/media/icons/owl.webp" height="20" alt=""> Lost familiars</sub></td>
     <td align="center"><img src=".github/media/lessons/tombstone.avif" width="200" alt="Lesson: a match beside a tombstone makes it crumble"><br><sub><img src=".github/media/icons/tombstone.webp" height="20" alt=""> Tombstones</sub></td>
-    <td align="center"><img src=".github/media/lessons/thorns.avif" width="200" alt="Lesson: a piece held by thorns is matched where it is and comes free"><br><sub><img src=".github/media/icons/thorns.webp" height="20" alt=""> Thorns</sub></td>
+    <td align="center"><img src=".github/media/lessons/raven.avif" width="200" alt="Lesson: four mushrooms in a square leave a Raven, which clears what is beside it and flies off to break a tombstone"><br><sub><img src=".github/media/icons/raven.webp" height="20" alt=""> Raven</sub></td>
   </tr>
   <tr>
+    <td align="center"><img src=".github/media/lessons/thorns.avif" width="200" alt="Lesson: a piece held by thorns is matched where it is and comes free"><br><sub><img src=".github/media/icons/thorns.webp" height="20" alt=""> Thorns</sub></td>
     <td align="center"><img src=".github/media/lessons/flow.avif" width="200" alt="Lesson: pieces fall, then turn a corner and travel sideways, following the moonbeams"><br><sub><img src=".github/media/icons/crystal.webp" height="20" alt=""> Boards that flow</sub></td>
     <td align="center"><img src=".github/media/lessons/shell.avif" width="200" alt="Lesson: two matches beside a crystal shell crack it open"><br><sub><img src=".github/media/icons/shell.webp" height="20" alt=""> Crystal shells</sub></td>
+  </tr>
+  <tr>
     <td align="center"><img src=".github/media/lessons/nightshade.avif" width="200" alt="Lesson: nightshade creeps into another cell after a move, and a match beside it cuts it back"><br><sub><img src=".github/media/icons/nightshade.webp" height="20" alt=""> Nightshade</sub></td>
   </tr>
 </table>
@@ -111,7 +114,7 @@ To move your progress, or keep a copy of it, use Settings → *Back up or move y
 ## <img src=".github/media/icons/cauldron.webp" height="28" alt=""> Everything in it
 
 - **Moving.** Swipe a piece, or tap it and then its neighbour. With a keyboard, arrows move, Enter picks up, and an arrow swaps.
-- **Specials.** Four in a line leave a **Comet**, which clears a line. An L or a T of five leaves a **Moon Bomb**, which bursts everything around it. Five in a line leave a **Prism**, which clears every piece of one kind. Swap one with any neighbour to set it off, or swap two together for something bigger. Settings → *How to play* pictures what each one and every pairing clears.
+- **Specials.** Four in a line leave a **Comet**, which clears a line. An L or a T of five leaves a **Moon Bomb**, which bursts everything around it. Five in a line leave a **Prism**, which clears every piece of one kind. Four in a square leave a **Raven**, which clears what is beside it and flies to whatever helps most. Swap one with any neighbour to set it off, or swap two together for something bigger. Settings → *How to play* pictures what each one and every pairing clears.
 - **The moon dial.** Every move turns it, and every eighth move is a **Full Moon**, when even a match of three leaves a Comet.
 - **Goals.** Gather pieces, break wax seals, guide familiars home, or two of these at once, before the moves run out. Each move left over earns 200 points and goes off in a finale, so quick wins earn more stars.
 - **Difficulty.** A bot plays every level hundreds of times to set its moves and its star scores. At the hardest, from level 150 on, about two thirds of tries should earn three stars.
@@ -127,6 +130,7 @@ To move your progress, or keep a copy of it, use Settings → *Back up or move y
   | 9 | <img src=".github/media/icons/athame.webp" height="20" alt=""> The Silver Athame, which removes any one piece |
   | 11 | <img src=".github/media/icons/tombstone.webp" height="20" alt=""> Tombstones |
   | 12 | Winning streaks, and the gifts they bring |
+  | 14 | <img src=".github/media/icons/raven.webp" height="20" alt=""> Ravens, from four in a square |
   | 16 | <img src=".github/media/icons/broom.webp" height="20" alt=""> The Witch's Broom, which sweeps a row |
   | 22 | <img src=".github/media/icons/thorns.webp" height="20" alt=""> Thorns |
   | 25 | <img src=".github/media/icons/crystal.webp" height="20" alt=""> Boards that flow |
@@ -169,7 +173,7 @@ The upload logs in with three repository secrets, `FTP_SERVER`, `FTP_USERNAME` a
 | --- | --- |
 | `js/config.js` | Every tunable number |
 | `js/core/play.js` | The rules: `play(state, action)` returns the new state and what happened |
-| `js/core/` (the rest) | Board, matching, specials, blockers, goals, flow (which way pieces travel) and falling, nightshade, moon dial, dealing, seeded chance |
+| `js/core/` (the rest) | Board, matching, specials, blockers, goals, flow (which way pieces travel) and falling, nightshade, where a raven flies, moon dial, dealing, seeded chance |
 | `js/levels/` | The teaching levels, lessons, the generator, how hard each level should be, the bot that tunes them, and the baked results |
 | `js/economy/` | Lives, wallet, shop, Daily Fortune, Moon Tasks, and what a level pays or costs. Pure, with the time passed in |
 | `js/profile.js` | Holds the player's progress and saves every change at once |

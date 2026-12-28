@@ -9,7 +9,7 @@ import { startLevel } from '../../js/levels/startLevel.js';
 
 // What the first move shown makes, and from how many pieces. Any other makes nothing, from three.
 const COMET = ['cometRow', 'cometCol'];
-const MAKES = { comet: [COMET, 4], bomb: [['bomb'], 5], prism: [['prism'], 5], 2: [COMET, 4], 4: [['bomb'], 5], 6: [['prism'], 5] };
+const MAKES = { comet: [COMET, 4], bomb: [['bomb'], 5], prism: [['prism'], 5], raven: [['raven'], 4], 2: [COMET, 4], 4: [['bomb'], 5], 6: [['prism'], 5] };
 
 function check(name, state, [from, to]) {
   const [a, b] = [from, to].map(([col, row]) => row * state.cols + col);

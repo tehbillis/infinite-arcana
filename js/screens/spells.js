@@ -10,11 +10,12 @@ const ICON = 40, SIZE = 7, HEART = (SIZE * SIZE - 1) / 2; // the example board, 
 const BOARD = { cols: SIZE, rows: SIZE, open: Array(SIZE * SIZE).fill(true) };
 const ONE_KIND = [2, 7, 12, 17, 22, 24, 29, 33, 37, 41, 46]; // where a Prism's kind might lie
 
-const COMET = { special: 'cometRow' }, BOMB = { special: 'bomb' }, PRISM = { special: 'prism' };
+const COMET = { special: 'cometRow' }, BOMB = { special: 'bomb' }, PRISM = { special: 'prism' }, RAVEN = { special: 'raven' };
 export const SPELLS = [
   { of: 'cometRow', name: 'Comet', make: 'Match four in a line.', text: 'Clears the whole row or column it points along.', picture: [COMET] },
   { of: 'bomb', name: 'Moon Bomb', make: 'Match five in an L or a T.', text: 'Clears every piece touching it.', picture: [BOMB] },
   { of: 'prism', name: 'Prism', make: 'Match five in a line.', text: 'Clears every piece of the kind you swap it with.', picture: [PRISM] },
+  { of: 'raven', name: 'Raven', make: 'Match four in a square.', text: 'Clears the pieces beside it, then flies to whatever helps you most.', picture: [RAVEN], lesson: 'raven' },
 ];
 export const PAIRS = [
   { of: 'comet+comet', text: 'A whole row and a whole column.', picture: [COMET, { special: 'cometCol' }] },
@@ -23,6 +24,10 @@ export const PAIRS = [
   { of: 'comet+prism', text: 'The commonest pieces all turn into Comets, and all go off.', picture: [PRISM, COMET] },
   { of: 'bomb+prism', text: 'The commonest pieces all turn into Moon Bombs, and all go off.', picture: [PRISM, BOMB] },
   { of: 'prism+prism', text: 'The whole board!', picture: [PRISM, PRISM] },
+  { of: 'comet+raven', text: 'The Raven carries the Comet off and sets it going where it helps most.', picture: [RAVEN, COMET], lesson: 'raven' },
+  { of: 'bomb+raven', text: 'The Raven drops the Moon Bomb where it helps most.', picture: [RAVEN, BOMB], lesson: 'raven' },
+  { of: 'raven+raven', text: 'Three Ravens take off.', picture: [RAVEN, RAVEN], lesson: 'raven' },
+  { of: 'prism+raven', text: 'The commonest pieces all turn into Ravens, and all take off.', picture: [PRISM, RAVEN], lesson: 'raven' },
 ];
 
 // The cells one clears, set off in the middle of the example board.
@@ -49,12 +54,12 @@ const met = (player, id) => hasMet(player, LESSONS.find(lesson => lesson.id === 
 
 // Only what the player has come across.
 export function spellBook(player) {
-  const powers = openPowerups(player);
+  const powers = openPowerups(player), known = ({ lesson }) => !lesson || met(player, lesson);
   return [
     TUTORIAL.every(lesson => hasMet(player, lesson)) && el('section', { class: 'sp-part' }, el('h3', {}, 'Special pieces'),
-      el('p', {}, 'Swap one with any neighbour to set it off.'), el('ul', {}, SPELLS.map(spell))),
+      el('p', {}, 'Swap one with any neighbour to set it off.'), el('ul', {}, SPELLS.filter(known).map(spell))),
     met(player, 'pairings') && el('section', { class: 'sp-part' }, el('h3', {}, 'Better together'),
-      el('p', {}, 'Swap two that are side by side.'), el('ul', {}, PAIRS.map(spell))),
+      el('p', {}, 'Swap two that are side by side.'), el('ul', {}, PAIRS.filter(known).map(spell))),
     powers.length > 0 && el('section', { class: 'sp-part' }, el('h3', {}, 'Powerups'),
       el('p', {}, 'Tap one below the board. They never use up a move. Win more from the Daily Fortune, Moon Tasks and the Astral Reward, or brew them at the Apothecary.'), el('ul', {}, powers.map(one => power(one, player.powerups[one.id])))),
   ].filter(Boolean);

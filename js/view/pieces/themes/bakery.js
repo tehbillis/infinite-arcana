@@ -1,5 +1,7 @@
 // Witch's bakery: iced biscuits, sweets and little cakes.
 // Shapes are lists of points, so that a border can be piped along any of them.
+import { beaten } from '../paint.js';
+
 const TAU = Math.PI * 2;
 const at = (cx, cy, r, a) => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
 
@@ -436,6 +438,27 @@ function owl(ctx) {
 }
 
 /* ---------- specials ---------- */
+// A blackberry-iced raven with a sugar star.
+const PLUM = { light: '#8f7ae6', base: '#4a35a4', dark: '#2a1a70', deep: '#120640', pale: '#d6c8ff' };
+const LILAC = { light: '#dcc0ff', base: '#a678f4', dark: '#7446cc', deep: '#3c1690', pale: '#f4e8ff' };
+function raven(ctx, lift = 1) {
+  const beat = d => trace(beaten(d, 8, lift));
+  const tail = trace('M-18 13 L-42 24 Q-45 27 -39 30 Q-44 35 -39 38 L-8 32 Q-10 20 -18 13'), beak = trace('M34 -23 C41 -23 46 -18 46 -12 C42 -9 38 -9 33 -10 L34 -23');
+  const trunk = trace('M-25 20 C-23 2 -8 -8 9 -12 C11 -29 26 -34 35 -26 C43 -18 40 -4 33 10 C25 29 4 38 -14 32 C-22 29 -26 26 -25 20');
+  const wing = beat('M15 8 C11 -12 -6 -32 -26 -42 Q-32 -43 -30 -36 Q-29 -29 -24 -24 Q-34 -26 -38 -20 Q-36 -11 -25 -6 Q-34 -4 -34 4 C-21 17 4 20 15 8');
+  bake(ctx, join(tail, trunk, beak, wing));
+  flood(ctx, tail, PLUM, 40, 0.6);
+  raised(ctx, beak, { ...GOLD, base: '#ffb52e', dark: '#e58a10' }, 14, 0.5);
+  raised(ctx, trunk, PLUM, 40, 1);
+  pipe(ctx, trunk, 2.2, LILAC, true);
+  shine(ctx, trace('M14 -17 C17 -25 23 -28 30 -26'), 2.4, 0.8);
+  raised(ctx, wing, LILAC, 40, 0.8);
+  ['M5 4 Q-8 -18 -23 -34', 'M2 7 Q-14 -10 -31 -17', 'M0 11 Q-13 5 -28 4'].forEach(d => pipe(ctx, beat(d), 2.4, WHITE));
+  disc(ctx, 27, -16, 6.4, '#1a0838'); disc(ctx, 27, -16, 5, '#ffc531'); disc(ctx, 27.8, -16, 3, '#1b080c'); disc(ctx, 25.4, -18, 1.7, '#fff');
+  egg(ctx, 32, -5, 4, 2.6, 0, 'rgba(255, 130, 190, 0.75)');
+  iceStar(ctx, 15, 22, 13, LEMON, 0, 1);
+}
+
 function comet(ctx) {
   // Three streamers of golden icing run out each way from a white star.
   const tail = trace('M0 -11 C10 -12 22 -15 37 -17 C33 -14 29 -10 27 -7.5 C33 -7 39 -4 44.5 0 C39 4 33 7 27 7.5 C29 10 33 14 37 17 C22 15 10 12 0 11'), both = [...tail, ...tail.map(([x, y]) => [-x, -y])];
@@ -666,7 +689,7 @@ const larger = paint => (ctx, ...how) => {
   paint(ctx, ...how);
   ctx.restore();
 };
-const baked = { moon, crystal, potion, mushroom, candle, eye, cat, owl, cometRow, cometCol, bomb, prism, tombstone, athame, broom, cauldron };
+const baked = { moon, crystal, potion, mushroom, candle, eye, cat, owl, cometRow, cometCol, bomb, prism, raven, tombstone, athame, broom, cauldron };
 
 export default {
   id: 'bakery', name: 'Witch’s bakery', blurb: 'Biscuits, sweets and little cakes under thick, glossy icing, finished with piping and sugar pearls.',
