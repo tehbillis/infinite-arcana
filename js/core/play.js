@@ -3,7 +3,7 @@
 // events back; it never decides anything.
 import { FINALE, SCORE } from '../config.js';
 import { areNeighbours, besides, colOf, openCells, rowOf, swapped } from './board.js';
-import { isFree, isPlain, newBlocker } from './blockers.js';
+import { BLOCKERS, isFree, isPlain, newBlocker } from './blockers.js';
 import { blastFrom, clearPieces, clearingOf, hitsOn } from './clearing.js';
 import { dealPieces, reshufflePieces } from './deal.js';
 import { allGoalsMet, familiarsHome, openGoals, progressGoals } from './goals.js';
@@ -12,26 +12,28 @@ import { isFullMoon, moonPhase, movesToFullMoon } from './moon.js';
 import { hasLegalMove, isLegalSwap, isSpecialSwap } from './moves.js';
 import { creep } from './nightshade.js';
 import { refill } from './refill.js';
-import { createRng } from './rng.js';
+import { createRng, hash } from './rng.js';
 import { PAIRINGS, cellsOfKind, commonestKind, pairingName, specialFor, specialSpot } from './specials.js';
 
 // Raise this whenever the same actions could play out differently. A saved
 // level from older rules can't be picked up again.
-export const RULES = 8;
+export const RULES = 9;
 
 const FAMILIARS = ['cat', 'owl'], COMETS = ['cometRow', 'cometCol'];
 
 // layout: { cols, rows, open, flow, seals, blockers, familiars, fixed }, where
 // blockers holds types, familiars is a list of cells, and fixed holds pieces
-// a lesson has placed, as { kind, special }.
+// a lesson has placed, as { kind, special }, or the colour of a lantern there.
 export function createGame({ layout, kinds, boardSeed, fallSeed, goals = [], moveLimit = Infinity, starScores = [0, 0], moonDial = true, moonStart = 0, squares = false }) {
   let nextId = 1;
   const makePiece = (kind, familiar = null, special = null) => ({ id: nextId++, kind, special, familiar });
+  const colours = createRng(hash(`colours ${boardSeed}`)); // apart from the deal, which stays as it was
+  const colourFor = (type, i) => (BLOCKERS[type].coloured ? layout.fixed[i]?.kind || colours.pick(kinds) : null);
   const board = {
     cols: layout.cols, rows: layout.rows, open: layout.open, flow: layout.flow, kinds, squares,
     seals: layout.seals,
-    blockers: layout.blockers.map(type => type && newBlocker(type)),
-    pieces: layout.fixed.map(piece => piece && makePiece(piece.kind, null, piece.special)),
+    blockers: layout.blockers.map((type, i) => type && newBlocker(type, colourFor(type, i))),
+    pieces: layout.fixed.map((piece, i) => (piece && !BLOCKERS[layout.blockers[i]]?.coloured ? makePiece(piece.kind, null, piece.special) : null)),
   };
   layout.familiars.forEach((cell, n) => { board.pieces[cell] = makePiece(null, FAMILIARS[n % FAMILIARS.length]); });
   board.pieces = dealPieces(board, createRng(boardSeed), makePiece);

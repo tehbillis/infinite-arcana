@@ -22,6 +22,7 @@ export const INTRODUCTIONS = [
   { id: 'moonCharm', from: 37, onBoard: false },
   { id: 'nightshade', from: 41, tip: 'Nightshade creeps after every move, unless you match beside it and cut it back.' },
   { id: 'wands', from: 47, onBoard: false },
+  { id: 'lantern', from: 51, tip: 'A lantern opens only for its own kind. Match the pieces shown in its glass right beside it.' },
   { id: 'quill', from: 57, onBoard: false },
 ];
 

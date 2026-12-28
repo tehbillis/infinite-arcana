@@ -112,7 +112,7 @@ export function attachInput(canvas, view, { getState, onSwap, onPick, isPicking,
     const { pieces, blockers, seals } = getState();
     const { kind, special, familiar } = pieces[index] || {};
     const names = { cometRow: 'comet across', cometCol: 'comet down', bomb: 'moon bomb', prism: 'prism', raven: 'raven' };
-    const name = [kind, names[special], familiar, blockers[index]?.type, seals[index] && 'on a wax seal'].filter(Boolean).join(', ');
+    const name = [kind, names[special], familiar, blockers[index]?.kind, blockers[index]?.type, seals[index] && 'on a wax seal'].filter(Boolean).join(', ');
     return `${name}, row ${rowOf(getState(), index) + 1}, column ${colOf(getState(), index) + 1}`;
   };
 

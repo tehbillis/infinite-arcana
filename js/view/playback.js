@@ -119,9 +119,9 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
     sound.crack();
   }
 
-  function breakBlocker(index, type, layers) {
+  function breakBlocker(index, type, layers, kind) {
     view.setBlocker(index, layers ? { type, layers } : null);
-    effects.burst(...view.centreOf(index), view.dustColour, PARTICLES.perPieceMax);
+    effects.burst(...view.centreOf(index), kind ? view.colourOf({ kind }) : view.dustColour, PARTICLES.perPieceMax);
     sound.crumble();
   }
 
@@ -213,7 +213,7 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
       const after = index => (cellTimes.get(index) ?? 0) / speed;
       const breaks = [
         ...event.seals.map(({ index, layers }) => tween({ delay: after(index), duration: 0, update: () => breakSeal(index, layers) })),
-        ...event.blockers.map(({ index, type, layers }) => tween({ delay: after(index), duration: 0, update: () => breakBlocker(index, type, layers) })),
+        ...event.blockers.map(({ index, type, layers, kind }) => tween({ delay: after(index), duration: 0, update: () => breakBlocker(index, type, layers, kind) })),
       ];
       await Promise.all([...shows.flat(), ...breaks, ...cells.map(cell => clearCell(cell, after(cell.index), step))]);
     },

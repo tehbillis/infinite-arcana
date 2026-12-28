@@ -593,6 +593,23 @@ function nightshade(ctx) {
 }
 
 // A round-cornered square walked at an even pace: the point at t (0 to 1), and which way is out.
+// The piece it wants hangs in the glass.
+const WANTED = { moon, crystal, potion, mushroom, candle, eye };
+const HUE = { moon: YELLOW, crystal: BLUE, potion: GREEN, mushroom: RED, candle: ORANGE, eye: PURPLE };
+function lantern(ctx, layers, kind = 'crystal') {
+  const hue = HUE[kind], bail = 'M-13 -36Q-12 -48 0 -48T13 -36', hood = 'M-34 -24Q-26 -37 -12 -39H12Q26 -37 34 -24Z', base = 'M-36 37H36L31 47H-31Z', glass = 'M-31 -25H31Q36 6 31 38H-31Q-36 6 -31 -25Z';
+  stroke(ctx, bail, '#43230a', 7); stroke(ctx, bail, '#f3c75f', 3.4);
+  mount(ctx, glass, hood, base);
+  plate(ctx, glass, { light: hue.dark, base: hue.ink, dark: hue.ink, ink: hue.ink }, () => {
+    dot(ctx, 0, 6, 44, glow(ctx, 0, 6, 38, hue.light, hue.base, hue.dark, hue.ink));
+  }, { depth: 0, shine: 0.4 });
+  at(ctx, 0, 7, 0, () => WANTED[kind](ctx), 0.58);
+  for (const s of [-1, 1]) { stroke(ctx, `M${s * 30} -22Q${s * 34.5} 6 ${s * 30} 36`, '#43230a', 6); stroke(ctx, `M${s * 30} -22Q${s * 34.5} 6 ${s * 30} 36`, '#f3c75f', 3); }
+  plate(ctx, hood, GILT, () => cut(ctx, 'rgba(84, 42, 8, 0.6)', 1.3, ...mirrored([[4, -38, 7, -31, 8, -25], [12, -38, 17, -31, 20, -25]])), { depth: 3, r: 34 });
+  plate(ctx, base, GILT, undefined, { depth: 3, r: 34 });
+  dot(ctx, 0, -31, 3.6, hue.ink); dot(ctx, 0, -31, 2.7, hue.base);
+}
+
 function card(t, r, corner) {
   const flat = 2 * (r - corner), bend = (Math.PI / 2) * corner, side = Math.floor(t * 4) % 4, along = (t * 4 - Math.floor(t * 4)) * (flat + bend);
   const a = along < flat ? 0 : (along - flat) / corner, nx = Math.sin(a), ny = -Math.cos(a);
@@ -729,6 +746,6 @@ export default {
   art: {
     moon, crystal, potion, mushroom, candle, eye, cat, owl,
     cometRow: ctx => comet(ctx, 0), cometCol: ctx => comet(ctx, Math.PI / 2), bomb, prism, raven,
-    thorns, shell, tombstone, nightshade, seal, athame, broom, cauldron, moonCharm, wands, quill,
+    thorns, shell, tombstone, nightshade, lantern, seal, athame, broom, cauldron, moonCharm, wands, quill,
   },
 };

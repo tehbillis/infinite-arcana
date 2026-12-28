@@ -10,7 +10,7 @@
 // made: new specials to leave behind
 import { SCORE } from '../config.js';
 import { besides } from './board.js';
-import { BLOCKERS } from './blockers.js';
+import { BLOCKERS, answersTo } from './blockers.js';
 import { progressGoals } from './goals.js';
 import { SPECIALS } from './specials.js';
 import { bestTargets } from './worth.js';
@@ -31,7 +31,7 @@ export function blastFrom({ state, rng }, index, effect, { area, flights = 0 }, 
 export function clearPieces(turn, { hits, matched, made, blasts: opening, spent }, step) {
   const { state, events } = turn;
   const cleared = new Map(), blasts = [...opening];
-  const struck = new Set(matched.flatMap(i => besides(state, i)).filter(i => breaksFromBeside(state, i)));
+  const struck = new Set(matched.flatMap(i => besides(state, i).filter(j => breaksFromBeside(state, j) && answersTo(state.blockers[j], state.pieces[i].kind))));
   const queue = [...hits, ...opening.flatMap(blast => hitsOn(reachOf(blast)))];
   for (const { index, into } of queue) { // grows as specials go off
     if (breaksFromBeside(state, index)) {
@@ -69,10 +69,10 @@ function breaksFromBeside(board, i) {
 function wearBlockers(turn, cells) {
   const { state } = turn;
   return cells.map(index => {
-    const { type, layers } = state.blockers[index];
+    const { type, layers, kind } = state.blockers[index];
     state.blockers[index] = layers > 1 ? { type, layers: layers - 1 } : null;
     if (BLOCKERS[type].spreads) turn.cutBack = true;
-    return { index, type, layers: layers - 1 };
+    return { index, type, layers: layers - 1, ...(kind && { kind }) };
   });
 }
 

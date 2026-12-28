@@ -692,6 +692,22 @@ const obstacles = {
   },
 };
 
+// A round paper lantern, holding up a picture of its favourite thing.
+obstacles.lantern = (ctx, layers, kind = 'crystal') => {
+  const t = TONES[kind];
+  puff(ctx, cord([-11, -38, -10, -49, 10, -49, 11, -38], () => 5.4), TONES.wood, [0, -44, 14], null, { edge: 4 });
+  puff(ctx, blob([[0, -36], [26, -31], [41, -8], [41, 16], [26, 39], [0, 43], [-26, 39], [-41, 16], [-41, -8], [-26, -31]]), t, [0, 4, 46], () => {
+    line(ctx, 'M-24 -36Q-48 4 -24 44M24 -36Q48 4 24 44', alpha(t.shade, 0.5), 2.6);
+    mist(ctx, 0, 5, 36, 36, '#fff8dc', 0.95);
+  });
+  ctx.save();
+  ctx.translate(0, 5);
+  ctx.scale(0.6, 0.6);
+  kinds[kind](ctx);
+  ctx.restore();
+  for (const y of [-34, 42]) puff(ctx, soft([[-19, y - 5], [19, y - 5], [19, y + 5], [-19, y + 5]], 4), TONES.gold, [0, y, 18], null, { edge: 4.4, depth: 0.7 });
+};
+
 /* ---- Powerups ---- */
 const tools = {
   // A stout little blade, very brave.

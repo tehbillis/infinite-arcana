@@ -629,6 +629,25 @@ function seal(ctx, layers) {
   spaced(pts, 28).forEach(([x, y], i) => { const r = i % 2 ? 3.3 : 4.6; disc(ctx, x, y, r + 0.7, t.deep); pearl(ctx, x, y, r, t); });
 }
 
+// A gingerbread lantern with a window of boiled sugar.
+const SUGAR = { moon: LEMON, crystal: BLUE, potion: GREEN, mushroom: RED, candle: ORANGE, eye: PURPLE };
+function lantern(ctx, layers, kind = 'crystal') {
+  const wanted = { moon, crystal, potion, mushroom, candle, eye }, t = SUGAR[kind];
+  const house = trace('M-34 -24 C-26 -38 -14 -40 0 -40 C14 -40 26 -38 34 -24 C41 0 40 24 34 42 Q30 46 24 46 L-24 46 Q-30 46 -34 42 C-40 24 -41 0 -34 -24'), pane0 = ring(0, 6, 29);
+  pipe(ctx, trace('M-10 -38 C-10 -50 10 -50 10 -38'), 5, RED);
+  bake(ctx, path(house));
+  flood(ctx, house, TOFFEE, 46, 1);
+  flood(ctx, pane0, { ...t, light: t.pale, base: t.light, dark: t.base }, 30, 0.6);
+  ctx.save();
+  ctx.translate(0, 6);
+  ctx.scale(0.54, 0.54);
+  wanted[kind](ctx);
+  ctx.restore();
+  pipe(ctx, pane0, 4.4, WHITE, true);
+  [[-28, 38], [28, 38], [-24, -25], [24, -25]].forEach(([x, y]) => pearl(ctx, x, y, 3, t));
+  pearls(ctx, [[-10, -32], [0, -33.5], [10, -32]], 2.2);
+}
+
 /* ---------- powerups ---------- */
 function athame(ctx) {
   ctx.save();
@@ -738,5 +757,5 @@ const baked = { moon, crystal, potion, mushroom, candle, eye, cat, owl, cometRow
 
 export default {
   id: 'bakery', name: 'Witch’s bakery', blurb: 'Biscuits, sweets and little cakes under thick, glossy icing, finished with piping and sugar pearls.',
-  art: { ...Object.fromEntries(Object.entries(baked).map(([name, paint]) => [name, larger(paint)])), thorns, shell, nightshade, seal },
+  art: { ...Object.fromEntries(Object.entries(baked).map(([name, paint]) => [name, larger(paint)])), thorns, shell, nightshade, lantern, seal },
 };

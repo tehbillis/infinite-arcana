@@ -132,7 +132,7 @@ export const GENERATOR = {
   plainLevels: 0.2, // levels with no blockers, for breathing room
   twoBlockersFrom: 50,
   twoBlockers: 0.4,
-  blockers: { tombstone: [4, 9], thorns: [4, 10], shell: [3, 8], nightshade: [2, 4] },
+  blockers: { tombstone: [4, 9], thorns: [4, 10], shell: [3, 8], nightshade: [2, 4], lantern: [3, 7] },
   seals: [10, 22],
   doubleSeals: 0.4, // share of seals with two layers, late on
   sealsAlong: [0.2, 1], // how far along a lane

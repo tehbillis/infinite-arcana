@@ -164,6 +164,13 @@ export const LESSONS = [
     steps: [{ text: 'Tap the Wands below, then swap the cat with the piece beneath it.', power: 'wands', move: [[2, 4], [2, 5]] }],
   },
   {
+    id: 'lantern', deal: 15, late: true, title: 'Colour lanterns', cheer: 'All alight!', picture: [{ blocker: 'lantern', kind: 'potion' }, ...three('potion')],
+    text: 'Each lantern shows the piece it wants. Match three of those right beside it and it opens. No other match will do, but a blast from a special piece will.',
+    limit: 24, clear: true, rows: ['######', '######', '######', '###L##', '######', '#L####'],
+    pieces: [{ at: [3, 3], kind: 'potion' }, { at: [1, 5], kind: 'crystal' }, ...at('potion', [0, 3], [1, 3], [2, 4])],
+    steps: [{ text: 'This lantern wants potions. Make this match beside it.', move: [[2, 4], [2, 3]] }, { text: 'The other wants crystals. Match three right beside it.' }],
+  },
+  {
     id: 'quill', late: true, title: 'The Star Quill', cheer: 'Beautifully written!', picture: [{ tool: 'quill' }, 'moon', '>', { special: 'cometRow' }],
     text: 'A new gift! The Star Quill rewrites any plain piece as a Comet. Swipe across or down to choose which way it flies.',
     limit: 6, rows: PLAIN,

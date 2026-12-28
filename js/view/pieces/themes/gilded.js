@@ -543,6 +543,24 @@ const OBSTACLES = {
   },
 };
 
+// A jewelled lantern: the piece it wants hangs in lit enamel.
+OBSTACLES.lantern = (ctx, layers, kind = 'crystal') => {
+  const tone = E[kind];
+  rail(ctx, new Path2D('M-12 -36Q-11 -48 0 -48T12 -36'), 4);
+  set(ctx, 'M-30 -27H30Q37 6 30 38H-30Q-37 6 -30 -27Z', tone, { y: 6, r: 38, w: 5, shine: 0, inlay: () => {
+    dot(ctx, 0, 6, 34, glow(ctx, 0, 6, 34, 'rgba(255, 252, 230, 0.95)', 'rgba(255, 246, 214, 0.55)', 'rgba(255, 240, 200, 0)'));
+    engrave(ctx, 0, 6, 24, 0.16);
+  } });
+  ctx.save();
+  ctx.translate(0, 6);
+  ctx.scale(0.56, 0.56);
+  KINDS[kind](ctx);
+  ctx.restore();
+  set(ctx, 'M-33 -25Q-24 -38 -10 -39H10Q24 -38 33 -25Z', E.night, { y: -32, r: 28, w: 3.6, shine: 0.5 });
+  set(ctx, 'M-33 37H33L29 45H-29Z', E.night, { y: 41, r: 26, w: 3.4, shine: 0 });
+  gem(ctx, 0, -32, 4.6, tone);
+};
+
 // --- Powerups ------------------------------------------------------------
 
 const TOOLS = {

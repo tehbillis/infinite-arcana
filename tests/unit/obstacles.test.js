@@ -81,6 +81,20 @@ test('the Broom sweeps a row, and the Cauldron moves pieces without losing any',
   assert.notDeepEqual(stirred.pieces, state.pieces);
 });
 
+test('a lantern opens for a match of its own kind beside it, or for any blast', () => {
+  const board = kind => draw(ROWS, { blockers: { 9: ['lantern', kind] } });
+  assert.deepEqual(firstClear(swap(board('moon'), 6, 7).events).blockers, [{ index: 9, type: 'lantern', layers: 0, kind: 'moon' }]);
+  assert.deepEqual(firstClear(swap(board('eye'), 6, 7).events).blockers, []);
+  assert.equal(firstClear(play(board('eye'), { type: 'athame', at: 9 }).events).blockers.length, 1);
+  assert.equal(firstClear(play(board('eye'), { type: 'broom', at: 9 }).events).blockers.length, 1);
+});
+
+test('lanterns want only kinds the level deals, and are the same on every try', () => {
+  const [one, two] = [1, 2].map(attempt => startLevel(level(51), attempt)), lanterns = one.blockers.filter(b => b?.type === 'lantern');
+  assert.ok(lanterns.length >= 3 && lanterns.every(({ kind }) => one.kinds.includes(kind)));
+  assert.deepEqual(one.blockers, two.blockers);
+});
+
 test('pieces slide in from the side beneath a blocker', () => {
   const state = draw(['cpua', 'uapc', 'mmcm', 'cpua'], { blockers: { 5: 'tombstone' } });
   state.pieces[5] = null;
