@@ -11,7 +11,7 @@
 .sc-card { position: relative; width: min(100%, 346px); pointer-events: auto; animation: scDeal 0.5s cubic-bezier(.2, .8, .3, 1.1) both; }
 .sc-turn { position: relative; animation: scTurn 0.6s linear 0.4s both; }
 /* A solid card over the face: it shows until the turn reaches the card's edge. */
-.sc-back { position: absolute; inset: 0; opacity: 0; pointer-events: none; animation: scBack 0.6s linear 0.4s both; }
+.sc-back { --frame: 4px; position: absolute; inset: 0; opacity: 0; pointer-events: none; animation: scBack 0.6s linear 0.4s both; }
 .sc-face { max-height: calc(100dvh - 34px); align-items: center; }
 .sc-face > :not(.card-pic) { flex: none; }
 .sc-face > .card-pic { flex: 0 1 226px; min-height: 84px; }
@@ -32,6 +32,8 @@
 .sc-badges em { padding: 1px 6px; border-radius: 8px; background: var(--ink2); color: #fff; font-size: 12px; font-weight: 900; font-style: normal; }
 /* It sits across the card's lower edge. */
 .sc-begin { min-width: 66%; margin: 8px 0 -30px; min-height: 54px; font: 400 28px/1 var(--display); letter-spacing: 0.03em; }
+/* It reaches past the card, so it waits until the face is showing. */
+.sc-begin { animation: scFront 0.6s linear 0.4s both; }
 .full-moon .sc-face { box-shadow: var(--card-edge), 0 0 44px rgb(255 226 150 / 0.75), 0 9px 0 rgb(0 0 0 / 0.35); }
 
 @keyframes scDeal { from { opacity: 0; transform: translateY(-70%) rotate(-8deg) scale(0.8); } }
@@ -44,11 +46,16 @@
   100% { transform: none; }
 }
 @keyframes scBack { 0%, 45% { opacity: 1; } 45.01%, 100% { opacity: 0; } }
+@keyframes scFront { 0%, 45% { opacity: 0; } 45.01%, 100% { opacity: 1; } }
+/* The same again by other names, as an animation only starts over under a new one. */
+@keyframes scBackAgain { 0%, 50% { opacity: 0; } 50.01%, 100% { opacity: 1; } }
+@keyframes scFrontAway { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
 /* Begin: it turns back over and away up into the goals. */
 .sc.turned, .sc.gone { background: transparent; }
 .sc.turned *, .sc.gone * { pointer-events: none; }
 .sc.turned .sc-turn { animation: scTurnBack 0.3s linear both; }
-.sc.turned .sc-back { animation: scBack 0.3s linear reverse both; }
+.sc.turned .sc-back { animation: scBackAgain 0.3s linear both; }
+.sc.turned .sc-begin { animation: scFrontAway 0.3s linear both; }
 .sc.turned .sc-card { animation: scAway 0.48s cubic-bezier(.5, 0, .75, .3) both; }
 .sc.gone { opacity: 0; }
 @keyframes scTurnBack { 0% { transform: perspective(900px) rotateY(0); } 50% { transform: perspective(900px) rotateY(-90deg); } 50.01% { transform: perspective(900px) rotateY(90deg); } 100% { transform: perspective(900px) rotateY(0); } }

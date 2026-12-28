@@ -3,7 +3,7 @@
 // rolled again.
 import { CALIBRATION, MOON } from '../config.js';
 import { playLevel } from './bot.js';
-import { targetWinRate } from './difficulty.js';
+import { starMisses, targetWinRate } from './difficulty.js';
 import { generateBoard } from './generator.js';
 
 export const generatedLevel = (n, { roll, limit, stars }) => ({
@@ -23,9 +23,9 @@ function fitLimit(def, target, games) {
   return best;
 }
 
-function fitStars(def, games) {
+export function fitStars(def, games) {
   const scores = attempts(games).map(attempt => playLevel(def, attempt)).filter(end => end.status === 'won').map(end => end.score).sort((a, b) => a - b);
-  return CALIBRATION.starShares.map(share => Math.round((scores[Math.floor(scores.length * share)] || 0) / 100) * 100);
+  return starMisses(def.n).map(share => Math.round((scores[Math.floor(scores.length * share)] || 0) / 100) * 100);
 }
 
 // { roll, limit, stars } for level n.

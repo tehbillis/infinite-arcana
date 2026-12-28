@@ -5,14 +5,14 @@
 import { level } from '../js/levels/levels.js';
 import { playLevel } from '../js/levels/bot.js';
 import { startLevel } from '../js/levels/startLevel.js';
-import { targetWinRate } from '../js/levels/difficulty.js';
+import { targetThreeStars, targetWinRate } from '../js/levels/difficulty.js';
 
 const [from = 1, to = 60, games = 200] = process.argv.slice(2).map(Number);
 const FRESH_FALLS = 100000, NEAR = 0.1;
 const percent = share => `${Math.round(share * 100)}%`.padStart(5);
 const mean = list => list.reduce((a, b) => a + b, 0) / (list.length || 1);
 
-const gaps = [];
+const gaps = [], threes = [];
 console.log('level target   won   gap  limit  left  chain   stars 1/2/3     goals');
 for (let n = from; n <= to; n++) {
   const def = level(n), target = targetWinRate(n), ends = [], chains = [];
@@ -23,6 +23,7 @@ for (let n = from; n <= to; n++) {
   }
   const wins = ends.filter(end => end.status === 'won'), rate = wins.length / games;
   gaps.push(rate - target);
+  threes.push(wins.filter(end => end.stars === 3).length / games);
   console.log([
     String(n).padStart(5), percent(target), percent(rate), percent(rate - target), String(def.moveLimit).padStart(5),
     mean(wins.map(end => end.movesLeft)).toFixed(1).padStart(5), mean(chains).toFixed(1).padStart(5),
@@ -32,3 +33,5 @@ for (let n = from; n <= to; n++) {
 }
 const far = gaps.filter(gap => Math.abs(gap) > NEAR).length;
 console.log(`average gap ${percent(mean(gaps.map(Math.abs))).trim()}; ${far} of ${gaps.length} levels more than ${percent(NEAR).trim()} from their target`);
+const wanted = threes.map((_, i) => targetThreeStars(from + i));
+console.log(`three stars on ${percent(mean(threes)).trim()} of all tries; the target is ${percent(mean(wanted)).trim()}`);

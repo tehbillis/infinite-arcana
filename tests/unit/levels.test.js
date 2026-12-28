@@ -5,8 +5,8 @@ import { isFlowing, turnsIn } from '../../js/core/flow.js';
 import { legalMoves } from '../../js/core/moves.js';
 import { playLevel } from '../../js/levels/bot.js';
 import { calibrate } from '../../js/levels/calibrate.js';
-import { isFullMoonLevel } from '../../js/levels/chapters.js';
-import { targetWinRate } from '../../js/levels/difficulty.js';
+import { CHAPTER_LENGTH, isFullMoonLevel, levelsIn } from '../../js/levels/chapters.js';
+import { targetThreeStars, targetWinRate } from '../../js/levels/difficulty.js';
 import { generateBoard } from '../../js/levels/generator.js';
 import { opensAt } from '../../js/levels/introductions.js';
 import { FIRST_GENERATED, isReady, level } from '../../js/levels/levels.js';
@@ -64,20 +64,27 @@ test('a level is the same every time, with new falls on each attempt', () => {
 
 test('levels ask more through a chapter, peak at the Full Moon, then ease off', () => {
   assert.ok(targetWinRate(31) > targetWinRate(35) && targetWinRate(35) > targetWinRate(39) && targetWinRate(39) > targetWinRate(40));
-  assert.equal(targetWinRate(41), targetWinRate(31));
-  assert.equal(Math.round(targetWinRate(20) * 100), 55);
-  assert.equal(Math.round(targetWinRate(90) * 100), 40);
+  assert.ok(targetWinRate(41) > targetWinRate(40));
+});
+
+test('levels get harder up to level 150, where two thirds of all tries still earn three stars, and then no harder', () => {
+  const mean = chapter => levelsIn(chapter).reduce((sum, n) => sum + targetThreeStars(n), 0) / CHAPTER_LENGTH;
+  for (let chapter = 2; chapter <= 14; chapter++) assert.ok(mean(chapter) < mean(chapter - 1), `chapter ${chapter}`);
+  assert.ok(Math.abs(mean(15) - 2 / 3) < 0.01, `${mean(15)}`);
+  assert.equal(mean(500), mean(15));
 });
 
 // Fails when the rules, bot or generator have changed and the levels were not baked again.
-test('the baked levels still win about as often as they should', () => {
+test('the baked levels still win, and earn three stars, about as often as they should', () => {
   const sample = [11, 20, 37, 58, 90, 125, 160, 199, 240, 281], games = 60;
   const gaps = sample.map(n => {
-    const won = Array.from({ length: games }, (_, i) => playLevel(level(n), 5000 + i)).filter(end => end.status === 'won').length;
-    return won / games - targetWinRate(n);
+    const ends = Array.from({ length: games }, (_, i) => playLevel(level(n), 5000 + i)), share = test => ends.filter(test).length / games;
+    return [share(end => end.status === 'won') - targetWinRate(n), share(end => end.stars === 3) - targetThreeStars(n)];
   });
-  const average = gaps.reduce((sum, gap) => sum + Math.abs(gap), 0) / gaps.length;
-  assert.ok(average < 0.1, `average gap ${average}: run npm run bake`);
+  for (const [i, what] of ['wins', 'three stars'].entries()) {
+    const average = gaps.reduce((sum, gap) => sum + Math.abs(gap[i]), 0) / gaps.length;
+    assert.ok(average < 0.1, `${what}: average gap ${average}: run npm run bake`);
+  }
 });
 
 test('a level past the baked ones is worked out the same way each time', () => {
