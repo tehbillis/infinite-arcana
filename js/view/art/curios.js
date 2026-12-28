@@ -1,7 +1,7 @@
 // The curios on the home shelf: a celestial globe for the Star Map, a card on
 // its stand for the Daily Fortune, and the Apothecary's cauldron.
 // Styled in css/home.css. From Infinite Bubble.
-import { heart, levelStars, pol, r2, rg, s4, sky, uniq } from './draw.js';
+import { heart, levelStars, lg, pol, r2, rg, s4, s5, sky, uniq } from './draw.js';
 import { framedBack } from './cardArt.js';
 
 // Orbs lit as the board's (one pair of gradients in each svg).
@@ -65,6 +65,14 @@ const cauldronInner = (cx = 36, top = 40, { hearts = true, fire = true } = {}) =
 };
 const cauldronDefs = (cx = 36, top = 40) => `<clipPath id="cBrew@"><ellipse cx="${cx}" cy="${top}" rx="19.6" ry="3.6"/></clipPath>` + rg('cGlow', cx, top + 32, 26, 'var(--aF1)', 0.75, [0.45, 0.3]);
 export const cauldron = () => svg('0 0 72 80', cauldronDefs(), cauldronInner());
+
+// A gold star on a brass foot, trailing light: the Star Race.
+export const starCup = () => svg('0 0 64 76', lg('cupG', 18, 6, 46, 50, [[0, '#fff3b8'], [0.5, '#f3bd4b'], [1, '#a8601a']]),
+  '<ellipse class="sh" cx="32" cy="72.5" rx="17" ry="3"/><path class="md" d="M20 71.5Q20 65 32 65T44 71.5Z"/><path class="m" d="M29.8 46h4.4v20h-4.4Z"/><path class="ln" d="M18 71.2h28"/>'
+  + '<g fill="none" stroke="#ffd977" stroke-linecap="round"><path d="M10 52Q8 34 20 24" stroke-width="2.4" opacity=".8"/><path d="M54 52Q56 34 44 24" stroke-width="2.4" opacity=".8"/></g>'
+  + [[11, 46, -20], [9.6, 38, 0], [12, 30, 25], [53, 46, 20], [54.4, 38, 0], [52, 30, -25]].map(([x, y, turn]) => `<ellipse cx="${x}" cy="${y}" rx="2.6" ry="5" fill="#e0a53a" transform="rotate(${turn} ${x} ${y})"/>`).join('')
+  + `<path d="${s5(32, 28, 22, 10.6)}" fill="url(#cupG@)" stroke="#5a2c0a" stroke-width="2" stroke-linejoin="round"/><path d="${s5(32, 28, 14, 6.8)}" fill="none" stroke="#fff6cf" stroke-width="1.3" stroke-linejoin="round" opacity=".75"/>`
+  + `<path d="${s4(23, 19, 4)}" fill="#fff"/>`);
 
 export function cardOnStand() {
   const card = framedBack('crimson').replace('<svg class="ct-art ', '<svg x="11.5" y="6" width="37" height="59.2" class="m-card ');

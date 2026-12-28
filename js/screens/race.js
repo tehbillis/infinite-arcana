@@ -1,0 +1,170 @@
+// The Star Race: joining it, and the week's boards.
+import { RACE } from '../config.js';
+import { changeRacer, cleanName, joinRace, leaveRace, raceAsked, thisWeek, untilNextWeek } from '../economy/race.js';
+import { fitReward } from '../economy/wallet.js';
+import { readClock } from '../services/clock.js';
+import { button, el } from '../view/dom.js';
+import { icon } from '../view/icons.js';
+import { circleList } from './circles.js';
+import { EMBLEMS, boardRows, emblemIcon } from './raceBoard.js';
+import { rewardChips } from './rewards.js';
+import { openSheet } from './sheet.js';
+
+const PROBLEMS = {
+  offline: 'The race can’t be reached just now. Your stars are still counted, and go up when it can.',
+  slow_down: 'That was a lot at once. Try again in a minute.',
+  bad_name: 'That name has symbols the race can’t show.',
+  bad_code: 'A code is six letters and numbers.',
+  no_circle: 'No circle has that code. Check it with your friend.',
+  circle_full: 'That circle is full.',
+  too_many_circles: 'You are in as many circles as you can be. Leave one first.',
+  removed: 'The owner removed you from that circle.',
+  unknown_racer: 'Your place in the race is gone. You can join again.',
+};
+const problem = ({ code }) => PROBLEMS[code] || 'Something went wrong. Try again in a moment.';
+
+function timeLeft(ms) {
+  const hours = Math.max(1, Math.floor(ms / 3600000)), days = Math.floor(hours / 24);
+  if (days) return `${days} ${days === 1 ? 'day' : 'days'}, ${hours % 24} h`;
+  return `${hours} ${hours === 1 ? 'hour' : 'hours'}`;
+}
+
+export function openRace(app) {
+  const { profile, racing } = app;
+  const said = el('p', { class: 'rc-said', role: 'status' });
+  const sheet = openSheet({ title: 'The Star Race', className: 'race' });
+  let tab = 'circles', turn = 0;
+
+  const show = (...parts) => {
+    turn += 1;
+    said.textContent = '';
+    sheet.content.replaceChildren(...parts.flat().filter(Boolean), said);
+    sheet.content.scrollTop = 0;
+  };
+  const say = text => { said.textContent = text; };
+
+  // Does the work with every button still, then says what went wrong if anything did.
+  async function busy(work) {
+    const buttons = [...document.querySelectorAll('.race button')].filter(b => !b.disabled);
+    buttons.forEach(b => { b.disabled = true; });
+    try {
+      await work();
+    } catch (error) {
+      if (error.code === 'unknown_racer') showCard();
+      say(problem(error));
+      if (!error.code) throw error;
+    } finally {
+      buttons.forEach(b => { b.disabled = false; });
+    }
+  }
+
+  // ---- The card others see: filled in to join, or changed later ----
+  function showCard() {
+    const { racer, gifted } = profile.player.race, now = racer || { name: '', emblem: 'cat', global: true };
+    const name = el('input', { type: 'text', id: 'raceName', maxlength: RACE.name, value: now.name, autocomplete: 'off', spellcheck: 'false', placeholder: 'A name for the race' });
+    const emblems = Object.keys(EMBLEMS).map(id => el('label', { class: 'rc-emblem' }, el('input', { type: 'radio', name: 'emblem', value: id, checked: id === now.emblem, 'aria-label': id }), emblemIcon(id, 44)));
+    const global = el('input', { type: 'checkbox', checked: now.global });
+    const read = () => ({ name: cleanName(name.value, RACE.name), emblem: sheet.content.querySelector('[name=emblem]:checked').value, global: global.checked });
+    const save = () => {
+      const card = read();
+      if (!card.name) {
+        say('Give yourself a name first.');
+        return name.focus();
+      }
+      if (racer) {
+        profile.update(player => changeRacer(player, card));
+        return showBoards();
+      }
+      return busy(async () => {
+        const { id, key } = await racing.join(card);
+        const { given } = profile.update(player => joinRace(player, { id, key, ...card }));
+        showBoards(given);
+      });
+    };
+    show(
+      !racer && el('p', {}, 'Win the most new stars each week, against your friends or everyone. It starts afresh every Monday.'),
+      !racer && !gifted && el('div', { class: 'rc-gift' }, el('span', {}, 'A gift for joining'), rewardChips(fitReward(profile.player, RACE.gift))),
+      el('label', { class: 'rc-field' }, 'Your race name', name),
+      el('div', { class: 'rc-emblems', role: 'radiogroup', 'aria-label': 'Your emblem' }, emblems),
+      el('label', { class: 'toggle' }, 'Show me to everyone', global),
+      el('p', { class: 'muted small' }, 'Other players see this name, your emblem, level and stars. Choose a nickname, not your full name. With the switch off, only your circles see you. Leaving the race deletes it all.'),
+      racer && button('Leave the race', confirmLeave, { class: 'button rc-quiet' }),
+    );
+    sheet.setActions([
+      { label: racer ? 'Save' : 'Join the race', primary: true, stays: true, run: save },
+      racer ? { label: 'Back', stays: true, run: () => showBoards() } : { label: 'Not now' },
+    ]);
+  }
+
+  function confirmLeave() {
+    show(el('p', {}, 'Your name and scores come off every board, and any circle you made is deleted. Your levels, stars and stardust stay as they are.'));
+    sheet.setActions([
+      { label: 'Stay in the race', primary: true, stays: true, run: () => showBoards() },
+      { label: 'Leave the race', stays: true, run: () => busy(async () => {
+        await racing.leave();
+        profile.update(leaveRace);
+        sheet.close();
+      }) },
+    ]);
+  }
+
+  // ---- The boards ----
+  function showBoards(given = null) {
+    const { player } = profile, { now } = readClock(), { stars } = thisWeek(player, now);
+    const list = el('div', { class: 'rc-list' }, el('p', { class: 'muted' }, 'Reading the stars…'));
+    const choice = (id, label) => button(label, () => {
+      tab = id;
+      showBoards();
+    }, { class: 'rc-tab', 'aria-pressed': String(tab === id) });
+    show(
+      given && el('div', { class: 'rc-gift' }, el('span', {}, 'Welcome! Your gift'), rewardChips(given)),
+      el('div', { class: 'rc-week' }, el('span', { class: 'rc-mine' }, icon('star'), el('b', {}, String(stars))),
+        el('span', {}, el('b', {}, `Your new ${stars === 1 ? 'star' : 'stars'} this week`), el('small', {}, `Ends in ${timeLeft(untilNextWeek(now))}`))),
+      el('div', { class: 'rc-tabs' }, choice('circles', 'My circles'), choice('everyone', 'Everyone')),
+      list,
+    );
+    sheet.setActions([{ label: 'My race card', stays: true, run: showCard }, { label: 'Close' }]);
+    const mine = turn;
+    const fill = async () => {
+      const parts = tab === 'circles' ? circleList({ circles: await racing.circles(), act, say, player }) : everyone(await racing.everyone());
+      if (mine === turn) list.replaceChildren(...parts);
+    };
+    fill().catch(error => {
+      if (mine !== turn) return;
+      if (error.code === 'unknown_racer') showCard();
+      else list.replaceChildren();
+      say(problem(error));
+      if (!error.code) throw error;
+    });
+    // A change to a circle: shows them all as they are after it.
+    function act(route, body) {
+      return busy(async () => {
+        const circles = await racing.circles(route, body);
+        if (mine === turn) list.replaceChildren(...circleList({ circles, act, say, player }));
+        say('');
+      });
+    }
+  }
+
+  // The best fifty, and this player below them if they are further down.
+  function everyone({ top, you, racers }) {
+    const { racer } = profile.player.race;
+    if (!top.length) return [el('p', {}, 'No stars yet this week. The first ones could be yours.')];
+    let rank = 0;
+    const people = top.map((person, i) => {
+      if (!i || person.value < top[i - 1].value) rank = i + 1; // the same stars share a place
+      return { ...person, rank };
+    });
+    const listed = people.some(person => person.you);
+    return [
+      boardRows(people),
+      !listed && you.rank && boardRows([{ ...racer, level: profile.player.unlocked, value: you.value, rank: you.rank, you: true }]),
+      !racer.global && el('p', { class: 'muted small' }, 'You are hidden here. Your race card has the switch.'),
+      el('p', { class: 'muted small' }, `${racers} ${racers === 1 ? 'person is' : 'people are'} racing this week.`),
+    ].filter(Boolean);
+  }
+
+  if (!profile.player.race.asked) profile.update(raceAsked);
+  if (profile.player.race.racer) showBoards();
+  else showCard();
+}
