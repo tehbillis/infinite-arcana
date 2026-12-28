@@ -20,6 +20,7 @@ self.GAME_FILES = [
   'icons/icon-180.png',
   'icons/icon-192.png',
   'icons/icon-512.png',
+  'icons/icon-maskable-512.png',
   'js/config.js',
   'js/core/blockers.js',
   'js/core/board.js',
