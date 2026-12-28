@@ -3,6 +3,7 @@
 import { LIVES, START_GIFT } from '../config.js';
 import { earlier } from './days.js';
 import { POWERUPS } from './powerups.js';
+import { newRace } from './race.js';
 
 const none = () => Object.fromEntries(POWERUPS.map(p => [p.id, 0]));
 
@@ -26,6 +27,7 @@ export function newPlayer(id, { now }) {
     theme: null, // how the pieces look, once chosen (view/pieceArt.js)
     streak: 0, // new levels won in a row (streak.js)
     reward: { stars: 0, opened: 0 }, // stars in the Astral Reward, and how many have opened (reward.js)
+    race: newRace(), // the Star Race (race.js)
   };
 }
 
@@ -52,6 +54,8 @@ const CHECKS = {
   theme: v => v === null || typeof v === 'string',
   streak: isCount,
   reward: v => isObject(v) && isCount(v.stars) && isCount(v.opened),
+  race: v => isObject(v) && isCount(v.stars) && isCount(v.wins) && ['asked', 'gifted'].every(k => typeof v[k] === 'boolean')
+    && (v.week === null || typeof v.week === 'string') && (v.racer === null || isObject(v.racer) && isCount(v.racer.id) && typeof v.racer.key === 'string' && typeof v.racer.name === 'string'),
   settings: v => isObject(v) && ['sound', 'music', 'haptics'].every(k => typeof v[k] === 'boolean'),
 };
 

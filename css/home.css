@@ -48,6 +48,7 @@
 .sh-map .sh-obj { --h: 70px; --sw: 34px; }
 .sh-fortune .sh-obj { --h: 70px; --sw: 40px; }
 .sh-shop .sh-obj { --h: 68px; --sw: 54px; }
+.sh-race .sh-obj { --h: 70px; --sw: 34px; }
 /* The light behind the card while it waits. */
 .sh-obj::before { content: ""; position: absolute; left: 50%; top: 2px; width: 86px; height: 86px; margin-left: -43px; border-radius: 50%; opacity: 0;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--seal) 70%, var(--foil)), color-mix(in srgb, var(--seal) 30%, transparent) 55%, transparent); }
@@ -64,6 +65,17 @@
 .sh-shelf::after { content: none; position: absolute; top: 100%; width: 9px; height: 11px; background: linear-gradient(135deg, var(--foil2) 50%, transparent 51%); filter: drop-shadow(0 1px 0 var(--jet)); }
 .shelf .curio:nth-child(3n+1) .sh-shelf::after { content: ""; left: 8px; }
 .shelf .curio:nth-child(3n) .sh-shelf::after { content: ""; right: 8px; transform: scaleX(-1); }
+/* Four things on it, once the Star Race is open. */
+.shelf.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.shelf.four .sh-obj::before { width: 72px; height: 72px; margin-left: -36px; }
+.shelf.four .sh-long { display: none; }
+.shelf.four .sh-name { font-size: clamp(12px, 15cqw, 15.5px); }
+.shelf.four .curio .sh-shelf { border-radius: 0; }
+.shelf.four .curio .sh-shelf::after { content: none; }
+.shelf.four .curio:first-child .sh-shelf { border-radius: 3px 0 0 3px; }
+.shelf.four .curio:last-child .sh-shelf { border-radius: 0 3px 3px 0; }
+.shelf.four .curio:first-child .sh-shelf::after { content: ""; left: 8px; right: auto; transform: none; }
+.shelf.four .curio:last-child .sh-shelf::after { content: ""; left: auto; right: 8px; transform: scaleX(-1); }
 .sh-plate { margin-top: 4px; padding: 1px 4px 2px; max-width: calc(100% - 4px); background: var(--jet); box-shadow: 0 -1px 0 var(--foil2), 0 1px 0 var(--foil2); transition: translate 0.12s, box-shadow 0.12s; }
 .sh-name { display: block; font: 400 clamp(11px, 12.9cqw, 15.5px)/1.15 var(--display); color: var(--foil); letter-spacing: 0.02em; white-space: nowrap; text-shadow: 0 1px 0 var(--jet); }
 .shelf .curio:active .sh-obj { translate: 0 2px; }

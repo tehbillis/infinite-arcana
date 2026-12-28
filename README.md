@@ -136,6 +136,7 @@ Installed copies update themselves: with a connection, opening the game always g
 - **Stardust.** Earned by winning levels and new stars, from Moon Tasks and from the Daily Fortune. It buys powerups, lives and five more moves. There is nothing to buy with real money.
 - **Winning streaks.** From level 11, each new level won in a row brings a gift to the next one: special pieces on the board (a Comet, then a Moon Bomb too, then a Prism too) or a Full Moon that comes 2, 4 or 6 moves sooner. Losing or leaving a level ends the streak. Playing an old level again neither adds to it nor ends it.
 - **Astral Reward.** Every new star goes in, and 15 open it for stardust and a powerup. Every third one is a Grand Reward, with lives too.
+- **The Star Race.** From level 16, and only for those who choose to join. Whoever wins the most new stars from Monday to Sunday leads, in your own circles of friends (joined with a code) or against everyone. Others see your race name, emblem, level and stars. Leaving deletes all of it.
 - **Moon Tasks.** Three small goals a day. Finish all three and the cards gather into The Moon, with a bonus gift.
 - **Daily Fortune.** Three cards lie face down. Pick one of nine to turn over, with gifts that grow the more days you come back in a row.
 - **Comfort.** Sound, music and vibration each have a switch, and the game keeps still if your device asks for reduced motion.
@@ -160,7 +161,7 @@ Pushing `main` publishes the game to two addresses:
 - **https://tehbillis.github.io/infinite-arcana/**: GitHub Pages serves `main` by itself.
 - **https://infinitearcana.williamgreen.dev/**: once the checks pass, the `deploy` job in `.github/workflows/checks.yml` gathers the game's files (`node tools/site.js site`), uploads what changed over FTPS, and checks that the address serves the new version. To publish again without a push, use **Actions → Checks → Run workflow** on `main`.
 
-The upload logs in with three repository secrets, `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD`. The FTP account must open in the subdomain's own folder. Until they are set, the job only leaves a note. The server in `server/` is uploaded by hand.
+The upload logs in with three repository secrets, `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD`. The FTP account must open in the subdomain's own folder. Until they are set, the job only leaves a note. The server in `server/` is uploaded by hand, and `npm run server -- check` tries every part of it. Only the two published addresses talk to it, so copies being built never touch the real boards.
 
 | Where | What it does |
 | --- | --- |

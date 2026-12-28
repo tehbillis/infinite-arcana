@@ -173,6 +173,17 @@ export const REWARD = {
   grandEvery: 3,
 };
 
+// The Star Race, and playing with others.
+export const RACE = {
+  from: 16, // the level that opens it
+  gift: { stardust: 100, powerups: { broom: 1 } }, // for joining, once
+  name: 16, // letters in a name
+  circleName: 24,
+  timeout: 8000, // ms to wait for the server
+  sendAfter: 2500, // ms after a change to send it, so a win goes in one
+  inviteAfter: 900, // ms on the home screen before the invitation
+};
+
 export const START_GIFT = { stardust: 60 };
 
 export const PRICES = {

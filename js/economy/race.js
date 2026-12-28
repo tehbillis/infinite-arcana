@@ -1,0 +1,47 @@
+// The Star Race: who wins the most new stars in a week. Everyone's week is
+// counted all along, so joining part way through loses nothing.
+import { RACE } from '../config.js';
+import { pay } from './wallet.js';
+
+const DAY = 24 * 60 * 60 * 1000;
+const dayOf = now => Math.floor(now / DAY); // 1 January 1970 was a Thursday
+const mondayOf = now => dayOf(now) - ((dayOf(now) + 3) % 7);
+
+// The week, as '2026-W53'. It turns over at midnight on Monday, the same
+// moment for everybody (UTC). Its Thursday says which year it belongs to.
+export function weekOf(now) {
+  const thursday = mondayOf(now) + 3;
+  const year = new Date(thursday * DAY).getUTCFullYear(); // eslint-disable-line no-restricted-globals -- arithmetic, not the clock
+  const week = Math.floor((thursday - Date.UTC(year, 0, 1) / DAY) / 7) + 1; // eslint-disable-line no-restricted-globals -- arithmetic, not the clock
+  return `${year}-W${String(week).padStart(2, '0')}`;
+}
+export const untilNextWeek = now => (mondayOf(now) + 7) * DAY - now;
+
+export const newRace = () => ({
+  racer: null, // once joined: { id, key, name, emblem, global }
+  asked: false, // whether the invitation has been shown
+  gifted: false, // whether the gift for joining has been given
+  week: null, stars: 0, wins: 0, // this week's
+});
+
+export const raceIsOpen = player => player.unlocked >= RACE.from;
+export const thisWeek = ({ race }, now) => (race.week === weekOf(now) ? { stars: race.stars, wins: race.wins } : { stars: 0, wins: 0 });
+
+export function countWin(player, newStars, { now }) {
+  const { stars, wins } = thisWeek(player, now);
+  return { ...player, race: { ...player.race, week: weekOf(now), stars: stars + newStars, wins: wins + 1 } };
+}
+
+const withRace = (player, changes) => ({ ...player, race: { ...player.race, ...changes } });
+export const raceAsked = player => withRace(player, { asked: true });
+
+// Returns the player and what joining gave them: nothing the second time.
+export function joinRace(player, racer) {
+  const joined = withRace(player, { racer, asked: true, gifted: true });
+  return player.race.gifted ? { player: joined, given: null } : pay(joined, RACE.gift);
+}
+export const changeRacer = (player, changes) => (player.race.racer ? withRace(player, { racer: { ...player.race.racer, ...changes } }) : player);
+export const leaveRace = player => withRace(player, { racer: null });
+
+// The name as the server takes it: letters of any alphabet, digits, spaces and . ' -
+export const cleanName = (text, most) => [...String(text).replace(/[^\p{L}\p{M}\p{N} .'-]/gu, '').replace(/\s+/g, ' ').trim()].slice(0, most).join('').trim();

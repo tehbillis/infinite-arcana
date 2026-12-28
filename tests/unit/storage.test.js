@@ -4,6 +4,7 @@ import { openStorage } from '../../js/services/storage.js';
 import { createProfile } from '../../js/profile.js';
 import { drawFortune } from '../../js/economy/fortune.js';
 import { newPlayer } from '../../js/economy/player.js';
+import { newRace } from '../../js/economy/race.js';
 
 const time = { now: 1e12, today: '2027-01-10' };
 function memory(items = {}) {
@@ -50,7 +51,16 @@ test('a save from before streaks keeps all its progress', () => {
   const old = { ...newPlayer('mine', time), stardust: 321, unlocked: 40, firstWinDay: '2027-01-09' };
   delete old.streak;
   delete old.reward;
+  delete old.race;
   const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 1, player: old }) });
-  assert.deepEqual(open(store).loadPlayer(time), { ...old, streak: 0, reward: { stars: 0, opened: 0 } });
+  assert.deepEqual(open(store).loadPlayer(time), { ...old, streak: 0, reward: { stars: 0, opened: 0 }, race: newRace() });
   assert.equal(store.items['infiniteArcana.damaged'], undefined, 'and is not taken for a damaged one');
+});
+
+test('a save from before the Star Race keeps all its progress', () => {
+  const old = { ...newPlayer('mine', time), stardust: 321, unlocked: 40, streak: 4 };
+  delete old.race;
+  const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 2, player: old }) });
+  assert.deepEqual(open(store).loadPlayer(time), { ...old, race: newRace() });
+  assert.equal(store.items['infiniteArcana.damaged'], undefined);
 });
