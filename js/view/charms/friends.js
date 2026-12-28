@@ -30,4 +30,10 @@ function reward(g, f, open) {
   return f >= 1 ? g.part('M50 65H70Q72 82 60 82T50 65Z', 'pink', { w: 0.6 }).twinkle([12, 18, 6], [108, 17, 6]) : g;
 }
 
-export default { streak, reward };
+// Behind the cat and the owl, who are laid on top.
+const multiplayer = {
+  build: g => g.glow(60, 44, 44).star(60, 22, 17),
+  cat: [33, 60, 66], owl: [88, 60, 66],
+};
+
+export default { streak, reward, multiplayer };

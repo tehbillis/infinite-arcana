@@ -26,4 +26,10 @@ function reward(g, f, open) {
   g.part(box(18, 88, 84, 7, 2), 'gold', { w: 0.7 }).part(circ(60, 14, 8.6), f >= 1 || open ? 'ivory' : 'dim', { w: 0.7 });
 }
 
-export default { streak, reward };
+// Behind the cat and the owl, who are laid on top.
+const multiplayer = {
+  build: g => g.part('M8 92Q12 60 60 60T112 92Z', 'violet').star(60, 24, 18),
+  cat: [32, 58, 60], owl: [88, 58, 60],
+};
+
+export default { streak, reward, multiplayer };

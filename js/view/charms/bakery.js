@@ -30,4 +30,10 @@ function reward(g, f, open) {
   return g;
 }
 
-export default { streak, reward };
+// A plate behind the cat and the owl, who are laid on top.
+const multiplayer = {
+  build: g => g.part(oval(60, 84, 52, 9), 'pink').star(60, 24, 16),
+  cat: [34, 56, 62], owl: [87, 56, 62],
+};
+
+export default { streak, reward, multiplayer };
