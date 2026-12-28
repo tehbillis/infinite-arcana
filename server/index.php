@@ -16,7 +16,7 @@ const MAX_CIRCLES = 10;
 const MAX_MEMBERS = 30;
 // What can be raced for, and the most a week can believably hold.
 const SCORES = ['stars' => 3000, 'wins' => 5000, 'moons' => 500, 'weekly' => 50000000, 'daily' => 50000000, 'gathered' => 500000];
-const CHARMS = ['life', 'athame', 'broom', 'cauldron']; // what friends can send, one a day to each
+const CHARMS = ['life', 'athame', 'broom', 'cauldron', 'moonCharm', 'wands', 'quill']; // what friends can send, one a day to each
 const CHARM_DAYS = 14; // how long one waits to be taken
 const BATCH = ['attempts' => 50, 'counts' => 200, 'errors' => 20];
 const VIEWS = ['play_log', 'level_summary', 'stardust_sources', 'feature_use', 'player_summary', 'error_summary'];

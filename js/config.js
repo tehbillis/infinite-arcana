@@ -251,6 +251,8 @@ export const PRICES = {
   moreMoves: 50, // each time costs this much again on top, within one try
 };
 export const MORE_MOVES = 5;
+// Special pieces to start a level with (js/economy/openings.js).
+export const OPENING_PRICES = { comet: 40, bomb: 60, prism: 120 };
 // By theme (js/view/pieces/themes/). One that isn't here is free.
 export const THEME_PRICES = { friends: 2500, gilded: 5000, bakery: 7500 };
 

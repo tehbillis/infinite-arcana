@@ -46,7 +46,7 @@ test.beforeEach(() => {
 
 const race = { ...newRace(), racer: { id: 7, key: 'a'.repeat(48), name: 'Moth', emblem: 'cat', global: true }, asked: true, gifted: true };
 const openIt = (over = {}, options = {}) => openGame({
-  player: aPlayer({ unlocked: 45, race, gifted: ['athame', 'broom', 'cauldron'], powerups: { athame: 0, broom: 2, cauldron: 1 }, ...over }),
+  player: aPlayer({ unlocked: 45, race, gifted: ['athame', 'broom', 'cauldron'], powerups: { ...aPlayer().powerups, broom: 2, cauldron: 1 }, ...over }),
   prepare: page => page.addInitScript(url => { window.ARCANA_SERVER = url; }, address), ...options,
 });
 const shot = async (page, name) => {

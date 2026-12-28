@@ -161,8 +161,12 @@ function assertFilled(state) {
 // spread of the rest. The later Full Moons all flow.
 const PLAYED = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 22, 25, 28, 41, 60, 80, 100, 140, 180, 220, 260, 300];
 
+function aPower(choose, state) {
+  const type = choose.pick(['athame', 'broom', 'cauldron', 'moonCharm', 'wands', 'quill']), at = choose.below(state.open.length);
+  return type === 'wands' ? { type, a: at, b: at + choose.pick([1, state.cols]) } : { type, at, down: !choose.below(2) };
+}
+
 test('levels hold together through hundreds of random turns', () => {
-  const powers = ['athame', 'broom', 'cauldron'];
   for (const n of PLAYED) {
     for (let attempt = 1; attempt <= 9; attempt++) {
       const choose = createRng(n * 1000 + attempt);
@@ -171,7 +175,7 @@ test('levels hold together through hundreds of random turns', () => {
       while (state.status === 'playing') {
         const legal = legalMoves(state);
         assert.ok(legal.length, `level ${n} has a move`);
-        const action = choose.below(8) ? { type: 'swap', ...choose.pick(legal) } : { type: choose.pick(powers), at: choose.below(state.open.length) };
+        const action = choose.below(8) ? { type: 'swap', ...choose.pick(legal) } : aPower(choose, state);
         const frozen = JSON.stringify(state);
         const result = play(state, action);
         assert.equal(JSON.stringify(state), frozen, 'the state passed in is untouched');

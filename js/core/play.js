@@ -2,13 +2,13 @@
 // new state and the ordered events that led to it. The renderer plays those
 // events back; it never decides anything.
 import { FINALE, SCORE } from '../config.js';
-import { openCells, rowOf, swapped } from './board.js';
+import { areNeighbours, besides, colOf, openCells, rowOf, swapped } from './board.js';
 import { isFree, isPlain, newBlocker } from './blockers.js';
 import { blastFrom, clearPieces, clearingOf, hitsOn } from './clearing.js';
 import { dealPieces, reshufflePieces } from './deal.js';
 import { allGoalsMet, familiarsHome, openGoals, progressGoals } from './goals.js';
 import { findGroups, groupsMade } from './matching.js';
-import { isFullMoon, moonPhase } from './moon.js';
+import { isFullMoon, moonPhase, movesToFullMoon } from './moon.js';
 import { hasLegalMove, isLegalSwap, isSpecialSwap } from './moves.js';
 import { creep } from './nightshade.js';
 import { refill } from './refill.js';
@@ -19,7 +19,7 @@ import { PAIRINGS, cellsOfKind, commonestKind, pairingName, specialFor, specialS
 // level from older rules can't be picked up again.
 export const RULES = 8;
 
-const FAMILIARS = ['cat', 'owl'];
+const FAMILIARS = ['cat', 'owl'], COMETS = ['cometRow', 'cometCol'];
 
 // layout: { cols, rows, open, flow, seals, blockers, familiars, fixed }, where
 // blockers holds types, familiars is a list of cells, and fixed holds pieces
@@ -41,7 +41,7 @@ export function createGame({ layout, kinds, boardSeed, fallSeed, goals = [], mov
   };
 }
 
-const ACTIONS = { swap: playSwap, athame: playAthame, broom: playBroom, cauldron: playCauldron, moreMoves: playMoreMoves };
+const ACTIONS = { swap: playSwap, athame: playAthame, broom: playBroom, cauldron: playCauldron, moonCharm: playMoonCharm, wands: playWands, quill: playQuill, moreMoves: playMoreMoves, opening: playOpening };
 
 export function play(state, action) {
   const run = ACTIONS[action.type];
@@ -49,7 +49,7 @@ export function play(state, action) {
   return run(state, action);
 }
 
-const reject = (state, action) => ({ state, events: [{ type: 'rejected', ...(action.type === 'swap' && { a: action.a, b: action.b }) }] });
+const reject = (state, action) => ({ state, events: [{ type: 'rejected', ...('b' in action && { a: action.a, b: action.b }) }] });
 
 // A turn's working copy. Its lists are fresh, so nothing in `state` changes.
 function beginTurn(state) {
@@ -94,13 +94,14 @@ function playAthame(state, action) {
   return finishTurn(turn, { isMove: false });
 }
 
+// Sweeps a row, or with `down` a column.
 function playBroom(state, action) {
-  const { at } = action;
+  const { at, down = false } = action, line = down ? colOf : rowOf;
   if (state.status !== 'playing' || !state.open[at]) return reject(state, action);
   const turn = beginTurn(state);
-  const cells = openCells(state).filter(i => rowOf(state, i) === rowOf(state, at));
+  const cells = openCells(state).filter(i => line(state, i) === line(state, at));
   turn.events.push({ type: 'powerup', power: 'broom', at });
-  cascade(turn, clearingOf({ blasts: [{ index: cells[0], effect: 'broom', cells, flights: [] }] }));
+  cascade(turn, clearingOf({ blasts: [{ index: cells[0], effect: down ? 'broomDown' : 'broom', cells, flights: [] }] }));
   return finishTurn(turn, { isMove: false });
 }
 
@@ -109,6 +110,53 @@ function playCauldron(state, action) {
   const turn = beginTurn(state);
   turn.events.push({ type: 'powerup', power: 'cauldron' });
   reshuffle(turn);
+  return finishTurn(turn, { isMove: false });
+}
+
+// Turns the moon dial on to the Full Moon, for the next move.
+function playMoonCharm(state, action) {
+  if (state.status !== 'playing' || !state.moonDial || isFullMoon(state.moon)) return reject(state, action);
+  const turn = beginTurn(state), next = turn.state;
+  next.moon += movesToFullMoon(next.moon);
+  turn.events.push({ type: 'powerup', power: 'moonCharm' }, { type: 'moonTurned', phase: moonPhase(next.moon), wasFull: false });
+  return finishTurn(turn, { isMove: false });
+}
+
+// Swaps any two neighbours, match or no match. The moon takes no notice.
+function playWands(state, action) {
+  const { a, b } = action, able = state.status === 'playing' && [a, b].every(i => isFree(state, i)) && areNeighbours(state, a, b);
+  if (!able || (isPlain(state, a) && isPlain(state, b) && state.pieces[a].kind === state.pieces[b].kind)) return reject(state, action);
+  const turn = beginTurn(state), next = turn.state;
+  next.pieces = swapped(state.pieces, a, b);
+  turn.events.push({ type: 'powerup', power: 'wands' }, { type: 'swapped', a, b });
+  let first = isSpecialSwap(next, a, b) ? specialSwap(turn, a, b, false) : matchClearing(turn, groupsMade(next, [b, a]), { moved: [b, a] });
+  if (!first && familiarsHome(next).length) { // one was swapped right to its door
+    dropAndWelcome(turn);
+    first = matchClearing(turn, findGroups(next));
+  }
+  cascade(turn, first);
+  return finishTurn(turn, { isMove: false });
+}
+
+// Turns a plain piece into a Comet that flies along its row, or with `down` its column.
+function playQuill(state, action) {
+  const { at, down = false } = action;
+  if (state.status !== 'playing' || !isPlain(state, at)) return reject(state, action);
+  const turn = beginTurn(state);
+  turn.events.push({ type: 'powerup', power: 'quill', at });
+  transform(turn, [at], [down ? 'cometCol' : 'cometRow']);
+  return finishTurn(turn, { isMove: false });
+}
+
+// Special pieces bought on the level's card, before the first move. gifts:
+// 'comet', 'bomb' or 'prism'. The pieces they take the place of don't count as gathered.
+function playOpening(state, action) {
+  if (state.status !== 'playing' || state.moves) return reject(state, action);
+  const turn = beginTurn(state), { pieces } = turn.state;
+  const cells = turn.rng.shuffle(openCells(state).filter(i => isPlain(state, i) && besides(state, i).some(j => isFree(state, j) && !state.pieces[j].familiar)));
+  const placed = action.gifts.slice(0, cells.length).map((gift, n) => ({ index: cells[n], piece: { ...pieces[cells[n]], kind: null, special: gift === 'comet' ? turn.rng.pick(COMETS) : gift } }));
+  for (const { index, piece } of placed) pieces[index] = piece;
+  turn.events.push({ type: 'gifted', pieces: placed });
   return finishTurn(turn, { isMove: false });
 }
 

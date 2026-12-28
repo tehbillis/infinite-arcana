@@ -29,7 +29,10 @@ export async function closeBrowser() {
 }
 
 // Someone who has met every lesson, unless told otherwise.
-export const aPlayer = (over = {}) => ({ ...newPlayer('tester', readClock()), lessons: LESSONS.map(({ id }) => id), ...over });
+export function aPlayer(over = {}) {
+  const fresh = newPlayer('tester', readClock());
+  return { ...fresh, lessons: LESSONS.map(({ id }) => id), ...over, powerups: { ...fresh.powerups, ...over.powerups } };
+}
 
 // player: progress to start from. Omit it for someone new.
 // prepare: what to do with the page before the game opens on it.

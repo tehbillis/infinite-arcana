@@ -8,7 +8,7 @@
 //                    noPowers: true where there are no powerups
 //   start            the state to begin from; gift: a powerup to point out
 //   player()         whose powerups are in the bar
-//   card(state)      for openingCard.js
+//   card(state, act) for openingCard.js; act(action) plays one as the card goes
 //   tip(state)       { text, move: { a, b }, target, wantsPower }, all optional
 //   allows(action, state), save(action, after, events), isOver(state)
 //   over(state, saved, table), lost(state, resume, table), leave(state)
@@ -30,7 +30,7 @@ import { createOpeningCard } from './openingCard.js';
 import { createPowerBar } from './powerBar.js';
 import { sheetIsOpen } from './sheet.js';
 
-const KEYBOARD_HELP = 'Game board. Arrow keys move, Enter picks up a piece, then an arrow swaps it.';
+const KEYBOARD_HELP = 'Game board. Arrow keys move, Enter picks up a piece, then an arrow swaps it. With a powerup ready, Enter uses it; a Broom or a Quill goes down instead of across with Shift and Enter.';
 
 export function createPlayScreen(app) {
   const { sound, haptics } = app;
@@ -53,8 +53,9 @@ export function createPlayScreen(app) {
   const input = attachInput(canvas, view, {
     getState: () => state,
     onSwap: (idA, idB) => request(() => swapOf(idA, idB)),
-    onPick: at => request(() => powerAt(at)),
-    isPicking: () => powers.ready() !== null,
+    onPick: (at, down) => request(() => powerAt(at, down)),
+    isPicking: () => powers.ready() !== null && !isReady('pair'), // a pair is swapped by hand
+    isAiming: () => isReady('line'),
     onTouch() {
       idle = 0;
       card.dismiss();
@@ -69,7 +70,7 @@ export function createPlayScreen(app) {
     session = next;
     restart();
     if (state.status === 'lost') lose();
-    else card.show(session.card(state));
+    else card.show(session.card(state, action => request(() => action)));
   }
 
   function restart() {
@@ -100,25 +101,31 @@ export function createPlayScreen(app) {
     showTip();
   }
 
+  const isReady = aim => !!powers.ready() && powerup(powers.ready()).aim === aim;
+
   function showTip() {
     const ready = powers.ready(), { text = '', move, target = null } = session.tip(state);
     tip.textContent = ready && !session.practice ? powerup(ready).prompt : text;
-    view.setHighlights(ready ? [target].filter(cell => cell !== null) : move ? [move.a, move.b] : []);
+    view.setHighlights(ready && !move ? [target].filter(cell => cell !== null) : move ? [move.a, move.b] : []);
   }
 
   // ---- Taking a turn ----
 
   function swapOf(idA, idB) {
     const [a, b] = [idA, idB].map(id => state.pieces.findIndex(piece => piece?.id === id));
-    if (a >= 0 && b >= 0 && areNeighbours(state, a, b)) return allowed({ type: 'swap', a, b });
+    if (a >= 0 && b >= 0 && areNeighbours(state, a, b)) {
+      const type = isReady('pair') ? powers.ready() : 'swap';
+      if (type !== 'swap') powers.setReady(null);
+      return allowed({ type, a, b });
+    }
     playback.wiggle(idA, 1, 0); // cleared or parted while the board settled
     return null;
   }
 
-  function powerAt(at) {
+  function powerAt(at, down) {
     const type = powers.ready();
     powers.setReady(null);
-    return type && allowed({ type, at });
+    return type && allowed({ type, at, ...(down && { down }) });
   }
 
   // A lesson takes only what it has asked for, and shows it again.

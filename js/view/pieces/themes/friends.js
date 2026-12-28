@@ -755,6 +755,61 @@ const tools = {
     laugh(ctx, 0, 16.6, 8.4, 11.6, t.ink);
     gloss(ctx, -31, 2, 3.4, 8.4, 0.35, 0.75);
   },
+
+  // A sleepy little moon on a ribbon, dreaming of being full.
+  moonCharm(ctx) {
+    const t = TONES.moon;
+    puff(ctx, cord([-24, -47, -18, -30, 18, -30, 24, -47], () => 6.4), TONES.ribbon, [0, -38, 24], null, { depth: 0.7 });
+    puff(ctx, ball(0, -29, 7), TONES.gold, [0, -29, 8]);
+    puff(ctx, ball(0, 10, 34), t, [0, 10, 38], () => {
+      dot(ctx, -19, -6, 5.4, 'rgba(224, 138, 0, 0.3)');
+      dot(ctx, 22, 26, 6.4, 'rgba(224, 138, 0, 0.3)');
+      dot(ctx, 20, -10, 3.4, 'rgba(224, 138, 0, 0.3)');
+    });
+    cheeks(ctx, 0, 18, 18, 7, t.blush, 0.95);
+    for (const s of [-1, 1]) line(ctx, `M${s * 17} 8Q${s * 11} 14 ${s * 5} 8`, t.ink, 3.4);
+    smile(ctx, 0, 18, 5, 2.6, t.ink);
+    gloss(ctx, -17, -11, 8, 4.4);
+  },
+
+  // Two wands who are the best of friends.
+  wands(ctx) {
+    for (const s of [-1, 1]) {
+      const tip = s < 0 ? TONES.crystal : TONES.mushroom;
+      ctx.save();
+      ctx.translate(0, 6);
+      ctx.rotate(s * 0.66);
+      puff(ctx, 'M-4 -22H4L5 40Q0 45 -5 40Z', TONES.wood, [0, 10, 28], null, { depth: 0.8 });
+      puff(ctx, soft([[-7, 20], [7, 20], [7, 29], [-7, 29]], 3), TONES.gold, [0, 24, 9], null, { edge: 4 });
+      puff(ctx, starShape(5, 20, 11, 5, 0, -30, s * -0.66 - Math.PI / 2), { ...tip, blush: '#ff8a9c' }, [0, -30, 22]);
+      ctx.translate(0, -30);
+      ctx.rotate(s * -0.66);
+      button(ctx, -4.8, -1, 3.8, tip.line, tip.rim);
+      button(ctx, 4.8, -1, 3.8, tip.line, tip.rim);
+      smile(ctx, 0, 4, 2.6, 1.4, tip.line, 2);
+      ctx.restore();
+    }
+    twinkle(ctx, 0, -34, 7, '#fff4b8');
+    twinkle(ctx, 0, 40, 5.6, '#fff4b8');
+  },
+
+  // A plump feather with a story to tell.
+  quill(ctx) {
+    const t = TONES.eye;
+    ctx.save();
+    ctx.rotate(0.6);
+    puff(ctx, 'M-4 26H4L3.4 40L0 53L-3.4 40Z', TONES.gold, [0, 38, 12], () => line(ctx, 'M0 42V52', TONES.gold.line, 2), { edge: 4.6 });
+    puff(ctx, blob([[0, -54], [16, -42], [22, -20], [18, 6], [9, 20], [0, 32], [-10, 20], [-20, 6], [-22, -18], [-14, -42]]), t, [0, -10, 40], () => {
+      line(ctx, 'M0 -50Q3 -30 1 34', 'rgba(255, 240, 255, 0.7)', 3);
+      line(ctx, 'M-2 -34L-13 -42M3 -34L14 -40M-1 20L-12 10M2 20L13 10', 'rgba(79, 20, 176, 0.45)', 2.6);
+    });
+    cheeks(ctx, 0, -1, 13, 5.6, t.blush, 0.95);
+    for (const s of [-1, 1]) button(ctx, s * 8, -9, 6.6, t.ink, '#d08cff');
+    laugh(ctx, 0, -2, 4.6, 6.4, t.ink);
+    ctx.restore();
+    twinkle(ctx, -34, 26, 8, '#fff4b8');
+    twinkle(ctx, 32, 32, 6, '#fff4b8');
+  },
 };
 
 export default {

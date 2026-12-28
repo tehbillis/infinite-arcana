@@ -5,7 +5,7 @@ import { newPlayer } from '../../js/economy/player.js';
 import { INTRODUCTIONS } from '../../js/levels/introductions.js';
 import { LESSONS, TUTORIAL, hasMet, isLearnt, learn, lessonsDue, moveFor, startLesson, stepAt, suits, targetOf } from '../../js/levels/lessons.js';
 
-const actionFor = (step, state) => (step.power ? { type: step.power, at: targetOf(step, state) ?? 0 } : { type: 'swap', ...moveFor(step, state) });
+const actionFor = (step, state) => (step.power ? { type: step.power, ...(step.move ? moveFor(step, state) : { at: targetOf(step, state) ?? 0 }) } : { type: 'swap', ...moveFor(step, state) });
 
 for (const lesson of LESSONS) {
   test(`the lesson on ${lesson.id} can be finished by doing as it says`, () => {
@@ -35,9 +35,9 @@ test('a step that shows a swap takes no other', () => {
   assert.ok(!suits(step, state, { type: 'swap', a, b: a + 1 }));
 });
 
-test('someone already past level 14 still meets the Raven, once', () => {
+test('someone far ahead still meets what came late, once', () => {
   const far = { ...newPlayer('p', { now: 0 }), unlocked: 60 }, due = lessonsDue(far, 60);
-  assert.deepEqual(due.map(({ id }) => id), ['raven']);
+  assert.deepEqual(due.map(({ id }) => id), ['raven', 'opening', 'moonCharm', 'wands', 'quill']);
   assert.deepEqual(lessonsDue(far, 20), []);
   assert.deepEqual(lessonsDue(learn(far, due), 60), []);
 });

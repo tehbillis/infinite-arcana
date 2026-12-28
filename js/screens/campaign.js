@@ -4,6 +4,7 @@ import { FEEL } from '../config.js';
 import { RULES, play } from '../core/play.js';
 import { endLevel, isUnderway, recordAction, winLevel } from '../economy/journey.js';
 import { costsLife } from '../economy/lives.js';
+import { isOpen } from '../economy/powerups.js';
 import { buyMoreMoves } from '../economy/shop.js';
 import { level } from '../levels/levels.js';
 import { startLevel } from '../levels/startLevel.js';
@@ -11,6 +12,7 @@ import { offerPowerup } from './apothecary.js';
 import { goalCount } from './goals.js';
 import { luckStrip } from './luck.js';
 import { confirmLeaving, showLoss } from './results.js';
+import { openingCharms } from './openingCharms.js';
 import { levelCard } from './startCard.js';
 import { showWin } from './victory.js';
 
@@ -60,7 +62,10 @@ export function campaignLevel(app, gifts = []) {
     start: actions.reduce(replay, startLevel(def, attempt, luck)),
     gift: gifts[0]?.id,
     player: () => profile.player,
-    card: state => levelCard(state, n, { best: profile.player.levels[n], luck: luck && luckStrip(profile.player, luck) }),
+    card: (state, act) => levelCard(state, n, {
+      best: profile.player.levels[n], luck: luck && luckStrip(profile.player, luck),
+      charms: !profile.player.current.actions.length && isOpen(profile.player, 'opening') ? openingCharms(profile.player, act) : null,
+    }),
     tip(state) {
       const taught = state.status === 'playing' && def.tips[state.moves];
       if (!taught) return { text: reminder(state) };

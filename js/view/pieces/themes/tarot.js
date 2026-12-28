@@ -684,11 +684,51 @@ function cauldron(ctx) {
   [[-22, 9], [22, 9]].forEach(([x, y]) => dot(ctx, x, y, 1.8, '#f6cf72'));
 }
 
+function moonCharm(ctx) {
+  const chain = 'M-27 -47Q-22 -27 0 -27T27 -47', bail = ring(5.6, 0, -27), face = ring(31, 0, 11);
+  stroke(ctx, chain, '#43230a', 7); stroke(ctx, chain, '#f3c75f', 3.6);
+  mount(ctx, bail, face);
+  plate(ctx, bail, GILT, undefined, { depth: 2, r: 20 });
+  plate(ctx, face, NIGHT, () => {
+    cut(ctx, 'rgba(190, 206, 255, 0.4)', 1.1, ...many(24, i => { const a = (i * Math.PI) / 12; return [25 * Math.cos(a), 11 + 25 * Math.sin(a), 27 * Math.cos(a), 11 + 27 * Math.sin(a), 30 * Math.cos(a), 11 + 30 * Math.sin(a)]; }));
+  }, { r: 34 });
+  at(ctx, -1, 11, -0.35, () => { stroke(ctx, crescent(21), '#0a0826', 5); shape(ctx, crescent(21), foil(ctx, 21)); });
+  spark(ctx, 11, 9, 9, '#fff4c4');
+  for (const [x, y] of [[4, -8], [17, 25], [21, -3]]) dot(ctx, x, y, 1.5, '#ffe9a8');
+}
+
+function wands(ctx) {
+  const pole = 'M-3.4 -34L3.4 -34L4.6 46Q0 50 -4.6 46Z', cuff = 'M-6 24H6L6.6 32H-6.6Z', wood = { light: '#c79a78', base: '#8a5a44', dark: '#553026', ink: '#260f10' };
+  for (const turn of [-0.72, 0.72]) {
+    at(ctx, 0, 4, turn, () => {
+      mount(ctx, pole, cuff, SPARK(17).replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `${x} ${Number(y) - 39}`));
+      plate(ctx, pole, turn < 0 ? NIGHT : wood, () => cut(ctx, 'rgba(255, 240, 210, 0.6)', 1.1, [-1.4, -28, -1, 0, -2, 40]), { depth: 2, r: 40 });
+      plate(ctx, cuff, GILT, undefined, { depth: 2 });
+      at(ctx, 0, -39, 0, () => { stroke(ctx, SPARK(16), '#43230a', 4); shape(ctx, SPARK(16), foil(ctx, 16)); dot(ctx, 0, 0, 3, turn < 0 ? '#2f8df0' : '#e5283f'); });
+    });
+  }
+  spark(ctx, 0, -34, 6.5); spark(ctx, 0, 41, 5);
+}
+
+function quill(ctx) {
+  at(ctx, 0, 0, Math.PI / 5, () => {
+    const vane = 'M2 -54C20 -40 23 -12 13 8L8 5L9 14L2 24L-4 15L-9 17L-8 8C-22 -10 -16 -38 2 -54Z', nib = 'M-4 32H6L5 41L1 54L-3 41Z';
+    mount(ctx, vane, nib);
+    plate(ctx, vane, PURPLE, () => {
+      cut(ctx, 'rgba(31, 7, 72, 0.65)', 1.3, ...many(9, (i, t) => [2, -32 + t * 48, 10, -36 + t * 46, 20, -44 + t * 48]), ...many(9, (i, t) => [1, -32 + t * 48, -8, -36 + t * 46, -18, -40 + t * 48]));
+      cut(ctx, 'rgba(240, 220, 255, 0.8)', 1.6, [-9, -28, -14, -14, -9, 2]);
+    }, { depth: 4 });
+    stroke(ctx, 'M1.5 -46Q4 0 1 34', '#43230a', 4.6); stroke(ctx, 'M1.5 -46Q4 0 1 34', '#ffe08a', 2.4);
+    plate(ctx, nib, GILT, () => cut(ctx, '#43230a', 1.3, [1, 40, 1, 46, 1, 54]), { depth: 2 });
+  }, 0.92);
+  spark(ctx, -30, 24, 9, '#ffe49a'); spark(ctx, -40, 6, 5); spark(ctx, 31, 30, 6);
+}
+
 export default {
   id: 'tarot', name: 'Tarot foil', blurb: 'Like a fine modern tarot deck: rich colour, engraved ink lines and gleaming gold foil.',
   art: {
     moon, crystal, potion, mushroom, candle, eye, cat, owl,
     cometRow: ctx => comet(ctx, 0), cometCol: ctx => comet(ctx, Math.PI / 2), bomb, prism, raven,
-    thorns, shell, tombstone, nightshade, seal, athame, broom, cauldron,
+    thorns, shell, tombstone, nightshade, seal, athame, broom, cauldron, moonCharm, wands, quill,
   },
 };

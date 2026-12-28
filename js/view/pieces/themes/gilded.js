@@ -308,8 +308,8 @@ const FAMILIARS = {
     jewelEye(ctx, -16, -8, 10, 3);
     jewelEye(ctx, 16, -8, 10, 3);
     fillPath(ctx, 'M3 -30A6.5 6.5 0 1 0 6 -20A5.5 5.5 0 0 1 3 -30Z', GOLD.light);
-    fillPath(ctx, 'M-4 2Q0 0 4 2Q3 6 0 6.500Q-3 6 -4 2Z', '#ff9fc0');
-    stroke(ctx, new Path2D('M0 6.500Q-3 11 -7 8M0 6.500Q3 11 7 8'), '#efe6ff', 1.9);
+    fillPath(ctx, 'M-4 2Q0 0 4 2Q3 6 0 6.5Q-3 6 -4 2Z', '#ff9fc0');
+    stroke(ctx, new Path2D('M0 6.5Q-3 11 -7 8M0 6.5Q3 11 7 8'), '#efe6ff', 1.9);
     stroke(ctx, new Path2D('M-20 7L-32 5M-19 11L-30 12M20 7L32 5M19 11L30 12'), GOLD.light, 1.4);
     stroke(ctx, new Path2D('M-16 19Q0 26 16 19'), E.mushroom.line, 7);
     stroke(ctx, new Path2D('M-16 19Q0 26 16 19'), '#e8305a', 4.4);
@@ -551,7 +551,7 @@ const TOOLS = {
       fillPath(ctx, 'M0 -54L14 -36V12H0Z', 'rgba(40, 64, 140, 0.34)');
       wire(ctx, 'M0 -38V2', 1.6);
     } });
-    set(ctx, 'M-5.5 14H5.500L7 38H-7Z', E.eye, { y: 26, r: 14, w: 3.4, shine: 0, inlay: () => wire(ctx, 'M-9 24L9 18M-9 33L9 27', 1.8) });
+    set(ctx, 'M-5.5 14H5.5L7 38H-7Z', E.eye, { y: 26, r: 14, w: 3.4, shine: 0, inlay: () => wire(ctx, 'M-9 24L9 18M-9 33L9 27', 1.8) });
     set(ctx, 'M-23 5C-14 14 14 14 23 5C27 14 14 19 0 19S-27 14 -23 5Z', GOLD, { y: 12, r: 24, w: 2.4, shine: 0 });
     gem(ctx, 0, 12, 5.6, E.mushroom);
     gem(ctx, 0, 43, 6, E.crystal);
@@ -579,6 +579,33 @@ const TOOLS = {
     }
     gem(ctx, 0, 22, 8, E.eye);
   },
+  moonCharm(ctx) {
+    rail(ctx, new Path2D('M-26 -47Q-20 -27 0 -27T26 -47'), 4.4);
+    set(ctx, disc(0, 11, 31), E.night, { y: 11, r: 32, w: 5.4, shine: 0.6, inlay: () => engrave(ctx, 0, 11, 36, 0.12) });
+    turned(ctx, -0.35, () => set(ctx, 'M11 -16A20 20 0 1 0 11 16A16.6 16.6 0 1 1 11 -16Z', E.crescent, { r: 20, w: 3, shine: 0 }), -2, 11);
+    gem(ctx, 9, 10, 5, E.crystal);
+    gem(ctx, 0, -27, 5.6, E.mushroom);
+    pearl(ctx, -26, -46, 3.6); pearl(ctx, 26, -46, 3.6);
+    pearl(ctx, 0, 45, 4);
+  },
+  wands(ctx) {
+    for (const s of [-1, 1]) {
+      turned(ctx, s * 0.7, () => {
+        stem(ctx, 'M0 -26V42', 9, s < 0 ? E.eye : E.potion);
+        pearl(ctx, 0, 44, 4.4);
+        set(ctx, 'M0 -54L5.5 -41L19 -39L9 -29L12 -15L0 -22L-12 -15L-9 -29L-19 -39L-5.5 -41Z', s < 0 ? E.crystal : E.mushroom, { y: -34, r: 20, w: 3.6, shine: 0.5 });
+      }, 0, 5);
+    }
+    gem(ctx, 0, 5, 6.4, E.candle);
+  },
+  quill: ctx => turned(ctx, 0.62, () => {
+    set(ctx, 'M-4.5 30H4.5L3.6 40L0 52L-3.6 40Z', GOLD, { y: 38, r: 12, w: 2.4, shine: 0 });
+    set(ctx, 'M0 -51C18 -38 21 -12 12 10L0 28L-12 10C-21 -12 -18 -38 0 -51Z', E.eye, { y: -10, r: 36, w: 4.6, shine: 0.6, inlay: () => {
+      fillPath(ctx, 'M0 -54C20 -38 22 -10 12 12L0 30Z', 'rgba(37, 5, 90, 0.28)');
+      wire(ctx, 'M0 -46V28M0 -26L11 -35M0 -26L-11 -35M0 -10L14 -20M0 -10L-14 -20M0 6L13 -4M0 6L-13 -4', 1.8);
+    } });
+    gem(ctx, 0, 28, 5, E.moon);
+  }),
 };
 
 export default {

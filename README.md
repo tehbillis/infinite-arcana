@@ -131,12 +131,16 @@ To move your progress, or keep a copy of it, use Settings → *Back up or move y
   | 11 | <img src=".github/media/icons/tombstone.webp" height="20" alt=""> Tombstones |
   | 12 | Winning streaks, and the gifts they bring |
   | 14 | <img src=".github/media/icons/raven.webp" height="20" alt=""> Ravens, from four in a square |
-  | 16 | <img src=".github/media/icons/broom.webp" height="20" alt=""> The Witch's Broom, which sweeps a row |
+  | 16 | <img src=".github/media/icons/broom.webp" height="20" alt=""> The Witch's Broom, which sweeps a row or a column |
+  | 19 | Opening charms: a Comet, a Moon Bomb or a Prism to start a level with, for stardust |
   | 22 | <img src=".github/media/icons/thorns.webp" height="20" alt=""> Thorns |
   | 25 | <img src=".github/media/icons/crystal.webp" height="20" alt=""> Boards that flow |
   | 28 | <img src=".github/media/icons/shell.webp" height="20" alt=""> Crystal shells |
   | 34 | <img src=".github/media/icons/cauldron.webp" height="20" alt=""> The Cauldron, which stirs the whole board |
+  | 37 | The Moon Charm, which makes the next move a Full Moon |
   | 41 | <img src=".github/media/icons/nightshade.webp" height="20" alt=""> Nightshade |
+  | 47 | The Crossed Wands, which swap any two neighbours |
+  | 57 | The Star Quill, which turns a piece into a Comet |
 
 - **Lives.** Ten of them, and one comes back every five minutes. From level 11, losing a level or leaving it part way uses one. Closing the game doesn't: the level waits for you.
 - **Stardust.** Earned by winning levels and new stars, from Moon Tasks and from the Daily Fortune. It buys powerups, lives and five more moves. There is nothing to buy with real money.

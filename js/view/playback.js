@@ -18,6 +18,7 @@ const BLAST_LOOKS = {
   cometRow: { beams: [[true, 1]] },
   cometCol: { beams: [[false, 1]] },
   broom: { beams: [[true, 1]] },
+  broomDown: { beams: [[false, 1]] },
   bomb: { ring: 2 },
   prism: { sparkleEach: true },
   raven: { ring: 1.4 },
@@ -152,6 +153,17 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
     effects.say(words, x, Math.max(1, y));
   }
 
+  async function turnInto(pieces) {
+    sound.transform();
+    await Promise.all(pieces.map(({ piece }, n) => {
+      const actor = view.actor(piece.id);
+      return tween({ delay: Math.min(n * 18, FEEL.transform / 2), duration: FEEL.transform / 2, update(t) {
+        if (t > 0.5) actor.piece = piece;
+        actor.scale = 1 + Math.sin(t * Math.PI) * 0.3;
+      } });
+    }));
+  }
+
   const handlers = {
     async swapped({ a, b }, board) {
       const { before, after } = board;
@@ -178,16 +190,8 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
       await Promise.all([glide(one, ...home[0], FEEL.swap), glide(two, ...home[1], FEEL.swap)]);
     },
 
-    async transformed({ pieces }) {
-      sound.transform();
-      await Promise.all(pieces.map(({ piece }, n) => {
-        const actor = view.actor(piece.id);
-        return tween({ delay: Math.min(n * 18, FEEL.transform / 2), duration: FEEL.transform / 2, update(t) {
-          if (t > 0.5) actor.piece = piece;
-          actor.scale = 1 + Math.sin(t * Math.PI) * 0.3;
-        } });
-      }));
-    },
+    transformed: ({ pieces }) => turnInto(pieces),
+    gifted: ({ pieces }) => turnInto(pieces),
 
     async cleared(event) {
       const { step, cells, blasts } = event;
@@ -270,7 +274,14 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
       await timeline.wait(FEEL.beforeFinale);
     },
 
-    powerup({ power }) { sound.powerup(power); },
+    async powerup({ power }) {
+      sound.powerup(power);
+      if (power !== 'moonCharm') return;
+      const { cols, rows } = view.size();
+      effects.say('Full Moon!', cols / 2, rows / 2);
+      effects.ring(cols / 2, rows / 2, view.colourOf(null), 3.6);
+      await timeline.wait(FEEL.transform);
+    },
 
     async shuffled({ pieces }, board) {
       sound.shuffle();
