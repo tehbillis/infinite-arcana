@@ -68,6 +68,7 @@
 .race button:disabled { opacity: 0.55; }
 .race .sheet-actions { grid-template-columns: 1fr 1fr; }
 .race .sheet-actions .button { padding-inline: 6px; }
+.race .sheet-actions .button:only-child { grid-column: 1 / -1; }
 @media (max-width: 380px) { .race h2 { font-size: 25px; } }
 
 /* Charms between friends (js/screens/charms.js). */

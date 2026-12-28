@@ -18,7 +18,8 @@ function friendsIn(circles) {
 export function createRacing(profile, playId = () => null) {
   let sent = '', waiting = null;
   let seen = null; // the circles when last looked at: { week, at, friends, now, last }, the last two being their fullest cauldrons
-  let post = null; // charms when last looked at: { at, waiting: [{ id, what, name, emblem }], sent: ids sent one today }
+  let postAt = -Infinity; // when charms were last asked about, answered or not
+  let post = null; // the charms then: { waiting: [{ id, what, name, emblem }], sent: ids sent one today }
   const racer = () => profile.player.race.racer;
 
   // As the racer. If the server no longer knows them, they are not racing.
@@ -73,8 +74,9 @@ export function createRacing(profile, playId = () => null) {
   const seenLately = () => readClock().now - seen?.at < RACE.lookEvery;
 
   async function askCharms(route = 'charms', body = {}) {
+    postAt = readClock().now;
     const { charms: waiting = [], sent: to = [] } = await asRacer(route, body);
-    post = { at: readClock().now, waiting, sent: to };
+    post = { waiting, sent: to };
   }
 
   return {
@@ -93,7 +95,7 @@ export function createRacing(profile, playId = () => null) {
     charms: () => (racer() && post) || { waiting: [], sent: [] },
     canSendCharms: () => !!racer() && post !== null,
     async findCharms() {
-      if (racer() && hasServer() && !(readClock().now - post?.at < RACE.lookEvery)) await askCharms().catch(() => {});
+      if (racer() && hasServer() && readClock().now - postAt >= RACE.lookEvery) await askCharms().catch(() => {});
       return this.charms();
     },
     sendCharm: (friend, what) => askCharms('charm_send', { to: friend.id, what }),

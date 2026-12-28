@@ -60,7 +60,7 @@ test('charms light the way in, and each is taken once', async () => {
   const { page, errors } = await openIt();
   await page.click('.sh-race.waiting');
   await page.waitForSelector('.ch-box');
-  assert.match(await page.locator('.ch-box').innerText(), /<i>Hazel<\/i>\s+sent you a Witch’s Broom[^]*Rook\s+sent you a life[^]*lives are full/);
+  assert.match(await page.locator('.ch-box').innerText(), /<i>Hazel<\/i>\s+sent you a Broom[^]*Rook\s+sent you a life[^]*lives are full/);
   assert.ok(await page.locator('.ch-box li:has-text("Rook") button').isDisabled());
   await page.click('.ch-box li:has-text("Hazel") button');
   const player = await savedPlayer(page);

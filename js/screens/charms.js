@@ -8,7 +8,7 @@ import { emblemIcon } from './raceBoard.js';
 import { rewardChips } from './rewards.js';
 
 const nameOf = what => (what === 'life' ? 'Life' : powerup(what).short);
-const aCharm = what => (what === 'life' ? 'a life' : `a ${powerup(what).name}`);
+const aCharm = what => `${/^[AEIOU]/.test(nameOf(what)) ? 'an' : 'a'} ${what === 'life' ? 'life' : nameOf(what)}`;
 
 // The charms friends have sent, or null.
 export function charmsBox({ profile, racing, sound }) {

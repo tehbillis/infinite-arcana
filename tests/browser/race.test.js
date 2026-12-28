@@ -67,7 +67,8 @@ test('the race invites a player once, and joining brings the gift and sends thei
   assert.deepEqual(player.race.racer, { id: 7, key: KEY, name: 'Moth', emblem: 'owl', global: true });
   assert.deepEqual([player.stardust, player.powerups.broom], [105, 1]);
   await page.waitForSelector('text=Start a circle');
-  assert.deepEqual(calls.map(call => call.route), ['join', 'send', 'circles']);
+  assert.deepEqual(calls.map(call => call.route).filter(route => route !== 'charms'), ['join', 'send', 'circles']);
+  assert.equal(calls.filter(({ route }) => route === 'charms').length, 1, 'a server without charms is not asked again and again');
   assert.deepEqual(calls[1].body.scores, { stars: 6, wins: 3, weekly: 0, gathered: 0 });
   assert.equal(calls[1].body.period, week());
   assert.deepEqual(errors, []);
