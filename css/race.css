@@ -72,5 +72,5 @@
 /* There are no stars to win on the Weekly Moon. */
 .scoring .marks { visibility: hidden; }
 .wk-ribbon h2 { font-size: 27px; line-height: 32px; }
-.wk-text { margin: 12px 0 0; font-size: 16px; font-weight: 700; line-height: 1.35; text-wrap: balance; }
+.wk-text { margin: 22px 0 0; font-size: 16px; font-weight: 700; line-height: 1.35; text-wrap: balance; }
 .wk-score { margin: 0; font: 900 48px/1.1 var(--body); font-variant-numeric: tabular-nums; color: var(--moonlight); }
