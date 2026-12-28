@@ -104,16 +104,22 @@ export const PRAISE = ['', '', '', 'Lovely!', 'Bewitching!', 'Spellbinding!', 'M
 // ---- Levels ----
 
 // Target shares of first tries that win.
-export const DIFFICULTY = {
+// Levels get harder up to level 150, then stay as they are for good. Pairs are
+// [at level 11, from level 150 on].
+export const HARDEST_AT = 150;
+export const DIFFICULTY = { // shares of first tries that win
   teaching: 0.95,
-  firstMoon: 0.85, // level 10 looks like a boss but stays gentle
-  chapter: { start: 0.85, end: 0.6 }, // from its first level to its ninth
-  moon: { early: 0.55, settled: 0.4, from: 20, until: 50 }, // Full Moons, easing in
+  firstMoon: 0.9, // level 10 looks like a boss but stays gentle
+  chapterStart: [0.97, 0.95], // a chapter's first level
+  chapterEnd: [0.93, 0.85], // its ninth
+  moon: [0.9, 0.75], // its Full Moon
 };
+// Shares of wins that fall short of two stars, and of three. With the lost
+// tries, two thirds of all tries at the hardest levels earn three.
+export const STAR_MISSES = { two: [0.04, 0.08], three: [0.12, 0.25] };
 
-// Pairs are [early in the campaign, late in it].
+// Pairs are [early in the campaign, from HARDEST_AT on].
 export const GENERATOR = {
-  fullStrengthAt: 200, // the level where the late numbers are reached
   twoGoals: 0.4, // share of ordinary levels with two goals; Full Moons always have two
   flowing: [0.2, 0.6], // share of boards that flow, from a chapter's first level to its ninth; Full Moons always do
   turnsFrom: [25, 25, 60, 100, 100], // the level from which lanes may turn this many corners: none, one, two...
@@ -141,7 +147,6 @@ export const CALIBRATION = {
   closeEnough: 0.03, // to the target win rate; otherwise roll again
   maxRolls: 10,
   starGames: 0.5, // share of the games, played again for the star scores
-  starShares: [0.15, 0.5], // of wins that fall short of two and three stars
 };
 
 // ---- Lives, stardust and rewards ----
