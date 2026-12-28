@@ -38,7 +38,7 @@ test('no blocker appears before it is introduced, and each first comes alone', (
     }
     types.forEach(type => met.add(type));
   }
-  assert.deepEqual([...met].sort(), ['ghost', 'lantern', 'nightshade', 'shell', 'thorns', 'tombstone']);
+  assert.deepEqual([...met].sort(), ['gate', 'ghost', 'lantern', 'nightshade', 'shell', 'thorns', 'tombstone']);
 });
 
 test('boards flow from their lesson on, turn more corners later, and always at a Full Moon', () => {

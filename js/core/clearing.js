@@ -10,7 +10,7 @@
 // made: new specials to leave behind
 import { SCORE } from '../config.js';
 import { besides } from './board.js';
-import { BLOCKERS, answersTo } from './blockers.js';
+import { BLOCKERS, answersTo, canBreak } from './blockers.js';
 import { progressGoals } from './goals.js';
 import { SPECIALS } from './specials.js';
 import { bestTargets } from './worth.js';
@@ -62,7 +62,7 @@ export function clearPieces(turn, { hits, matched, made, blasts: opening, spent 
 
 function breaksFromBeside(board, i) {
   const blocker = board.blockers[i];
-  return !!blocker && !BLOCKERS[blocker.type].matches;
+  return canBreak(blocker) && !BLOCKERS[blocker.type].matches;
 }
 
 // Each blocker loses at most one layer a step.

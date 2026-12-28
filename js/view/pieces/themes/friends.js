@@ -693,6 +693,22 @@ const obstacles = {
   },
 };
 
+// A dozing gatekeeper, who only wakes for the Full Moon.
+obstacles.gate = ctx => {
+  const stone = TONES.stone, lock = TONES.moon, inner = new Path2D('M-31 44V-10C-31 -26 -18 -34 0 -34S31 -26 31 -10V44Z');
+  puff(ctx, blob([[0, -47], [26, -42], [42, -24], [45, 4], [45, 38], [38, 46], [0, 46], [-38, 46], [-45, 38], [-45, 4], [-42, -24], [-26, -42]]), stone, [0, 0, 50]);
+  ctx.fillStyle = '#17103c';
+  ctx.fill(inner);
+  within(ctx, inner, () => {
+    for (const x of [-21, -7, 7, 21]) { line(ctx, `M${x} -40V50`, '#4c2606', 8); line(ctx, `M${x} -40V50`, '#eec064', 5); line(ctx, `M${x - 1} -40V50`, '#fff0b4', 1.6); }
+  });
+  puff(ctx, ball(0, 6, 22), lock, [0, 6, 24]);
+  cheeks(ctx, 0, 12, 13, 5, lock.blush, 0.95);
+  for (const s of [-1, 1]) line(ctx, `M${s * 13} 4Q${s * 8.4} 9 ${s * 4} 4`, lock.ink, 3);
+  smile(ctx, 0, 13, 3.6, 2, lock.ink);
+  gloss(ctx, -10, -7, 5.4, 3);
+};
+
 // A shy ghost who only wants to be caught.
 obstacles.ghost = ctx => {
   const t = TONES.ghost;

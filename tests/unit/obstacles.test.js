@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SCORE } from '../../js/config.js';
+import { MOON, SCORE } from '../../js/config.js';
 import { play } from '../../js/core/play.js';
 import { legalMoves } from '../../js/core/moves.js';
+import { hitValue } from '../../js/core/worth.js';
 import { familiarsHome } from '../../js/core/goals.js';
 import { findGroups } from '../../js/core/matching.js';
 import { createRng } from '../../js/core/rng.js';
@@ -114,6 +115,24 @@ test('a match beside a ghost catches it, before it can drift, and catching them 
   assert.equal(ofType(events, 'drifted').length, 0);
 });
 
+test('nothing breaks a moon gate, and no raven is sent to one', () => {
+  const board = draw(['cpua', 'mmcm', 'c  a', 'uapc'], { blockers: { 9: 'gate', 10: 'gate' } });
+  assert.deepEqual(firstClear(swap(board, 6, 7).events).blockers, []);
+  assert.deepEqual(firstClear(play(board, { type: 'broom', at: 9 }).events).blockers, []);
+  assert.equal(play(board, { type: 'athame', at: 9 }).events[0].type, 'rejected');
+  assert.equal(hitValue(board, 9), 0);
+});
+
+test('moon gates all open as the moon turns full, and stay open', () => {
+  const at = moon => draw(['cpua', 'mmcm', 'cpua', 'u  c'], { blockers: { 13: 'gate', 14: 'gate' }, moonDial: true, moon });
+  assert.equal(ofType(swap(at(4), 6, 7).events, 'opened').length, 0);
+  const { state, events } = swap(at(MOON.cycle - 2), 6, 7);
+  assert.deepEqual(ofType(events, 'opened')[0].cells, [13, 14]);
+  assert.ok(state.pieces[13] && state.pieces[14] && !state.blockers[13], 'pieces run in');
+  assert.equal(ofType(swap(at(MOON.cycle - 1), 6, 7).events, 'opened').length, 1, 'a level that begins under a Full Moon opens them too');
+  assert.equal(ofType(play(at(2), { type: 'moonCharm' }).events, 'opened').length, 1, 'and so does the Moon Charm');
+});
+
 test('pieces slide in from the side beneath a blocker', () => {
   const state = draw(['cpua', 'uapc', 'mmcm', 'cpua'], { blockers: { 5: 'tombstone' } });
   state.pieces[5] = null;
@@ -192,7 +211,7 @@ function assertFilled(state) {
 
 // The teaching levels, the first of each blocker and of flowing boards, and a
 // spread of the rest. The later Full Moons all flow.
-const PLAYED = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 22, 25, 28, 41, 60, 61, 80, 100, 140, 180, 220, 260, 300];
+const PLAYED = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 22, 25, 28, 41, 60, 61, 71, 80, 100, 140, 180, 220, 260, 300];
 
 function aPower(choose, state) {
   const type = choose.pick(['athame', 'broom', 'cauldron', 'moonCharm', 'wands', 'quill']), at = choose.below(state.open.length);

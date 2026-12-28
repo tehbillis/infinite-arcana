@@ -279,6 +279,24 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
       }));
     },
 
+    async opened({ cells }) {
+      const { cols, rows } = view.size(), centres = cells.map(view.centreOf), middle = [0, 1].map(axis => centres.reduce((sum, at) => sum + at[axis], 0) / cells.length);
+      sound.gates();
+      haptics.buzz(40);
+      effects.say('The gates open!', cols / 2, rows / 2);
+      effects.ring(...middle, view.colourOf(null), 3.6);
+      await Promise.all(cells.map(async (index, n) => {
+        await timeline.wait(prefersLessMotion() ? 0 : n * 30);
+        const gate = view.liftBlocker(index), { y } = gate;
+        effects.burst(...view.centreOf(index), view.colourOf(null), PARTICLES.perPiece);
+        await tween({ duration: FEEL.gates, ease: ease.in, update(t) {
+          if (!prefersLessMotion()) gate.y = y - t * 0.7;
+          gate.alpha = 1 - t;
+        } });
+        view.letGo(gate);
+      }));
+    },
+
     async won() {
       sound.win();
       haptics.buzz(80);

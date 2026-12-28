@@ -2,7 +2,7 @@
 import { KINDS } from '../config.js';
 import { HEADINGS, chartFlow } from '../core/flow.js';
 
-const BLOCKER_MARKS = { T: 'tombstone', B: 'thorns', C: 'shell', N: 'nightshade', L: 'lantern', G: 'ghost' };
+const BLOCKER_MARKS = { T: 'tombstone', B: 'thorns', C: 'shell', N: 'nightshade', L: 'lantern', G: 'ghost', D: 'gate' };
 const SEAL_MARKS = { 1: 1, 2: 2 };
 const KIND_MARKS = { m: 'moon', c: 'crystal', p: 'potion', u: 'mushroom', a: 'candle', e: 'eye' };
 const PLAIN = '#', GAP = '.', FAMILIAR = 'F', DOWN = 'v';

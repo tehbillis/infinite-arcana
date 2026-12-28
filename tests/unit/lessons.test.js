@@ -36,10 +36,10 @@ test('a step that shows a swap takes no other', () => {
 });
 
 test('someone far ahead still meets what came late, once', () => {
-  const far = { ...newPlayer('p', { now: 0 }), unlocked: 70 }, due = lessonsDue(far, 70);
-  assert.deepEqual(due.map(({ id }) => id), ['raven', 'opening', 'moonCharm', 'wands', 'lantern', 'quill', 'ghost']);
+  const far = { ...newPlayer('p', { now: 0 }), unlocked: 75 }, due = lessonsDue(far, 75);
+  assert.deepEqual(due.map(({ id }) => id), ['raven', 'opening', 'moonCharm', 'wands', 'lantern', 'quill', 'ghost', 'gate']);
   assert.deepEqual(lessonsDue(far, 20), []);
-  assert.deepEqual(lessonsDue(learn(far, due), 70), []);
+  assert.deepEqual(lessonsDue(learn(far, due), 75), []);
 });
 
 test('lessons come once, the first time a level is reached', () => {

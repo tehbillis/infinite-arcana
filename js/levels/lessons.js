@@ -182,6 +182,12 @@ export const LESSONS = [
     limit: 24, clear: true, rows: ['######', '####G#', '######', '###G##', '######', '######'], pieces: at('potion', [0, 3], [1, 3], [2, 4]),
     steps: [{ text: 'Make this match right beside the ghost.', move: [[2, 4], [2, 3]] }, { text: 'Caught! Follow the other one, and match right beside it.' }],
   },
+  {
+    id: 'gate', deal: 2, late: true, title: 'Moon gates', cheer: 'Open sesame!', picture: [{ blocker: 'gate' }, '>', 'moonDial'],
+    text: 'Moon gates shut off part of the board, and no match or blast will break them. At the Full Moon they all swing open, for good.',
+    limit: 12, moonStart: 5, clear: true, rows: ['######', '######', '######', '######', '#DDDD#', '#DDDD#'], pieces: at('potion', [0, 2], [1, 2], [2, 3]),
+    steps: [{ text: 'Make this match, and watch the moon dial turn.', move: [[2, 3], [2, 2]] }, { text: 'One more move brings the Full Moon.' }],
+  },
 ].map(lesson => ({ goals: [], clear: false, kinds: 4, from: lesson.from || opensAt(lesson.id), ...lesson }));
 
 export const isTutorial = lesson => lesson.from === 1;

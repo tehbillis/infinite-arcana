@@ -629,6 +629,30 @@ function seal(ctx, layers) {
   spaced(pts, 28).forEach(([x, y], i) => { const r = i % 2 ? 3.3 : 4.6; disc(ctx, x, y, r + 0.7, t.deep); pearl(ctx, x, y, r, t); });
 }
 
+// A chocolate gate with bars of candy cane, and a lemon moon to lock it.
+function gate(ctx) {
+  const wall = trace('M-44 45 L-44 -14 C-44 -36 -26 -47 0 -47 C26 -47 44 -36 44 -14 L44 45 L-44 45'), inner = trace('M-33 42 L-33 -12 C-33 -28 -19 -36 0 -36 C19 -36 33 -28 33 -12 L33 42 L-33 42'), opening = path(inner);
+  bake(ctx, path(wall));
+  flood(ctx, wall, COCOA, 46, 1);
+  ctx.fillStyle = '#1c0a1a'; ctx.fill(opening);
+  within(ctx, opening, () => {
+    for (const x of [-22, -7.4, 7.4, 22]) {
+      pipe(ctx, [[x, -40], [x, 48]], 7, WHITE);
+      ctx.save(); ctx.beginPath(); ctx.rect(x - 3.2, -40, 6.4, 90); ctx.clip();
+      ctx.strokeStyle = RED.base; ctx.lineWidth = 4;
+      for (let y = -46; y < 52; y += 11) { ctx.beginPath(); ctx.moveTo(x - 5, y + 5); ctx.lineTo(x + 5, y - 3); ctx.stroke(); }
+      ctx.restore();
+    }
+  });
+  pipe(ctx, inner, 3.6, WHITE, true);
+  const lock = ring(0, 6, 18);
+  bake(ctx, path(lock));
+  raised(ctx, lock, PURPLE, 24, 0.8);
+  raised(ctx, move(trace('M6 -11 C-3 -13 -12 -8 -12 1 C-12 10 -3 15 6 12 C0 9 -3 5 -3 0 C-3 -5 0 -9 6 -11'), 0, 6), LEMON, 14, 0.6);
+  iceStar(ctx, 7, 6, 4.6, LEMON, 0, 0.8);
+  [[-38, 38], [38, 38], [-38, 14], [38, 14], [-38, -10], [38, -10], [0, -41.5]].forEach(([x, y]) => pearl(ctx, x, y, 2.6));
+}
+
 // A meringue ghost, dipped in sprinkles.
 function ghost(ctx) {
   const sheet = trace('M0 -46 C20 -46 33 -30 34 -8 C35 10 40 22 37 38 C35 46 27 46 22 38 C18 46 8 48 4 39 C2 36 -2 36 -4 39 C-8 48 -18 46 -22 38 C-27 46 -35 46 -37 38 C-40 22 -35 10 -34 -8 C-33 -30 -20 -46 0 -46'), t = { ...WHITE, base: '#fdf6ff', dark: '#d9cdf0', deep: '#7a68a8' };
@@ -773,5 +797,5 @@ const baked = { moon, crystal, potion, mushroom, candle, eye, cat, owl, cometRow
 
 export default {
   id: 'bakery', name: 'Witch’s bakery', blurb: 'Biscuits, sweets and little cakes under thick, glossy icing, finished with piping and sugar pearls.',
-  art: { ...Object.fromEntries(Object.entries(baked).map(([name, paint]) => [name, larger(paint)])), thorns, shell, nightshade, lantern, ghost, seal },
+  art: { ...Object.fromEntries(Object.entries(baked).map(([name, paint]) => [name, larger(paint)])), thorns, shell, nightshade, lantern, ghost, gate, seal },
 };

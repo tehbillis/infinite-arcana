@@ -2,7 +2,7 @@
 // flies, and to weigh up moves.
 import { HINT_VALUE } from '../config.js';
 import { besides, openCells } from './board.js';
-import { BLOCKERS, answersTo } from './blockers.js';
+import { BLOCKERS, answersTo, canBreak } from './blockers.js';
 
 const wants = (board, type, kind) => board.goals.some(g => g.type === type && g.left > 0 && (!kind || g.kind === kind));
 
@@ -26,7 +26,7 @@ function towardsGoals(board, i) {
 
 // What a match or blast over these cells does, with the blockers it touches.
 export function goalValue(board, cells) {
-  const struck = new Set(cells.flatMap(i => [i, ...besides(board, i).filter(j => board.blockers[j] && answersTo(board.blockers[j], board.pieces[i]?.kind))]).filter(i => board.blockers[i]));
+  const struck = new Set(cells.flatMap(i => [i, ...besides(board, i).filter(j => board.blockers[j] && answersTo(board.blockers[j], board.pieces[i]?.kind))]).filter(i => canBreak(board.blockers[i])));
   return cells.reduce((sum, i) => sum + towardsGoals(board, i), 0) + [...struck].reduce((sum, i) => sum + strikeValue(board, i), 0);
 }
 
@@ -35,11 +35,12 @@ export function goalValue(board, cells) {
 export function hitValue(board, i) {
   const blocker = board.blockers[i];
   if (!blocker) return board.pieces[i]?.familiar ? 0 : towardsGoals(board, i);
+  if (!canBreak(blocker)) return 0;
   return strikeValue(board, i) + (BLOCKERS[blocker.type].matches ? towardsGoals(board, i) : 0);
 }
 
 // Never on a special, which the player may be saving.
-const canLandOn = (board, i) => !!board.blockers[i] || (!!board.pieces[i] && !board.pieces[i].familiar && !board.pieces[i].special);
+const canLandOn = (board, i) => canBreak(board.blockers[i]) || (!!board.pieces[i] && !board.pieces[i].familiar && !board.pieces[i].special);
 
 // Where `count` ravens fly: each to the cell where it does most good, none to
 // one already taken. landing(cell): the cells hit there. pick chooses between equals.

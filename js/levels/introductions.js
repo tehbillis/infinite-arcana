@@ -25,6 +25,7 @@ export const INTRODUCTIONS = [
   { id: 'lantern', from: 51, tip: 'A lantern opens only for its own kind. Match the pieces shown in its glass right beside it.' },
   { id: 'quill', from: 57, onBoard: false },
   { id: 'ghost', from: 61, tip: 'Ghosts drift one cell after every move. Match right beside one to catch it.' },
+  { id: 'gate', from: 71, tip: 'Moon gates can’t be broken. They all open together at the Full Moon.' },
 ];
 
 export function opensAt(thing) {

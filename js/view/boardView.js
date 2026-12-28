@@ -17,7 +17,7 @@ export function createBoardView(canvas, theme, effects) {
   let selected = null, full = false, highlights = [];
   let beams = [], appeared = 0; // only a flowing board has beams, and they start when it appears
   let blockers = [], seals = []; // as shown, which can lag behind the rules
-  let roaming = []; // blockers between two cells: { blocker, x, y }
+  let roaming = []; // blockers out of their cells: { blocker, x, y, alpha }
 
   function resize() {
     const { width, height } = canvas.getBoundingClientRect();
@@ -151,7 +151,11 @@ export function createBoardView(canvas, theme, effects) {
     for (const index of highlights) outlineCell(index, theme.moonlight, 2);
     for (const actor of actors.values()) if (!actor.held) drawActor(actor);
     drawInCells(blockers, sprites.blocker);
-    for (const { blocker, x, y } of roaming) ctx.drawImage(sprites.blocker(blocker), x * layout.cell, y * layout.cell, layout.cell, layout.cell);
+    for (const { blocker, x, y, alpha } of roaming) {
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(sprites.blocker(blocker), x * layout.cell, y * layout.cell, layout.cell, layout.cell);
+    }
+    ctx.globalAlpha = 1;
     for (const actor of actors.values()) if (actor.held) drawActor(actor);
     if (cursor) outlineCell(cursor.index, cursor.picked ? '#fff' : theme.moonlight, cursor.picked ? 5 : 2);
     effects.draw(ctx, layout.cell, board.cols, sprites, theme);
@@ -201,13 +205,14 @@ export function createBoardView(canvas, theme, effects) {
     setBlocker(index, blocker) { blockers[index] = blocker; },
     // Takes a blocker out of its cell, to be moved about until it is put down in another.
     liftBlocker(index) {
-      const lifted = { blocker: blockers[index], x: colOf(board, index), y: rowOf(board, index) };
+      const lifted = { blocker: blockers[index], x: colOf(board, index), y: rowOf(board, index), alpha: 1 };
       blockers[index] = null;
       roaming.push(lifted);
       return lifted;
     },
+    letGo(lifted) { roaming = roaming.filter(other => other !== lifted); },
     putDown(lifted, index) {
-      roaming = roaming.filter(other => other !== lifted);
+      this.letGo(lifted);
       blockers[index] = lifted.blocker;
     },
     setSeal(index, layers) { seals[index] = layers; },
