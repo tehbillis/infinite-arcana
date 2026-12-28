@@ -2,11 +2,13 @@
 // each circle fills together.
 import { BREW, RACE } from '../config.js';
 import { gatheredThisWeek } from '../economy/brew.js';
+import { sendCharm } from '../economy/charms.js';
 import { changeRacer, cleanName, joinRace, leaveRace, raceAsked, thisWeek, untilNextWeek } from '../economy/race.js';
 import { fitReward } from '../economy/wallet.js';
 import { readClock } from '../services/clock.js';
 import { button, el } from '../view/dom.js';
 import { icon } from '../view/icons.js';
+import { charmSender, charmsBox } from './charms.js';
 import { brewOf, brewPrize } from './brew.js';
 import { circleList } from './circles.js';
 import { EMBLEMS, boardRows, emblemIcon } from './raceBoard.js';
@@ -21,6 +23,8 @@ const PROBLEMS = {
   no_circle: 'No circle has that code. Check it with your friend.',
   circle_full: 'That circle is full.',
   too_many_circles: 'You are in as many circles as you can be. Leave one first.',
+  already_sent: 'You have sent them a charm today. Tomorrow you can send another.',
+  not_friends: 'You are no longer in a circle together.',
   removed: 'The owner removed you from that circle.',
   unknown_racer: 'Your place in the race is gone. You can join again.',
 };
@@ -122,6 +126,16 @@ export function openRace(app, first = 'stars') {
     ]);
   }
 
+  function showCharms() {
+    const sender = charmSender(app, (friend, what) => busy(async () => {
+      await racing.sendCharm(friend, what);
+      profile.update(player => sendCharm(player, what)); // only once the server has it
+      app.sound.reward();
+    }).then(() => sender.show()));
+    show(sender.nodes);
+    sheet.setActions([{ label: 'Back', primary: true, stays: true, run: () => showBoards() }]);
+  }
+
   // ---- The boards ----
   function showBoards(given = null) {
     const { player } = profile, { now } = readClock(), value = contest.value(player, now), together = !!contest.board;
@@ -148,9 +162,9 @@ export function openRace(app, first = 'stars') {
     );
     sheet.setActions([{ label: 'My race card', stays: true, run: showCard }, { label: 'Close' }]);
     const mine = turn;
-    const inCircles = circles => [together && brewPrize(app), ...circleList({ circles, contest, act, say })].filter(Boolean);
+    const inCircles = circles => [charmsBox(app), racing.canSendCharms() && racing.friends().length > 0 && button('Send a charm to a friend', showCharms, { class: 'button ch-open' }), together && brewPrize(app), ...circleList({ circles, contest, act, say })].filter(Boolean);
     const fill = async () => {
-      const parts = tab === 'circles' || together ? inCircles(await racing.circles()) : everyone(await racing.everyone(contest.what));
+      const parts = tab === 'circles' || together ? inCircles((await Promise.all([racing.circles(), racing.findCharms()]))[0]) : everyone(await racing.everyone(contest.what));
       if (mine === turn) list.replaceChildren(...parts);
     };
     fill().catch(error => {

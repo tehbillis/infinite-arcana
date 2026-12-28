@@ -1,6 +1,7 @@
 // Home: the way into the next level, today's Moon Tasks, and a shelf of
 // curios that open the rest of the game.
 import { FEEL, LIVES, PAY, RACE } from '../config.js';
+import { canTake, charmsWaiting } from '../economy/charms.js';
 import { forgeIsOpen } from '../economy/forge.js';
 import { fortuneWaiting } from '../economy/fortune.js';
 import { untilNextLife } from '../economy/lives.js';
@@ -68,10 +69,12 @@ export function createHome(app) {
     if (!player.race.asked) setTimeout(() => !root.hidden && !profile.player.race.asked && !sheetIsOpen() && openRace(app), RACE.inviteAfter);
   }
 
-  // The way in glows while the Shared Cauldron has a prize to give, and opens on it.
-  async function lookAtCauldron() {
-    prizeWaits = await app.racing.prizeWaits();
-    race.node.classList.toggle('waiting', prizeWaits);
+  // The way in glows while the Shared Cauldron has a prize to give, and opens on
+  // it, or while a charm from a friend waits that can be taken.
+  async function lookForGifts() {
+    const [prize, { waiting }] = await Promise.all([app.racing.prizeWaits(), app.racing.findCharms()]), { player } = profile;
+    prizeWaits = prize;
+    race.node.classList.toggle('waiting', prize || charmsWaiting(player, waiting).some(charm => canTake(player, charm)));
   }
 
   function showPlay({ unlocked, firstWinDay }, { today }) {
@@ -115,7 +118,7 @@ export function createHome(app) {
     cloth.show();
     if (forgeIsOpen(player) && !forge.node.isConnected) shop.node.after(forge.node);
     showRace(player);
-    lookAtCauldron();
+    lookForGifts();
     shelf.classList.toggle('four', shelf.children.length === 4);
     shelf.classList.toggle('five', shelf.children.length === 5);
     fortune.node.classList.toggle('waiting', fortuneWaiting(player, time));

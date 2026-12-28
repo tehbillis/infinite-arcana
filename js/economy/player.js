@@ -2,6 +2,7 @@
 // one and returns a new one, and is told the time as { now, today }.
 import { LIVES, START_GIFT } from '../config.js';
 import { newBrew } from './brew.js';
+import { newCharms } from './charms.js';
 import { earlier } from './days.js';
 import { newForge } from './forge.js';
 import { POWERUPS } from './powerups.js';
@@ -34,6 +35,7 @@ export function newPlayer(id, { now }) {
     forge: newForge(), // the Moon Forge (forge.js)
     brew: newBrew(), // the Shared Cauldron (brew.js)
     themes: newThemes(), // which looks are theirs (themes.js)
+    charms: newCharms(), // sent by friends (charms.js)
     // Add new fields here, at the end, or a sound save from before them is taken for a damaged one.
   };
 }
@@ -67,6 +69,7 @@ const CHECKS = {
   race: v => isObject(v) && isCount(v.stars) && isCount(v.wins) && isCount(v.weekly ?? 0) && ['asked', 'gifted'].every(k => typeof v[k] === 'boolean')
     && (v.week === null || typeof v.week === 'string') && (v.racer === null || isObject(v.racer) && isCount(v.racer.id) && typeof v.racer.key === 'string' && typeof v.racer.name === 'string'),
   forge: v => isObject(v) && Array.isArray(v.kept) && v.kept.every(code => typeof code === 'string') && isObject(v.scores) && Object.values(v.scores).every(s => isObject(s) && isCount(s.stars) && isCount(s.score)),
+  charms: v => isObject(v) && Array.isArray(v.taken),
   brew: v => isObject(v) && Object.values(v).every(part => isObject(part) && isCount(part.gathered) && isCount(part.taken)),
   settings: v => isObject(v) && ['sound', 'music', 'haptics', 'hints'].every(k => typeof v[k] === 'boolean'),
 };

@@ -16,6 +16,8 @@ const MAX_CIRCLES = 10;
 const MAX_MEMBERS = 30;
 // What can be raced for, and the most a week can believably hold.
 const SCORES = ['stars' => 3000, 'wins' => 5000, 'moons' => 500, 'weekly' => 50000000, 'daily' => 50000000, 'gathered' => 500000];
+const CHARMS = ['life', 'athame', 'broom', 'cauldron']; // what friends can send, one a day to each
+const CHARM_DAYS = 14; // how long one waits to be taken
 const BATCH = ['attempts' => 50, 'counts' => 200, 'errors' => 20];
 const VIEWS = ['play_log', 'level_summary', 'stardust_sources', 'feature_use', 'player_summary', 'error_summary'];
 const PAGE = 5000;
@@ -53,7 +55,7 @@ function answer(string $route, array $in): void {
   global $config;
   switch ($route) {
     case 'ping':
-      foreach (['racers', 'scores', 'circles', 'players', 'attempts'] as $table) run("SELECT 1 FROM $table LIMIT 1");
+      foreach (['racers', 'scores', 'circles', 'players', 'attempts', 'charms'] as $table) run("SELECT 1 FROM $table LIMIT 1");
       reply(['game' => 'Infinite Arcana', 'version' => 1, 'week' => gmdate('o-\WW')]);
 
     // ---- Play data ----
@@ -181,6 +183,22 @@ function answer(string $route, array $in): void {
       run('DELETE FROM circles WHERE id = ?', [owned($in, $me)['id']]);
       break;
 
+    case 'charms':
+      reply(charms(racer($in)));
+
+    case 'charm_send':
+      $me = racer($in);
+      $to = whole($in, 'to', 4294967295);
+      if (!in_array($in['what'] ?? null, CHARMS, true)) fail(400, 'bad_charm');
+      if ($to === $me['id'] || !share_circle($me['id'], $to)) fail(403, 'not_friends');
+      if (!run('INSERT IGNORE INTO charms (from_id, to_id, day, what) VALUES (?, ?, UTC_DATE(), ?)', [$me['id'], $to, $in['what']])->rowCount()) fail(409, 'already_sent');
+      reply(charms($me));
+
+    case 'charm_take': // only its own; twice changes nothing
+      $me = racer($in);
+      run('UPDATE charms SET taken = 1 WHERE id = ? AND to_id = ?', [whole($in, 'charm', 4294967295), $me['id']]);
+      reply(charms($me));
+
     default:
       fail(404, 'no_route');
   }
@@ -255,6 +273,17 @@ function circles(array $me, string $period, string $last): array {
   }, $all);
 }
 
+function share_circle(int $one, int $other): bool {
+  return (bool) run('SELECT 1 FROM circle_members a JOIN circle_members b ON b.circle_id = a.circle_id WHERE a.racer_id = ? AND b.racer_id = ? AND a.removed = 0 AND b.removed = 0 LIMIT 1', [$one, $other])->fetchColumn();
+}
+
+// The charms waiting for this racer, and whom they have sent one today.
+function charms(array $me): array {
+  $waiting = run('SELECT c.id, c.what, r.name, r.emblem FROM charms c JOIN racers r ON r.id = c.from_id WHERE c.to_id = ? AND c.taken = 0 AND c.day > UTC_DATE() - INTERVAL ' . CHARM_DAYS . ' DAY ORDER BY c.id LIMIT 50', [$me['id']])->fetchAll();
+  $sent = run('SELECT to_id FROM charms WHERE from_id = ? AND day = UTC_DATE()', [$me['id']])->fetchAll(PDO::FETCH_COLUMN);
+  return ['charms' => array_map(fn($c) => ['id' => (int) $c['id']] + $c, $waiting), 'sent' => array_map('intval', $sent)];
+}
+
 function person(array $r, array $me): array {
   return ['id' => (int) $r['id'], 'name' => $r['name'], 'emblem' => $r['emblem'], 'level' => (int) $r['level'], 'you' => (int) $r['id'] === $me['id']];
 }
@@ -316,6 +345,7 @@ function limit(string $what, int $most, int $seconds): void {
 
 function tidy(): void {
   run('DELETE FROM scores WHERE updated_at < NOW() - INTERVAL 120 DAY');
+  run('DELETE FROM charms WHERE day < UTC_DATE() - INTERVAL 30 DAY');
   run('DELETE FROM rate_limits WHERE window_start < UNIX_TIMESTAMP() - 86400');
   run('DELETE FROM errors WHERE day < UTC_DATE() - INTERVAL 180 DAY');
 }

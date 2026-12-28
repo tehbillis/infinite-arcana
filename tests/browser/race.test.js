@@ -15,6 +15,7 @@ const ROUTES = {
   join: () => ({ id: 7, key: KEY }),
   send: () => ({}),
   leave: () => ({}),
+  charms: () => ({ ok: false, error: 'no_route' }), // as a server from before there were any
   board: ({ what }) => (what === 'weekly' ? { top: [{ ...person(2, 'Hazel', 'owl', 80), value: 12400 }], you: { value: 0, rank: null }, racers: 3 } : { top: [{ ...person(2, 'Hazel', 'owl', 80), value: 31 }, { ...person(3, '<i>Rook</i>', 'moon', 44), value: 31 }, { ...person(7, 'Moth', 'cat', 16), value: 6 }], you: { value: 6, rank: 3 }, racers: 3 }),
   circles: () => ({ circles }),
   circle_make: ({ name }) => {

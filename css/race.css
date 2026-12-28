@@ -70,6 +70,24 @@
 .race .sheet-actions .button { padding-inline: 6px; }
 @media (max-width: 380px) { .race h2 { font-size: 25px; } }
 
+/* Charms between friends (js/screens/charms.js). */
+.ch-box { margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; background: linear-gradient(var(--violet3), var(--violet4)); box-shadow: 0 0 0 2px var(--foil); }
+.ch-box h3 { margin: 0 0 6px; font: 400 22px/1.1 var(--display); color: var(--gold1); }
+.ch-box p { margin: 8px 0 0; color: var(--moonlight); }
+.ch-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ch-list li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 48px; }
+.ch-list b, .ch-list span small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ch-list span small { color: var(--moonlight); }
+.ch-sent { color: var(--muted); }
+.race .ch-open { width: 100%; margin: 0 0 14px; }
+.ch-picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 8px; margin: 4px 0 16px; }
+.ch-pick { position: relative; display: grid; justify-items: center; gap: 3px; padding: 10px 2px; border-radius: 12px; background: var(--cell-dark); box-shadow: 0 0 0 1.5px var(--rule); text-align: center; cursor: pointer; }
+.ch-pick input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.ch-pick:has(:checked) { background: var(--violet3); box-shadow: 0 0 0 3px var(--foil); }
+.ch-pick:has(:focus-visible) { outline: 3px solid var(--moonlight); outline-offset: 4px; }
+.ch-pick .icon { width: 30px; height: 30px; }
+.ch-pick b { font-size: 14px; } .ch-pick small { font-size: 12px; color: var(--moonlight); }
+
 /* There are no stars to win on the Weekly Moon. */
 .scoring .marks { visibility: hidden; }
 .wk-ribbon h2 { font-size: 27px; line-height: 32px; }
