@@ -18,6 +18,7 @@ import { readClock } from './services/clock.js';
 import { createHaptics } from './services/haptics.js';
 import { createLevelMaker } from './services/levelMaker.js';
 import { keepForOffline } from './services/offline.js';
+import { createRacing } from './services/racing.js';
 import { openStorage } from './services/storage.js';
 import { paints } from './view/art/cardArt.js';
 import { charmPaints } from './view/charms/kit.js';
@@ -34,7 +35,7 @@ const deviceStore = { getItem: key => localStorage.getItem(key), setItem: (key, 
 const storage = openStorage(deviceStore, newId);
 const profile = createProfile(storage, readClock);
 const levelMaker = createLevelMaker();
-const app = { storage, profile, sound: createSound(), haptics: createHaptics(), playLevel, goHome, openMap, practise };
+const app = { storage, profile, sound: createSound(), haptics: createHaptics(), racing: createRacing(profile), playLevel, goHome, openMap, practise };
 
 useTheme(profile.player.theme);
 await document.fonts.load('20px "IM Fell English SC"').catch(() => {}); // the fallback font will do

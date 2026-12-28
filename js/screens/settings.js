@@ -47,7 +47,7 @@ export function openSettings(app) {
         openInstall();
       }),
       button('Save my play data', () => saveFile('infinite-arcana-play.json', storage.attempts())),
-      el('p', { class: 'muted small' }, 'Downloads a list of the levels you have tried and how they went, to help tune the game. Nothing is sent anywhere.'),
+      el('p', { class: 'muted small' }, 'Downloads a list of the levels you have tried and how they went, to help tune the game. It is not sent anywhere.'),
     ].filter(Boolean),
     actions: [{ label: 'Close' }],
   });

@@ -6,6 +6,7 @@ import { RULES } from '../core/play.js';
 import { isFullMoonLevel } from '../levels/chapters.js';
 import { costsLife, loseLife } from './lives.js';
 import { openPowerups } from './powerups.js';
+import { countWin } from './race.js';
 import { fillReward } from './reward.js';
 import { luckFor, streakAfter } from './streak.js';
 import { progressTasks, tally } from './tasks.js';
@@ -41,7 +42,8 @@ const useAttempt = player => ({ ...player, attempts: { ...player.attempts, [play
 
 // Pays for a win. Playing a level again pays only for stars it never had.
 // lines: what earned stardust. reward: what became of the Astral Reward.
-export function winLevel(player, { stars, score }, { today }) {
+export function winLevel(player, { stars, score }, time) {
+  const { today } = time;
   const { n } = player.current, before = player.levels[n], lines = [];
   const add = (id, label, stardust) => stardust && lines.push({ id, label, stardust });
   if (!before) add('level', `Level ${n} complete`, PAY.firstWin);
@@ -51,7 +53,7 @@ export function winLevel(player, { stars, score }, { today }) {
   const newDay = player.firstWinDay === null || player.firstWinDay < today;
   if (newDay) add('firstOfDay', 'First win of the day', PAY.firstWinOfDay);
 
-  const filled = fillReward(useAttempt(player), newStars);
+  const filled = fillReward(countWin(useAttempt(player), newStars, time), newStars);
   const { player: paid } = pay(filled.player, { stardust: lines.reduce((sum, line) => sum + line.stardust, 0) });
   return {
     player: {

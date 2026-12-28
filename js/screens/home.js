@@ -1,10 +1,11 @@
 // Home: the way into the next level, today's Moon Tasks, and a shelf of
 // curios that open the rest of the game.
-import { FEEL, LIVES, PAY } from '../config.js';
+import { FEEL, LIVES, PAY, RACE } from '../config.js';
 import { fortuneWaiting } from '../economy/fortune.js';
 import { untilNextLife } from '../economy/lives.js';
+import { raceIsOpen } from '../economy/race.js';
 import { CHAPTER_LENGTH, chapterOf, isFullMoonLevel, placeInChapter, signOf } from '../levels/chapters.js';
-import { cardOnStand, cauldron, globe } from '../view/art/curios.js';
+import { cardOnStand, cauldron, globe, starCup } from '../view/art/curios.js';
 import { el, painted } from '../view/dom.js';
 import { icon } from '../view/icons.js';
 import { prefersLessMotion } from '../view/motion.js';
@@ -14,7 +15,9 @@ import { openFortune } from './fortune.js';
 import { countdown, openLives } from './lives.js';
 import { createLuckRow } from './luck.js';
 import { createMoonCloth } from './moonTasks.js';
+import { openRace } from './race.js';
 import { openSettings } from './settings.js';
+import { sheetIsOpen } from './sheet.js';
 
 export function createHome(app) {
   const { profile } = app;
@@ -37,8 +40,11 @@ export function createHome(app) {
     return { node, thing };
   };
   const map = curio({ id: 'map', text: 'Star Map' }, '', app.openMap);
-  const fortune = curio({ id: 'fortune', text: 'Daily Fortune' }, cardOnStand(), () => openFortune(app));
+  const fortune = curio({ id: 'fortune', text: [el('span', { class: 'sh-long' }, 'Daily '), 'Fortune'] }, cardOnStand(), () => openFortune(app));
   const shop = curio({ id: 'shop', text: 'Apothecary' }, cauldron(), () => openApothecary(app));
+
+  const race = curio({ id: 'race', text: 'Star Race' }, starCup(), () => openRace(app));
+  const shelf = el('nav', { class: 'shelf', 'aria-label': 'More' }, map.node, fortune.node, shop.node);
 
   root.append(
     el('div', { class: 'top-bar' },
@@ -46,7 +52,15 @@ export function createHome(app) {
       el('button', { class: 'pill', type: 'button', 'aria-label': 'Stardust', onclick: () => openApothecary(app) }, icon('stardust'), dust),
       el('button', { class: 'round', type: 'button', 'aria-label': 'Settings', onclick: () => openSettings(app) }, icon('gear'))),
     el('div', { class: 'title' }, el('h1', {}, 'Infinite Arcana')),
-    play, luck.root, cloth.root, el('nav', { class: 'shelf', 'aria-label': 'More' }, map.node, fortune.node, shop.node));
+    play, luck.root, cloth.root, shelf);
+
+  // It joins the shelf once it is open. The first time, it introduces itself.
+  function showRace(player) {
+    if (!raceIsOpen(player) || !app.racing.hasServer()) return;
+    shelf.classList.add('four');
+    shelf.append(race.node);
+    if (!player.race.asked) setTimeout(() => !root.hidden && !profile.player.race.asked && !sheetIsOpen() && openRace(app), RACE.inviteAfter);
+  }
 
   function showPlay({ unlocked, firstWinDay, theme }, { today }) {
     const bonus = firstWinDay !== today, now = `${unlocked} ${bonus} ${theme}`;
@@ -87,6 +101,7 @@ export function createHome(app) {
     showPlay(player, time);
     luck.show();
     cloth.show();
+    showRace(player);
     fortune.node.classList.toggle('waiting', fortuneWaiting(player, time));
   }
 
