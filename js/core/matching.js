@@ -87,4 +87,12 @@ export function groupThrough(board, i, { byPlayer = false } = {}) {
   return runs.length || squares.length ? groupOf(kind, [...runs, ...squares]) : null;
 }
 
+// The matches the player's swap makes, where specials may stand in for any kind. Two of a kind swapped within one line
+// are one match, not one each.
+export function groupsMade(board, moved) {
+  const groups = moved.map(i => groupThrough(board, i, { byPlayer: true })).filter(Boolean), [one, two] = groups;
+  if (!two || !moved.every(i => one.cells.includes(i))) return groups;
+  return [groupOf(one.kind, [...one.runs, ...two.runs, ...one.squares, ...two.squares])];
+}
+
 export const matchesAt = (board, i, options) => groupThrough(board, i, options) !== null;

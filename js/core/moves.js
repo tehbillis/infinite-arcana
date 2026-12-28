@@ -2,7 +2,7 @@
 import { HINT_VALUE } from '../config.js';
 import { areNeighbours, cellAt, colOf, openCells, rowOf, swapped } from './board.js';
 import { isFree } from './blockers.js';
-import { groupThrough, matchesAt } from './matching.js';
+import { groupsMade, matchesAt } from './matching.js';
 import { SPECIALS } from './specials.js';
 import { goalValue, hitValue } from './worth.js';
 
@@ -47,8 +47,7 @@ export function moveValue(board, { a, b }) {
     const flight = flights && HINT_VALUE.blastCell + Math.max(...openCells(after).map(i => hitValue(after, i)));
     return cells.length * HINT_VALUE.blastCell + goalValue(after, cells) + flight;
   }
-  return [a, b].map(i => groupThrough(after, i, { byPlayer: true })).filter(Boolean)
-    .reduce((sum, { cells, crossing }) => sum + cells.length + (crossing >= 0 ? HINT_VALUE.crossed : 0) + goalValue(after, cells), 0);
+  return groupsMade(after, [a, b]).reduce((sum, { cells, crossing }) => sum + cells.length + (crossing >= 0 ? HINT_VALUE.crossed : 0) + goalValue(after, cells), 0);
 }
 
 export function suggestMove(board) {

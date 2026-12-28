@@ -7,7 +7,7 @@ import { isFree, isPlain, newBlocker } from './blockers.js';
 import { blastFrom, clearPieces, clearingOf, hitsOn } from './clearing.js';
 import { dealPieces, reshufflePieces } from './deal.js';
 import { allGoalsMet, familiarsHome, openGoals, progressGoals } from './goals.js';
-import { findGroups, groupThrough } from './matching.js';
+import { findGroups, groupsMade } from './matching.js';
 import { isFullMoon, moonPhase } from './moon.js';
 import { hasLegalMove, isLegalSwap, isSpecialSwap } from './moves.js';
 import { creep } from './nightshade.js';
@@ -79,7 +79,7 @@ function playSwap(state, action) {
     next.moon++;
     turn.events.push({ type: 'moonTurned', phase: moonPhase(next.moon), wasFull: blessed });
   }
-  const first = isSpecialSwap(next, a, b) ? specialSwap(turn, a, b, blessed) : matchClearing(turn, swapGroups(next, [b, a]), { moved: [b, a], blessed });
+  const first = isSpecialSwap(next, a, b) ? specialSwap(turn, a, b, blessed) : matchClearing(turn, groupsMade(next, [b, a]), { moved: [b, a], blessed });
   cascade(turn, first);
   return finishTurn(turn, { isMove: true });
 }
@@ -199,9 +199,6 @@ function transform(turn, cells, choices) {
 
 // ---- What starts a clearing ----
 
-// The matches a swap makes, where specials may stand in for any kind.
-const swapGroups = (state, moved) => moved.map(i => groupThrough(state, i, { byPlayer: true })).filter(Boolean);
-
 function matchClearing(turn, groups, { moved = [], blessed = false } = {}) {
   if (!groups.length) return null;
   const hits = [], made = [];
@@ -225,7 +222,7 @@ function specialSwap(turn, a, b, blessed) {
     const at = one.special ? a : b, { special } = state.pieces[at];
     if (special === 'prism') return blast('prism', cellsOfKind(state, one.kind || two.kind));
     // It goes off where it lands, along with any match the other piece made.
-    const match = matchClearing(turn, swapGroups(state, [a, b]), { moved: [a, b], blessed }) || clearingOf({});
+    const match = matchClearing(turn, groupsMade(state, [a, b]), { moved: [a, b], blessed }) || clearingOf({});
     return { ...match, hits: [...match.hits, ...hitsOn([at])] };
   }
 

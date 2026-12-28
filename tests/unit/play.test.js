@@ -209,6 +209,7 @@ test('thousands of random moves always leave a sound board', () => {
       twin = play(twin, action).state;
       state = result.state;
       moves++;
+      for (const { pieces } of ofType(result.events, 'made')) assert.equal(new Set(pieces.map(({ index }) => index)).size, pieces.length, 'one special to a cell');
       shuffles += ofType(result.events, 'shuffled').length;
       assert.equal(new Set(state.pieces.filter(Boolean).map(p => p.id)).size, state.open.filter(Boolean).length, 'ids are unique');
     }
@@ -216,4 +217,13 @@ test('thousands of random moves always leave a sound board', () => {
   }
   assert.ok(moves > 3000);
   assert.ok(shuffles > 0, 'the small board should have run out of moves at least once');
+});
+
+test('swapping two of a kind in one line through a special leaves one special, not two', () => {
+  const state = draw(['pucape', 'mcmmap', 'aepuce'], { specials: { 7: 'cometCol' } });
+  const { events, state: after } = play(state, { type: 'swap', a: 8, b: 9 });
+  assert.equal(firstClear(events).cells.length >= 4, true);
+  assert.equal(ofType(events, 'made')[0].pieces.length, 1);
+  assert.equal(new Set(ofType(events, 'made')[0].pieces.map(({ index }) => index)).size, 1);
+  assert.equal(after.pieces.filter(Boolean).length, 18);
 });

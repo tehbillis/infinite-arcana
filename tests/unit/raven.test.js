@@ -97,6 +97,7 @@ test('squares count from level 14, and thousands of moves there leave a sound bo
       const { state: after, events } = play(state, { type: 'swap', ...rng.pick(legalMoves(state)) });
       made += ofType(events, 'made').flatMap(madeSpecials).filter(special => special === 'raven').length;
       assert.equal(findGroups(after).length, 0);
+      for (const { pieces } of ofType(events, 'made')) assert.equal(new Set(pieces.map(({ index }) => index)).size, pieces.length);
       assert.ok(after.open.every((open, i) => !open || after.pieces[i] || after.blockers[i] || state.blockers.some(Boolean)));
       state = after;
     }
