@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { play, createGame } from '../../js/core/play.js';
 import { parseLayout } from '../../js/levels/layout.js';
+import { level } from '../../js/levels/levels.js';
+import { startLevel } from '../../js/levels/startLevel.js';
 import { findGroups } from '../../js/core/matching.js';
 import { hasLegalMove, legalMoves } from '../../js/core/moves.js';
 import { reshufflePieces } from '../../js/core/deal.js';
@@ -54,14 +56,6 @@ test('four in a line leaves a Comet where the player moved', () => {
   assert.equal(made.piece.kind, null, 'it belongs to no kind');
 });
 
-test('each special clears its own area when matched', () => {
-  const rows = ['cpuac', 'mmcme', 'epuac', 'uacpe', 'cpuae'];
-  const matched = special => clearedCells(firstClear(swap(draw(rows, { specials: { 5: special } }), 7, 8).events));
-  assert.deepEqual(matched('cometRow'), [5, 6, 7, 8, 9]);
-  assert.deepEqual(matched('cometCol'), [0, 5, 6, 7, 10, 15, 20]);
-  assert.deepEqual(matched('bomb'), [0, 1, 5, 6, 7, 10, 11]);
-});
-
 test('a Comet or Moon Bomb goes off when swapped with any neighbour', () => {
   const goesOff = (special, a, b) => firstClear(swap(draw(QUIET, { specials: { 12: special } }), a, b).events);
   assert.deepEqual(clearedCells(goesOff('cometRow', 12, 7)), [5, 6, 7, 8, 9], 'where it lands');
@@ -71,10 +65,38 @@ test('a Comet or Moon Bomb goes off when swapped with any neighbour', () => {
   assert.equal(firstClear(swap(besideCat, 12, 7).events).cells.length, 5, 'even a familiar');
 });
 
-test('a special stands in for any kind in a line the player makes', () => {
-  const line = draw(['cuma', 'macu', 'pmcu', 'upam'], { specials: { 10: 'cometCol' } });
-  const { events: made } = swap(line, 13, 9);
-  assert.deepEqual(clearedCells(firstClear(made)), [2, 6, 8, 9, 10, 14], 'the line, and the Comet’s column');
+test('a match leaves a special beside it alone, wherever it touches', () => {
+  for (const special of ['cometRow', 'cometCol', 'bomb', 'prism', 'raven']) {
+    const end = draw(['cpmua', 'mmcau', 'cpuac'], { specials: { 8: special }, squares: true }), { state, events } = swap(end, 2, 7);
+    assert.deepEqual(clearedCells(firstClear(events)), [5, 6, 7], `${special} at the end of the line`);
+    assert.equal(ofType(events, 'made').length, 0, 'nor does it count as a fourth');
+    assert.ok(state.pieces.some(piece => piece?.id === end.pieces[8].id), 'it is still on the board');
+  }
+});
+
+test('a special does not make up the numbers in a line', () => {
+  const twoAndOne = special => draw(['cpmua', 'mcaeu', 'cpuac'], { specials: { 6: special } });
+  assert.equal(swap(twoAndOne('bomb'), 2, 7).events[0].type, 'rejected', 'moon, bomb, moon');
+  assert.equal(swap(draw(['cumua', 'pmcau', 'cpuac'], { specials: { 8: 'cometRow' } }), 2, 7).events[0].type, 'rejected', 'moon, moon, Comet');
+});
+
+test('no special is lost in a turn that swaps none', () => {
+  const rng = createRng(11);
+  let kept = 0;
+  for (const n of [12, 25, 44, 70, 100, 145]) {
+    let state = { ...startLevel(level(n), 1, { pieces: ['comet', 'bomb', 'prism', 'raven'] }), movesLeft: 1000, goals: [{ type: 'collect', kind: level(n).kinds[0], left: 1e6, total: 1e6 }] };
+    for (let turn = 0; turn < 120; turn++) {
+      const plain = legalMoves(state).filter(({ a, b }) => !state.pieces[a].special && !state.pieces[b].special);
+      const specials = state.pieces.filter(piece => piece?.special), after = play(state, { type: 'swap', ...rng.pick(plain.length ? plain : legalMoves(state)) }).state;
+      if (plain.length) {
+        const left = new Set(after.pieces.map(piece => piece?.id));
+        assert.ok(specials.every(({ id }) => left.has(id)), `level ${n}, turn ${turn}`);
+        kept += specials.length;
+      }
+      state = after;
+    }
+  }
+  assert.ok(kept > 1000, `${kept} chances to lose one`);
 });
 
 test('a special never goes off just because pieces fall beside it', () => {
@@ -188,6 +210,13 @@ test('a board whose pieces can never match is dealt afresh', () => {
   assert.ok(hasLegalMove({ ...hopeless, pieces }));
 });
 
+test('dealing afresh keeps the specials', () => {
+  const crowded = draw(['mmm', 'mmm', 'mmm'], { specials: { 4: 'bomb' } }); // a match, wherever they go
+  let id = 100;
+  const pieces = reshufflePieces(crowded, createRng(3), kind => ({ id: id++, kind, special: null }));
+  assert.deepEqual(pieces.filter(piece => piece.special).map(piece => piece.id), [crowded.pieces[4].id]);
+});
+
 test('thousands of random moves always leave a sound board', () => {
   const shapes = [
     Array(9).fill('########'),
@@ -219,11 +248,7 @@ test('thousands of random moves always leave a sound board', () => {
   assert.ok(shuffles > 0, 'the small board should have run out of moves at least once');
 });
 
-test('swapping two of a kind in one line through a special leaves one special, not two', () => {
+test('swapping two of a kind does nothing, even in a line with a special', () => {
   const state = draw(['pucape', 'mcmmap', 'aepuce'], { specials: { 7: 'cometCol' } });
-  const { events, state: after } = play(state, { type: 'swap', a: 8, b: 9 });
-  assert.equal(firstClear(events).cells.length >= 4, true);
-  assert.equal(ofType(events, 'made')[0].pieces.length, 1);
-  assert.equal(new Set(ofType(events, 'made')[0].pieces.map(({ index }) => index)).size, 1);
-  assert.equal(after.pieces.filter(Boolean).length, 18);
+  assert.equal(swap(state, 8, 9).events[0].type, 'rejected');
 });
