@@ -93,8 +93,7 @@ const PINK = { light: '#ffd3e6', base: '#ff94c0', dark: '#e8609a', deep: '#94275
 const GREY = { light: '#f1eef9', base: '#c3bcd6', dark: '#9389ae', deep: '#4f456e', pale: '#ffffff' };
 const LEAF = { light: '#8fce7a', base: '#3f9450', dark: '#23663d', deep: '#0c3325', pale: '#d6f5c6' };
 const BERRY = { pale: '#d6c8ff', light: '#6d55ac', base: '#3a2670', dark: '#1a0e3c' };
-const BISCUIT = { light: '#ffe6a8', base: '#f0b052', dark: '#c4752a', line: '#58260f' };
-const GILT = { light: '#fffbd8', base: '#ffd766', dark: '#d9962a', line: '#5e3108' };
+const CHOCOLATE = '#3d1526';
 
 const scaleOf = ctx => { const t = ctx.getTransform(); return Math.hypot(t.a, t.b); };
 const shade = (ctx, colour, dx, dy, blur) => {
@@ -131,22 +130,12 @@ function creep(ctx, shape, colour, dx, dy, blur) {
   ctx.restore();
 }
 
-// The baked edge: a crisp dark line, golden crust, a lit lip and a groove by the icing.
-function bake(ctx, shape, wide = 4.4, t = BISCUIT) {
+// The biscuit under the icing: only a thin line of dark chocolate shows round it.
+function bake(ctx, shape, line = 2) {
   ctx.save();
   ctx.lineJoin = ctx.lineCap = 'round';
   shade(ctx, 'rgba(8, 0, 24, 0.65)', 0, 2.2, 4);
-  ctx.strokeStyle = ctx.fillStyle = t.line; ctx.lineWidth = wide * 2 + 2.6; ctx.stroke(shape); ctx.fill(shape);
-  noShade(ctx);
-  ctx.strokeStyle = slant(ctx, 46, t.light, t.base, t.dark); ctx.lineWidth = wide * 2; ctx.stroke(shape);
-  ctx.fillStyle = t.dark; ctx.fill(shape);
-  ctx.translate(-0.35, -0.5);
-  ctx.strokeStyle = slant(ctx, 46, 'rgba(255, 250, 220, 0.95)', 'rgba(255, 226, 150, 0.6)', 'rgba(255, 205, 120, 0.35)');
-  ctx.lineWidth = wide * 2 - 2.6; ctx.stroke(shape);
-  ctx.translate(0.35, 0.5);
-  ctx.strokeStyle = slant(ctx, 46, t.base, t.base, t.dark); ctx.lineWidth = wide * 2 - 4.4; ctx.stroke(shape);
-  ctx.translate(0.5, 0.9);
-  ctx.strokeStyle = 'rgba(94, 38, 8, 0.6)'; ctx.lineWidth = 2; ctx.stroke(shape);
+  ctx.strokeStyle = ctx.fillStyle = CHOCOLATE; ctx.lineWidth = line * 2; ctx.stroke(shape); ctx.fill(shape);
   ctx.restore();
 }
 
@@ -213,9 +202,9 @@ function sand(ctx, shape, count, colours, size = 1, box = 46) {
     }
   });
 }
-function iceStar(ctx, x, y, r, t = WHITE, edge = BISCUIT, turn = 0, wide = 2.4) {
+function iceStar(ctx, x, y, r, t = WHITE, turn = 0, line = 1.4) {
   const pts = starPts(x, y, 5, r, r * 0.56, turn);
-  bake(ctx, path(pts), wide, edge);
+  bake(ctx, path(pts), line);
   flood(ctx, pts, t, r, Math.min(0.6, r / 22));
 }
 
@@ -239,7 +228,7 @@ function moon(ctx) {
     pipe(ctx, [...spiral(-19, 14, 1.5, 10.5, Math.PI / 2 + 1.75 * TAU, -1.75), ...trace('M-19 24.5 C-7 24.5 5 35 19 28 C26 24 24 17.5 19.5 19.5')], 3.5, WHITE);
   });
   [[-16.5, -28, 2.1], [-31.5, 20, 2.3], [-23, 31, 2.8], [-10, 36.5, 2.5], [31, 21.5, 1.9]].forEach(p => pearl(ctx, ...p));
-  iceStar(ctx, 21, -11, 13, { ...LEMON, light: '#fffef0', base: '#fff6b8', dark: '#ffe36a', deep: '#eeb030' }, BISCUIT, 0.2, 2.8);
+  iceStar(ctx, 21, -11, 13, { ...LEMON, light: '#fffef0', base: '#fff6b8', dark: '#ffe36a', deep: '#eeb030' }, 0.2);
   pearl(ctx, 21, -10.5, 2.5);
 }
 
@@ -287,7 +276,7 @@ function crystal(ctx) {
 function potion(ctx) {
   const pts = trace('M-10 -27 L-10 -13 C-10 -3 -41 14 -41 29 C-41 38 -35 42 -27 42 L27 42 C35 42 41 38 41 29 C41 14 10 -3 10 -13 L10 -27 Q0 -29 -10 -27'), shape = path(pts);
   const cork = trace('M-9 -28 L-11 -40 Q-11 -44 -7 -44 L7 -44 Q11 -44 11 -40 L9 -28 Q0 -26 -9 -28');
-  bake(ctx, join(pts, cork), 4.2);
+  bake(ctx, join(pts, cork));
   flood(ctx, cork, CARAMEL, 40, 0.6);
   [[-5, -38], [2, -35], [6, -40], [-2, -41]].forEach(([x, y]) => egg(ctx, x, y, 1.3, 0.9, 0.4, 'rgba(95, 42, 10, 0.6)'));
   flood(ctx, pts, { ...GREEN, light: '#d4ffc9', base: '#8df09a', dark: '#4fd67f' });
@@ -309,7 +298,7 @@ function potion(ctx) {
 function mushroom(ctx) {
   const cap = trace('M-43 3 C-44 -23 -25 -44 0 -44 C25 -44 44 -23 43 3 C43 12 34 13 31 7 C29 4 25 5 24 9 C22 18 11 18 9 10 C8 6 3 6 2 9 C0 15 -9 14 -11 8 C-12 5 -17 5 -18 9 C-20 18 -30 16 -31 9 C-33 5 -35 10 -38 9 C-41 8 -43 6 -43 3');
   const cup = trace('M-27 6 L-19 40 Q-18 43 -14 43 L14 43 Q18 43 19 40 L27 6 L-27 6'), cupShape = path(cup);
-  bake(ctx, join(cap, cup), 4.2);
+  bake(ctx, join(cap, cup));
   ctx.fillStyle = VANILLA.base; ctx.fill(cupShape);
   within(ctx, cupShape, () => { // a pleated paper case
     for (let i = -4; i < 4; i++) {
@@ -334,7 +323,7 @@ function candle(ctx) {
   const side = trace('M-39 11 C-39 1 39 1 39 11 L39 32 C39 43 -39 43 -39 32 L-39 11');
   const stick = trace('M-9 -13 Q0 -16 9 -13 L9 11 Q0 14 -9 11 L-9 -13');
   const flame = trace('M2 -44 C4 -36 14 -32 13 -23 C12 -15 6 -12 0 -12 C-7 -12 -13 -16 -13 -23 C-13 -31 0 -34 2 -44');
-  bake(ctx, join(side, stick, flame), 4);
+  bake(ctx, join(side, stick, flame));
   // Sponge below, thick orange icing poured over it.
   flood(ctx, side, { ...ORANGE, light: '#ffd596', base: '#ffb050', dark: '#ee8424' }, 40);
   within(ctx, path(side), () => { [[-34, 31], [-13, 36], [-9, 31], [9, 34], [13, 30], [35, 30], [31, 34]].forEach(([x, y]) => egg(ctx, x, y, 1.5, 1, 0.3, 'rgba(130, 60, 15, 0.55)')); });
@@ -358,7 +347,7 @@ function candle(ctx) {
 function eye(ctx) {
   const lid = trace('M-44 9 C-27 -25 27 -25 44 9 C27 45 -27 45 -44 9'), lash = trace('M-5 4 C-6 -6 -6 -14 0 -19 C6 -14 6 -6 5 4 L-5 4');
   const lashes = [[-30, -5, -0.85, 0.9], [-16, -14, -0.42, 1.08], [0, -18, 0, 1.25], [16, -14, 0.42, 1.08], [30, -5, 0.85, 0.9]].map(([x, y, turn, size]) => move(lash, x, y, turn, size));
-  bake(ctx, join(lid, ...lashes), 4);
+  bake(ctx, join(lid, ...lashes));
   lashes.forEach(pts => { flood(ctx, pts, PURPLE, 34, 0.6); });
   lashes.forEach(pts => { const [x, y] = pts[24], [u, v] = [pts[0], pts[48]].reduce((s, p) => [s[0] + p[0] / 2, s[1] + p[1] / 2], [0, 0]); pearl(ctx, x + (u - x) * 0.42, y + (v - y) * 0.42, 2.2); });
   raised(ctx, lid, PURPLE, 34, 1);
@@ -386,7 +375,7 @@ function cat(ctx) {
   const trunk = trace('M-19 10 C-27 24 -27 43 -17 43 L17 43 C27 43 27 24 19 10 L-19 10');
   const tail = band(trace('M14 38 C32 45 43 36 40 25 C38 18 32 19 32 24'), t => 10 - 2 * t);
   const tip = ring(32, 23.5, 4.2);
-  bake(ctx, join(head, trunk, tail, tip), 4);
+  bake(ctx, join(head, trunk, tail, tip));
   flood(ctx, tail, COCOA, 40, 0.7); raised(ctx, tip, WHITE, 40, 0.5);
   flood(ctx, trunk, COCOA, 40, 0.8);
   raised(ctx, trace('M-10 18 L10 18 C13 28 8 36 0 36 C-8 36 -13 28 -10 18'), WHITE, 40, 0.6);
@@ -413,12 +402,12 @@ function cat(ctx) {
   // A piped collar with a gold bell.
   pipe(ctx, trace('M-16 19.5 Q0 26 16 19.5'), 4.2, PINK);
   pearl(ctx, 0, 25, 4.6, GOLD); egg(ctx, 0, 26.5, 1.8, 0.9, 0, '#7e4a06');
-  iceStar(ctx, 0, -23.5, 6.5, GOLD, GILT, 0, 0.6);
+  iceStar(ctx, 0, -23.5, 6.5, GOLD, 0, 0.9);
 }
 
 function owl(ctx) {
   const shape = trace('M-36 -40 Q-36 -46 -30 -43 C-20 -36 20 -36 30 -43 Q36 -46 36 -40 C35 -34 39 -20 39 0 C39 28 24 41 0 41 C-24 41 -39 28 -39 0 C-39 -20 -35 -34 -36 -40'), outline = path(shape);
-  bake(ctx, outline, 4.2);
+  bake(ctx, outline);
   flood(ctx, shape, VANILLA);
   // Breast feathers in scallops, laid from the bottom up.
   within(ctx, outline, () => {
@@ -442,7 +431,7 @@ function owl(ctx) {
   });
   raised(ctx, trace('M-5 -3 Q0 -7 5 -3 C5 3 2 8 0 10 C-2 8 -5 3 -5 -3'), { ...GOLD, base: '#ffb52e', dark: '#e58a10' }, 14, 0.45);
   shine(ctx, trace('M-28 -36 C-18 -31 -8 -30 2 -30'), 2.3, 0.8);
-  iceStar(ctx, 0, -27, 5, WHITE, GILT, 0, 0.5);
+  iceStar(ctx, 0, -27, 5, WHITE, 0, 0.9);
   [-11, 11].forEach(x => [-4.5, 0, 4.5].forEach(d => pearl(ctx, x + d, 41.5 - Math.abs(d) * 0.2, 3, GOLD)));
 }
 
@@ -456,13 +445,13 @@ function comet(ctx) {
 }
 function paintComet(ctx, upright) {
   const { both, star } = comet(ctx), turn = pts => (upright ? pts.map(([x, y]) => [-y, x]) : pts), tails = turn(both);
-  bake(ctx, path(tails), 4, GILT);
+  bake(ctx, path(tails));
   flood(ctx, tails, { ...GOLD, light: '#fff6c4', base: '#ffcb4a', dark: '#eda21e', deep: '#a05c08' }, 40, 0.5);
   [1, -1].forEach(s => {
     const side = d => turn(trace(d).map(([x, y]) => [s * x, y]));
     [['M12 0 L42 0', 6.4], ['M12 -9 Q23 -10.5 33 -15', 4.6], ['M12 9 Q23 10.5 33 15', 4.6]].forEach(([d, wide]) => raised(ctx, band(side(d), t => wide * (1 - 0.8 * t)), WHITE, 40, 0.3));
   });
-  bake(ctx, path(star), 3, GILT);
+  bake(ctx, path(star));
   flood(ctx, star, WHITE, 40, 1);
   pearl(ctx, 0, 1, 7, GOLD);
   for (let i = 0; i < 5; i++) pearl(ctx, ...at(0, 1, 18, -Math.PI / 2 + (i * TAU) / 5), 2.3, GOLD);
@@ -472,7 +461,7 @@ const cometCol = ctx => paintComet(ctx, true);
 
 function bomb(ctx) {
   const scallops = Array.from({ length: 145 }, (_, i) => at(0, 0, 40.5 + 2.5 * Math.abs(Math.sin((i / 144) * 8 * TAU / 1)), (i / 144) * TAU)).slice(0, -1);
-  bake(ctx, path(scallops), 3.8, GILT);
+  bake(ctx, path(scallops));
   flood(ctx, scallops, WHITE, 42, 0.8);
   const well = path(ring(0, 0, 33));
   ctx.fillStyle = '#3b1d2c'; ctx.fill(well); creep(ctx, well, '#12040f', 1.5, 3, 4);
@@ -490,7 +479,7 @@ function prism(ctx) {
   // Six swirled petals, one of each icing, round a sugar pearl.
   const petal = trace('M-3 -6 C-17 -16 -16 -36 -1 -43 C4 -42 17 -33 13 -20 C11 -13 5 -9 3 -6 Q0 -4 -3 -6'), all = [RED, ORANGE, LEMON, GREEN, BLUE, PURPLE].map((t, i) => [move(petal, 0, 0, (i * TAU) / 6), t]);
   ctx.save(); const g = ctx.createRadialGradient(0, 0, 10, 0, 0, 50); g.addColorStop(0, 'rgba(255, 255, 255, 0.7)'); g.addColorStop(1, 'rgba(255, 255, 255, 0)'); ctx.fillStyle = g; ctx.fillRect(-50, -50, 100, 100); ctx.restore();
-  bake(ctx, join(ring(0, 0, 16), ...all.map(([p]) => p)), 3.4, GILT);
+  bake(ctx, join(ring(0, 0, 16), ...all.map(([p]) => p)));
   all.forEach(([pts, t], i) => {
     flood(ctx, pts, t, 60, 0.9);
     pipe(ctx, move(trace('M-1 -14 C-10 -22 -7 -34 1 -34 C7 -33 7 -25 2 -24.5'), 0, 0, (i * TAU) / 6), 2.6, WHITE);
@@ -623,7 +612,7 @@ function athame(ctx) {
   ctx.rotate(Math.PI / 4); // point to the upper right
   const blade = trace('M-8.5 10 L-9.5 -30 C-9 -42 -3 -50 0 -54 C3 -50 9 -42 9.5 -30 L8.5 10 L-8.5 10');
   const guard = trace('M-23 9 C-26 4 -20 1 -17 5 C-10 10 10 10 17 5 C20 1 26 4 23 9 C18 18 8 18 6 18 L-6 18 C-8 18 -18 18 -23 9'), grip = trace('M-6 16 L-5 38 L5 38 L6 16 L-6 16'), knob = ring(0, 44, 8);
-  bake(ctx, join(blade, guard, grip, knob), 3.4);
+  bake(ctx, join(blade, guard, grip, knob));
   flood(ctx, blade, { ...GREY, light: '#fff', base: '#e6ecfa', dark: '#b3bfe0', deep: '#6675a8' }, 40, 0.8);
   within(ctx, path(blade), () => { ctx.fillStyle = 'rgba(110, 128, 185, 0.4)'; ctx.fill(path([[0, -56], [14, -30], [12, 12], [0, 12]])); });
   pipe(ctx, [[0, -40], [0, 2]], 2.2, WHITE);
@@ -642,7 +631,7 @@ function broom(ctx) {
   ctx.rotate(Math.PI / 4);
   const stick = trace('M-4 2 L-4 -50 Q-4 -54 0 -54 Q4 -54 4 -50 L4 2 L-4 2');
   const brush = trace('M-9 2 C-11 14 -23 22 -23 40 Q-23 45 -18 43 Q-13 50 -8 46 Q0 54 8 46 Q13 50 18 43 Q23 45 23 40 C23 22 11 14 9 2 L-9 2');
-  bake(ctx, join(stick, brush), 3.2);
+  bake(ctx, join(stick, brush));
   flood(ctx, stick, COCOA, 50, 0.6);
   [[-1.5, -46], [1.5, -40], [-1, -33], [1.6, -27], [-1.5, -20], [1, -13]].forEach(([x, y]) => pearl(ctx, x, y, 1.4));
   flood(ctx, brush, { ...GOLD, light: '#ffe9a0', base: '#f7bd4a', dark: '#dd8f22' }, 48, 1);
@@ -650,26 +639,36 @@ function broom(ctx) {
     ['M-5 4 C-7 18 -16 26 -17 42', 'M-2 4 C-3 20 -7 30 -8 46', 'M2 4 C3 20 7 30 8 46', 'M5 4 C7 18 16 26 17 42', 'M0 4 L0 50'].forEach((d, i) => pipe(ctx, trace(d), 2.8, i % 2 ? CARAMEL : { ...VANILLA, base: '#ffe3a0', dark: '#dc9a3c' }));
   });
   pipe(ctx, trace('M-9.5 3 Q0 7 9.5 3'), 6.5, PINK); pipe(ctx, trace('M-11 10 Q0 14.5 11 10'), 5, PINK);
-  iceStar(ctx, 0, 7, 7, WHITE, GILT, 0, 1);
+  iceStar(ctx, 0, 7, 7, WHITE, 0, 0.9);
   ctx.restore();
 }
 
 function cauldron(ctx) {
   const pot = trace('M-33 -12 C-44 6 -40 38 -14 39 L14 39 C40 38 44 6 33 -12 L-33 -12'), feet = [[-21, 39], [21, 39]].map(([x, y]) => ring(x, y, 5));
   const froth = [[-23, -18, 9], [23, -18, 9], [-9, -25, 12], [11, -26, 11], [1, -36, 8]].map(([x, y, r]) => ring(x, y, r)), rim = trace('M-37 -11 C-37 -20 37 -20 37 -11 C37 -2 -37 -2 -37 -11');
-  bake(ctx, join(pot, ...feet, ...froth, rim), 3.8);
+  bake(ctx, join(pot, ...feet, ...froth, rim));
   feet.forEach(f => flood(ctx, f, COCOA, 44, 0.6));
   flood(ctx, pot, COCOA, 40, 1.2);
   raised(ctx, rim, { ...COCOA, light: '#c08a74', base: '#85503f' }, 30, 0.7);
   [[-23, -18, 9], [23, -18, 9], [1, -36, 8], [11, -26, 11], [-9, -25, 12]].forEach(([x, y, r]) => pearl(ctx, x, y, r, PINK));
   raised(ctx, trace('M-30 -15 C-20 -20 20 -20 30 -15 C31 -10 27 -9 25 -5 C23 3 15 3 14 -4 C13 -8 8 -8 7 -4 C5 8 -5 7 -6 -2 C-7 -7 -12 -7 -13 -3 C-15 4 -23 3 -24 -5 C-25 -9 -31 -10 -30 -15'), PINK, 24, 0.7);
   [[-15, -21, 0.5, LEMON], [-4, -30, -0.7, WHITE], [12, -24, 0.9, BLUE], [21, -16, -0.3, LEMON], [-24, -15, 1.4, GREEN], [3, -17, 0.1, GREEN], [4, -39, 0.3, WHITE], [-10, -13, -0.5, BLUE]].forEach(([x, y, a, t]) => sprinkle(ctx, x, y, a, t, 0.85));
-  iceStar(ctx, 0, 21, 10, GOLD, GILT, 0, 0.9);
+  iceStar(ctx, 0, 21, 10, GOLD, 0, 0.9);
   shine(ctx, trace('M-33 4 C-34 14 -31 23 -26 29'), 3, 0.75);
   [[-17, 25], [17, 25], [-22, 14], [22, 14]].forEach(([x, y]) => pearl(ctx, x, y, 2));
 }
 
+// Drawn a little larger than on the page, up to the edge of its square.
+const FILL = 1.06;
+const larger = paint => (ctx, ...how) => {
+  ctx.save();
+  ctx.scale(FILL, FILL);
+  paint(ctx, ...how);
+  ctx.restore();
+};
+const baked = { moon, crystal, potion, mushroom, candle, eye, cat, owl, cometRow, cometCol, bomb, prism, tombstone, athame, broom, cauldron };
+
 export default {
-  id: 'bakery', name: 'Witch’s bakery', blurb: 'Golden biscuits, sweets and little cakes under thick, glossy icing, finished with piping and sugar pearls.',
-  art: { moon, crystal, potion, mushroom, candle, eye, cat, owl, cometRow, cometCol, bomb, prism, thorns, shell, tombstone, nightshade, seal, athame, broom, cauldron },
+  id: 'bakery', name: 'Witch’s bakery', blurb: 'Biscuits, sweets and little cakes under thick, glossy icing, finished with piping and sugar pearls.',
+  art: { ...Object.fromEntries(Object.entries(baked).map(([name, paint]) => [name, larger(paint)])), thorns, shell, nightshade, seal },
 };
