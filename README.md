@@ -107,7 +107,7 @@ Installed copies update themselves: with a connection, opening the game always g
 ## <img src=".github/media/icons/cauldron.webp" height="28" alt=""> Everything in it
 
 - **Moving.** Swipe a piece, or tap it and then its neighbour. With a keyboard, arrows move, Enter picks up, and an arrow swaps.
-- **Specials.** Four in a line leave a **Comet**, which clears a line. An L or a T of five leaves a **Moon Bomb**, which bursts everything around it. Five in a line leave a **Prism**, which clears every piece of one kind. Swap one with any neighbour to set it off, or swap two together for something bigger.
+- **Specials.** Four in a line leave a **Comet**, which clears a line. An L or a T of five leaves a **Moon Bomb**, which bursts everything around it. Five in a line leave a **Prism**, which clears every piece of one kind. Swap one with any neighbour to set it off, or swap two together for something bigger. Settings → *How to play* pictures what each one and every pairing clears.
 - **The moon dial.** Every move turns it, and every eighth move is a **Full Moon**, when even a match of three leaves a Comet.
 - **Goals.** Gather pieces, break wax seals, guide familiars home, or two of these at once, before the moves run out. Each move left over earns 200 points and goes off in a finale, so quick wins earn more stars.
 - **Difficulty.** A bot plays every level hundreds of times to set its moves and its star scores. At the hardest, from level 150 on, about two thirds of tries should earn three stars.

@@ -71,10 +71,10 @@ export const LESSONS = [
     steps: [{ text: 'Match the potions on top of the seals.', move: [[2, 3], [2, 4]] }, { text: 'The gold one is a plain seal now. Match on it once more.' }],
   },
   {
-    id: 'pairings', title: 'Better together', cheer: 'Magnificent!', picture: [{ special: 'cometRow' }, '+', { special: 'bomb' }],
-    text: 'Swap two special pieces with each other for something far bigger. Every pairing does something different.',
-    limit: 6, rows: Array(7).fill('#######'), pieces: [{ at: [2, 3], special: 'cometRow' }, { at: [3, 3], special: 'bomb' }],
-    steps: [{ text: 'Swap the Comet and the Moon Bomb.', move: [[2, 3], [3, 3]] }],
+    id: 'pairings', deal: 82, title: 'Better together', cheer: 'Magnificent!', picture: [{ special: 'cometRow' }, '+', { special: 'bomb' }],
+    text: 'Swap two special pieces with each other for something far bigger. Every pairing does something different: see them all in Settings, under How to play.',
+    limit: 6, rows: Array(7).fill('#######'), pieces: [{ at: [2, 3], special: 'cometRow' }, { at: [3, 3], special: 'bomb' }, { at: [0, 0], special: 'prism' }, { at: [1, 0], special: 'cometCol' }],
+    steps: [{ text: 'Swap the Comet and the Moon Bomb.', move: [[2, 3], [3, 3]] }, { text: 'Now the Prism and the Comet. This is a big one!', move: [[0, 3], [1, 3]] }],
   },
   {
     id: 'familiars', title: 'Lost familiars', cheer: 'Home at last!', picture: [{ familiar: 'cat' }, { familiar: 'owl' }],

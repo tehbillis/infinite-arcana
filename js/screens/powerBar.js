@@ -1,12 +1,13 @@
-// The powerups under the board. Tapping one readies it; the next tap on the
-// board uses it.
+// The powerups under the board, as a hand of tarot cards. Tapping one draws
+// it; the next tap on the board uses it. One that has run out, or isn't open
+// yet, lies face down.
 import { opensAt } from '../levels/introductions.js';
 import { POWERUPS, isOpen } from '../economy/powerups.js';
 import { artIcon } from '../view/artIcon.js';
 import { el } from '../view/dom.js';
 import { icon } from '../view/icons.js';
 
-const ICON = 46;
+const ICON = 46, TILT = 3; // degrees between one card and the next
 
 export function createPowerBar({ getPlayer, onEmpty, onReady }) {
   let ready = null, glowing = null;
@@ -14,14 +15,17 @@ export function createPowerBar({ getPlayer, onEmpty, onReady }) {
 
   function show() {
     const player = getPlayer();
-    root.replaceChildren(...POWERUPS.map(({ id, name }) => {
+    root.replaceChildren(...POWERUPS.map(({ id, name, short, price }, i) => {
       const open = isOpen(player, id), count = player.powerups[id];
       return el('button', {
-        type: 'button', class: `power${id === ready ? ' ready' : ''}${id === glowing ? ' new' : ''}`, disabled: !open, 'data-power': id,
+        type: 'button', class: `power${id === ready ? ' ready' : ''}${id === glowing ? ' new' : ''}${count && open ? '' : ' down'}`, disabled: !open, 'data-power': id,
+        style: { '--tilt': `${(i - (POWERUPS.length - 1) / 2) * TILT}deg` },
         'aria-pressed': String(id === ready),
-        'aria-label': open ? `${name}, ${count} left` : `Opens at level ${opensAt(id)}`,
+        'aria-label': open ? (count ? `${name}, ${count} left` : `${name}, none left. Brew one for ${price} stardust`) : `Opens at level ${opensAt(id)}`,
         onclick: () => (count || id === ready ? setReady(id === ready ? null : id) : onEmpty(id)),
-      }, open ? artIcon({ tool: id }, ICON) : icon('lock'), el('span', { class: 'power-count' }, open ? String(count || '+') : `Lv ${opensAt(id)}`));
+      }, el('span', { class: 'power-art' }, open ? artIcon({ tool: id }, ICON) : icon('lock')),
+      el('span', { class: 'power-count' }, open ? String(count || '+') : ''),
+      el('span', { class: 'power-name' }, open ? short : `Level ${opensAt(id)}`));
     }));
   }
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { isLegalSwap, legalMoves, suggestMove } from '../../js/core/moves.js';
 import { areNeighbours } from '../../js/core/board.js';
 import { play } from '../../js/core/play.js';
-import { aPlayer, after, assertShows, centreOf, closeBrowser, openBrowser, openGame, savedPlayer, settled, startLevelFromHome, swipe } from './harness.js';
+import { begin, aPlayer, after, assertShows, centreOf, closeBrowser, openBrowser, openGame, savedPlayer, settled, startLevelFromHome, swipe } from './harness.js';
 
 test.before(openBrowser);
 test.after(closeBrowser);
@@ -80,6 +80,22 @@ test('each powerup works, uses one up, and never uses a move', async () => {
   const player = await savedPlayer(page);
   assert.deepEqual(player.powerups, { athame: 0, broom: 0, cauldron: 0 });
   assert.equal(player.current.actions.length, 3);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('each powerup has a card: how many are left, face down when there are none or it is still locked', async () => {
+  const { page, errors } = await openGame({ player: aPlayer({ unlocked: 17, gifted: ['athame', 'broom'], powerups: { athame: 2, broom: 0, cauldron: 0 } }) });
+  await page.click('#playNext');
+  await settled(page, 0);
+  await begin(page);
+  assert.deepEqual(await page.locator('.power').evaluateAll(cards => cards.map(card => [card.innerText.split(/\s*\n\s*/).filter(Boolean).join(' '), card.classList.contains('down'), card.disabled])),
+    [['2 Athame', false, false], ['+ Broom', true, false], ['Level 34', true, true]]);
+  await page.click('[data-power=athame]');
+  assert.equal(await page.locator('[data-power=athame]').getAttribute('aria-pressed'), 'true');
+  await page.click('[data-power=athame]'); // put back
+  await page.click('[data-power=broom]');
+  await page.waitForSelector('dialog[open] >> text=Witch’s Broom');
   assert.deepEqual(errors, []);
   await page.close();
 });

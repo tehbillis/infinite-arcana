@@ -1,8 +1,10 @@
-// How to Play: every lesson met so far, each ready to be practised again.
+// How to Play: the special pieces, pairings and powerups, then every lesson met
+// so far, each ready to be practised again.
 import { LESSONS, hasMet } from '../levels/lessons.js';
 import { button, el } from '../view/dom.js';
 import { lessonPicture } from './lessonCard.js';
 import { openSheet } from './sheet.js';
+import { spellBook } from './spells.js';
 
 const PICTURE = 22;
 
@@ -12,6 +14,8 @@ export function openHowToPlay(app) {
     title: 'How to play',
     className: 'how-to',
     body: [
+      ...spellBook(app.profile.player),
+      met.length > 0 && el('h3', { class: 'sp-title' }, 'Lessons'),
       ...met.map(lesson => el('section', { class: 'ht-lesson' },
         el('div', {}, el('h3', {}, lesson.title), button('Practise', () => {
           sheet.close();
