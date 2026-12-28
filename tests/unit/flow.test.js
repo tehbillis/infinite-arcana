@@ -8,7 +8,7 @@ import { legalMoves } from '../../js/core/moves.js';
 import { createGame, play } from '../../js/core/play.js';
 import { createRng } from '../../js/core/rng.js';
 import { parseLayout } from '../../js/levels/layout.js';
-import { FLOWING, mirrored } from '../../js/levels/shapes.js';
+import { FLOWING, LOOKING_GLASS, mirrored } from '../../js/levels/shapes.js';
 import { draw, ofType } from './helpers.js';
 
 const swap = (state, a, b) => play(state, { type: 'swap', a, b });
@@ -94,7 +94,7 @@ test('a mirror needs its twin, and one lane each to take from and give to', () =
   assert.throws(() => parseLayout(['x', 'v', 'X']), /circle/, 'it feeds itself');
 });
 
-const BOTH_WAYS = FLOWING.flatMap(shape => [shape, mirrored(shape)]);
+const BOTH_WAYS = [...FLOWING, ...LOOKING_GLASS].flatMap(shape => [shape, mirrored(shape)]);
 
 test('every flowing shape brings pieces in from outside it and reaches every cell', () => {
   for (const shape of BOTH_WAYS) {
@@ -113,6 +113,11 @@ test('the flowing shapes run from no turns to several, and none is there twice',
   for (const count of [0, 1, 2, 3, 4]) assert.ok(turns.includes(count), `${count} turns`);
   const names = FLOWING.map(shape => shape.join('/'));
   assert.equal(new Set(names).size, names.length);
+});
+
+test('the boards with mirrors have one pair to four, and use each mirror once', () => {
+  const counts = LOOKING_GLASS.map(shape => parseLayout(shape).flow.mirrors.length);
+  assert.deepEqual([...new Set(counts)], [1, 2, 3, 4], 'fewest first');
 });
 
 test('hundreds of random moves leave every flowing board sound', () => {

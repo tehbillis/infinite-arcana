@@ -126,6 +126,8 @@ export const GENERATOR = {
   twoGoals: 0.4, // share of ordinary levels with two goals; Full Moons always have two
   flowing: [0.2, 0.6], // share of boards that flow, from a chapter's first level to its ninth; Full Moons always do
   turnsFrom: [25, 25, 60, 100, 100], // the level from which lanes may turn this many corners: none, one, two...
+  mirrors: 0.2, // share of boards with mirrors, once met
+  mirrorsFrom: [91, 91, 93, 104, 111], // the level from which a board may have this many pairs: none, one, two...
   smallBoard: 42, // cells: below this, four kinds are lively enough
   sixKindsFrom: 45,
   sixKinds: 0.2,

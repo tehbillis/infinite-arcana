@@ -176,6 +176,13 @@ export const LESSONS = [
     limit: 6, rows: PLAIN,
     steps: [{ text: 'Tap the Quill below, then the glowing piece.', power: 'quill', at: [2, 3] }, { text: 'There’s your Comet. Swap it to set it off.', use: true }],
   },
+  {
+    id: 'mirrors', late: true, title: 'Mirror pairs', cheer: 'Through the looking glass!', picture: [{ familiar: 'cat' }, { mirror: 'into' }, '>', { mirror: 'out' }, { familiar: 'cat' }],
+    text: 'Mirrors come in pairs. Whatever runs into one comes out of its twin, so a match on one side of the board can move pieces on the other.',
+    limit: 20, goals: [{ type: 'familiars' }],
+    rows: ['#####x', '######', '######', '######', 'F#####', 'X#####'], pieces: at('moon', [5, 3], [5, 4], [4, 5]),
+    steps: [{ text: 'Make this match, and keep an eye on the cat.', move: [[4, 5], [5, 5]] }, { text: 'Out it came! Clear the pieces ahead of the cat to bring it to the lit doorway.' }],
+  },
 ].map(lesson => ({ goals: [], clear: false, kinds: 4, from: lesson.from || opensAt(lesson.id), ...lesson }));
 
 export const isTutorial = lesson => lesson.from === 1;

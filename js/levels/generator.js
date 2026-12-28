@@ -7,7 +7,7 @@ import { createRng, hash } from '../core/rng.js';
 import { isFullMoonLevel, placeInChapter } from './chapters.js';
 import { newAt, opensAt } from './introductions.js';
 import { parseLayout } from './layout.js';
-import { FLOWING, SHAPES, mirrored } from './shapes.js';
+import { FLOWING, LOOKING_GLASS, SHAPES, mirrored } from './shapes.js';
 
 export const PLAIN = '#';
 const FAMILIAR = 'F';
@@ -39,7 +39,7 @@ export const finished = ({ cols, marks }, shape) => parseLayout(shape.map((_, r)
 export function generateBoard(n, roll) {
   const rng = createRng(hash(`level ${n} roll ${roll}`));
   const progress = Math.min(1, n / HARDEST_AT), fresh = newAt(n);
-  const shape = shapeFor(rng, n, fresh);
+  const shape = mirrorShapeFor(n, roll, fresh) || shapeFor(rng, n, fresh);
   const board = emptyBoard(shape);
   const cells = board.marks.filter(mark => mark === PLAIN).length;
 
@@ -67,6 +67,18 @@ function shapeFor(rng, n, fresh) {
   const most = GENERATOR.turnsFrom.findLastIndex(from => n >= from);
   const least = isFlowLesson ? most : isMoon ? most - 1 : 0;
   const shape = rng.pick(FLOWING.filter(one => turnsOf.get(one) >= least && turnsOf.get(one) <= most));
+  return rng.next() < 0.5 ? mirrored(shape) : shape;
+}
+
+const pairsOf = new Map(LOOKING_GLASS.map(shape => [shape, parseLayout(shape).flow.mirrors.length]));
+
+// Some boards have mirrors, with more pairs later on. This is drawn from a seed
+// of its own, so that the boards without any are just as they were before.
+function mirrorShapeFor(n, roll, fresh) {
+  const rng = createRng(hash(`mirrors ${n} roll ${roll}`)), isLesson = fresh?.id === 'mirrors';
+  if (!isLesson && (fresh || n < opensAt('mirrors') || rng.next() >= GENERATOR.mirrors)) return null;
+  const most = GENERATOR.mirrorsFrom.findLastIndex(from => n >= from);
+  const shape = rng.pick(LOOKING_GLASS.filter(one => pairsOf.get(one) <= most));
   return rng.next() < 0.5 ? mirrored(shape) : shape;
 }
 

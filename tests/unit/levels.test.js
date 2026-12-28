@@ -55,6 +55,18 @@ test('boards flow from their lesson on, turn more corners later, and always at a
   for (const turns of GENERATOR.turnsFrom.keys()) assert.ok(most[turns], `some level turns ${turns} corners`);
 });
 
+test('mirrors come with their lesson, one pair at first and more later', () => {
+  const lesson = opensAt('mirrors'), pairs = n => level(n).layout.flow.mirrors.length, seen = new Set();
+  for (let n = 1; n <= LAST_BAKED; n++) {
+    const count = pairs(n);
+    if (n < lesson) assert.equal(count, 0, `level ${n}`);
+    if (count) assert.ok(n >= GENERATOR.mirrorsFrom[count], `${count} pairs on level ${n}`);
+    seen.add(count);
+  }
+  assert.equal(pairs(lesson), 1);
+  assert.deepEqual([...seen].sort(), [...GENERATOR.mirrorsFrom.keys()]);
+});
+
 test('a level is the same every time, with new falls on each attempt', () => {
   assert.deepEqual(generateBoard(1234, 2), generateBoard(1234, 2));
   const cells = attempt => startLevel(level(42), attempt).pieces.map(p => p?.kind);
