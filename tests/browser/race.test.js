@@ -157,7 +157,7 @@ for (const [width, height] of [[360, 640], [390, 844], [1280, 720]]) {
 }
 
 test('the way in shows the cat and owl of the theme in use, and changes with it', async () => {
-  const { page, errors } = await openIt({ race: racing() });
+  const { page, errors } = await openIt({ race: racing(), themes: { owned: ['bakery'], tried: [], trying: null } });
   const pictures = () => page.locator('.sh-race image').evaluateAll(all => all.map(image => image.getAttribute('href')));
   const seen = new Set(await pictures());
   await page.click('[aria-label=Settings]');
