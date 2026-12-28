@@ -100,7 +100,7 @@ This needs Node.js 22 or newer, and nothing installed.
 
 ## <img src=".github/media/icons/crystal.webp" height="28" alt=""> Install it on your phone
 
-Infinite Arcana is a Progressive Web App (PWA), so you can install it from https://tehbillis.github.io/infinite-arcana/ or https://infinitearcana.williamgreen.dev/ and it opens full screen like any other app, even offline.
+Infinite Arcana is a Progressive Web App (PWA), so you can install it from https://tehbillis.github.io/infinite-arcana/ or https://infinitearcana.williamgreen.dev/ and it opens full screen like any other app, even offline. When a newer version is up, a notice appears on the menus, never in the middle of a level, and tapping it loads the new version.
 
 Settings has an *Install the game* button. Or do it from the browser:
 
@@ -158,6 +158,7 @@ npm run economy                   # stardust earned and spent over 30 days
 npm run bake                      # work out levels 11-300 again (a few minutes)
 npm run cascades                  # how lively boards are with 4, 5 and 6 kinds
 npm run offline                   # list the game's files again, after adding or removing one
+npm run release                   # stamp a release, so that open games notice it
 npm run icons                     # paint the app icons from the game's art again
 npm run media                     # film this page's pictures again (a few minutes; needs ffmpeg)
 ```
@@ -185,7 +186,7 @@ The upload logs in with three repository secrets, `FTP_SERVER`, `FTP_USERNAME` a
 | `js/view/charms/` | The winning streak and the Astral Reward, drawn for each theme |
 | `js/view/` (the rest) | Input, particles and beams, tweens, the dial, icons, building HTML |
 | `js/screens/` | One file each: home, Star Map, the card that opens a level, play (a level or a lesson), victory, losing, How to Play, choosing the pieces, Apothecary, fortune, Moon Tasks, lives, settings, backing up progress |
-| `js/services/` | Storage, backup codes, clock, synthesised sound, vibration, offline play, and making later levels in the background |
+| `js/services/` | Storage, backup codes, clock, synthesised sound, vibration, offline play, noticing a new version, and making later levels in the background |
 | `sw.js` | Keeps the game's files (`offlineFiles.js`) for playing offline |
 | `css/theme.css` | Every colour and font |
 | `tools/`, `tests/` | Local server, simulators, level bake and picture making; unit and browser tests |
