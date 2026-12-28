@@ -55,7 +55,7 @@ const text = page => page.locator('dialog[open]').innerText();
 
 test('the race invites a player once, and joining brings the gift and sends their week', async () => {
   const { page, errors } = await openIt({ race: racing({ racer: null, asked: false, gifted: false }), stardust: 5 });
-  await page.waitForSelector('dialog[open] >> text=The Star Race'); // by itself
+  await page.waitForSelector('dialog[open] >> text=Multiplayer Star Race'); // by itself
   await page.click('text=Join the race');
   assert.match(await text(page), /Give yourself a name first/);
   await page.fill('#raceName', 'Moth!');
@@ -155,3 +155,17 @@ for (const [width, height] of [[360, 640], [390, 844], [1280, 720]]) {
     await page.close();
   });
 }
+
+test('the way in shows the cat and owl of the theme in use, and changes with it', async () => {
+  const { page, errors } = await openIt({ race: racing() });
+  const pictures = () => page.locator('.sh-race image').evaluateAll(all => all.map(image => image.getAttribute('href')));
+  const seen = new Set(await pictures());
+  await page.click('[aria-label=Settings]');
+  await page.click('text=Choose your pieces');
+  await page.click('.theme:has-text("bakery")');
+  await page.click('text=Done');
+  for (const picture of await pictures()) seen.add(picture);
+  assert.equal(seen.size, 4);
+  assert.deepEqual(errors, []);
+  await page.close();
+});

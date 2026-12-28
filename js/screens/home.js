@@ -5,7 +5,8 @@ import { fortuneWaiting } from '../economy/fortune.js';
 import { untilNextLife } from '../economy/lives.js';
 import { raceIsOpen } from '../economy/race.js';
 import { CHAPTER_LENGTH, chapterOf, isFullMoonLevel, placeInChapter, signOf } from '../levels/chapters.js';
-import { cardOnStand, cauldron, globe, starCup } from '../view/art/curios.js';
+import { cardOnStand, cauldron, globe } from '../view/art/curios.js';
+import { multiplayerIcon } from '../view/charm.js';
 import { el, painted } from '../view/dom.js';
 import { icon } from '../view/icons.js';
 import { prefersLessMotion } from '../view/motion.js';
@@ -25,7 +26,7 @@ export function createHome(app) {
   const lives = el('span', {}), livesNext = el('small', {}), dust = el('span', { id: 'dust' });
   const play = el('button', { type: 'button', class: 'play-btn', id: 'playNext', onclick: start });
   const cloth = createMoonCloth(app), luck = createLuckRow(app);
-  let starting = false, playShown = '';
+  let starting = false, playShown = '', raceShown = 'nothing yet';
 
   const curio = (name, art, open) => {
     const thing = painted('span', 'sh-obj', art);
@@ -43,7 +44,7 @@ export function createHome(app) {
   const fortune = curio({ id: 'fortune', text: [el('span', { class: 'sh-long' }, 'Daily '), 'Fortune'] }, cardOnStand(), () => openFortune(app));
   const shop = curio({ id: 'shop', text: 'Apothecary' }, cauldron(), () => openApothecary(app));
 
-  const race = curio({ id: 'race', text: 'Star Race' }, starCup(), () => openRace(app));
+  const race = curio({ id: 'race', text: 'Multiplayer' }, '', () => openRace(app));
   const shelf = el('nav', { class: 'shelf', 'aria-label': 'More' }, map.node, fortune.node, shop.node);
 
   root.append(
@@ -59,6 +60,7 @@ export function createHome(app) {
     if (!raceIsOpen(player) || !app.racing.hasServer()) return;
     shelf.classList.add('four');
     shelf.append(race.node);
+    if (raceShown !== player.theme) race.thing.innerHTML = multiplayerIcon(raceShown = player.theme);
     if (!player.race.asked) setTimeout(() => !root.hidden && !profile.player.race.asked && !sheetIsOpen() && openRace(app), RACE.inviteAfter);
   }
 

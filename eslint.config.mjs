@@ -18,7 +18,7 @@ const pureLogic = {
 };
 
 export default [
-  { ignores: ['node_modules/'] },
+  { ignores: ['node_modules/', '.claude/'] },
   js.configs.recommended,
   {
     plugins: { '@stylistic': stylistic },

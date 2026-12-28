@@ -14,6 +14,13 @@
 .rc-gift { display: grid; gap: 8px; justify-items: center; margin: 8px 0; padding: 12px; border-radius: 12px; background: linear-gradient(135deg, var(--ivory), var(--ivory2)); color: var(--ink); font-weight: 900; box-shadow: inset 0 0 0 2px var(--gilt), 0 0 0 1.5px var(--plum); }
 .rc-gift .chip { background: var(--violet4); color: var(--moonlight); }
 
+.rc-rivals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rc-rivals span { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; background: var(--card2); }
+.rc-rivals span:nth-child(2) { background: var(--violet3); box-shadow: 0 0 0 2px var(--foil); }
+.rc-rivals small { display: inline-flex; align-items: center; gap: 4px; font: 900 16px/1 var(--body); color: var(--moonlight); }
+.rc-rivals .icon { width: 15px; height: 15px; }
+.rc-rivals .icon path { fill: var(--gold2); stroke: var(--gold2); }
+
 .rc-emblems { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .rc-emblem { position: relative; display: grid; place-items: center; height: 60px; border-radius: 12px; background: var(--cell-dark); box-shadow: 0 0 0 1.5px var(--rule); cursor: pointer; }
 .rc-emblem input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
@@ -55,3 +62,4 @@
 .race button:disabled { opacity: 0.55; }
 .race .sheet-actions { grid-template-columns: 1fr 1fr; }
 .race .sheet-actions .button { padding-inline: 6px; }
+@media (max-width: 380px) { .race h2 { font-size: 25px; } }
