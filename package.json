@@ -9,7 +9,7 @@
     "start:phone": "node tools/serve.js --lan",
     "lint": "eslint .",
     "test": "node --test \"tests/unit/*.test.js\"",
-    "test:browser": "node --test \"tests/browser/*.test.js\"",
+    "test:browser": "flock \"${XDG_RUNTIME_DIR:-/tmp}/infinite-arcana-browsers.lock\" node --test --test-concurrency=2 \"tests/browser/*.test.js\"",
     "check": "npm run lint && npm test && npm run test:browser",
     "cascades": "node tools/cascades.js",
     "sim": "node tools/sim.js",
