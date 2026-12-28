@@ -1,5 +1,6 @@
 // The Star Map: every chapter so far, its ten levels strung along a path under
 // its constellation, with the next chapter waiting in the dark.
+import { totalStars } from '../economy/player.js';
 import { chapterOf, firstOf, isFullMoonLevel, levelsIn, signOf } from '../levels/chapters.js';
 import { levelStars, s4 } from '../view/art/draw.js';
 import { signPath } from '../view/art/signs.js';
@@ -55,7 +56,7 @@ export function createStarMap(app) {
     root,
     open() {
       const { player } = profile, now = chapterOf(player.unlocked);
-      total.replaceChildren(icon('star'), String(Object.values(player.levels).reduce((sum, { stars }) => sum + stars, 0)));
+      total.replaceChildren(icon('star'), String(totalStars(player)));
       list.replaceChildren(...Array.from({ length: now + 2 }, (_, chapter) => chapterPanel(chapter, player)));
       root.hidden = false;
       list.querySelector(`[data-chapter="${now}"]`).scrollIntoView({ block: 'center' });

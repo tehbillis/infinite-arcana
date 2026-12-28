@@ -1,6 +1,7 @@
 // Keeps this player's place in the Star Race: sends their week as it grows,
 // and fetches the boards. The game never waits for it.
 import { RACE } from '../config.js';
+import { totalStars } from '../economy/player.js';
 import { leaveRace, thisWeek, weekOf } from '../economy/race.js';
 import { readClock } from './clock.js';
 import { ask, hasServer } from './together.js';
@@ -27,7 +28,7 @@ export function createRacing(profile) {
     const { player } = profile, { now } = readClock(), { name, emblem, global } = racer();
     const card = {
       period: weekOf(now), scores: thisWeek(player, now), name, emblem, global,
-      level: player.unlocked, stars: Object.values(player.levels).reduce((sum, { stars }) => sum + stars, 0),
+      level: player.unlocked, stars: totalStars(player),
     };
     const text = JSON.stringify([racer().id, card]);
     if (text === sent) return;

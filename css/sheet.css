@@ -57,6 +57,22 @@
 .steps li { margin-bottom: 10px; padding-left: 4px; }
 .steps li::marker { font-weight: 900; color: var(--foil); }
 
+/* Backing up progress (js/screens/backup.js). */
+.bk-code { display: block; width: 100%; padding: 10px 12px; border: 2px solid var(--foil2); border-radius: 10px; background: var(--jet); color: var(--moonlight); font: 16px/1.35 ui-monospace, monospace; word-break: break-all; resize: none; }
+.bk-code:focus-visible { outline: 3px solid var(--moonlight); outline-offset: 2px; }
+.bk-code::placeholder { color: var(--muted); }
+.backup .sheet-body > .button { width: 100%; margin-top: 12px; }
+.backup h3 { margin: 18px 0 8px; padding-top: 14px; border-top: 1px solid var(--rule); font: 400 24px/1.1 var(--display); color: var(--foil); }
+.bk-said:empty { display: none; }
+.bk-said { padding: 10px 12px; border-radius: 10px; background: #5a1630; color: #fff; }
+.bk-both { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.bk-progress { display: grid; justify-items: center; gap: 6px; padding: 12px 6px; border-radius: 12px; background: var(--card2); }
+.bk-progress:last-child { background: var(--violet3); box-shadow: 0 0 0 2px var(--foil); }
+.bk-progress small { color: var(--moonlight); }
+.bk-progress b { font: 400 24px/1.1 var(--display); color: var(--foil); }
+.bk-progress span { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; }
+.bk-progress .icon { width: 17px; height: 17px; }
+
 @media (prefers-reduced-motion: reduce) {
   .sheet[open] { animation: none; }
 }

@@ -1,6 +1,7 @@
 // Sound, music and vibration, and the player's own record of play.
 import { button, el } from '../view/dom.js';
 import { isInstalled } from '../services/install.js';
+import { openBackup } from './backup.js';
 import { openHowToPlay } from './howToPlay.js';
 import { openInstall } from './install.js';
 import { openSheet } from './sheet.js';
@@ -45,6 +46,10 @@ export function openSettings(app) {
       !isInstalled() && button('Install the game', () => {
         sheet.close();
         openInstall();
+      }),
+      button('Back up or move your progress', () => {
+        sheet.close();
+        openBackup(app);
       }),
       button('Save my play data', () => saveFile('infinite-arcana-play.json', storage.attempts())),
       el('p', { class: 'muted small' }, 'Downloads a list of the levels you have tried and how they went, to help tune the game. It is not sent anywhere.'),

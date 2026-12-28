@@ -17,7 +17,7 @@ export async function openInstall() {
     body: [
       el('p', {}, 'It opens full screen, and plays without a connection.'),
       el('ol', { class: 'steps' }, (isApple() ? APPLE : OTHER).map(step => el('li', {}, step))),
-      isApple() && el('p', { class: 'muted small' }, 'On an iPhone or iPad the installed game keeps its own progress, so it starts from level 1.'),
+      isApple() && el('p', { class: 'muted small' }, 'On an iPhone or iPad the installed game keeps its own progress, so it starts from level 1. To bring yours along, copy a backup code from Settings first.'),
     ].filter(Boolean),
     actions: [{ label: 'Got it', primary: true }],
   });
