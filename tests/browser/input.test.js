@@ -93,6 +93,7 @@ test('each powerup has a card: how many are left, face down when there are none 
     [['2 Athame', false, false], ['+ Broom', true, false], ['Level 34', true, true]]);
   await page.click('[data-power=athame]');
   assert.equal(await page.locator('[data-power=athame]').getAttribute('aria-pressed'), 'true');
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#play, #play *')].filter(node => node.scrollTop).map(node => node.className)), [], 'nothing slides up to show the rest of a card');
   await page.click('[data-power=athame]'); // put back
   await page.click('[data-power=broom]');
   await page.waitForSelector('dialog[open] >> text=Witch’s Broom');
