@@ -56,7 +56,7 @@ const CHECKS = {
   theme: v => v === null || typeof v === 'string',
   streak: isCount,
   reward: v => isObject(v) && isCount(v.stars) && isCount(v.opened),
-  race: v => isObject(v) && isCount(v.stars) && isCount(v.wins) && ['asked', 'gifted'].every(k => typeof v[k] === 'boolean')
+  race: v => isObject(v) && isCount(v.stars) && isCount(v.wins) && isCount(v.weekly ?? 0) && ['asked', 'gifted'].every(k => typeof v[k] === 'boolean')
     && (v.week === null || typeof v.week === 'string') && (v.racer === null || isObject(v.racer) && isCount(v.racer.id) && typeof v.racer.key === 'string' && typeof v.racer.name === 'string'),
   settings: v => isObject(v) && ['sound', 'music', 'haptics', 'hints'].every(k => typeof v[k] === 'boolean'),
 };
