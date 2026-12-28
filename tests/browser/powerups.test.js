@@ -101,6 +101,7 @@ test('touching the board instead leaves the charms unbought', async () => {
 for (const [width, height] of [[320, 568], [390, 844], [1280, 720]]) {
   test(`the card with its charms, and all six powerups, fit at ${width} x ${height}`, async () => {
     const { page } = await openLevel({ width, height }, { streak: 3 });
+    await page.evaluate(() => Promise.all(document.querySelector('.sc').getAnimations({ subtree: true }).filter(a => a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished))); // the card is dealt and turned
     await shot(page, `opening-${width}`);
     const spilt = selector => page.evaluate(chosen => [...document.querySelectorAll(chosen)].filter(node => {
       const { left, right, top, bottom } = node.getBoundingClientRect();
