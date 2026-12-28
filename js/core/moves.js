@@ -18,7 +18,7 @@ export function isLegalSwap(board, a, b) {
   if (!isFree(board, a) || !isFree(board, b) || !areNeighbours(board, a, b)) return false;
   if (isSpecialSwap(board, a, b)) return true;
   const after = { ...board, pieces: swapped(board.pieces, a, b) };
-  return matchesAt(after, a, { byPlayer: true }) || matchesAt(after, b, { byPlayer: true });
+  return matchesAt(after, a) || matchesAt(after, b);
 }
 
 function neighbourPairs(board) {

@@ -17,7 +17,7 @@ import { PAIRINGS, cellsOfKind, commonestKind, pairingName, specialFor, specialS
 
 // Raise this whenever the same actions could play out differently. A saved
 // level from older rules can't be picked up again.
-export const RULES = 7;
+export const RULES = 8;
 
 const FAMILIARS = ['cat', 'owl'];
 
