@@ -57,7 +57,7 @@ export function spellBook(player) {
   const powers = openPowerups(player), known = ({ lesson }) => !lesson || met(player, lesson);
   return [
     TUTORIAL.every(lesson => hasMet(player, lesson)) && el('section', { class: 'sp-part' }, el('h3', {}, 'Special pieces'),
-      el('p', {}, 'Swap one with any neighbour to set it off.'), el('ul', {}, SPELLS.filter(known).map(spell))),
+      el('p', {}, 'Swap one with any neighbour to set it off. Matches leave it alone, so you can save it, but a blast that reaches it sets it off too.'), el('ul', {}, SPELLS.filter(known).map(spell))),
     met(player, 'pairings') && el('section', { class: 'sp-part' }, el('h3', {}, 'Better together'),
       el('p', {}, 'Swap two that are side by side.'), el('ul', {}, PAIRS.filter(known).map(spell))),
     powers.length > 0 && el('section', { class: 'sp-part' }, el('h3', {}, 'Powerups'),

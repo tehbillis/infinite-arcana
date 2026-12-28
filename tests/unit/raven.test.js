@@ -57,6 +57,11 @@ test('it breaks an obstacle by landing on it, and never lands on a familiar', ()
   for (let seed = 0; seed < 30; seed++) assert.ok(bestTargets(board, 3, [], createRng(seed).pick).every(i => i > 5));
 });
 
+test('a Raven never lands on another special, whatever lies under it', () => {
+  const specials = { 0: 'bomb', 7: 'cometRow', 20: 'prism', 35: 'raven' }, board = quiet({ specials, seals: { 20: 1 }, goals: [{ type: 'seals', left: 1 }] });
+  for (let seed = 0; seed < 30; seed++) assert.ok(bestTargets(board, 32, [], createRng(seed).pick).every(i => !specials[i]));
+});
+
 test('ravens never share a landing place', () => {
   const targets = bestTargets(quiet({ blockers: { 5: 'tombstone' } }), 8, [0, 1], createRng(3).pick);
   assert.equal(new Set(targets).size, 8);

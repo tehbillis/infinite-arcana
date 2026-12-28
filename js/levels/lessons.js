@@ -37,7 +37,7 @@ export const LESSONS = [
     id: 'comet', deal: 24, from: 1, title: 'Comets', cheer: 'What a streak!', picture: [...three('crystal'), 'crystal', '>', { special: 'cometRow' }],
     text: 'Line up four and they leave a Comet, which clears a whole row or column.',
     limit: 6, rows: PLAIN, pieces: at('crystal', [1, 3], [2, 3], [4, 3], [3, 4]),
-    steps: [{ text: 'Swipe the crystal up to make a line of four.', move: [[3, 4], [3, 3]] }, { text: 'There’s your Comet. Swap it with any neighbour to set it off.', use: true }],
+    steps: [{ text: 'Swipe the crystal up to make a line of four.', move: [[3, 4], [3, 3]] }, { text: 'There’s your Comet. It waits until you want it. Swap it with any neighbour to set it off.', use: true }],
   },
   {
     id: 'bomb', deal: 3, from: 1, title: 'Moon Bombs', cheer: 'Boom!', picture: [...five('mushroom'), '>', { special: 'bomb' }],

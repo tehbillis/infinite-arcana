@@ -36,7 +36,8 @@ export function hitValue(board, i) {
   return HINT_VALUE.strikesBlocker + (BLOCKERS[blocker.type].matches ? towardsGoals(board, i) : 0);
 }
 
-const canBeHit = (board, i) => !!board.blockers[i] || (!!board.pieces[i] && !board.pieces[i].familiar);
+// Never on a special, which the player may be saving.
+const canLandOn = (board, i) => !!board.blockers[i] || (!!board.pieces[i] && !board.pieces[i].familiar && !board.pieces[i].special);
 
 // Where `count` ravens fly: each to the cell where it does most good, none to
 // one already taken. landing(cell): the cells hit there. pick chooses between equals.
@@ -45,7 +46,7 @@ export function bestTargets(board, count, taken, pick, landing = cell => [cell])
   while (targets.length < count) {
     let best = [], bestValue = -1;
     for (const i of openCells(board)) {
-      if (gone.has(i) || !canBeHit(board, i)) continue;
+      if (gone.has(i) || !canLandOn(board, i)) continue;
       const value = landing(i).reduce((sum, cell) => sum + (gone.has(cell) ? 0 : hitValue(board, cell)), 0);
       if (value > bestValue) [best, bestValue] = [[i], value];
       else if (value === bestValue) best.push(i);

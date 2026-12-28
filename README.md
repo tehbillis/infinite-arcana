@@ -22,7 +22,7 @@ The sister game to [Infinite Bubble](https://github.com/tehbillis/infinite-bubbl
 ## <img src=".github/media/icons/prism.webp" height="28" alt=""> Highlights
 
 - <img src=".github/media/icons/moon.webp" height="22" alt=""> **Endless levels.** Every ten make a zodiac chapter that ends in a *Full Moon*, and after Pisces the wheel turns again. They get slowly harder up to level 150, and then no harder.
-- <img src=".github/media/icons/bomb.webp" height="22" alt=""> **Specials for any colour.** Comets, Moon Bombs, Prisms and Ravens work with whatever is beside them, and swapping two together does something bigger. There are ten pairings to find.
+- <img src=".github/media/icons/bomb.webp" height="22" alt=""> **Specials for any colour.** Comets, Moon Bombs, Prisms and Ravens work with whatever is beside them, and wait until you swap them. Swapping two together does something bigger. There are ten pairings to find.
 - <img src=".github/media/icons/crystal.webp" height="22" alt=""> **Boards that flow.** Pieces don't always fall. On some boards they follow the moonbeams, round as many as four corners.
 - <img src=".github/media/icons/cat.webp" height="22" alt=""> **Lost familiars.** Clear the way for cats and owls, and see them safely home.
 - <img src=".github/media/icons/potion.webp" height="22" alt=""> **Learn by playing.** Each new thing arrives with a small practice board of its own, just before the first level that has it.
