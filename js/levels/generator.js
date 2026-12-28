@@ -1,7 +1,7 @@
 // Builds the board and goals of level n from its number alone. `roll` picks
 // another board when one turns out no good. How many moves it allows is worked
 // out afterwards, by playing it (calibrate.js).
-import { GENERATOR, KINDS } from '../config.js';
+import { GENERATOR, HARDEST_AT, KINDS } from '../config.js';
 import { HEADINGS, turnsIn } from '../core/flow.js';
 import { createRng, hash } from '../core/rng.js';
 import { isFullMoonLevel, placeInChapter } from './chapters.js';
@@ -29,7 +29,7 @@ const grown = (range, progress) => Math.round(between(range, progress));
 
 export function generateBoard(n, roll) {
   const rng = createRng(hash(`level ${n} roll ${roll}`));
-  const progress = Math.min(1, n / GENERATOR.fullStrengthAt), fresh = newAt(n);
+  const progress = Math.min(1, n / HARDEST_AT), fresh = newAt(n);
   const shape = shapeFor(rng, n, fresh), { cols, flow } = parseLayout(shape);
   const board = { cols, lanes: flow.lanes, marks: shape.flatMap(row => [...row]).map(mark => (HEADINGS[mark] ? PLAIN : mark)) };
   const cells = board.marks.filter(mark => mark === PLAIN).length;

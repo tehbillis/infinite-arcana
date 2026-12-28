@@ -47,12 +47,15 @@ ${fullMoon ? `<circle cx="50" cy="50" r="38" fill="#ffe9b0"/><path d="${circ(36,
 };
 
 // The back: the Play button's ball in its golden crescent.
-export const cardBack = (colour = 'violet') => {
+// The back of a card. Its frame and stars are laid over it (css/card.css), as
+// the picture is cropped to the card's shape; `trim` draws them in when it isn't.
+export const cardBack = (colour, trim = '') => {
   const [light, dark] = ROOMS[colour];
-  return svg(100, 160, `<rect width="100" height="160" rx="7" fill="${dark}"/><path d="${rays(50, 80, 20, 0, 84, 4.5)}" fill="${light}" opacity=".55"/><rect x="5" y="5" width="90" height="150" rx="5" fill="none" stroke="url(#ctGold)" stroke-width="2"/>
-<path d="${s4(50, 27, 9)}${s4(50, 133, 9)}" fill="url(#ctStar)"/><circle cx="50" cy="78" r="24" fill="#170632"/><circle cx="50" cy="78" r="22.5" fill="url(#ctBall)"/><path d="M33 74A18 18 0 0 1 48 60Q38 64 33 74Z" fill="#fff" opacity=".75"/>
-${inked('M24.5 72A26 26 0 1 0 75.5 72A28 28 0 0 1 24.5 72Z', 'url(#ctGold)', 1.6)}`);
+  return svg(100, 160, `<rect width="100" height="160" rx="7" fill="${dark}"/><path d="${rays(50, 80, 20, 0, 84, 4.5)}" fill="${light}" opacity=".55"/>
+<circle cx="50" cy="78" r="24" fill="#170632"/><circle cx="50" cy="78" r="22.5" fill="url(#ctBall)"/><path d="M33 74A18 18 0 0 1 48 60Q38 64 33 74Z" fill="#fff" opacity=".75"/>
+${inked('M24.5 72A26 26 0 1 0 75.5 72A28 28 0 0 1 24.5 72Z', 'url(#ctGold)', 1.6)}${trim}`);
 };
+export const framedBack = colour => cardBack(colour, `<rect x="5" y="5" width="90" height="150" rx="5" fill="none" stroke="url(#ctGold)" stroke-width="2"/><path d="${s4(50, 27, 9)}${s4(50, 133, 9)}" fill="url(#ctStar)"/>`);
 
 // ---- The Daily Fortune's nine cards, each 100 by 134. ----
 const ground = (far, near) => `<path d="M0 100Q18 84 36 96T70 92T100 98V134H0Z" fill="${far}"/><path d="M0 110Q28 98 52 107T100 108V134H0Z" fill="${near}"/>`;

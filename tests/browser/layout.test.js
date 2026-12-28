@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { isFlowing } from '../../js/core/flow.js';
+import { level } from '../../js/levels/levels.js';
 import { aPlayer, closeBrowser, openBrowser, openGame, settled, startLevelFromHome } from './harness.js';
 
 test.before(openBrowser);
@@ -15,6 +17,12 @@ const cutOff = (page, within) => page.evaluate(root => [...document.querySelecto
   })
   .map(node => node.id || node.className || node.tagName), within);
 const smallControls = page => page.evaluate(() => [...document.querySelectorAll('button')].filter(b => b.checkVisibility() && (b.offsetHeight < 44 || b.offsetWidth < 44)).map(b => b.textContent));
+
+// The flowing level with familiars and another goal that has the most kinds of blocker.
+const FULLEST = Array.from({ length: 280 }, (_, i) => ({ n: i + 21, ...level(i + 21) }))
+  .filter(({ layout, goals }) => isFlowing(layout.flow) && goals.length > 1 && goals.some(goal => goal.type === 'familiars'))
+  .map(({ n, layout }) => ({ n, kinds: new Set(layout.blockers.filter(Boolean)).size }))
+  .reduce((best, one) => (one.kinds > best.kinds ? one : best)).n;
 
 for (const [width, height] of [[360, 640], [390, 844], [768, 1024], [1280, 720]]) {
   test(`nothing is cut off at ${width} x ${height}`, async () => {
@@ -38,8 +46,7 @@ for (const [width, height] of [[360, 640], [390, 844], [768, 1024], [1280, 720]]
   });
 
   test(`the fullest opening card fits at ${width} x ${height}`, async () => {
-    const n = 280; // flowing, two goals, two kinds of blocker
-    const { page } = await openGame({ width, height, player: aPlayer({ unlocked: n, gifted: ['athame', 'broom', 'cauldron'] }) });
+    const { page } = await openGame({ width, height, player: aPlayer({ unlocked: FULLEST, gifted: ['athame', 'broom', 'cauldron'] }) });
     await page.click('#playNext');
     await settled(page, 0);
     await page.waitForTimeout(1300); // dealt and turned over

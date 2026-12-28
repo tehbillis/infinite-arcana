@@ -2,7 +2,7 @@
 // its stand for the Daily Fortune, and the Apothecary's cauldron.
 // Styled in css/home.css. From Infinite Bubble.
 import { heart, levelStars, pol, r2, rg, s4, sky, uniq } from './draw.js';
-import { cardBack } from './cardArt.js';
+import { framedBack } from './cardArt.js';
 
 // Orbs lit as the board's (one pair of gradients in each svg).
 const orbDefs = '<radialGradient id="oLit@" cx=".34" cy=".3" r=".55"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
@@ -67,6 +67,6 @@ const cauldronDefs = (cx = 36, top = 40) => `<clipPath id="cBrew@"><ellipse cx="
 export const cauldron = () => svg('0 0 72 80', cauldronDefs(), cauldronInner());
 
 export function cardOnStand() {
-  const card = cardBack('crimson').replace('<svg class="ct-art ', '<svg x="11.5" y="6" width="37" height="59.2" class="m-card ');
+  const card = framedBack('crimson').replace('<svg class="ct-art ', '<svg x="11.5" y="6" width="37" height="59.2" class="m-card ');
   return svg('0 0 60 80', '', `<path class="md" d="M14 79L28 12h4l14 67h-4.4L30 22 18.4 79Z"/>${card}<path class="m" d="M8.5 64.6h43v3.6h-43Z"/><path class="ln" d="M10 66.4h40"/>`);
 }
