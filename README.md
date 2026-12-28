@@ -99,6 +99,8 @@ This needs Node.js 22 or newer, and nothing installed.
 
 Infinite Arcana is a Progressive Web App (PWA), so you can install it from https://tehbillis.github.io/infinite-arcana/ or https://infinitearcana.williamgreen.dev/ and it opens full screen like any other app, even offline.
 
+Settings has an *Install the game* button. Or do it from the browser:
+
 - **Android (Chrome):** open the browser menu and choose *Install app* or *Add to Home screen*.
 - **iPhone / iPad (Safari):** tap Share, then *Add to Home Screen*.
 
