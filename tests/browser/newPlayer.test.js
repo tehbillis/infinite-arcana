@@ -4,7 +4,7 @@ import { suggestMove } from '../../js/core/moves.js';
 import { LIVES } from '../../js/config.js';
 import { level } from '../../js/levels/levels.js';
 import { startLevel } from '../../js/levels/startLevel.js';
-import { aPlayer, after, assertShows, closeBrowser, endingWith, openBrowser, openGame, savedPlayer, settled, swipe, worstMove } from './harness.js';
+import { aPlayer, after, assertShows, closeBrowser, endingWith, openBrowser, openGame, savedPlayer, settled, skipLesson, swipe, worstMove } from './harness.js';
 
 test.before(openBrowser);
 test.after(closeBrowser);
@@ -12,10 +12,11 @@ test.after(closeBrowser);
 test('a new player plays from the first tap to level 2', async () => {
   const { page, errors } = await openGame();
   await page.click('#playNext');
-  await page.click('text=Skip the tutorial');
+  await skipLesson(page, 'All lessons');
+  await page.waitForSelector('.sc >> text="Level 1"');
   await settled(page, 0);
   let state = startLevel(level(1), 1), move = { a: 27, b: 21 }; // the one the lesson shows
-  assert.match(await page.locator('#tip').textContent(), /Swipe the potion/);
+  assert.match(await page.locator('#tip').textContent(), /Swipe a potion/);
   assert.match(await page.locator('.sc').textContent(), /Gather 12 potions.*in 10 moves/);
   for (let n = 1; ; n++) {
     await swipe(page, state, move);

@@ -119,7 +119,7 @@ To move your progress, or keep a copy of it, use Settings → *Back up or move y
 - **The moon dial.** Every move turns it, and every eighth move is a **Full Moon**, when even a match of three leaves a Comet.
 - **Goals.** Gather pieces, break wax seals, guide familiars home, or two of these at once, before the moves run out. Each move left over earns 200 points and goes off in a finale, so quick wins earn more stars.
 - **Difficulty.** A bot plays every level hundreds of times to set its moves and its star scores. At the hardest, from level 150 on, about two thirds of tries should earn three stars.
-- **When things arrive.** Each comes with a practice board first, which can be skipped, or played again from Settings → *How to play*.
+- **When things arrive.** Each comes with a practice board first. Skip one or all of them, or play any again from Settings → *How to play*.
 
   | Level | What arrives |
   | --- | --- |

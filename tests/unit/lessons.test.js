@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { play } from '../../js/core/play.js';
 import { newPlayer } from '../../js/economy/player.js';
 import { INTRODUCTIONS } from '../../js/levels/introductions.js';
-import { LESSONS, TUTORIAL, hasMet, isLearnt, learn, lessonsDue, moveFor, startLesson, stepAt, suits, targetOf } from '../../js/levels/lessons.js';
+import { LESSONS, TUTORIAL, hasMet, isLearnt, learn, lessonsDue, moveFor, pointsOutMoves, skip, skipAll, startLesson, stepAt, suits, targetOf } from '../../js/levels/lessons.js';
 
 const actionFor = (step, state) => (step.power ? { type: step.power, ...(step.move ? moveFor(step, state) : { at: targetOf(step, state) ?? 0 }) } : { type: 'swap', ...moveFor(step, state) });
 
@@ -50,4 +50,18 @@ test('lessons come once, the first time a level is reached', () => {
   assert.deepEqual(lessonsDue(later, 11).map(({ id }) => id), ['tombstone']);
   assert.deepEqual(lessonsDue(later, 5), [], 'an older level is played again without one');
   assert.ok(hasMet(later, TUTORIAL[0]), 'someone past a lesson before lessons came has met it');
+});
+
+test('skipping one lesson leaves the rest to come, and skipping all turns them off', () => {
+  const fresh = newPlayer('p', { now: 0 }), [first, ...rest] = TUTORIAL;
+  const one = skip(fresh, first), all = skipAll(fresh);
+  assert.deepEqual([lessonsDue(one, 1), one.settings.lessons], [rest, true]);
+  assert.deepEqual([all.settings.lessons, all.settings.hints], [false, true], 'and nothing else');
+});
+
+test('levels point out moves only to someone who has skipped no lesson and wants hints', () => {
+  const fresh = newPlayer('p', { now: 0 }), withSetting = (player, change) => ({ ...player, settings: { ...player.settings, ...change } });
+  assert.ok(pointsOutMoves(fresh) && pointsOutMoves(learn(fresh, TUTORIAL)), 'playing them is not skipping them');
+  for (const player of [skip(fresh, TUTORIAL[0]), skipAll(fresh), withSetting(fresh, { hints: false }), withSetting(fresh, { lessons: false })]) assert.ok(!pointsOutMoves(player));
+  assert.ok(!pointsOutMoves(withSetting(skipAll(fresh), { lessons: true })), 'turned back on, they still know their way about');
 });
