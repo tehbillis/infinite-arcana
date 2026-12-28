@@ -1,0 +1,25 @@
+/* The tarot deck (js/screens/deck.js). The cards are css/card.css's. */
+.dk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 14px 10px; margin-top: 12px; }
+.dk-place { display: grid; gap: 6px; justify-items: center; align-content: start; padding: 0; border: 0; background: none; color: var(--text); font: 800 13px/1.15 var(--body); text-align: center; }
+.dk-place.painted { cursor: pointer; }
+.dk-place:not(.painted) .dk-card { opacity: 0.5; }
+.dk-place.next .dk-card { opacity: 1; }
+.dk-place.next .dk-label { color: var(--foil); }
+.dk-card { display: flex; width: 100%; max-width: 100px; aspect-ratio: 100 / 150; padding: 6px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--gilt), 0 0 0 2px var(--plum), 0 4px 0 rgb(0 0 0 / 0.35); }
+.dk-card .card-pic { border-radius: 5px; box-shadow: 0 0 0 1.5px var(--plum); }
+.dk-place:active .dk-card { transform: scale(0.96); }
+.dk-large { width: min(270px, 40dvh); aspect-ratio: 100 / 162; margin: 4px auto 0; }
+.dk-meaning { font-style: italic; font-size: 18px; text-align: center; }
+.dk-from { text-align: center; }
+
+.dk-new { display: flex; align-items: center; gap: 14px; padding: 8px 10px; text-align: left; }
+.dk-new .dk-card { flex: none; width: 74px; }
+.dk-new b { display: block; font: 400 22px/1.1 var(--display); }
+.dk-new small { font-size: 14px; }
+.dk-new:not(.v-wait) .dk-card { animation: dkTurn 0.7s cubic-bezier(.3, 1.2, .5, 1) backwards; }
+@keyframes dkTurn { from { transform: perspective(500px) rotateY(180deg) scale(0.7); } }
+
+.map-deck { flex: none; align-self: center; min-height: 44px; padding: 6px 18px; font-size: 16px; }
+.map-deck b { color: var(--foil); font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) { .dk-new .dk-card { animation: none !important; } }

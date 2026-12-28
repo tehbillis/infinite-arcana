@@ -1,11 +1,13 @@
 // The Star Map: every chapter so far, its ten levels strung along a path under
 // its constellation, with the next chapter waiting in the dark.
+import { DECK, countPainted } from '../economy/deck.js';
 import { totalStars } from '../economy/player.js';
 import { chapterOf, firstOf, isFullMoonLevel, levelsIn, signOf } from '../levels/chapters.js';
 import { levelStars, s4 } from '../view/art/draw.js';
 import { signPath } from '../view/art/signs.js';
 import { el, painted } from '../view/dom.js';
 import { icon } from '../view/icons.js';
+import { openDeck } from './deck.js';
 import { emblemIcon } from './raceBoard.js';
 
 const STARS = 3;
@@ -40,9 +42,10 @@ const furtherOn = friends => el('section', { class: 'map-further' }, el('h2', {}
 
 export function createStarMap(app) {
   const { profile } = app;
-  const total = el('span', { class: 'map-total' }), list = el('div', { class: 'map-list' });
+  const total = el('span', { class: 'map-total' }), cards = el('b', {}), list = el('div', { class: 'map-list' });
   const root = el('main', { class: 'screen map', id: 'map', hidden: true },
     el('div', { class: 'map-top' }, el('button', { type: 'button', class: 'round', 'aria-label': 'Home', id: 'mapBack', onclick: app.goHome }, icon('back')), el('h1', {}, 'Star Map'), total),
+    el('button', { type: 'button', class: 'button map-deck', onclick: () => openDeck(app) }, 'Your tarot deck ', cards),
     list);
 
   let labels = new Map(); // each level's own words, before any friends are added
@@ -85,6 +88,7 @@ export function createStarMap(app) {
     open() {
       const { player } = profile, now = chapterOf(player.unlocked);
       total.replaceChildren(icon('star'), String(totalStars(player)));
+      cards.textContent = `${countPainted(player)}/${DECK.length}`;
       list.replaceChildren(...Array.from({ length: now + 2 }, (_, chapter) => chapterPanel(chapter, player)));
       labels = new Map([...list.querySelectorAll('.node')].map(node => [node, node.getAttribute('aria-label')]));
       showFriends(app.racing.friends());

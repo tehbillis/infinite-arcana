@@ -1,6 +1,7 @@
 // The Daily Fortune: once a day, one of three face-down cards.
 import { createRng, hash } from '../core/rng.js';
 import { daysBetween } from './days.js';
+import { cardNamed } from './deck.js';
 import { openPowerups } from './powerups.js';
 import { pay } from './wallet.js';
 
@@ -15,17 +16,8 @@ const REWARDS = [
   { stardust: 100, powerups: 3, lives: 10 },
 ];
 
-export const TAROT = [
-  { name: 'The Star', meaning: 'Hope, and a little extra sparkle.' },
-  { name: 'The Moon', meaning: 'Trust the path you cannot see yet.' },
-  { name: 'The Sun', meaning: 'Warmth, joy and a lucky streak.' },
-  { name: 'The Magician', meaning: 'Everything you need is already in your hand.' },
-  { name: 'Wheel of Fortune', meaning: 'Luck is turning your way.' },
-  { name: 'The High Priestess', meaning: 'Your intuition knows the answer.' },
-  { name: 'The Empress', meaning: 'Abundance blooms around you.' },
-  { name: 'The Lovers', meaning: 'Harmony, and pieces that match perfectly.' },
-  { name: 'The World', meaning: 'A cycle completes. Celebrate it.' },
-];
+// The kindest nine of the tarot deck.
+export const TAROT = ['The Star', 'The Moon', 'The Sun', 'The Magician', 'Wheel of Fortune', 'The High Priestess', 'The Empress', 'The Lovers', 'The World'].map(cardNamed);
 
 export const fortuneWaiting = (player, { today }) => player.fortune.day === null || player.fortune.day < today;
 

@@ -1,7 +1,8 @@
 // A tarot card's picture: painted art with the board's own pieces laid over it,
 // in the theme the player has chosen. Styled in css/card.css.
 import { artIcon } from './artIcon.js';
-import { ARCANA, arcanaArt, cardBack, room } from './art/cardArt.js';
+import { ARCANA, arcanaArt } from './art/arcana.js';
+import { cardBack, room } from './art/cardArt.js';
 import { el, painted } from './dom.js';
 
 const SHARP = 1.1; // a little larger than shown, as cards lean and grow
