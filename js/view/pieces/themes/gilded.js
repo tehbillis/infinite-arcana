@@ -543,6 +543,25 @@ const OBSTACLES = {
   },
 };
 
+// A ghost in moonstone enamel, hung with pearls.
+const MOONSTONE = { hi: '#ffffff', base: '#dcd8ff', deep: '#8f86d8', line: '#2a2068' };
+OBSTACLES.ghost = ctx => {
+  for (const s of [-1, 1]) set(ctx, `M${s * 29} 6Q${s * 45} 1 ${s * 44} 14Q${s * 40} 23 ${s * 29} 19Z`, MOONSTONE, { x: s * 36, y: 12, r: 12, w: 3.4, shine: 0 });
+  set(ctx, 'M-32 40V-8C-32 -30 -18 -44 0 -44S32 -30 32 -8V40Q26 28 20 36Q11 48 4 36Q0 30 -4 36Q-11 48 -20 36Q-26 28 -32 40Z', MOONSTONE, { y: -4, r: 44, w: 5, shine: 0.7, inlay: () => {
+    engrave(ctx, 0, -10, 36, 0.3);
+    wire(ctx, 'M-22 32Q-24 22 -21 14M22 32Q24 22 21 14M-12 38V28M12 38V28M0 32V25', 1.7);
+  } });
+  for (const s of [-1, 1]) {
+    oval(ctx, s * 11.6, -7, 7.6, 10, 0, E.night.line);
+    dot(ctx, s * 11.6 - 2.4, -11, 3, '#fff');
+    dot(ctx, s * 11.6 + 2.6, -3, 1.5, '#b9aeff');
+    gem(ctx, s * 21, 7, 3.2, E.mushroom);
+  }
+  oval(ctx, 0, 11, 4.2, 5.4, 0, E.night.line);
+  gem(ctx, 0, -29, 4.4, E.moon);
+  for (const s of [-1, 1]) pearl(ctx, s * 12, 45, 3);
+};
+
 // A jewelled lantern: the piece it wants hangs in lit enamel.
 OBSTACLES.lantern = (ctx, layers, kind = 'crystal') => {
   const tone = E[kind];

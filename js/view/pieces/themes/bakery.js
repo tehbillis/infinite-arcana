@@ -629,6 +629,22 @@ function seal(ctx, layers) {
   spaced(pts, 28).forEach(([x, y], i) => { const r = i % 2 ? 3.3 : 4.6; disc(ctx, x, y, r + 0.7, t.deep); pearl(ctx, x, y, r, t); });
 }
 
+// A meringue ghost, dipped in sprinkles.
+function ghost(ctx) {
+  const sheet = trace('M0 -46 C20 -46 33 -30 34 -8 C35 10 40 22 37 38 C35 46 27 46 22 38 C18 46 8 48 4 39 C2 36 -2 36 -4 39 C-8 48 -18 46 -22 38 C-27 46 -35 46 -37 38 C-40 22 -35 10 -34 -8 C-33 -30 -20 -46 0 -46'), t = { ...WHITE, base: '#fdf6ff', dark: '#d9cdf0', deep: '#7a68a8' };
+  bake(ctx, path(sheet));
+  flood(ctx, sheet, t, 46, 1.1);
+  for (const s of [-1, 1]) raised(ctx, trace(`M${s * 25} 10 C${s * 32} 4 ${s * 42} 8 ${s * 41} 16 C${s * 40} 24 ${s * 30} 23 ${s * 25} 18`), t, 20, 0.6);
+  shine(ctx, trace('M-24 -14 C-23 -28 -14 -36 -5 -38'), 3.4);
+  for (const x of [-12, 12]) {
+    egg(ctx, x, -6, 7.6, 10, 0, CHOCOLATE);
+    disc(ctx, x - 2.5, -10, 3, '#fff'); disc(ctx, x + 2.6, -1.8, 1.5, 'rgba(255, 255, 255, 0.85)');
+    egg(ctx, x * 1.85, 7, 5.2, 3.4, 0, 'rgba(255, 120, 165, 0.65)');
+  }
+  egg(ctx, 0, 10.5, 4.6, 5.6, 0, CHOCOLATE); egg(ctx, 0, 13, 2.8, 2.4, 0, '#ff86a8');
+  [[-27, 30, 0.6, PINK], [-14, 33, -0.5, BLUE], [2, 29, 0.9, LEMON], [14, 34, 0.3, GREEN], [27, 29, -0.7, PURPLE], [-6, 24, -1, ORANGE], [18, 24, 1.2, PINK], [-20, 23, 0.1, LEMON]].forEach(([x, y, a, c]) => sprinkle(ctx, x, y, a, c, 0.9));
+}
+
 // A gingerbread lantern with a window of boiled sugar.
 const SUGAR = { moon: LEMON, crystal: BLUE, potion: GREEN, mushroom: RED, candle: ORANGE, eye: PURPLE };
 function lantern(ctx, layers, kind = 'crystal') {
@@ -757,5 +773,5 @@ const baked = { moon, crystal, potion, mushroom, candle, eye, cat, owl, cometRow
 
 export default {
   id: 'bakery', name: 'Witch’s bakery', blurb: 'Biscuits, sweets and little cakes under thick, glossy icing, finished with piping and sugar pearls.',
-  art: { ...Object.fromEntries(Object.entries(baked).map(([name, paint]) => [name, larger(paint)])), thorns, shell, nightshade, lantern, seal },
+  art: { ...Object.fromEntries(Object.entries(baked).map(([name, paint]) => [name, larger(paint)])), thorns, shell, nightshade, lantern, ghost, seal },
 };

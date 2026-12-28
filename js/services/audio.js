@@ -165,6 +165,8 @@ export function createSound() {
       tone({ freq: 140, slide: 0.6, dur: 0.16, vol: 0.18 });
     },
     creep: () => tone({ freq: 150, slide: 1.5, dur: 0.3, vol: 0.13, type: 'triangle' }),
+    drift: () => tone({ freq: 420, slide: 1.35, dur: 0.28, vol: 0.045 }),
+    caught: () => arpeggio(740, [0, 4, 9], 0.06, { dur: 0.22, vol: 0.1, type: 'triangle' }),
     home: () => arpeggio(660, [0, 5, 9, 12], 0.07, { dur: 0.35, vol: 0.12 }),
     goal: () => tone({ freq: 1175, dur: 0.12, vol: 0.05, type: 'triangle' }),
     powerup(power) {

@@ -6,6 +6,7 @@ import { areNeighbours, besides, colOf, openCells, rowOf, swapped } from './boar
 import { BLOCKERS, isFree, isPlain, newBlocker } from './blockers.js';
 import { blastFrom, clearPieces, clearingOf, hitsOn } from './clearing.js';
 import { dealPieces, reshufflePieces } from './deal.js';
+import { drift } from './ghosts.js';
 import { allGoalsMet, familiarsHome, openGoals, progressGoals } from './goals.js';
 import { findGroups, groupsMade } from './matching.js';
 import { isFullMoon, moonPhase, movesToFullMoon } from './moon.js';
@@ -194,10 +195,16 @@ function dropAndWelcome(turn) {
 }
 
 function finishTurn(turn, { isMove }) {
-  const { state, events } = turn;
-  if (state.goals.length && allGoalsMet(state)) win(turn);
+  const { state, events } = turn, isWon = () => state.goals.length > 0 && allGoalsMet(state);
+  if (isMove && !isWon()) {
+    creep(turn);
+    if (drift(turn)) {
+      dropAndWelcome(turn);
+      cascade(turn, matchClearing(turn, findGroups(state)));
+    }
+  }
+  if (isWon()) win(turn);
   else {
-    if (isMove) creep(turn);
     if (state.movesLeft <= 0) {
       state.status = 'lost';
       events.push({ type: 'lost' });

@@ -32,6 +32,7 @@ self.GAME_FILES = [
   'js/core/clearing.js',
   'js/core/deal.js',
   'js/core/flow.js',
+  'js/core/ghosts.js',
   'js/core/goals.js',
   'js/core/matching.js',
   'js/core/moon.js',

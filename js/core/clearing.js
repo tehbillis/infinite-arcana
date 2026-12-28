@@ -57,7 +57,7 @@ export function clearPieces(turn, { hits, matched, made, blasts: opening, spent 
   state.score += points;
   events.push({ type: 'cleared', step, cells, blasts, blockers, seals, points });
   if (made.length) events.push({ type: 'made', pieces: made });
-  countTowardsGoals(turn, cells, seals);
+  countTowardsGoals(turn, cells, seals, blockers);
 }
 
 function breaksFromBeside(board, i) {
@@ -80,8 +80,9 @@ function breakSeals(state, cells) {
   return cells.filter(({ index }) => state.seals[index]).map(({ index }) => ({ index, layers: --state.seals[index] }));
 }
 
-function countTowardsGoals(turn, cells, seals) {
+function countTowardsGoals(turn, cells, seals, blockers) {
   const kinds = new Set(cells.map(c => c.kind).filter(Boolean));
   for (const kind of kinds) progressGoals(turn, 'collect', kind, cells.filter(c => c.kind === kind).map(c => c.index));
   progressGoals(turn, 'seals', null, seals.map(s => s.index));
+  progressGoals(turn, 'ghosts', null, blockers.filter(b => b.type === 'ghost').map(b => b.index));
 }

@@ -3,12 +3,14 @@
 // matches: the held piece can still be matched where it is, which is what
 // breaks it; the others break when a match is made beside them.
 // coloured: it has a kind, and only a match of that kind breaks it from beside.
+// drifts: it moves to a cell beside it after every move (ghosts.js).
 export const BLOCKERS = {
   thorns: { layers: 1, holds: true, matches: true },
   shell: { layers: 2, holds: true, matches: false },
   tombstone: { layers: 1, holds: false, matches: false },
   nightshade: { layers: 1, holds: false, matches: false, spreads: true },
   lantern: { layers: 1, holds: false, matches: false, coloured: true },
+  ghost: { layers: 1, holds: false, matches: false, drifts: true },
 };
 
 export const newBlocker = (type, kind = null) => ({ type, layers: BLOCKERS[type].layers, ...(kind && { kind }) });
