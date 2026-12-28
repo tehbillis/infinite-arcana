@@ -13,6 +13,8 @@ function familiarsBehind({ pieces, flow }, cell) {
   return count;
 }
 
+const strikeValue = (board, i) => HINT_VALUE.strikesBlocker + (board.blockers[i].type === 'ghost' && wants(board, 'ghosts') ? HINT_VALUE.catchesGhost : 0);
+
 // Towards the goals still open.
 function towardsGoals(board, i) {
   let value = 0;
@@ -25,7 +27,7 @@ function towardsGoals(board, i) {
 // What a match or blast over these cells does, with the blockers it touches.
 export function goalValue(board, cells) {
   const struck = new Set(cells.flatMap(i => [i, ...besides(board, i).filter(j => board.blockers[j] && answersTo(board.blockers[j], board.pieces[i]?.kind))]).filter(i => board.blockers[i]));
-  return cells.reduce((sum, i) => sum + towardsGoals(board, i), 0) + struck.size * HINT_VALUE.strikesBlocker;
+  return cells.reduce((sum, i) => sum + towardsGoals(board, i), 0) + [...struck].reduce((sum, i) => sum + strikeValue(board, i), 0);
 }
 
 // What one hit on this cell alone does. A blocker that must be broken from
@@ -33,7 +35,7 @@ export function goalValue(board, cells) {
 export function hitValue(board, i) {
   const blocker = board.blockers[i];
   if (!blocker) return board.pieces[i]?.familiar ? 0 : towardsGoals(board, i);
-  return HINT_VALUE.strikesBlocker + (BLOCKERS[blocker.type].matches ? towardsGoals(board, i) : 0);
+  return strikeValue(board, i) + (BLOCKERS[blocker.type].matches ? towardsGoals(board, i) : 0);
 }
 
 // Never on a special, which the player may be saving.

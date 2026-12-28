@@ -43,6 +43,7 @@ export const HINT_VALUE = {
   collects: 1, // for each piece a goal still wants
   breaksSeal: 2,
   strikesBlocker: 1.5,
+  catchesGhost: 2.5, // on top of striking a blocker
   freesFamiliar: 2, // for each piece cleared from in front of one
 };
 
@@ -60,6 +61,7 @@ export const FEEL = {
   shuffle: 520,
   goHome: 420,
   creep: 220,
+  drift: 300,
   beforeFinale: 500,
   finaleSpeed: 1.6,
   skipSpeed: 40,
@@ -132,7 +134,8 @@ export const GENERATOR = {
   plainLevels: 0.2, // levels with no blockers, for breathing room
   twoBlockersFrom: 50,
   twoBlockers: 0.4,
-  blockers: { tombstone: [4, 9], thorns: [4, 10], shell: [3, 8], nightshade: [2, 4], lantern: [3, 7] },
+  blockers: { tombstone: [4, 9], thorns: [4, 10], shell: [3, 8], nightshade: [2, 4], lantern: [3, 7], ghost: [2, 4] },
+  ghosts: [4, 6], // when catching them is the goal
   seals: [10, 22],
   doubleSeals: 0.4, // share of seals with two layers, late on
   sealsAlong: [0.2, 1], // how far along a lane

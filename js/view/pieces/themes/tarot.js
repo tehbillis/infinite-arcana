@@ -592,6 +592,30 @@ function nightshade(ctx) {
   dot(ctx, 0, 0, 4.4, '#7a4310'); dot(ctx, 0, 0, 3.4, glow(ctx, -1, -1, 4, '#fffbe0', '#ffd257'));
 }
 
+// A little lost ghost, a moon on its brow.
+const SPIRIT = { light: '#ffffff', base: '#e9e6ff', dark: '#a7a2e2', ink: '#231b57' };
+function ghost(ctx) {
+  const sheet = 'M-34 42V-7C-34 -31 -19 -46 0 -46S34 -31 34 -7V42L22.6 33L11.4 45L0 34L-11.4 45L-22.6 33Z', arm = 'M31 6C39 3 46 8 45 15C44 22 36 23 30 20Z';
+  dot(ctx, 0, 2, 49, glow(ctx, 0, 0, 49, 'rgba(190, 180, 255, 0.55)', 'rgba(150, 140, 240, 0.28)', 'rgba(150, 140, 240, 0)'));
+  const arms = paint => { for (const s of [-1, 1]) at(ctx, 0, 0, 0, paint, s, 1); };
+  arms(() => stroke(ctx, arm, foil(ctx), 7.6));
+  mount(ctx, sheet);
+  arms(() => plate(ctx, arm, SPIRIT, undefined, { depth: 2 }));
+  plate(ctx, sheet, SPIRIT, () => {
+    const fold = 'rgba(70, 58, 150, 0.55)';
+    cut(ctx, fold, 1.8, ...mirrored([[11.4, 45, 13, 34, 10, 24], [22.6, 34, 24, 27, 22, 20], [29, 40, 30, 32, 29, 26, 0.8]]), [0, 35, 0.6, 30, 0, 25]);
+    cut(ctx, 'rgba(255, 255, 255, 0.9)', 1.6, [-28, -8, -27, -28, -12, -38], [-24, -4, -23, -18, -17, -25, 0.8]);
+    for (const s of [-1, 1]) dot(ctx, s * 21, 9, 6.4, glow(ctx, s * 21, 9, 6.4, 'rgba(255, 120, 170, 0.75)', 'rgba(255, 120, 170, 0)'));
+  }, { depth: 6 });
+  for (const s of [-1, 1]) at(ctx, s * 11.6, -5, 0, () => {
+    shape(ctx, 'M0 -10.4C5.6 -10.4 8 -5 8 0S5.6 10.4 0 10.4S-8 5 -8 0S-5.6 -10.4 0 -10.4Z', '#1a1243');
+    dot(ctx, -2.4, -4.2, 3.2, '#ffffff'); dot(ctx, 2.8, 4, 1.6, '#cfc6ff');
+  });
+  shape(ctx, 'M0 9.4C3.6 9.4 5 12 5 14.6S3.4 20 0 20S-5 17.4 -5 14.6S-3.6 9.4 0 9.4Z', '#1a1243');
+  shape(ctx, 'M0 15.4C2 15.4 3 16.8 2.8 18Q0 20.4 -2.8 18C-3 16.8 -2 15.4 0 15.4Z', '#ff86a8');
+  at(ctx, 0, -29, -0.4, () => { stroke(ctx, crescent(6.4), '#43230a', 3.4); shape(ctx, crescent(6.4), '#ffd866'); });
+}
+
 // A round-cornered square walked at an even pace: the point at t (0 to 1), and which way is out.
 // The piece it wants hangs in the glass.
 const WANTED = { moon, crystal, potion, mushroom, candle, eye };
@@ -746,6 +770,6 @@ export default {
   art: {
     moon, crystal, potion, mushroom, candle, eye, cat, owl,
     cometRow: ctx => comet(ctx, 0), cometCol: ctx => comet(ctx, Math.PI / 2), bomb, prism, raven,
-    thorns, shell, tombstone, nightshade, lantern, seal, athame, broom, cauldron, moonCharm, wands, quill,
+    thorns, shell, tombstone, nightshade, lantern, ghost, seal, athame, broom, cauldron, moonCharm, wands, quill,
   },
 };

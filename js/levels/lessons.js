@@ -176,6 +176,12 @@ export const LESSONS = [
     limit: 6, rows: PLAIN,
     steps: [{ text: 'Tap the Quill below, then the glowing piece.', power: 'quill', at: [2, 3] }, { text: 'There’s your Comet. Swap it to set it off.', use: true }],
   },
+  {
+    id: 'ghost', deal: 125, late: true, title: 'Wandering ghosts', cheer: 'Boo to you too!', picture: [{ blocker: 'ghost' }, ...three('potion')],
+    text: 'Ghosts drift one cell after every move. Match right beside one to catch it, before it wanders off. A blast catches them too.',
+    limit: 24, clear: true, rows: ['######', '####G#', '######', '###G##', '######', '######'], pieces: at('potion', [0, 3], [1, 3], [2, 4]),
+    steps: [{ text: 'Make this match right beside the ghost.', move: [[2, 4], [2, 3]] }, { text: 'Caught! Follow the other one, and match right beside it.' }],
+  },
 ].map(lesson => ({ goals: [], clear: false, kinds: 4, from: lesson.from || opensAt(lesson.id), ...lesson }));
 
 export const isTutorial = lesson => lesson.from === 1;

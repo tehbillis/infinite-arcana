@@ -26,6 +26,7 @@ const TONES = {
   thorn: { light: '#ffffff', base: '#ffe9d4', dark: '#e0b09c', line: '#26101f', shade: '#b87c74', rim: '#ffffff' },
   leaf: { light: '#9fc08c', base: '#52875f', dark: '#2c5748', line: '#0e2824', shade: '#1a3c36', rim: '#b6dca4' },
   stone: { light: '#ece8f4', base: '#aaa5bf', dark: '#76708f', line: '#2a2540', shade: '#544d70', rim: '#dcd6f2', ink: '#2a2540', blush: '#d490a8' },
+  ghost: { light: '#ffffff', base: '#efeaff', dark: '#bdb2f0', line: '#3a2c7c', shade: '#8f80d8', rim: '#ffffff', ink: '#2a1c66', blush: '#ff8fbc' },
   berry: { light: '#8a5a94', base: '#43224f', dark: '#210d2c', line: '#0e0414', shade: '#12051a', rim: '#d07ccc', ink: '#0e0414', blush: '#c0409a' },
   steel: { light: '#ffffff', base: '#d8e0f0', dark: '#97a3c4', line: '#262c50', shade: '#6d789e', rim: '#ffffff', ink: '#262c50', blush: '#ff9aa8' },
   wood: { light: '#d8a06c', base: '#a0683e', dark: '#6c3e22', line: '#321606', shade: '#4c2610', rim: '#f0c290' },
@@ -690,6 +691,18 @@ const obstacles = {
     line(ctx, 'M-40.8 -16Q-41.8 -32 -37.6 -37.4Q-32 -41.6 -15 -40.8', 'rgba(255, 255, 255, 0.92)', 2.8);
     dot(ctx, -8.6, -40.8, 1.5, 'rgba(255, 255, 255, 0.92)');
   },
+};
+
+// A shy ghost who only wants to be caught.
+obstacles.ghost = ctx => {
+  const t = TONES.ghost;
+  dot(ctx, 0, 2, 49, glow(ctx, 0, 0, 49, 'rgba(200, 190, 255, 0.5)', 'rgba(170, 156, 250, 0)'));
+  for (const s of [-1, 1]) puff(ctx, blob([[s * 28, 6], [s * 38, 3], [s * 45, 10], [s * 40, 18], [s * 29, 19]]), t, [s * 36, 10, 11]);
+  puff(ctx, blob([[0, -45], [21, -39], [33, -20], [35, 8], [36, 34], [31, 43], [22, 35], [12, 44], [0, 36], [-12, 44], [-22, 35], [-31, 43], [-36, 34], [-35, 8], [-33, -20], [-21, -39]]), t, [0, -2, 46]);
+  cheeks(ctx, 0, 11, 23, 8, t.blush, 0.95);
+  for (const s of [-1, 1]) button(ctx, s * 12, -3, 8.8, t.ink, '#a894ff');
+  laugh(ctx, 0, 9, 5.6, 8, t.ink);
+  gloss(ctx, -18, -26, 8, 4.6);
 };
 
 // A round paper lantern, holding up a picture of its favourite thing.

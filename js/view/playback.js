@@ -121,8 +121,10 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
 
   function breakBlocker(index, type, layers, kind) {
     view.setBlocker(index, layers ? { type, layers } : null);
-    effects.burst(...view.centreOf(index), kind ? view.colourOf({ kind }) : view.dustColour, PARTICLES.perPieceMax);
-    sound.crumble();
+    const isGhost = type === 'ghost';
+    effects.burst(...view.centreOf(index), kind || isGhost ? view.colourOf({ kind }) : view.dustColour, PARTICLES.perPieceMax);
+    if (isGhost) effects.ring(...view.centreOf(index), view.colourOf(null), 1.1);
+    sound[isGhost ? 'caught' : 'crumble']();
   }
 
   async function clearCell(cell, delay, step) {
@@ -265,6 +267,16 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
       view.remove(id);
       view.setBlocker(to, board.after.blockers[to]);
       effects.ring(...view.centreOf(to), view.dustColour, 0.8);
+    },
+
+    async drifted({ moves }, board) {
+      const { after } = board, still = prefersLessMotion();
+      sound.drift();
+      await Promise.all(moves.map(async ({ from, to, id }) => {
+        const ghost = view.liftBlocker(from), actor = view.actor(id);
+        await Promise.all([[ghost, to], [actor, from]].map(([mover, cell]) => glide(mover, colOf(after, cell), rowOf(after, cell), still ? 0 : FEEL.drift)));
+        view.putDown(ghost, to);
+      }));
     },
 
     async won() {

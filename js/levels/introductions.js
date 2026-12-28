@@ -24,6 +24,7 @@ export const INTRODUCTIONS = [
   { id: 'wands', from: 47, onBoard: false },
   { id: 'lantern', from: 51, tip: 'A lantern opens only for its own kind. Match the pieces shown in its glass right beside it.' },
   { id: 'quill', from: 57, onBoard: false },
+  { id: 'ghost', from: 61, tip: 'Ghosts drift one cell after every move. Match right beside one to catch it.' },
 ];
 
 export function opensAt(thing) {

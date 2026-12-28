@@ -13,6 +13,8 @@ export const PLAIN = '#';
 const FAMILIAR = 'F';
 const ONE_GOAL = [['collect'], ['seals'], ['familiars'], ['collect']];
 const TWO_GOALS = [['collect', 'collect'], ['collect', 'seals'], ['collect', 'familiars'], ['seals', 'familiars']];
+// Added once ghosts have been met.
+const GHOST_GOALS = [['ghosts']], GHOST_PAIRS = [['collect', 'ghosts'], ['seals', 'ghosts']];
 
 // How each blocker is laid: its mark, and how far along a lane it may sit, as
 // shares of the lane. The start of a lane stays clear, so pieces can always get in.
@@ -22,6 +24,7 @@ const PLACING = {
   shell: { mark: 'C', along: [0.25, 1] },
   nightshade: { mark: 'N', along: [0.5, 1] },
   lantern: { mark: 'L', along: [0.25, 1] },
+  ghost: { mark: 'G', along: [0.25, 1] },
 };
 
 export const within = (rng, [low, high]) => low + rng.below(high - low + 1);
@@ -43,16 +46,24 @@ export function generateBoard(n, roll) {
   const board = emptyBoard(shape);
   const cells = board.marks.filter(mark => mark === PLAIN).length;
 
-  const plan = rng.pick(isFullMoonLevel(n) || rng.next() < GENERATOR.twoGoals ? TWO_GOALS : ONE_GOAL);
+  const plan = planFor(rng, n, fresh), hunt = plan.includes('ghosts');
   const kinds = rng.shuffle(KINDS).slice(0, kindCount(rng, n, cells));
   if (plan.includes('familiars')) placeFamiliars(rng, board, grown(GENERATOR.familiars, progress * rng.next()));
-  for (const type of blockersFor(rng, n, fresh)) placeBlocker(rng, board, type, grown(GENERATOR.blockers[type], progress));
+  const types = blockersFor(rng, n, fresh).filter(type => !(hunt && type === 'ghost'));
+  if (hunt) placeBlocker(rng, board, 'ghost', grown(GENERATOR.ghosts, progress));
+  for (const type of types) placeBlocker(rng, board, type, grown(GENERATOR.blockers[type], progress));
   if (plan.includes('seals')) placeSeals(rng, board, grown(GENERATOR.seals, progress), progress * GENERATOR.doubleSeals);
 
   const count = plan.length > 1 ? GENERATOR.collectEach : GENERATOR.collectAlone;
   let nextKind = 0;
   const goals = plan.map(type => (type === 'collect' ? { type, kind: kinds[nextKind++], count: within(rng, count) } : { type }));
   return { layout: finished(board, shape), kinds, goals, tips: fresh?.tip ? [{ text: fresh.tip }] : [] };
+}
+
+function planFor(rng, n, fresh) {
+  if (fresh?.id === 'ghost') return ['ghosts'];
+  const met = n > opensAt('ghost'), two = isFullMoonLevel(n) || rng.next() < GENERATOR.twoGoals;
+  return rng.pick(two ? [...TWO_GOALS, ...(met ? GHOST_PAIRS : [])] : [...ONE_GOAL, ...(met ? GHOST_GOALS : [])]);
 }
 
 export const turnsOf = new Map(FLOWING.map(shape => [shape, turnsIn(parseLayout(shape).flow)]));

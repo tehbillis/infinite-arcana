@@ -95,6 +95,25 @@ test('lanterns want only kinds the level deals, and are the same on every try', 
   assert.deepEqual(one.blockers, two.blockers);
 });
 
+test('a ghost drifts to a cell beside it after a move, trading places with the piece there', () => {
+  const start = draw(['cpuaep', 'mmcmuc', 'cpuaep', 'uape c', 'cpuaep'], { blockers: { 22: 'ghost' } });
+  const { state, events } = swap(start, 8, 9);
+  const [{ moves: [{ from, to, id }] }] = ofType(events, 'drifted');
+  assert.equal(from, 22);
+  assert.ok([16, 21, 23, 28].includes(to));
+  assert.equal(state.blockers[to].type, 'ghost');
+  assert.deepEqual([state.pieces[from].id, state.pieces[to]], [id, null]);
+  assert.equal(ofType(play(start, { type: 'athame', at: 0 }).events, 'drifted').length, 0, 'a powerup is not a move');
+});
+
+test('a match beside a ghost catches it, before it can drift, and catching them all wins', () => {
+  const board = () => draw(['cpua', 'mmcm', 'c ua', 'uapc'], { blockers: { 9: 'ghost' }, goals: [{ type: 'ghosts', left: 1 }] });
+  const { state, events } = swap(board(), 6, 7);
+  assert.deepEqual(firstClear(events).blockers, [{ index: 9, type: 'ghost', layers: 0 }]);
+  assert.equal(state.status, 'won');
+  assert.equal(ofType(events, 'drifted').length, 0);
+});
+
 test('pieces slide in from the side beneath a blocker', () => {
   const state = draw(['cpua', 'uapc', 'mmcm', 'cpua'], { blockers: { 5: 'tombstone' } });
   state.pieces[5] = null;
@@ -173,7 +192,7 @@ function assertFilled(state) {
 
 // The teaching levels, the first of each blocker and of flowing boards, and a
 // spread of the rest. The later Full Moons all flow.
-const PLAYED = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 22, 25, 28, 41, 60, 80, 100, 140, 180, 220, 260, 300];
+const PLAYED = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 22, 25, 28, 41, 60, 61, 80, 100, 140, 180, 220, 260, 300];
 
 function aPower(choose, state) {
   const type = choose.pick(['athame', 'broom', 'cauldron', 'moonCharm', 'wands', 'quill']), at = choose.below(state.open.length);
@@ -197,6 +216,10 @@ test('levels hold together through hundreds of random turns', () => {
         state = result.state;
         assert.equal(findGroups(state).length, 0);
         assertFilled(state);
+        for (const { moves } of ofType(result.events, 'drifted')) {
+          assert.equal(new Set(moves.flatMap(({ from, to }) => [from, to])).size, moves.length * 2, 'no cell changes hands twice');
+          assert.ok(moves.every(({ to }) => !state.flow.lanes.some(([first]) => first === to)), 'the start of every lane stays clear');
+        }
         assert.equal(familiarsHome(state).length, 0, 'no familiar is left at the end of its lane');
       }
       assert.deepEqual(state, twin);

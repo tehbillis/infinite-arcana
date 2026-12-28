@@ -81,6 +81,7 @@ The rest arrive one at a time:
   <tr>
     <td align="center"><img src=".github/media/lessons/nightshade.avif" width="200" alt="Lesson: nightshade creeps into another cell after a move, and a match beside it cuts it back"><br><sub><img src=".github/media/icons/nightshade.webp" height="20" alt=""> Nightshade</sub></td>
     <td align="center"><img src=".github/media/lessons/lantern.avif" width="200" alt="Lesson: a lantern showing a potion opens when three potions are matched beside it"><br><sub><img src=".github/media/icons/lantern.webp" height="20" alt=""> Colour lanterns</sub></td>
+    <td align="center"><img src=".github/media/lessons/ghost.avif" width="200" alt="Lesson: a ghost is caught by a match beside it, while another drifts to the next cell"><br><sub><img src=".github/media/icons/ghost.webp" height="20" alt=""> Wandering ghosts</sub></td>
   </tr>
 </table>
 
@@ -117,7 +118,7 @@ To move your progress, or keep a copy of it, use Settings → *Back up or move y
 - **Moving.** Swipe a piece, or tap it and then its neighbour. With a keyboard, arrows move, Enter picks up, and an arrow swaps.
 - **Specials.** Four in a line leave a **Comet**, which clears a line. An L or a T of five leaves a **Moon Bomb**, which bursts everything around it. Five in a line leave a **Prism**, which clears every piece of one kind. Four in a square leave a **Raven**, which clears what is beside it and flies to whatever helps most. Swap one with any neighbour to set it off, or swap two together for something bigger. Settings → *How to play* pictures what each one and every pairing clears.
 - **The moon dial.** Every move turns it, and every eighth move is a **Full Moon**, when even a match of three leaves a Comet.
-- **Goals.** Gather pieces, break wax seals, guide familiars home, or two of these at once, before the moves run out. Each move left over earns 200 points and goes off in a finale, so quick wins earn more stars.
+- **Goals.** Gather pieces, break wax seals, guide familiars home, catch ghosts, or two of these at once, before the moves run out. Each move left over earns 200 points and goes off in a finale, so quick wins earn more stars.
 - **Difficulty.** A bot plays every level hundreds of times to set its moves and its star scores. At the hardest, from level 150 on, about two thirds of tries should earn three stars.
 - **When things arrive.** Each comes with a practice board first, which can be skipped, or played again from Settings → *How to play*.
 
@@ -143,6 +144,7 @@ To move your progress, or keep a copy of it, use Settings → *Back up or move y
   | 47 | <img src=".github/media/icons/wands.webp" height="20" alt=""> The Crossed Wands, which swap any two neighbours |
   | 51 | <img src=".github/media/icons/lantern.webp" height="20" alt=""> Colour lanterns, which open only for their own kind |
   | 57 | <img src=".github/media/icons/quill.webp" height="20" alt=""> The Star Quill, which turns a piece into a Comet |
+  | 61 | <img src=".github/media/icons/ghost.webp" height="20" alt=""> Wandering ghosts, which drift after every move, and the goal of catching them |
 
 - **Lives.** Five of them, and one comes back every five minutes. From level 11, losing a level or leaving it part way uses one. Closing the game doesn't: the level waits for you.
 - **Stardust.** Earned by winning levels and new stars, from Moon Tasks and from the Daily Fortune. It buys powerups, lives and five more moves. There is nothing to buy with real money.
@@ -188,7 +190,7 @@ The upload logs in with three repository secrets, `FTP_SERVER`, `FTP_USERNAME` a
 | --- | --- |
 | `js/config.js` | Every tunable number |
 | `js/core/play.js` | The rules: `play(state, action)` returns the new state and what happened |
-| `js/core/` (the rest) | Board, matching, specials, blockers, goals, flow (which way pieces travel) and falling, nightshade, where a raven flies, moon dial, dealing, seeded chance |
+| `js/core/` (the rest) | Board, matching, specials, blockers, goals, flow (which way pieces travel) and falling, nightshade, drifting ghosts, where a raven flies, moon dial, dealing, seeded chance |
 | `js/levels/` | The teaching levels, lessons, the generator, how hard each level should be, the bot that tunes them, and the baked results |
 | `js/economy/` | Lives, wallet, shop, Daily Fortune, Moon Tasks, and what a level pays or costs. Pure, with the time passed in |
 | `js/profile.js` | Holds the player's progress and saves every change at once |
