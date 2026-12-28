@@ -1,4 +1,4 @@
-/* The Star Race (js/screens/race.js, circles.js). */
+/* Multiplayer (js/screens/race.js, circles.js) and the Weekly Moon (js/screens/weekly.js). */
 
 .race .sheet-body { min-height: min(56dvh, 420px); text-align: left; }
 .race .sheet-body > p { text-align: center; }
@@ -35,6 +35,11 @@
 .rc-mine .icon { width: 30px; height: 30px; }
 .rc-mine .icon path, .rc-stars .icon path { fill: var(--gold2); stroke: var(--gold2); }
 
+.rc-contests { display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 12px; border-bottom: 2px solid var(--rule); }
+.rc-contests .rc-tab { margin-bottom: -2px; border-bottom: 4px solid transparent; border-radius: 0; font: 400 22px/1 var(--display); }
+.rc-contests .rc-tab[aria-pressed=true] { border-color: var(--foil); background: none; color: var(--foil); }
+.rc-play { display: grid; gap: 8px; margin-top: 10px; text-align: center; }
+.rc-play p { margin: 0; }
 .rc-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 12px 0; padding: 4px; border-radius: 99px; background: var(--jet); }
 .rc-tab { min-height: 44px; border: 0; border-radius: 99px; background: none; color: var(--muted); font: 900 16px/1 var(--body); cursor: pointer; }
 .rc-tab[aria-pressed=true] { background: linear-gradient(var(--gold1), var(--gold2) 50%, var(--gold3)); color: var(--gold5); }
@@ -63,3 +68,9 @@
 .race .sheet-actions { grid-template-columns: 1fr 1fr; }
 .race .sheet-actions .button { padding-inline: 6px; }
 @media (max-width: 380px) { .race h2 { font-size: 25px; } }
+
+/* There are no stars to win on the Weekly Moon. */
+.scoring .marks { visibility: hidden; }
+.wk-ribbon h2 { font-size: 27px; line-height: 32px; }
+.wk-text { margin: 12px 0 0; font-size: 16px; font-weight: 700; line-height: 1.35; text-wrap: balance; }
+.wk-score { margin: 0; font: 900 48px/1.1 var(--body); font-variant-numeric: tabular-nums; color: var(--moonlight); }
