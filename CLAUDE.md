@@ -11,6 +11,7 @@ Match-3 game in plain ES modules. The brief is `PROMPT.md`; work goes milestone 
 - `npm run bake`: works out levels 11-300 again. Needed after changing the rules, bot, generator, difficulty or calibration; bump `RULES` in `js/core/play.js` too
 - `npm run cascades`: cascade statistics
 - `npm run offline`: lists the game's files for offline play. Needed after adding, moving or removing a file; a test checks this
+- `npm run release`: stamps the game so that open copies notice the new version. Run it on `development` and commit, just before merging into `main`; a test on `main` checks this
 - `npm run media`: films the README's pictures again, after a change to how the game looks
 
 ## Architecture rules
