@@ -83,3 +83,43 @@ test('a finished Moon Task can be claimed on the victory screen, and the level p
   assert.deepEqual(errors, []);
   await page.close();
 });
+
+// Between two pictures of the same size, in any one colour of any pixel: 0 to 255.
+const biggestDifference = (page, ...pictures) => page.evaluate(async sources => {
+  const [a, b] = await Promise.all(sources.map(async source => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${source}`;
+    await image.decode();
+    const ctx = new OffscreenCanvas(image.width, image.height).getContext('2d');
+    ctx.drawImage(image, 0, 0);
+    return ctx.getImageData(0, 0, image.width, image.height).data;
+  }));
+  return a.reduce((most, value, i) => Math.max(most, Math.abs(value - b[i])), 0);
+}, pictures);
+
+test('a Full Moon’s title sits on its ribbon, clear of the ends folded behind it', async () => {
+  const game = endingWith(20, 'won');
+  const { page, errors } = await openAt(game, { unlocked: 20, gifted: ['athame', 'broom', 'cauldron'] });
+  await settled(page, game.state.moves);
+  await swipe(page, game.state, game.last);
+  await page.waitForSelector('dialog.win');
+  await page.click('.victory .card-pic');
+  await page.setViewportSize({ width: 320, height: 568 }); // the narrowest ribbon
+  const ribbon = await page.locator('.victory .ribbon').boundingBox();
+  const title = await page.evaluate(() => {
+    const words = document.createRange();
+    words.selectNodeContents(document.querySelector('.victory .ribbon h2'));
+    const { left, right } = words.getBoundingClientRect();
+    return { left, right, lines: words.getClientRects().length };
+  });
+  assert.equal(title.lines, 1);
+  assert.ok(title.left - ribbon.x >= 12 && ribbon.x + ribbon.width - title.right >= 12, `${JSON.stringify(title)} on ${JSON.stringify(ribbon)}`);
+  // Inside the ribbon's edge, it looks the same with its ends and without.
+  const clip = { x: ribbon.x + 6, y: ribbon.y + 6, width: ribbon.width - 12, height: ribbon.height - 12 };
+  const face = async () => (await page.screenshot({ animations: 'disabled', clip })).toString('base64');
+  const whole = await face();
+  await page.addStyleTag({ content: '.ribbon::before { display: none; }' });
+  assert.ok(await biggestDifference(page, whole, await face()) < 8, 'the ends are drawn over the ribbon');
+  assert.deepEqual(errors, []);
+  await page.close();
+});

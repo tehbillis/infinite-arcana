@@ -78,7 +78,7 @@
 @keyframes vStar { 0% { transform: scale(2.6) rotate(-90deg); opacity: 0; } 45% { opacity: 1; } 60% { transform: scale(0.88); } 100% { transform: none; } }
 @keyframes vFlash { 0% { opacity: 0; transform: scale(0.3); } 35% { opacity: 1; } 100% { opacity: 0; transform: scale(1.4); } }
 .win .ribbon h2 { font-size: 34px; }
-.win.full-moon .ribbon h2 { font-size: 23px; line-height: 34px; }
+.win.full-moon .ribbon h2 { font-size: min(23px, 5.5vw); line-height: 34px; }
 .v-score { font: 900 36px/1.1 var(--body); font-variant-numeric: tabular-nums; }
 .v-best { font: 400 20px/1.2 var(--display); color: var(--ink2); transition: opacity 0.3s, transform 0.4s cubic-bezier(.2, .9, .3, 1.6); }
 .v-best.v-wait { transform: scale(0.4); }
