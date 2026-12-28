@@ -70,10 +70,13 @@ export const FEEL = {
   blastStagger: 32, // between specials set off together
   blastStaggerMax: 420,
   blastSpread: 24, // per cell, as a blast travels outwards
+  flight: 420, // a raven, and longer for each cell it crosses
+  flightPerCell: 45,
+  wingBeat: 170, // one flap
   cascadeSpeedup: 0.07, // each cascade step plays this much faster
   cascadeSpeedMax: 1.6,
   queuedSpeed: 1.6, // hurry the settling when the player has already made their next move
-  shake: { cometRow: 4, cometCol: 4, broom: 4, bomb: 7, prism: 8, pair: 12 }, // pixels
+  shake: { cometRow: 4, cometCol: 4, broom: 4, bomb: 7, prism: 8, raven: 0, pair: 12 }, // pixels
   shakeMax: 14,
   shakeFade: 260,
   hintIdle: 15000, // without a touch before a move is hinted at, and again after that

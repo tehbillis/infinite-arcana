@@ -1,10 +1,11 @@
 // Pieces and glows painted once to small canvases, then stamped every frame.
 import { SPECIALS } from '../core/specials.js';
-import { drawBlocker, drawPiece, drawSeal } from './pieceArt.js';
+import { drawBlocker, drawPiece, drawRaven, drawSeal } from './pieceArt.js';
 
 const PIECE_FILL = 0.9; // how much of a cell a piece takes up
 const BLOCKER_FILL = 0.98;
 const GLOW_SIZE = 32;
+export const WING_BEAT = [1, 0.45, -0.2, -0.7]; // how high a raven's wings are in each picture, down and then back up
 
 function paint(size, draw) {
   const canvas = document.createElement('canvas');
@@ -25,6 +26,7 @@ export function createSprites(cell) {
   const sprites = {
     piece: piece => stamp(`${piece.kind}|${piece.special}|${piece.familiar}`, PIECE_FILL, (ctx, size) => drawPiece(ctx, piece, size)),
     blocker: blocker => stamp(`${blocker.type}|${blocker.layers}`, BLOCKER_FILL, (ctx, size) => drawBlocker(ctx, blocker, size)),
+    raven: beat => stamp(`raven|${beat}`, PIECE_FILL, (ctx, size) => drawRaven(ctx, WING_BEAT[beat], size)),
     seal: layers => stamp(`seal|${layers}`, 1, (ctx, size) => drawSeal(ctx, layers, size)),
     glow(colour) {
       if (!glows.has(colour)) {
@@ -42,5 +44,6 @@ export function createSprites(cell) {
   };
   // Paint what play will soon need, so nothing is painted mid-animation.
   for (const special of Object.keys(SPECIALS)) sprites.piece({ kind: null, special, familiar: null });
+  WING_BEAT.forEach((_, beat) => sprites.raven(beat));
   return sprites;
 }

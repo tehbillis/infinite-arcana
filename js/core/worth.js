@@ -1,0 +1,59 @@
+// What clearing a cell is worth to the player: used to choose where a raven
+// flies, and to weigh up moves.
+import { HINT_VALUE } from '../config.js';
+import { besides, openCells } from './board.js';
+import { BLOCKERS } from './blockers.js';
+
+const wants = (board, type, kind) => board.goals.some(g => g.type === type && g.left > 0 && (!kind || g.kind === kind));
+
+// Familiars further back in a cell's lane, who move up when it is cleared.
+function familiarsBehind({ pieces, flow }, cell) {
+  let count = 0;
+  for (let i = flow.feeds[cell]; i >= 0; i = flow.feeds[i]) if (pieces[i]?.familiar) count++;
+  return count;
+}
+
+// Towards the goals still open.
+function towardsGoals(board, i) {
+  let value = 0;
+  if (board.pieces[i]?.kind && wants(board, 'collect', board.pieces[i].kind)) value += HINT_VALUE.collects;
+  if (wants(board, 'seals') && board.seals[i]) value += HINT_VALUE.breaksSeal;
+  if (wants(board, 'familiars')) value += HINT_VALUE.freesFamiliar * familiarsBehind(board, i);
+  return value;
+}
+
+// What a match or blast over these cells does, with the blockers it touches.
+export function goalValue(board, cells) {
+  const struck = new Set(cells.flatMap(i => [i, ...besides(board, i)]).filter(i => board.blockers[i]));
+  return cells.reduce((sum, i) => sum + towardsGoals(board, i), 0) + struck.size * HINT_VALUE.strikesBlocker;
+}
+
+// What one hit on this cell alone does. A blocker that must be broken from
+// beside keeps whatever is under it safe.
+export function hitValue(board, i) {
+  const blocker = board.blockers[i];
+  if (!blocker) return board.pieces[i]?.familiar ? 0 : towardsGoals(board, i);
+  return HINT_VALUE.strikesBlocker + (BLOCKERS[blocker.type].matches ? towardsGoals(board, i) : 0);
+}
+
+const canBeHit = (board, i) => !!board.blockers[i] || (!!board.pieces[i] && !board.pieces[i].familiar);
+
+// Where `count` ravens fly: each to the cell where it does most good, none to
+// one already taken. landing(cell): the cells hit there. pick chooses between equals.
+export function bestTargets(board, count, taken, pick, landing = cell => [cell]) {
+  const gone = new Set(taken), targets = [];
+  while (targets.length < count) {
+    let best = [], bestValue = -1;
+    for (const i of openCells(board)) {
+      if (gone.has(i) || !canBeHit(board, i)) continue;
+      const value = landing(i).reduce((sum, cell) => sum + (gone.has(cell) ? 0 : hitValue(board, cell)), 0);
+      if (value > bestValue) [best, bestValue] = [[i], value];
+      else if (value === bestValue) best.push(i);
+    }
+    if (!best.length) break;
+    const to = pick(best);
+    targets.push(to);
+    landing(to).forEach(cell => gone.add(cell));
+  }
+  return targets;
+}

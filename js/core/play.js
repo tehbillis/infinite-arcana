@@ -4,10 +4,10 @@
 import { FINALE, SCORE } from '../config.js';
 import { openCells, rowOf, swapped } from './board.js';
 import { isFree, isPlain, newBlocker } from './blockers.js';
-import { clearPieces, clearingOf, hitsOn } from './clearing.js';
+import { blastFrom, clearPieces, clearingOf, hitsOn } from './clearing.js';
 import { dealPieces, reshufflePieces } from './deal.js';
 import { allGoalsMet, familiarsHome, openGoals, progressGoals } from './goals.js';
-import { findGroups, groupThrough } from './matching.js';
+import { findGroups, groupsMade } from './matching.js';
 import { isFullMoon, moonPhase } from './moon.js';
 import { hasLegalMove, isLegalSwap, isSpecialSwap } from './moves.js';
 import { creep } from './nightshade.js';
@@ -17,18 +17,18 @@ import { PAIRINGS, cellsOfKind, commonestKind, pairingName, specialFor, specialS
 
 // Raise this whenever the same actions could play out differently. A saved
 // level from older rules can't be picked up again.
-export const RULES = 6;
+export const RULES = 7;
 
 const FAMILIARS = ['cat', 'owl'];
 
 // layout: { cols, rows, open, flow, seals, blockers, familiars, fixed }, where
 // blockers holds types, familiars is a list of cells, and fixed holds pieces
 // a lesson has placed, as { kind, special }.
-export function createGame({ layout, kinds, boardSeed, fallSeed, goals = [], moveLimit = Infinity, starScores = [0, 0], moonDial = true, moonStart = 0 }) {
+export function createGame({ layout, kinds, boardSeed, fallSeed, goals = [], moveLimit = Infinity, starScores = [0, 0], moonDial = true, moonStart = 0, squares = false }) {
   let nextId = 1;
   const makePiece = (kind, familiar = null, special = null) => ({ id: nextId++, kind, special, familiar });
   const board = {
-    cols: layout.cols, rows: layout.rows, open: layout.open, flow: layout.flow, kinds,
+    cols: layout.cols, rows: layout.rows, open: layout.open, flow: layout.flow, kinds, squares,
     seals: layout.seals,
     blockers: layout.blockers.map(type => type && newBlocker(type)),
     pieces: layout.fixed.map(piece => piece && makePiece(piece.kind, null, piece.special)),
@@ -79,7 +79,7 @@ function playSwap(state, action) {
     next.moon++;
     turn.events.push({ type: 'moonTurned', phase: moonPhase(next.moon), wasFull: blessed });
   }
-  const first = isSpecialSwap(next, a, b) ? specialSwap(turn, a, b, blessed) : matchClearing(turn, swapGroups(next, [b, a]), { moved: [b, a], blessed });
+  const first = isSpecialSwap(next, a, b) ? specialSwap(turn, a, b, blessed) : matchClearing(turn, groupsMade(next, [b, a]), { moved: [b, a], blessed });
   cascade(turn, first);
   return finishTurn(turn, { isMove: true });
 }
@@ -100,7 +100,7 @@ function playBroom(state, action) {
   const turn = beginTurn(state);
   const cells = openCells(state).filter(i => rowOf(state, i) === rowOf(state, at));
   turn.events.push({ type: 'powerup', power: 'broom', at });
-  cascade(turn, clearingOf({ blasts: [{ index: cells[0], effect: 'broom', cells }] }));
+  cascade(turn, clearingOf({ blasts: [{ index: cells[0], effect: 'broom', cells, flights: [] }] }));
   return finishTurn(turn, { isMove: false });
 }
 
@@ -199,9 +199,6 @@ function transform(turn, cells, choices) {
 
 // ---- What starts a clearing ----
 
-// The matches a swap makes, where specials may stand in for any kind.
-const swapGroups = (state, moved) => moved.map(i => groupThrough(state, i, { byPlayer: true })).filter(Boolean);
-
 function matchClearing(turn, groups, { moved = [], blessed = false } = {}) {
   if (!groups.length) return null;
   const hits = [], made = [];
@@ -219,20 +216,23 @@ function specialSwap(turn, a, b, blessed) {
   const { state } = turn;
   const one = state.pieces[a], two = state.pieces[b];
   const hits = hitsOn([a, b]), spent = new Set([one.id, two.id]);
-  const blast = (effect, cells) => clearingOf({ hits, spent, blasts: [{ index: b, effect, cells }] });
+  const blast = (effect, cells) => clearingOf({ hits, spent, blasts: [{ index: b, effect, cells, flights: [] }] });
 
   if (!one.special || !two.special) {
     const at = one.special ? a : b, { special } = state.pieces[at];
     if (special === 'prism') return blast('prism', cellsOfKind(state, one.kind || two.kind));
     // It goes off where it lands, along with any match the other piece made.
-    const match = matchClearing(turn, swapGroups(state, [a, b]), { moved: [a, b], blessed }) || clearingOf({});
+    const match = matchClearing(turn, groupsMade(state, [a, b]), { moved: [a, b], blessed }) || clearingOf({});
     return { ...match, hits: [...match.hits, ...hitsOn([at])] };
   }
 
   const name = pairingName(one.special, two.special), pairing = PAIRINGS[name];
-  if (pairing.area) return blast(name, pairing.area(state, b));
+  if (pairing.area) {
+    const carries = pairing.carries ? [one, two].find(piece => piece.special !== 'raven').special : null;
+    return { ...clearingOf({ hits, spent }), blasts: [blastFrom(turn, b, name, pairing, { taken: [a, b], carries })] };
+  }
 
-  // A Prism with a Comet or Moon Bomb: the commonest kind all turn, then all go off.
+  // A Prism with any other: the commonest kind all turn, then all go off.
   const cells = cellsOfKind(state, commonestKind(state));
   transform(turn, cells, pairing.become);
   const prism = one.special === 'prism' ? one : two;

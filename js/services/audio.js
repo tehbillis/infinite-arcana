@@ -108,9 +108,15 @@ export function createSound() {
     tone({ freq: 95, slide: 0.5, dur: 0.35, vol: 0.3 });
   };
   const shimmer = () => arpeggio(523, [0, 4, 7, 12, 16, 19, 24], 0.035, { dur: 0.45, vol: 0.09, type: 'triangle' });
+  // Two caws, and wings.
+  const caw = () => [0, 0.13].forEach(delay => {
+    tone({ freq: 620, slide: 0.55, dur: 0.12, vol: 0.09, type: 'sawtooth', delay });
+    noise({ dur: 0.09, vol: 0.14, freq: 900, q: 0.8, delay });
+  });
   const BLASTS = {
     cometRow: whoosh, cometCol: whoosh, broom: whoosh, bomb: () => boom(),
     prism() { shimmer(); boom(0.6); },
+    raven: caw,
   };
 
   return {

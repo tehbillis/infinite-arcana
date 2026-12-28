@@ -49,6 +49,10 @@ export function within(ctx, path, paint) {
   ctx.restore();
 }
 
+// A wing's outline part way through a beat about its shoulder: lift is 1 when
+// raised as drawn, and below 0 when it is down.
+export const beaten = (d, shoulder, lift) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `${x} ${(shoulder + (y - shoulder) * lift).toFixed(2)}`);
+
 // tones: { light, base, dark, line }. details paints inside the outline,
 // before the light and shade go over everything.
 export function body(ctx, d, tones, details = () => {}) {

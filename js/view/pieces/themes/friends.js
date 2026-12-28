@@ -1,7 +1,7 @@
 // Storybook friends: every piece is a small chubby character. Shapes are soft
 // and rounded, lit from the upper left, with a coloured light coming back up
 // from the lower right; faces are few, large marks so they read when tiny.
-import { dot, down, glow, line, oval, star, within } from '../paint.js';
+import { beaten, dot, down, glow, line, oval, star, within } from '../paint.js';
 
 const TONES = {
   moon: { light: '#fffbc4', base: '#ffdb3a', dark: '#f7ae14', line: '#8a5200', shade: '#e08a00', rim: '#fff6a0', ink: '#6b3a00', blush: '#ff8a4a' },
@@ -454,7 +454,31 @@ function comet(ctx, angle) {
   laugh(ctx, 0, 7.4, 5, 7, t.ink);
 }
 
+// A plump young raven, flapping hard, hugging a star that is a bit too big for it.
+const RAVEN = { light: '#8f86e0', base: '#4a3fa0', dark: '#2a2070', line: '#140b40', shade: '#170e50', rim: '#b4a6ff', ink: '#140b40', blush: '#ff7fb0' };
+function raven(ctx, lift = 1) {
+  const wing = { ...RAVEN, light: '#c3a6ff', base: '#7c5ae0', dark: '#4b30a8' };
+  const tail = blob([[-22, 14], [-42, 16], [-47, 23], [-40, 28], [-43, 36], [-34, 39], [-16, 34]]);
+  const body = blob([[8, -30], [28, -30], [41, -16], [42, 6], [34, 28], [12, 40], [-12, 38], [-27, 24], [-24, 4], [-8, -14]]);
+  const crest = blob([[8, -26], [2, -38], [-6, -43], [8, -43], [13, -38], [14, -46], [23, -38], [26, -27]]);
+  const beak = blob([[34, -6], [42, -8], [49, -3], [48, 3], [41, 7], [34, 4]]);
+  const near = beaten(blob([[4, 12], [-6, -8], [-18, -26], [-32, -42], [-39, -38], [-38, -27], [-46, -22], [-44, -12], [-46, -3], [-38, 7], [-20, 18]]), 10, lift);
+  halo(ctx, tail, crest, body, beak, near);
+  puff(ctx, tail, RAVEN, [-32, 27, 18], null, THIN);
+  puff(ctx, crest, RAVEN, [10, -36, 14], null, THIN);
+  puff(ctx, body, RAVEN, [8, 4, 40], () => mist(ctx, 20, 26, 22, 16, '#a89cf0', 0.9), THIN);
+  puff(ctx, near, wing, [-20, -12, 28], () => {
+    for (const [x, y, u, v] of [[-34, -26, -14, -8], [-40, -8, -16, 4]]) line(ctx, beaten(`M${x} ${y}L${u} ${v}`, 10, lift), 'rgba(40, 16, 110, 0.5)', 3);
+  }, THIN);
+  mist(ctx, 6, 6, 7, 5, RAVEN.blush, 0.95);
+  wideEye(ctx, 12, -8, 10.4, ['#ffe89a', '#f0a52c', '#a4540c'], 5.4, RAVEN.ink);
+  puff(ctx, beak, TONES.beak, [42, 0, 9], null, THIN);
+  wideEye(ctx, 31, -12, 8.6, ['#ffe89a', '#f0a52c', '#a4540c'], 4.6, RAVEN.ink);
+  puff(ctx, starShape(5, 17, 9.6, 6, 18, 26), TONES.goldwax, [18, 26, 16], null, { edge: 4, raised: false });
+}
+
 const specials = {
+  raven,
   cometRow: ctx => comet(ctx, 0),
   cometCol: ctx => comet(ctx, Math.PI / 2),
 

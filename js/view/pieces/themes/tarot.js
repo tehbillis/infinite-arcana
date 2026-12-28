@@ -1,5 +1,5 @@
 // Tarot foil: engraved plates in rich flat colour, each bound in ink and gilt.
-import { dot, down, glow, star, within } from '../paint.js';
+import { beaten, dot, down, glow, star, within } from '../paint.js';
 
 const YELLOW = { light: '#fff6a8', base: '#ffdc3e', dark: '#f5b01f', ink: '#4a2806' };
 const BLUE = { light: '#9fdcff', base: '#2f8df0', dark: '#1450bd', ink: '#07194e' };
@@ -378,6 +378,28 @@ function owl(ctx) {
   for (const x of [-8, 8]) plate(ctx, `M${x - 5} 39Q${x - 5} 36 ${x - 2.6} 36.4Q${x} 34.6 ${x + 2.6} 36.4Q${x + 5} 36 ${x + 5} 39Q${x + 4} 44 ${x + 2.4} 41.6Q${x} 45 ${x - 2.4} 41.6Q${x - 4} 44 ${x - 5} 39Z`, GILT, undefined, { depth: 1, r: 40, edge: 3 });
 }
 
+// Flying, with a star held to its breast.
+const PLUME = { light: '#a99bff', base: '#5a43c8', dark: '#2c1a80', ink: '#0d0630' };
+const WING = 'M16 8C12 -12 -6 -34 -30 -47C-33 -38 -31 -31 -26 -25C-32 -26 -38 -24 -42 -20C-37 -12 -31 -8 -25 -6C-30 -4 -34 -1 -36 4C-22 18 4 22 16 8Z';
+const FAR_WING = 'M22 0C20 -18 10 -36 -4 -47C-10 -38 -8 -20 4 0Z';
+function raven(ctx, lift = 1) {
+  const tail = 'M-18 14L-47 28L-39 33L-44 41L-32 40L-8 32Z', beak = 'M36 -23C42 -23 47 -19 49 -13C44 -11 39 -10 34 -11Z';
+  const body = 'M-26 20C-24 2 -8 -8 10 -12C12 -28 26 -34 36 -26C44 -18 41 -4 34 10C26 30 4 40 -14 33C-23 30 -27 26 -26 20Z';
+  const near = beaten(WING, 8, lift), far = beaten(FAR_WING, 0, lift);
+  mount(ctx, far, tail, body, beak, near);
+  plate(ctx, far, { ...PLUME, light: '#7c6ae0', base: '#3c2a98' }, undefined, { depth: 3 });
+  plate(ctx, tail, NIGHT, () => cut(ctx, 'rgba(180, 190, 255, 0.7)', 1.2, [-42, 29, -28, 25, -14, 20], [-40, 38, -26, 34, -12, 28]), { depth: 3 });
+  plate(ctx, beak, GILT, () => cut(ctx, 'rgba(84, 42, 8, 0.8)', 1.2, [35, -16, 41, -17, 48, -13]), { depth: 2, r: 20, edge: 3.4 });
+  plate(ctx, body, NIGHT, () => cut(ctx, 'rgba(180, 190, 255, 0.65)', 1.3, [34, -6, 32, 6, 25, 15], [30, -4, 27, 6, 21, 13], [-16, 29, -4, 34, 8, 30]), { depth: 5 });
+  plate(ctx, near, PLUME, () => {
+    const quills = [[8, 5, -8, -22, -28, -42], [4, 7, -16, -14, -38, -20], [2, 10, -16, 2, -33, 4]].map(q => q.map((v, i) => (i % 2 ? 8 + (v - 8) * lift : v)));
+    cut(ctx, 'rgba(10, 4, 50, 0.7)', 2, ...quills);
+    cut(ctx, 'rgba(255, 226, 150, 0.85)', 1.2, ...quills.map(q => q.map((v, i) => (i % 2 ? v - 3 : v))));
+  }, { depth: 4 });
+  dot(ctx, 28, -18, 6, '#0a0826'); dot(ctx, 28, -18, 4.6, '#ffd84a'); dot(ctx, 28.8, -18, 2.5, '#120b26'); dot(ctx, 26.8, -19.8, 1.4, '#fff');
+  spark(ctx, 16, 24, 15, '#4a260a'); spark(ctx, 16, 24, 12, '#ffe9a4');
+}
+
 // ---- Specials: white gold, and no kind's colour ---------------------------
 
 const starPath = (n, R, r, turn = -Math.PI / 2) => `M${many(n * 2, i => { const q = i % 2 ? r : R, a = turn + (i * Math.PI) / n; return `${(q * Math.cos(a)).toFixed(2)} ${(q * Math.sin(a)).toFixed(2)}`; }).join('L')}Z`;
@@ -666,7 +688,7 @@ export default {
   id: 'tarot', name: 'Tarot foil', blurb: 'Like a fine modern tarot deck: rich colour, engraved ink lines and gleaming gold foil.',
   art: {
     moon, crystal, potion, mushroom, candle, eye, cat, owl,
-    cometRow: ctx => comet(ctx, 0), cometCol: ctx => comet(ctx, Math.PI / 2), bomb, prism,
+    cometRow: ctx => comet(ctx, 0), cometCol: ctx => comet(ctx, Math.PI / 2), bomb, prism, raven,
     thorns, shell, tombstone, nightshade, seal, athame, broom, cauldron,
   },
 };

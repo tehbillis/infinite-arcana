@@ -8,7 +8,7 @@ import { createRng } from '../../js/core/rng.js';
 
 export const LETTERS = { m: 'moon', c: 'crystal', p: 'potion', u: 'mushroom', a: 'candle', e: 'eye' };
 
-export function draw(rows, { specials = {}, blockers = {}, seals = {}, familiars = [], goals = [], movesLeft = 50, seed = 1, moon = 0, moonDial = false, starScores = [1000, 2000], arrows = null } = {}) {
+export function draw(rows, { specials = {}, blockers = {}, seals = {}, familiars = [], goals = [], movesLeft = 50, seed = 1, moon = 0, moonDial = false, starScores = [1000, 2000], arrows = null, squares = false } = {}) {
   const cols = rows[0].length;
   const marks = rows.flatMap(row => [...row]);
   const open = marks.map(m => m !== '.');
@@ -24,7 +24,7 @@ export function draw(rows, { specials = {}, blockers = {}, seals = {}, familiars
     kinds: Object.values(LETTERS), rng: createRng(seed).state(), nextId: marks.length + 1,
     blockers: marks.map((_, i) => (blockers[i] ? newBlocker(blockers[i]) : null)), seals: marks.map((_, i) => seals[i] || 0),
     goals: goals.map(goal => ({ kind: null, total: goal.left, ...goal })),
-    status: 'playing', movesLeft, moves: 0, score: 0, starScores, stars: 0, moonDial, moon,
+    status: 'playing', movesLeft, moves: 0, score: 0, starScores, stars: 0, moonDial, moon, squares,
   };
 }
 
