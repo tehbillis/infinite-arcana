@@ -1,6 +1,6 @@
 // Gilded enamel: lockets and brooches. Glassy colour over engraved metal, held
 // in a rounded gold rim, with gold wire laid in it and a few pearls.
-import { dot, down, fillPath, glow, oval, star, within } from '../paint.js';
+import { beaten, dot, down, fillPath, glow, oval, star, within } from '../paint.js';
 
 // --- Materials -----------------------------------------------------------
 
@@ -368,7 +368,34 @@ function comet(ctx, angle) {
 
 const HUES = [['#ff8a86', '#f4213f'], ['#ffc06a', '#ff7a14'], ['#fff48a', '#ffd21a'], ['#90ffb8', '#1cc96c'], ['#8ee6ff', '#1f98fb'], ['#dcaaff', '#9440f0']];
 
+const RAVEN = { hi: '#6f86e8', base: '#2b2f86', deep: '#11103f', line: '#070620' };
+const PINION = { hi: '#b69bff', base: '#6a48dc', deep: '#34189a', line: '#12063f' };
+
 const SPECIALS = {
+  // A brooch of a raven in flight, a diamond star at its breast.
+  raven(ctx, lift = 1) {
+    halo(ctx, 0.9);
+    const w = { w: 3.8, metal: WHITE_GOLD, shine: 0 };
+    set(ctx, beaten('M22 0C20 -18 10 -34 -3 -44C-10 -36 -8 -18 4 0Z', 0, lift), PINION, { ...w, x: 6, y: -20, r: 24 });
+    set(ctx, 'M-16 14L-44 27L-37 32L-41 39L-30 38L-8 30Z', RAVEN, { ...w, x: -28, y: 28, r: 20 });
+    set(ctx, 'M35 -23C41 -23 46 -19 47 -13C43 -11 39 -10 34 -11Z', GOLD, { x: 40, y: -16, r: 8, w: 2.2, shine: 0 });
+    set(ctx, 'M-25 20C-23 2 -8 -8 10 -12C12 -27 26 -33 35 -25C43 -17 40 -4 33 10C25 29 4 38 -14 32C-22 29 -26 26 -25 20Z', RAVEN, { ...w, x: 8, y: 6, r: 34, shine: 0.6 });
+    set(ctx, beaten('M15 8C11 -12 -6 -32 -28 -43C-31 -36 -29 -30 -24 -24C-30 -25 -36 -23 -40 -19C-35 -12 -30 -8 -24 -6C-29 -4 -32 -1 -34 4C-21 17 4 20 15 8Z', 8, lift), PINION, { ...w, x: -14, y: -10, r: 30, inlay: () => {
+      wire(ctx, beaten('M8 5Q-8 -20 -24 -38M4 7Q-14 -12 -34 -18M2 10Q-14 3 -30 4', 8, lift), 1.8);
+    } });
+    jewelEye(ctx, 27, -17, 5.6, 2.6);
+    ctx.save();
+    ctx.translate(16, 23);
+    star(ctx, 5, 15.5, 7);
+    ctx.fillStyle = '#1a1030';
+    ctx.fill();
+    star(ctx, 5, 13, 5.6);
+    ctx.fillStyle = down(ctx, -13, 13, '#ffffff', '#fff3d2', '#e6c68e');
+    ctx.fill();
+    ctx.restore();
+    gem(ctx, 16, 23, 3.6, DIAMOND, WHITE_GOLD);
+  },
+
   cometRow: ctx => comet(ctx, 0),
   cometCol: ctx => comet(ctx, Math.PI / 2),
 

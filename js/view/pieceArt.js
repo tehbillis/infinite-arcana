@@ -23,6 +23,8 @@ function inBox(ctx, size, paint) {
   ctx.restore();
 }
 
-export const drawPiece = (ctx, { kind, special, familiar, tool }, size, from = art) => inBox(ctx, size, from[tool || familiar || special || kind]);
+export const drawPiece = (ctx, { kind, special, familiar, tool }, size, from = art) => inBox(ctx, size, () => from[tool || familiar || special || kind](ctx));
+// A raven part way through a wing beat: lift is 1 with its wings up, below 0 with them down.
+export const drawRaven = (ctx, lift, size) => inBox(ctx, size, () => art.raven(ctx, lift));
 export const drawBlocker = (ctx, { type, layers }, size) => inBox(ctx, size, () => art[type](ctx, layers));
 export const drawSeal = (ctx, layers, size) => inBox(ctx, size, () => art.seal(ctx, layers));

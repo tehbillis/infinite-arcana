@@ -3,7 +3,7 @@
 import { FEEL, FINALE, PARTICLES, PRAISE } from '../config.js';
 import { colOf, rowOf } from '../core/board.js';
 import { HEADINGS } from '../core/flow.js';
-import { blastTimes } from './blastTimes.js';
+import { blastTimes, flightTime } from './blastTimes.js';
 import { ease } from './timeline.js';
 import { prefersLessMotion } from './motion.js';
 
@@ -20,10 +20,14 @@ const BLAST_LOOKS = {
   broom: { beams: [[true, 1]] },
   bomb: { ring: 2 },
   prism: { sparkleEach: true },
+  raven: { ring: 1.4 },
   'comet+comet': { beams: [[true, 1], [false, 1]] },
   'bomb+comet': { beams: [[true, 3], [false, 3]] },
   'bomb+bomb': { ring: 3.6 },
   'prism+prism': { ring: 9 },
+  'comet+raven': { ring: 1.4 },
+  'bomb+raven': { ring: 1.4 },
+  'raven+raven': { ring: 1.8 },
 };
 
 export function createPlayback({ view, timeline, effects, sound, haptics, onEvent }) {
@@ -93,6 +97,19 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
     effects.shake(FEEL.shake[isPair(effect) ? 'pair' : effect]);
     sound.blast(effect);
     haptics.buzz(isPair(effect) ? 60 : 30);
+  }
+
+  // The ravens a blast sends off, each with what happens where it lands.
+  function showFlights({ index, flights }) {
+    const { cols } = view.size();
+    return Promise.all(flights.map(({ to, cells, carries }) => {
+      const life = flightTime(index, to, cols) / speed;
+      effects.fly(view.centreOf(index), view.centreOf(to), life, carries);
+      return tween({ delay: life, duration: 0, update() {
+        if (carries) showBlast(new Map(), { index: to, effect: carries, cells });
+        else effects.ring(...view.centreOf(to), view.colourOf(null), 1);
+      } });
+    }));
   }
 
   function breakSeal(index, layers) {
@@ -187,7 +204,7 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
           delay: (blastStarts[n] - FEEL.fuse) / speed, duration: FEEL.fuse / speed,
           update(t) { actor.scale = 1 + t * 0.25; },
         });
-        return [swell, tween({ delay: blastStarts[n] / speed, duration: 0, update: () => showBlast(byIndex, blast) })];
+        return [swell, tween({ delay: blastStarts[n] / speed, duration: 0, update: () => showBlast(byIndex, blast) }).then(() => showFlights(blast))];
       });
       const after = index => (cellTimes.get(index) ?? 0) / speed;
       const breaks = [
@@ -279,6 +296,7 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
 
   function showEnd(after) {
     timeline.clear();
+    effects.endFlights();
     landing = [];
     view.sync(after);
   }

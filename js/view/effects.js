@@ -1,6 +1,7 @@
 // Everything that flashes over the board: particles, rings, beams, words and
 // shake. Positions are in cells. Particles are reused, never re-created.
 import { FEEL, PARTICLES } from '../config.js';
+import { drawFlight } from './flight.js';
 import { prefersLessMotion } from './motion.js';
 
 const PARTICLE_GRAVITY = 9, PARTICLE_DRAG = 0.985;
@@ -9,7 +10,7 @@ const RING_LIFE = 380, BEAM_LIFE = 340, WORDS_LIFE = 1100;
 export function createEffects() {
   const particles = Array.from({ length: PARTICLES.max }, () => ({ life: 0 }));
   let nextParticle = 0;
-  let rings = [], beams = [], words = [];
+  let rings = [], beams = [], words = [], flights = [];
   let shake = 0;
 
   const fade = (list, dt) => list.filter(item => (item.age += dt) < item.life);
@@ -32,6 +33,9 @@ export function createEffects() {
     },
     ring(x, y, colour, reach) { rings.push({ x, y, colour, reach, age: 0, life: RING_LIFE }); },
     beam(x, y, colour, { across, length, width = 1 }) { beams.push({ x, y, colour, across, length, width, age: 0, life: BEAM_LIFE }); },
+    // A raven from one place to another. carries: the special it takes along.
+    fly(from, to, life, carries) { flights.push({ from, to, carries, age: 0, life }); },
+    endFlights() { flights = []; },
     // One line of praise at a time, so a long cascade doesn't pile them up.
     say(text, x, y) { words = [{ text, x, y, age: 0, life: WORDS_LIFE }]; },
     shake(amount) {
@@ -51,6 +55,7 @@ export function createEffects() {
       rings = fade(rings, dt);
       beams = fade(beams, dt);
       words = fade(words, dt);
+      flights = fade(flights, dt);
       shake = Math.max(0, shake - (FEEL.shakeMax * dt) / FEEL.shakeFade);
     },
 
@@ -69,6 +74,7 @@ export function createEffects() {
         ctx.drawImage(sprites.glow(p.colour), p.x * cell - size / 2, p.y * cell - size / 2, size, size);
       }
       ctx.restore();
+      for (const flight of flights) drawFlight(ctx, cell, flight, sprites);
       for (const w of words) drawWords(ctx, cell, cols, w, theme);
     },
   };
