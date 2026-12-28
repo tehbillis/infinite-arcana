@@ -15,7 +15,9 @@
     "sim": "node tools/sim.js",
     "economy": "node tools/economy.js",
     "icons": "node tools/icons.js",
-    "bake": "node tools/bake.js"
+    "bake": "node tools/bake.js",
+    "offline": "node tools/offline.js",
+    "media": "node tools/media.js"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

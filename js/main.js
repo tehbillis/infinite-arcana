@@ -17,6 +17,7 @@ import { createSound } from './services/audio.js';
 import { readClock } from './services/clock.js';
 import { createHaptics } from './services/haptics.js';
 import { createLevelMaker } from './services/levelMaker.js';
+import { keepForOffline } from './services/offline.js';
 import { openStorage } from './services/storage.js';
 import { paints } from './view/art/cardArt.js';
 import { painted } from './view/dom.js';
@@ -114,3 +115,4 @@ document.addEventListener('visibilitychange', () => app.sound.setHidden(document
 document.addEventListener('click', event => event.target.closest('button') && app.sound.click());
 
 resume();
+keepForOffline();

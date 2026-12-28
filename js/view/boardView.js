@@ -151,7 +151,11 @@ export function createBoardView(canvas, theme, effects) {
     effects.draw(ctx, layout.cell, board.cols, sprites, theme);
   }
 
-  new ResizeObserver(resize).observe(canvas);
+  // Resizing wipes the canvas, so it is drawn again before the player sees it.
+  new ResizeObserver(() => {
+    resize();
+    draw();
+  }).observe(canvas);
 
   return {
     sync,
