@@ -22,7 +22,7 @@ The sister game to [Infinite Bubble](https://github.com/tehbillis/infinite-bubbl
 ## <img src=".github/media/icons/prism.webp" height="28" alt=""> Highlights
 
 - <img src=".github/media/icons/moon.webp" height="22" alt=""> **Endless levels.** Every ten make a zodiac chapter that ends in a *Full Moon*, and after Pisces the wheel turns again. They get slowly harder up to level 150, and then no harder.
-- <img src=".github/media/icons/bomb.webp" height="22" alt=""> **Specials for any colour.** Comets, Moon Bombs, Prisms and Ravens work with whatever is beside them, and swapping two together does something bigger. There are ten pairings to find.
+- <img src=".github/media/icons/bomb.webp" height="22" alt=""> **Specials for any colour.** Comets, Moon Bombs, Prisms and Ravens work with whatever is beside them, and wait until you swap them. Swapping two together does something bigger. There are ten pairings to find.
 - <img src=".github/media/icons/crystal.webp" height="22" alt=""> **Boards that flow.** Pieces don't always fall. On some boards they follow the moonbeams, round as many as four corners.
 - <img src=".github/media/icons/cat.webp" height="22" alt=""> **Lost familiars.** Clear the way for cats and owls, and see them safely home.
 - <img src=".github/media/icons/potion.webp" height="22" alt=""> **Learn by playing.** Each new thing arrives with a small practice board of its own, just before the first level that has it.
@@ -35,7 +35,7 @@ The sister game to [Infinite Bubble](https://github.com/tehbillis/infinite-bubbl
 <table>
   <tr>
     <td align="center" width="33%"><img src=".github/media/home.webp" width="240" alt="The home screen: the pieces drifting in a crystal ball above the Play button, three Moon Tasks as tarot cards, and a shelf with the Star Map, the Daily Fortune and the Apothecary"><br><sub><b>Home.</b> The next level, today's Moon Tasks and a shelf of curios.</sub></td>
-    <td align="center" width="33%"><img src=".github/media/card.webp" width="240" alt="The tarot card that opens level 57: the goal to gather 19 moons and bring the familiars home in 29 moves, and the scores for two and three stars"><br><sub><b>A level's card.</b> What to do, and the scores to aim for.</sub></td>
+    <td align="center" width="33%"><img src=".github/media/card.webp" width="240" alt="The tarot card that opens level 57: the goal to gather 19 moons and bring the familiars home in 30 moves, and the scores for two and three stars"><br><sub><b>A level's card.</b> What to do, and the scores to aim for.</sub></td>
     <td align="center" width="33%"><img src=".github/media/victory.webp" width="240" alt="The victory card: three gold stars over a black cat, the score, the points for moves to spare, and the stardust earned"><br><sub><b>Victory.</b> Moves to spare turn into points.</sub></td>
   </tr>
   <tr>
@@ -146,6 +146,7 @@ To move your progress, or keep a copy of it, use Settings → *Back up or move y
 - **Multiplayer: the Star Race.** From level 16, and only for those who choose to join. Whoever wins the most new stars from Monday to Sunday leads, in your own circles of friends (joined with a code) or against everyone. Others see your race name, emblem, level and stars. Leaving deletes all of it.
 - **Multiplayer: the Shared Cauldron.** Every piece gathered in a level goes into the cauldron of each circle a player is in. It fills together from Monday to Sunday, with a prize at each of four marks for everyone who gathered at least 500 of the pieces.
 - **Multiplayer: the Weekly Moon.** One board a week, the same pieces and the same falls for everybody, played for the best score in 25 moves. It costs no life and can be tried as often as you like.
+- **Multiplayer: friends on the Star Map.** Everyone in a player’s circles stands at the level they have reached, and those beyond the map are listed under it.
 - **Moon Tasks.** Three small goals a day. Finish all three and the cards gather into The Moon, with a bonus gift.
 - **Daily Fortune.** Three cards lie face down. Pick one of nine to turn over, with gifts that grow the more days you come back in a row.
 - **Comfort.** Sound, music and vibration each have a switch, and the game keeps still if your device asks for reduced motion.

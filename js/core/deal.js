@@ -30,7 +30,7 @@ export function dealPieces(board, rng, makePiece) {
 
 // Move the free pieces around until there is something to do. Familiars and
 // held pieces stay where they are. If the pieces can't make a move anywhere,
-// they are dealt afresh.
+// all but the specials are dealt afresh.
 export function reshufflePieces(board, rng, makePiece) {
   const cells = openCells(board).filter(i => isFree(board, i) && !board.pieces[i].familiar);
   for (let attempt = 0; attempt < BOARD.maxDeals; attempt++) {
@@ -39,6 +39,6 @@ export function reshufflePieces(board, rng, makePiece) {
     cells.forEach((cell, n) => { pieces[order[n]] = board.pieces[cell]; });
     if (isPlayable({ ...board, pieces })) return pieces;
   }
-  const pieces = board.pieces.map((piece, i) => (cells.includes(i) ? null : piece));
+  const pieces = board.pieces.map((piece, i) => (cells.includes(i) && !piece.special ? null : piece));
   return dealPieces({ ...board, pieces }, rng, makePiece);
 }

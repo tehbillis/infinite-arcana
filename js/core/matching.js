@@ -1,8 +1,9 @@
-// Finding matches: straight runs and squares of one kind, joined into
-// groups where they cross.
+// Finding matches: straight runs and squares of one kind, joined into groups
+// where they cross. A special has no kind, so it is never part of one: it stays
+// until it is swapped, or a blast reaches it.
 import { BOARD } from '../config.js';
 import { cellAt, colOf, rowOf } from './board.js';
-import { isFree, kindAt } from './blockers.js';
+import { kindAt } from './blockers.js';
 
 const ACROSS = [1, 0], DOWN = [0, 1];
 
@@ -61,24 +62,12 @@ function groupOf(kind, parts) {
   return { kind, runs, squares, crossing, longest, cells: [...new Set(parts.flatMap(part => part.cells))] };
 }
 
-// A Comet or Moon Bomb stands in for any kind in a line the player makes. Not
-// in lines that fall into place, or most would go off before they were used.
-// (A Prism needs no line: it can be swapped with anything.)
-const standsIn = (board, i) => isFree(board, i) && !!board.pieces[i].special && board.pieces[i].special !== 'prism';
-
 // The match through one cell, or null. Cheaper than findGroups when only a
-// swapped piece needs checking. byPlayer: specials may stand in.
-export function groupThrough(board, i, { byPlayer = false } = {}) {
+// swapped piece needs checking.
+export function groupThrough(board, i) {
   const kind = kindAt(board, i);
   if (!kind) return null;
-  const reach = (dc, dr) => {
-    const cells = [];
-    for (let col = colOf(board, i) + dc, row = rowOf(board, i) + dr; ; col += dc, row += dr) {
-      const c = cellAt(board, col, row);
-      if (c < 0 || !(kindAt(board, c) === kind || (byPlayer && standsIn(board, c)))) return cells;
-      cells.push(c);
-    }
-  };
+  const reach = (dc, dr) => runFrom(board, i, [dc, dr]).slice(1);
   const runs = [
     { across: true, cells: [...reach(-1, 0).reverse(), i, ...reach(1, 0)] },
     { across: false, cells: [...reach(0, -1).reverse(), i, ...reach(0, 1)] },
@@ -87,12 +76,6 @@ export function groupThrough(board, i, { byPlayer = false } = {}) {
   return runs.length || squares.length ? groupOf(kind, [...runs, ...squares]) : null;
 }
 
-// The matches the player's swap makes, where specials may stand in for any kind. Two of a kind swapped within one line
-// are one match, not one each.
-export function groupsMade(board, moved) {
-  const groups = moved.map(i => groupThrough(board, i, { byPlayer: true })).filter(Boolean), [one, two] = groups;
-  if (!two || !moved.every(i => one.cells.includes(i))) return groups;
-  return [groupOf(one.kind, [...one.runs, ...two.runs, ...one.squares, ...two.squares])];
-}
-
-export const matchesAt = (board, i, options) => groupThrough(board, i, options) !== null;
+// The matches the player's swap makes, of which each piece can only make its own.
+export const groupsMade = (board, moved) => moved.map(i => groupThrough(board, i)).filter(Boolean);
+export const matchesAt = (board, i) => groupThrough(board, i) !== null;

@@ -32,7 +32,7 @@
 .map-con path { fill: none; stroke: var(--foil); stroke-width: 0.35; }
 .map-con .map-stars { fill: var(--moonlight); stroke: none; }
 .map-path { fill: none; stroke: color-mix(in srgb, var(--foil) 75%, transparent); stroke-width: 0.9; stroke-dasharray: 0.1 2.2; stroke-linecap: round; }
-.chapter.dark { opacity: 0.55; }
+.chapter.dark :is(header, .chapter-art, .node-orb) { opacity: 0.55; }
 
 .node { position: absolute; width: 48px; height: 48px; margin: -24px 0 0 -24px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; display: grid; place-items: center; }
 .node:disabled { cursor: default; }
@@ -56,6 +56,21 @@
 .node-stars i { line-height: 0; }
 .node-stars .icon { width: 13px; height: 13px; color: color-mix(in srgb, var(--muted) 45%, var(--jet)); stroke: var(--jet); stroke-width: 2.5; paint-order: stroke; }
 .node-stars .on .icon { color: #ffd66b; }
+
+/* Friends, above the level each has reached. A tap goes through to the level. */
+.map-friends { position: absolute; bottom: calc(100% - 6px); left: 50%; transform: translateX(-50%); display: grid; justify-items: center; pointer-events: none; }
+.map-faces { display: flex; }
+.map-faces i { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--card2); box-shadow: 0 0 0 1.5px var(--foil), 0 2px 4px rgb(0 0 0 / 0.6); }
+.map-faces i + i { margin-left: -9px; }
+.map-who { max-width: min(64px, 15.5vw); margin-top: -3px; padding: 0 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 6px; background: var(--jet); color: var(--moonlight); font: 800 11px/13px var(--body); }
+.map-further { padding: 4px 8px 8px; }
+.map-further h2 { font-size: 20px; color: var(--foil); }
+.map-further ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.map-further li { display: flex; align-items: center; gap: 10px; }
+.map-further b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Room for friends between the two rows. */
+@media (max-width: 359px) { .chapter-sky { aspect-ratio: 100 / 72; } }
 
 @media (prefers-reduced-motion: reduce) {
   .twinkle, .node.next .node-orb { animation: none; }
