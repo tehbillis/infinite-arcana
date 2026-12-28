@@ -1,17 +1,19 @@
 // Home: the way into the next level, today's Moon Tasks, and a shelf of
 // curios that open the rest of the game.
 import { FEEL, LIVES, PAY, RACE } from '../config.js';
+import { forgeIsOpen } from '../economy/forge.js';
 import { fortuneWaiting } from '../economy/fortune.js';
 import { untilNextLife } from '../economy/lives.js';
 import { raceIsOpen } from '../economy/race.js';
 import { CHAPTER_LENGTH, chapterOf, isFullMoonLevel, placeInChapter, signOf } from '../levels/chapters.js';
-import { cardOnStand, cauldron, globe } from '../view/art/curios.js';
+import { cardOnStand, cauldron, flask, globe } from '../view/art/curios.js';
 import { multiplayerIcon } from '../view/charm.js';
 import { el, painted } from '../view/dom.js';
 import { icon } from '../view/icons.js';
 import { prefersLessMotion } from '../view/motion.js';
 import { playOrb, rosette } from '../view/playOrb.js';
 import { openApothecary } from './apothecary.js';
+import { openForge } from './forge.js';
 import { openFortune } from './fortune.js';
 import { countdown, openLives } from './lives.js';
 import { createLuckRow } from './luck.js';
@@ -44,6 +46,7 @@ export function createHome(app) {
   const fortune = curio({ id: 'fortune', text: [el('span', { class: 'sh-long' }, 'Daily '), 'Fortune'] }, cardOnStand(), () => openFortune(app));
   const shop = curio({ id: 'shop', text: 'Apothecary' }, cauldron(), () => openApothecary(app));
 
+  const forge = curio({ id: 'forge', text: 'Forge' }, flask(), () => openForge(app));
   const race = curio({ id: 'race', text: 'Multiplayer' }, '', () => openRace(app));
   const shelf = el('nav', { class: 'shelf', 'aria-label': 'More' }, map.node, fortune.node, shop.node);
 
@@ -58,7 +61,6 @@ export function createHome(app) {
   // It joins the shelf once it is open. The first time, it introduces itself.
   function showRace(player) {
     if (!raceIsOpen(player) || !app.racing.hasServer()) return;
-    shelf.classList.add('four');
     shelf.append(race.node);
     if (raceShown !== player.theme) race.thing.innerHTML = multiplayerIcon(raceShown = player.theme);
     if (!player.race.asked) setTimeout(() => !root.hidden && !profile.player.race.asked && !sheetIsOpen() && openRace(app), RACE.inviteAfter);
@@ -103,7 +105,10 @@ export function createHome(app) {
     showPlay(player, time);
     luck.show();
     cloth.show();
+    if (forgeIsOpen(player) && !forge.node.isConnected) shop.node.after(forge.node);
     showRace(player);
+    shelf.classList.toggle('four', shelf.children.length === 4);
+    shelf.classList.toggle('five', shelf.children.length === 5);
     fortune.node.classList.toggle('waiting', fortuneWaiting(player, time));
   }
 

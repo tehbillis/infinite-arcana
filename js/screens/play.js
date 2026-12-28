@@ -2,9 +2,10 @@
 // decide a turn at once and it is saved at once; the screen then catches up.
 //
 // A session is what is being played: a real level (campaign.js), a lesson
-// (practice.js) or the Weekly Moon (weekly.js). It has
+// (practice.js), the Weekly Moon (weekly.js) or one from the Moon Forge (forged.js). It has
 //   name, title      for the top of the screen; practice: true for a
-//                    lesson, scoring: true where only the score counts
+//                    lesson, scoring: true where only the score counts;
+//                    noPowers: true where there are no powerups
 //   start            the state to begin from; gift: a powerup to point out
 //   player()         whose powerups are in the bar
 //   card(state)      for openingCard.js
@@ -81,7 +82,7 @@ export function createPlayScreen(app) {
     cheers.textContent = '';
     root.classList.toggle('practice', !!session.practice);
     root.classList.toggle('scoring', !!session.scoring);
-    root.classList.toggle('no-powers', !!(session.practice || session.scoring) && !session.gift);
+    root.classList.toggle('no-powers', !!(session.practice || session.noPowers) && !session.gift);
     root.hidden = false;
     input.reset();
     view.sync(state);

@@ -1,5 +1,5 @@
 // The curios on the home shelf: a celestial globe for the Star Map, a card on
-// its stand for the Daily Fortune, and the Apothecary's cauldron.
+// its stand for the Daily Fortune, the Apothecary's cauldron and the Moon Forge's flask.
 // Styled in css/home.css. From Infinite Bubble.
 import { heart, levelStars, pol, r2, rg, s4, sky, uniq } from './draw.js';
 import { framedBack } from './cardArt.js';
@@ -65,6 +65,15 @@ const cauldronInner = (cx = 36, top = 40, { hearts = true, fire = true } = {}) =
 };
 const cauldronDefs = (cx = 36, top = 40) => `<clipPath id="cBrew@"><ellipse cx="${cx}" cy="${top}" rx="19.6" ry="3.6"/></clipPath>` + rg('cGlow', cx, top + 32, 26, 'var(--aF1)', 0.75, [0.45, 0.3]);
 export const cauldron = () => svg('0 0 72 80', cauldronDefs(), cauldronInner());
+
+// A round flask over a burner, the moon brewing in it, for the Moon Forge.
+export const flask = () => svg('0 0 60 80', `${sky('fSky', 25, 59)}<clipPath id="fClip@"><circle cx="30" cy="42" r="16.2"/></clipPath>${rg('fGlow', 30, 69, 16, 'var(--aF1)', 0.7, [0.45, 0.3])}`,
+  '<ellipse class="glow" cx="30" cy="69" rx="16" ry="7" fill="url(#fGlow@)"/><path class="m" d="M21 79h18l-3-4H24Z"/><path class="md" d="M27 75v-5h6v5Z"/>'
+  + `<path class="f1 fl" d="${flame(30, 71, 10, 4)}"/><path class="f2 fl b" d="${flame(30, 71, 6.5, 2.4)}"/>`
+  + '<circle cx="30" cy="42" r="16.2" fill="url(#fSky@)"/><g clip-path="url(#fClip@)"><path class="cs won" d="M33.5 32.6A9.6 9.6 0 1 0 39.6 46A8 8 0 0 1 33.5 32.6Z"/>'
+  + `<path class="cs nx tw" d="${s4(38.6, 36.4, 2.6)}"/><path class="cs" d="${s4(20.6, 34, 1.6)}"/></g>`
+  + '<path class="gl" d="M25.5 11V25.6A17 17 0 1 0 34.5 25.6V11Z"/><path class="m" d="M23.9 10.4h12.2v3H23.9Z"/><path class="cork" d="M25.9 10.4l-.6-6h9.4l-.6 6Z"/>'
+  + '<path class="hl" d="M18.8 38.6A12 12 0 0 1 26.9 30.4M26.9 14.5v8"/>');
 
 export function cardOnStand() {
   const card = framedBack('crimson').replace('<svg class="ct-art ', '<svg x="11.5" y="6" width="37" height="59.2" class="m-card ');

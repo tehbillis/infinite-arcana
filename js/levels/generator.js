@@ -9,7 +9,8 @@ import { newAt, opensAt } from './introductions.js';
 import { parseLayout } from './layout.js';
 import { FLOWING, SHAPES, mirrored } from './shapes.js';
 
-const PLAIN = '#', FAMILIAR = 'F';
+export const PLAIN = '#';
+const FAMILIAR = 'F';
 const ONE_GOAL = [['collect'], ['seals'], ['familiars'], ['collect']];
 const TWO_GOALS = [['collect', 'collect'], ['collect', 'seals'], ['collect', 'familiars'], ['seals', 'familiars']];
 
@@ -22,16 +23,23 @@ const PLACING = {
   nightshade: { mark: 'N', along: [0.5, 1] },
 };
 
-const within = (rng, [low, high]) => low + rng.below(high - low + 1);
+export const within = (rng, [low, high]) => low + rng.below(high - low + 1);
 const between = ([from, to], share) => from + (to - from) * share;
 // From `early` to `late` as the campaign goes on.
-const grown = (range, progress) => Math.round(between(range, progress));
+export const grown = (range, progress) => Math.round(between(range, progress));
+
+// A shape as somewhere to place things, and the layout once they are placed.
+export function emptyBoard(shape) {
+  const { cols, flow } = parseLayout(shape);
+  return { cols, lanes: flow.lanes, marks: shape.flatMap(row => [...row]).map(mark => (HEADINGS[mark] ? PLAIN : mark)) };
+}
+export const finished = ({ cols, marks }, shape) => parseLayout(shape.map((_, r) => marks.slice(r * cols, (r + 1) * cols).join('')), [], shape);
 
 export function generateBoard(n, roll) {
   const rng = createRng(hash(`level ${n} roll ${roll}`));
   const progress = Math.min(1, n / HARDEST_AT), fresh = newAt(n);
-  const shape = shapeFor(rng, n, fresh), { cols, flow } = parseLayout(shape);
-  const board = { cols, lanes: flow.lanes, marks: shape.flatMap(row => [...row]).map(mark => (HEADINGS[mark] ? PLAIN : mark)) };
+  const shape = shapeFor(rng, n, fresh);
+  const board = emptyBoard(shape);
   const cells = board.marks.filter(mark => mark === PLAIN).length;
 
   const plan = rng.pick(isFullMoonLevel(n) || rng.next() < GENERATOR.twoGoals ? TWO_GOALS : ONE_GOAL);
@@ -43,11 +51,10 @@ export function generateBoard(n, roll) {
   const count = plan.length > 1 ? GENERATOR.collectEach : GENERATOR.collectAlone;
   let nextKind = 0;
   const goals = plan.map(type => (type === 'collect' ? { type, kind: kinds[nextKind++], count: within(rng, count) } : { type }));
-  const rows = shape.map((_, r) => board.marks.slice(r * cols, (r + 1) * cols).join(''));
-  return { layout: parseLayout(rows, [], shape), kinds, goals, tips: fresh?.tip ? [{ text: fresh.tip }] : [] };
+  return { layout: finished(board, shape), kinds, goals, tips: fresh?.tip ? [{ text: fresh.tip }] : [] };
 }
 
-const turnsOf = new Map(FLOWING.map(shape => [shape, turnsIn(parseLayout(shape).flow)]));
+export const turnsOf = new Map(FLOWING.map(shape => [shape, turnsIn(parseLayout(shape).flow)]));
 
 // Boards flow more often as a chapter gets harder, and always at its Full Moon,
 // which takes the most winding ones the player has got to. A level that brings
@@ -92,10 +99,10 @@ function placeMirrored(rng, { cols, lanes, marks }, count, [from, to], markFor) 
   }
 }
 
-const placeBlocker = (rng, board, type, count) => placeMirrored(rng, board, count, PLACING[type].along, () => PLACING[type].mark);
-const placeSeals = (rng, board, count, double) => placeMirrored(rng, board, count, GENERATOR.sealsAlong, () => (rng.next() < double ? '2' : '1'));
+export const placeBlocker = (rng, board, type, count) => placeMirrored(rng, board, count, PLACING[type].along, () => PLACING[type].mark);
+export const placeSeals = (rng, board, count, double) => placeMirrored(rng, board, count, GENERATOR.sealsAlong, () => (rng.next() < double ? '2' : '1'));
 
 // Each in a lane of its own: at its start, or part way along a long one.
-function placeFamiliars(rng, { lanes, marks }, count) {
+export function placeFamiliars(rng, { lanes, marks }, count) {
   for (const lane of rng.shuffle(lanes).slice(0, count)) marks[lane[Math.max(0, lane.length - GENERATOR.familiarWalk)]] = FAMILIAR;
 }

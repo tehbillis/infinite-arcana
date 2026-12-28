@@ -194,6 +194,25 @@ export const WEEKLY = {
   openings: [['bomb', 'bomb', 'comet'], ['prism', 'comet'], ['raven', 'raven', 'bomb'], ['comet', 'comet', 'bomb'], ['prism', 'raven']], // what the board starts with: one of these
 };
 
+// The Moon Forge: levels made to order. Lists go from the gentlest to the hardest.
+export const FORGE = {
+  from: 18, // the level that opens it
+  challengesFrom: 11, // and from which a friend's link can be played
+  wins: [0.9, 0.7, 0.5, 0.3], // share of tries that should win
+  strength: [0.1, 0.4, 0.75, 1], // how much of everything the board holds, from its least to its most
+  twoGoalsFrom: 2, // the difficulty from which there is always a second goal
+  turns: [0, 1, 2, 4], // the most corners a flowing board's lanes may turn
+  blockers: [1, 1, 2, 3], // the most kinds of blocker, when left to chance
+  games: 60, // the bot plays to set the moves
+  moves: [8, 36], // the fewest and most it may allow
+  closeEnough: 0.08, // to the share asked for; otherwise other amounts are tried
+  maxRolls: 4,
+  leastWins: 0.05, // below this it can't fairly be played
+  settle: 350, // ms after the last change before the bot starts
+  kept: 24, // levels on the shelf
+  scores: 200, // levels whose best score is remembered
+};
+
 // Looking for a newer release while the game is open (services/updates.js).
 export const UPDATES = {
   every: 30 * MINUTE,
@@ -216,6 +235,7 @@ export const PAY = {
   star: 3, // for each star never earned before
   fullMoon: 40, // for a chapter's Full Moon, the first time
   firstWinOfDay: 25,
+  forge: [3, 5, 8, 12], // for the first win of a level from the Moon Forge, by its difficulty
   spareLife: 10, // stardust for each life a full player has no room for
   spareStock: 20, // stardust for a powerup the player hasn't met yet
 };

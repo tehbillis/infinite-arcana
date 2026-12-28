@@ -1,10 +1,14 @@
 // Starts the game and moves between its three screens.
-import { PROTECT_FROM } from './config.js';
+import { FORGE, PROTECT_FROM } from './config.js';
+import { keepForged } from './economy/forge.js';
 import { beginLevel, isUnderway } from './economy/journey.js';
 import { canPlay } from './economy/lives.js';
 import { createProfile } from './profile.js';
+import { fromCode as isForged } from './levels/forge.js';
 import { TUTORIAL, isTutorial, learn, lessonsDue } from './levels/lessons.js';
 import { campaignLevel } from './screens/campaign.js';
+import { openForge } from './screens/forge.js';
+import { forgedSession } from './screens/forged.js';
 import { createHome } from './screens/home.js';
 import { openHowToPlay } from './screens/howToPlay.js';
 import { lessonKicker } from './screens/lessonCard.js';
@@ -12,7 +16,7 @@ import { openLives } from './screens/lives.js';
 import { createPlayScreen } from './screens/play.js';
 import { practiceBoard } from './screens/practice.js';
 import { applySettings } from './screens/settings.js';
-import { openSheet } from './screens/sheet.js';
+import { openSheet, sheetIsOpen } from './screens/sheet.js';
 import { createStarMap } from './screens/starMap.js';
 import { weeklyMoon } from './screens/weekly.js';
 import { createSound } from './services/audio.js';
@@ -21,11 +25,12 @@ import { createHaptics } from './services/haptics.js';
 import { createLevelMaker } from './services/levelMaker.js';
 import { keepForOffline } from './services/offline.js';
 import { createRacing } from './services/racing.js';
+import { takeChallenge } from './services/share.js';
 import { openStorage, protectProgress } from './services/storage.js';
 import { watchForUpdates } from './services/updates.js';
 import { paints } from './view/art/cardArt.js';
 import { charmPaints } from './view/charms/kit.js';
-import { button, painted } from './view/dom.js';
+import { button, el, painted } from './view/dom.js';
 import { useTheme } from './view/pieceArt.js';
 import { createSky } from './view/sky.js';
 
@@ -41,7 +46,7 @@ const storage = openStorage(deviceStore, newId);
 const catchUp = () => document.hidden || location.reload();
 const profile = createProfile(storage, readClock, catchUp);
 const levelMaker = createLevelMaker();
-const app = { storage, profile, sound: createSound(), haptics: createHaptics(), racing: createRacing(profile), playLevel, goHome, openMap, practise, playWeekly, restart: () => location.reload() };
+const app = { storage, profile, sound: createSound(), haptics: createHaptics(), racing: createRacing(profile), levelMaker, playLevel, goHome, openMap, practise, playWeekly, playForged, restart: () => location.reload() };
 
 useTheme(profile.player.theme);
 await document.fonts.load('20px "IM Fell English SC"').catch(() => {}); // the fallback font will do
@@ -49,11 +54,14 @@ const home = createHome(app), playScreen = createPlayScreen(app), starMap = crea
 document.body.append(painted('div', 'paints', paints + charmPaints), createSky(), home.root, starMap.root, playScreen.root);
 applySettings(app, profile.player.settings);
 
+let challenge = null; // from a friend's link, until there is a moment to show it
+
 function goHome() {
   playScreen.hide();
   starMap.hide();
   home.open();
   levelMaker.prepare(profile.player.unlocked);
+  if (challenge) meetChallenge();
 }
 
 function openMap() {
@@ -110,6 +118,31 @@ function playWeekly() {
   playScreen.open(weeklyMoon(app));
 }
 
+// A level from the Moon Forge: { code, tuning, beat }.
+function playForged(forged) {
+  profile.refresh();
+  if (!profile.player.lives) {
+    goHome();
+    return openLives(app, () => playForged(forged));
+  }
+  home.hide();
+  starMap.hide();
+  playScreen.open(forgedSession(app, forged));
+}
+
+// Someone still learning the game keeps it for later.
+function meetChallenge() {
+  const met = challenge;
+  challenge = null;
+  if (profile.player.unlocked >= FORGE.challengesFrom) return openForge(app, met);
+  if (isForged(met.code)) profile.update(player => keepForged(player, met.code));
+  openSheet({ title: 'A challenge from a friend', body: [el('p', {}, `It is waiting for you in the Moon Forge, which opens at level ${FORGE.from}. Win your first ${FORGE.challengesFrom - 1} levels and their link will work at once.`)], actions: [{ label: 'Lovely', primary: true }] });
+}
+function lookForChallenge() {
+  challenge = takeChallenge() || challenge;
+  if (challenge && !home.root.hidden && !sheetIsOpen()) meetChallenge();
+}
+
 // Pick up a level left part way. If the rules have changed since and it can't
 // be replayed, let it go without costing a life.
 function resume() {
@@ -132,6 +165,9 @@ document.addEventListener('visibilitychange', () => {
 addEventListener('storage', () => profile.refresh()); // another open copy has saved
 document.addEventListener('click', event => event.target.closest('button') && app.sound.click());
 
+addEventListener('hashchange', lookForChallenge);
+
+challenge = takeChallenge();
 resume();
 keepForOffline();
 // Shown on the menus only (css/home.css). Every file is asked for afresh on the way back in.

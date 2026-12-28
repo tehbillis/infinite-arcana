@@ -42,18 +42,24 @@ const aim = (stars, score) => el('span', { class: 'sc-aim' }, el('i', { 'aria-hi
 
 // best: { stars, score } from an earlier win, and luck: what a winning streak
 // brings, if there are any.
-const levelFace = (state, n, { best, luck }) => begin => {
-  const sign = signOf(chapterOf(n)), fullMoon = isFullMoonLevel(n), [two, three] = state.starScores, extras = badges(state, n);
+// top: in the card's corner. kicker: under the title. n: to mark what is new.
+export const cardFace = (state, { top, room, title, kicker, fullMoon = false, best, luck, note, n = Infinity }) => begin => {
+  const [two, three] = state.starScores, extras = badges(state, n);
   return el('div', { class: 'sc-face card' },
-    el('span', { class: 'card-top', 'aria-hidden': 'true' }, roman(n)),
-    roomPicture(ROOMS[chapterOf(n) % ROOMS.length], state.goals.map(goalPiece), { wide: WIDE, size: 46, y: 45, fullMoon }),
-    el('div', { class: 'ribbon' }, el('h2', {}, `Level ${n}`), el('span', {}, fullMoon ? `${sign} · Full Moon` : `${sign} · ${placeInChapter(n)}`)),
+    el('span', { class: 'card-top', 'aria-hidden': 'true' }, top),
+    roomPicture(room, state.goals.map(goalPiece), { wide: WIDE, size: 46, y: 45, fullMoon }),
+    el('div', { class: 'ribbon' }, el('h2', {}, title), kicker && el('span', {}, kicker)),
     el('div', { class: 'sc-goals' }, state.goals.map(goal => el('p', { class: 'sc-goal' }, goalIcon(goal, GOAL_ICON), goalText(goal, state)))),
     el('p', { class: 'sc-moves' }, 'in ', el('strong', {}, String(state.movesLeft)), state.movesLeft === 1 ? ' move' : ' moves'),
     el('div', { class: 'sc-aims' }, aim(2, two), best && el('span', { class: 'sc-best' }, 'Your best', el('b', {}, best.score.toLocaleString())), aim(3, three)),
-    luck,
+    luck, note,
     extras.length > 0 && el('ul', { class: 'sc-badges' }, extras),
     button(state.moves ? 'Carry on' : 'Begin', begin, { class: 'button primary sc-begin' }));
 };
+
+function levelFace(state, n, { best, luck }) {
+  const sign = signOf(chapterOf(n)), fullMoon = isFullMoonLevel(n);
+  return cardFace(state, { top: roman(n), room: ROOMS[chapterOf(n) % ROOMS.length], title: `Level ${n}`, kicker: `${sign} · ${fullMoon ? 'Full Moon' : placeInChapter(n)}`, fullMoon, best, luck, n });
+}
 
 export const levelCard = (state, n, extras) => ({ label: `Level ${n}`, className: isFullMoonLevel(n) ? 'full-moon' : '', face: levelFace(state, n, extras) });

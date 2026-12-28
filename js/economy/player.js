@@ -2,6 +2,7 @@
 // one and returns a new one, and is told the time as { now, today }.
 import { LIVES, START_GIFT } from '../config.js';
 import { earlier } from './days.js';
+import { newForge } from './forge.js';
 import { POWERUPS } from './powerups.js';
 import { newRace } from './race.js';
 
@@ -28,6 +29,7 @@ export function newPlayer(id, { now }) {
     streak: 0, // new levels won in a row (streak.js)
     reward: { stars: 0, opened: 0 }, // stars in the Astral Reward, and how many have opened (reward.js)
     race: newRace(), // the Star Race (race.js)
+    forge: newForge(), // the Moon Forge (forge.js)
   };
 }
 
@@ -58,6 +60,7 @@ const CHECKS = {
   reward: v => isObject(v) && isCount(v.stars) && isCount(v.opened),
   race: v => isObject(v) && isCount(v.stars) && isCount(v.wins) && isCount(v.weekly ?? 0) && ['asked', 'gifted'].every(k => typeof v[k] === 'boolean')
     && (v.week === null || typeof v.week === 'string') && (v.racer === null || isObject(v.racer) && isCount(v.racer.id) && typeof v.racer.key === 'string' && typeof v.racer.name === 'string'),
+  forge: v => isObject(v) && Array.isArray(v.kept) && v.kept.every(code => typeof code === 'string') && isObject(v.scores) && Object.values(v.scores).every(s => isObject(s) && isCount(s.stars) && isCount(s.score)),
   settings: v => isObject(v) && ['sound', 'music', 'haptics', 'hints'].every(k => typeof v[k] === 'boolean'),
 };
 

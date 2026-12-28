@@ -1,8 +1,10 @@
-// Gets levels past the baked ones ready ahead of time, in the background.
+// Gets levels past the baked ones ready ahead of time, in the background, and
+// those from the Moon Forge.
+import { tuneForged } from '../levels/forge.js';
 import { isReady } from '../levels/levels.js';
 
 export function createLevelMaker() {
-  const asked = new Map(), waiting = new Map(), made = new Set(); // by level number
+  const asked = new Map(), waiting = new Map(), made = new Set(); // by level number, or code
   let worker = null;
 
   function finish(n, tuning) {
@@ -21,18 +23,22 @@ export function createLevelMaker() {
     worker.postMessage(n);
   }
 
+  function prepare(n) {
+    if (!asked.has(n)) {
+      asked.set(n, new Promise(resolve => {
+        waiting.set(n, resolve);
+        ask(n);
+      }));
+    }
+    return asked.get(n);
+  }
+
   return {
     isMade: n => isReady(n) || made.has(n),
     // The tuning to give to level(n), or null where it needs none.
     prepare(n) {
-      if (isReady(n)) return Promise.resolve(null);
-      if (!asked.has(n)) {
-        asked.set(n, new Promise(resolve => {
-          waiting.set(n, resolve);
-          ask(n);
-        }));
-      }
-      return asked.get(n);
+      return isReady(n) ? Promise.resolve(null) : prepare(n);
     },
+    prepareForged: async code => await prepare(code) || tuneForged(code),
   };
 }
