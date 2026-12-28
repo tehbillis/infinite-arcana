@@ -21,8 +21,6 @@ async function openBackup(page) {
   await page.waitForSelector('#backupCode');
 }
 const codeOf = player => toCode({ version: VERSION, player });
-// While lives are full, the time the next one starts from keeps moving.
-const lasting = ({ lifeClock, ...player }) => player; // eslint-disable-line no-unused-vars
 
 async function use(page, code) {
   await page.fill('#pastedCode', code);
@@ -42,7 +40,7 @@ test('a code brings all progress to another address, after asking', async () => 
   assert.equal((await savedPlayer(page)).unlocked, 3, 'nothing changes before the answer');
   await accept(page);
   await page.waitForSelector('#home:not([hidden]) >> text=Level 43');
-  assert.deepEqual(lasting(await savedPlayer(page)), lasting(saved));
+  assert.deepEqual(await savedPlayer(page), saved);
   assert.deepEqual([...old.errors, ...errors], []);
   await old.page.close();
   await page.close();
@@ -72,7 +70,7 @@ test('a broken code is refused, and saying no keeps what is here', async () => {
   await use(page, code);
   await page.click('dialog >> text=Keep what’s here');
   assert.equal(await page.locator('[role=alert]').innerText(), '', 'and the complaint has gone');
-  assert.deepEqual(lasting(await savedPlayer(page)), lasting(before));
+  assert.deepEqual(await savedPlayer(page), before);
   assert.deepEqual(errors, []);
   await page.close();
 });
