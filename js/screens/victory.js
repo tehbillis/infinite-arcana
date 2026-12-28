@@ -8,6 +8,7 @@ import { artIcon } from '../view/artIcon.js';
 import { roomPicture } from '../view/card.js';
 import { button, el, painted } from '../view/dom.js';
 import { prefersLessMotion } from '../view/motion.js';
+import { luckWon } from './luck.js';
 import { taskIcon } from './moonTasks.js';
 import { price } from './rewards.js';
 import { openSheet } from './sheet.js';
@@ -53,7 +54,7 @@ function countUp(node, value) {
 const row = (picture, title, end, className = '') => el('div', { class: `v-row v-wait ${className}` }, el('span', { class: 'v-icon' }, picture), el('span', { class: 'v-title' }, title), el('span', { class: 'v-end' }, end));
 const starSocket = () => el('span', { class: 'v-star', 'aria-hidden': 'true' }, painted('span', '', hollowStar), painted('span', 'v-gold', goldStar));
 
-export function showWin({ profile, sound, haptics }, { n, state, lines, newBest }, { onNext, onReplay, onHome }) {
+export function showWin({ profile, sound, haptics }, { n, state, lines, reward, newBest }, { onNext, onReplay, onHome }) {
   const sign = signOf(chapterOf(n)), moon = isFullMoonLevel(n), sequence = createSequence();
   const stars = Array.from({ length: STARS }, starSocket), score = el('span', { id: 'finalScore' }, '0');
   const purse = el('p', { class: 'v-purse v-wait' });
@@ -74,10 +75,12 @@ export function showWin({ profile, sound, haptics }, { n, state, lines, newBest 
     return row(taskIcon(task, ICON), task.text, claim, 'ready');
   }
   const tasks = describeTasks(profile.player), going = tasks.filter(task => !task.done);
+  const luck = reward && luckWon(profile.player, { reward, isNew: lines.some(line => line.id === 'level') });
   const rows = [
     ...lines.map(({ id, label, stardust }) => row(ICONS[id](), label, price(`+${stardust}`))),
     ...tasks.filter(task => task.done && !task.claimed).map(taskRow),
-    going.length > 0 && el('div', { class: 'v-tasks v-wait' }, going.map(task => el('div', {}, taskIcon(task, ICON), el('b', {}, `${task.progress}/${task.goal}`), task.text))),
+    luck && luck.node,
+    going.length > 0 && el('div', { class: 'v-tasks v-wait' }, going.map(task => el('div', { role: 'img', 'aria-label': `${task.text}: ${task.progress} of ${task.goal}` }, taskIcon(task, ICON), el('b', {}, `${task.progress}/${task.goal}`)))),
   ].filter(Boolean);
   const best = newBest && el('p', { class: 'v-best v-wait' }, '✦ New best! ✦');
   const complete = lines.some(line => line.id === 'fullMoon') && el('p', { class: 'v-best v-wait' }, `✦ ${sign} is complete! ✦`);
@@ -111,10 +114,23 @@ export function showWin({ profile, sound, haptics }, { n, state, lines, newBest 
   const landed = FIRST_STAR + (state.stars - 1) * STAR_GAP + STARS_LAND;
   sequence.at(Math.max(landed, COUNT_TIME), settleScore);
   // On a small screen it scrolls to keep up with the rewards.
-  [complete, best, spare, ...rows, purse].filter(Boolean).forEach((node, i) => sequence.at(landed + i * ROW_GAP, hurried => {
-    node.classList.remove('v-wait');
-    if (!hurried && (rows.includes(node) || node === purse)) content.scrollTo({ top: node.offsetTop + node.offsetHeight - content.clientHeight, behavior: 'smooth' });
-  }));
+  let time = landed;
+  for (const node of [complete, best, spare, ...rows, purse].filter(Boolean)) {
+    sequence.at(time, hurried => {
+      node.classList.remove('v-wait');
+      if (!hurried && (rows.includes(node) || node === purse)) content.scrollTo({ top: node.offsetTop + node.offsetHeight - content.clientHeight, behavior: 'smooth' });
+    });
+    time += ROW_GAP;
+    if (node !== luck?.node) continue;
+    // The new stars go in, and a full reward opens.
+    for (const [wait, act] of luck.acts) {
+      time += wait;
+      sequence.at(time, hurried => {
+        act();
+        if (!hurried) sound.reward();
+      });
+    }
+  }
   body.addEventListener('pointerdown', sequence.finish);
   if (prefersLessMotion()) sequence.finish();
 }

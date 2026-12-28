@@ -46,11 +46,13 @@ for (const [width, height] of [[360, 640], [390, 844], [768, 1024], [1280, 720]]
   });
 
   test(`the fullest opening card fits at ${width} x ${height}`, async () => {
-    const { page } = await openGame({ width, height, player: aPlayer({ unlocked: FULLEST, gifted: ['athame', 'broom', 'cauldron'] }) });
+    const { page } = await openGame({ width, height, player: aPlayer({ unlocked: FULLEST, streak: 12, gifted: ['athame', 'broom', 'cauldron'] }) });
+    assert.deepEqual(await cutOff(page, '#home'), []);
+    assert.deepEqual(await smallControls(page), []);
     await page.click('#playNext');
     await settled(page, 0);
     await page.waitForTimeout(1300); // dealt and turned over
-    assert.match(await page.locator('.sc').textContent(), /lit doorways/);
+    assert.match(await page.locator('.sc').textContent(), /lit doorways.*12 wins in a row/);
     assert.deepEqual(await cutOff(page, '.sc'), []);
     await page.close();
   });

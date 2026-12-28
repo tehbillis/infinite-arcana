@@ -122,6 +122,7 @@ Installed copies update themselves: with a connection, opening the game always g
   | 8 | <img src=".github/media/icons/cat.webp" height="20" alt=""> Lost familiars |
   | 9 | <img src=".github/media/icons/athame.webp" height="20" alt=""> The Silver Athame, which removes any one piece |
   | 11 | <img src=".github/media/icons/tombstone.webp" height="20" alt=""> Tombstones |
+  | 12 | Winning streaks, and the gifts they bring |
   | 16 | <img src=".github/media/icons/broom.webp" height="20" alt=""> The Witch's Broom, which sweeps a row |
   | 22 | <img src=".github/media/icons/thorns.webp" height="20" alt=""> Thorns |
   | 25 | <img src=".github/media/icons/crystal.webp" height="20" alt=""> Boards that flow |
@@ -131,6 +132,8 @@ Installed copies update themselves: with a connection, opening the game always g
 
 - **Lives.** Ten of them, and one comes back every five minutes. From level 11, losing a level or leaving it part way uses one. Closing the game doesn't: the level waits for you.
 - **Stardust.** Earned by winning levels and new stars, from Moon Tasks and from the Daily Fortune. It buys powerups, lives and five more moves. There is nothing to buy with real money.
+- **Winning streaks.** From level 11, each new level won in a row brings a gift to the next one: special pieces on the board (a Comet, then a Moon Bomb too, then a Prism too) or a Full Moon that comes 2, 4 or 6 moves sooner. Losing or leaving a level ends the streak. Playing an old level again neither adds to it nor ends it.
+- **Astral Reward.** Every new star goes in, and 15 open it for stardust and a powerup. Every third one is a Grand Reward, with lives too.
 - **Moon Tasks.** Three small goals a day. Finish all three and the cards gather into The Moon, with a bonus gift.
 - **Daily Fortune.** Three cards lie face down. Pick one of nine to turn over, with gifts that grow the more days you come back in a row.
 - **Comfort.** Sound, music and vibration each have a switch, and the game keeps still if your device asks for reduced motion.
@@ -165,6 +168,7 @@ GitHub Pages serves `main`, so pushing `main` publishes the game.
 | `js/view/lanes.js` | The lanes, moonbeams and doorways of a flowing board |
 | `js/view/pieces/` | All the art on the board. Each file in `themes/` draws every piece in one look, and the player picks one in Settings. Reached only through `js/view/pieceArt.js` |
 | `js/view/art/` | Drawings for the other screens, as SVG: tarot cards, the shelf, the cauldron, constellations. `js/view/card.js` lays the board's pieces over a card |
+| `js/view/charms/` | The winning streak and the Astral Reward, drawn for each theme |
 | `js/view/` (the rest) | Input, particles and beams, tweens, the dial, icons, building HTML |
 | `js/screens/` | One file each: home, Star Map, the card that opens a level, play (a level or a lesson), victory, losing, How to Play, choosing the pieces, Apothecary, fortune, Moon Tasks, lives, settings |
 | `js/services/` | Storage, clock, synthesised sound, vibration, offline play, and making later levels in the background |

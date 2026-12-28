@@ -7,6 +7,7 @@ import { layoutBoard } from '../../js/view/layout.js';
 import { RULES, play } from '../../js/core/play.js';
 import { legalMoves, moveValue, suggestMove } from '../../js/core/moves.js';
 import { newPlayer } from '../../js/economy/player.js';
+import { VERSION } from '../../js/services/storage.js';
 import { readClock } from '../../js/services/clock.js';
 import { LESSONS } from '../../js/levels/lessons.js';
 import { level } from '../../js/levels/levels.js';
@@ -39,7 +40,7 @@ export async function openGame({ width = 390, height = 780, player = null, prepa
   page.on('console', message => ['error', 'warning'].includes(message.type()) && !message.text().includes(BLOCKED) && errors.push(message.text()));
   page.on('response', response => response.status() >= 400 && errors.push(`${response.status()} ${response.url()}`));
   if (player) {
-    await page.addInitScript(save => localStorage.getItem('infiniteArcana.save') || localStorage.setItem('infiniteArcana.save', save), JSON.stringify({ version: 1, player }));
+    await page.addInitScript(save => localStorage.getItem('infiniteArcana.save') || localStorage.setItem('infiniteArcana.save', save), JSON.stringify({ version: VERSION, player }));
   }
   await prepare?.(page);
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
@@ -55,21 +56,21 @@ export const after = (state, move) => play(state, isSwap(move)).state;
 export const worstMove = state => legalMoves(state).reduce((worst, move) => (moveValue(state, move) < moveValue(state, worst) ? move : worst));
 
 // Play level n with the rules alone, by `choose(state)`, up to the last move.
-export function almostOver(n, choose, attempt = 1) {
-  let state = startLevel(level(n), attempt);
+export function almostOver(n, choose, attempt = 1, luck = null) {
+  let state = startLevel(level(n), attempt, luck);
   const actions = [];
   for (;;) {
     const action = isSwap(choose(state)), next = play(state, action).state;
-    if (next.status !== 'playing') return { state, last: action, ending: next, current: { n, attempt, actions, bought: 0, rules: RULES } };
+    if (next.status !== 'playing') return { state, last: action, ending: next, current: { n, attempt, actions, bought: 0, rules: RULES, luck } };
     actions.push(action);
     state = next;
   }
 }
 
 // The first attempt at level n that ends the way asked for.
-export function endingWith(n, status, choose = suggestMove) {
+export function endingWith(n, status, choose = suggestMove, luck = null) {
   for (let attempt = 1; attempt < 60; attempt++) {
-    const game = almostOver(n, choose, attempt);
+    const game = almostOver(n, choose, attempt, luck);
     if (game.ending.status === status) return game;
   }
   throw new Error(`No attempt at level ${n} ended ${status}`);

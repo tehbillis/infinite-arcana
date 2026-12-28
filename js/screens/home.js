@@ -12,6 +12,7 @@ import { playOrb, rosette } from '../view/playOrb.js';
 import { openApothecary } from './apothecary.js';
 import { openFortune } from './fortune.js';
 import { countdown, openLives } from './lives.js';
+import { createLuckRow } from './luck.js';
 import { createMoonCloth } from './moonTasks.js';
 import { openSettings } from './settings.js';
 
@@ -20,7 +21,7 @@ export function createHome(app) {
   const root = el('main', { class: 'screen home', id: 'home', hidden: true });
   const lives = el('span', {}), livesNext = el('small', {}), dust = el('span', { id: 'dust' });
   const play = el('button', { type: 'button', class: 'play-btn', id: 'playNext', onclick: start });
-  const cloth = createMoonCloth(app);
+  const cloth = createMoonCloth(app), luck = createLuckRow(app);
   let starting = false, playShown = '';
 
   const curio = (name, art, open) => {
@@ -45,7 +46,7 @@ export function createHome(app) {
       el('button', { class: 'pill', type: 'button', 'aria-label': 'Stardust', onclick: () => openApothecary(app) }, icon('stardust'), dust),
       el('button', { class: 'round', type: 'button', 'aria-label': 'Settings', onclick: () => openSettings(app) }, icon('gear'))),
     el('div', { class: 'title' }, el('h1', {}, 'Infinite Arcana')),
-    play, cloth.root, el('nav', { class: 'shelf', 'aria-label': 'More' }, map.node, fortune.node, shop.node));
+    play, luck.root, cloth.root, el('nav', { class: 'shelf', 'aria-label': 'More' }, map.node, fortune.node, shop.node));
 
   function showPlay({ unlocked, firstWinDay, theme }, { today }) {
     const bonus = firstWinDay !== today, now = `${unlocked} ${bonus} ${theme}`;
@@ -84,6 +85,7 @@ export function createHome(app) {
     dust.textContent = player.stardust.toLocaleString();
     showLives(player, time);
     showPlay(player, time);
+    luck.show();
     cloth.show();
     fortune.node.classList.toggle('waiting', fortuneWaiting(player, time));
   }

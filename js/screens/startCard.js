@@ -40,8 +40,9 @@ function badges({ blockers, flow }, n) {
 
 const aim = (stars, score) => el('span', { class: 'sc-aim' }, el('i', { 'aria-hidden': 'true' }, '★'.repeat(stars)), el('b', { 'aria-label': `${score.toLocaleString()} for ${stars} stars` }, score.toLocaleString()));
 
-// best: { stars, score } from an earlier win, if there is one.
-const levelFace = (state, n, best) => begin => {
+// best: { stars, score } from an earlier win, and luck: what a winning streak
+// brings, if there are any.
+const levelFace = (state, n, { best, luck }) => begin => {
   const sign = signOf(chapterOf(n)), fullMoon = isFullMoonLevel(n), [two, three] = state.starScores, extras = badges(state, n);
   return el('div', { class: 'sc-face card' },
     el('span', { class: 'card-top', 'aria-hidden': 'true' }, roman(n)),
@@ -50,8 +51,9 @@ const levelFace = (state, n, best) => begin => {
     el('div', { class: 'sc-goals' }, state.goals.map(goal => el('p', { class: 'sc-goal' }, goalIcon(goal, GOAL_ICON), goalText(goal, state)))),
     el('p', { class: 'sc-moves' }, 'in ', el('strong', {}, String(state.movesLeft)), state.movesLeft === 1 ? ' move' : ' moves'),
     el('div', { class: 'sc-aims' }, aim(2, two), best && el('span', { class: 'sc-best' }, 'Your best', el('b', {}, best.score.toLocaleString())), aim(3, three)),
+    luck,
     extras.length > 0 && el('ul', { class: 'sc-badges' }, extras),
     button(state.moves ? 'Carry on' : 'Begin', begin, { class: 'button primary sc-begin' }));
 };
 
-export const levelCard = (state, n, best) => ({ label: `Level ${n}`, className: isFullMoonLevel(n) ? 'full-moon' : '', face: levelFace(state, n, best) });
+export const levelCard = (state, n, extras) => ({ label: `Level ${n}`, className: isFullMoonLevel(n) ? 'full-moon' : '', face: levelFace(state, n, extras) });
