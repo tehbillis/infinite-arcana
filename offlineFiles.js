@@ -83,6 +83,7 @@ self.GAME_FILES = [
   'js/screens/rewards.js',
   'js/screens/settings.js',
   'js/screens/sheet.js',
+  'js/screens/spells.js',
   'js/screens/starMap.js',
   'js/screens/startCard.js',
   'js/screens/themes.js',

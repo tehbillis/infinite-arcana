@@ -50,3 +50,19 @@
   .ls-text { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .cheer:not(:empty) { animation: none; } }
+
+/* The special pieces, pairings and powerups (js/screens/spells.js). */
+.sp-title, .sp-part h3 { margin: 14px 0 0; font: 400 25px/1.1 var(--display); color: var(--foil); }
+.sp-part { padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+.sp-part > p { margin: 4px 0 6px; font-size: 14.5px; line-height: 1.35; text-wrap: balance; }
+.sp-part ul { display: grid; gap: 7px; margin: 0; padding: 0 0 8px; list-style: none; }
+.sp-spell { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border-radius: 10px; background: var(--card2); text-align: left; }
+.sp-icons { flex: none; display: flex; }
+.sp-icons canvas + canvas { margin-left: -6px; }
+.sp-words { flex: 1; min-width: 0; display: grid; gap: 1px; font-size: 14px; font-weight: 700; line-height: 1.25; }
+.sp-words strong { font: 400 19px/1.1 var(--display); color: var(--moonlight); }
+.sp-words b { color: var(--foil); }
+.sp-words small { color: var(--muted); font-size: 13px; }
+.sp-reach { flex: none; display: grid; grid-template-columns: repeat(7, 6px); gap: 1.5px; padding: 4px; border-radius: 5px; background: var(--cell-gap); }
+.sp-reach i { height: 6px; border-radius: 1.5px; background: var(--cell-light); }
+.sp-reach .lit { background: var(--moonbeam); }
