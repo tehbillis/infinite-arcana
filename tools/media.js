@@ -28,12 +28,12 @@ const run = promisify(execFile);
 const MEDIA = fileURLToPath(new URL('../.github/media/', import.meta.url));
 const PHONE = { width: 390, height: 844 };
 const FPS = 30;
-const CLIP = { n: 45, attempt: 26, crf: 30 }; // three pairings, and home with moves to spare
-const FILMED = ['match', 'comet', 'bomb', 'prism', 'pairings', 'moonDial', 'seals', 'familiars', 'tombstone', 'thorns', 'flow', 'shell', 'nightshade'];
+const CLIP = { n: 45, attempt: 16, crf: 30 }; // two pairings, three ravens, and many moves to spare
+const FILMED = ['match', 'comet', 'bomb', 'prism', 'pairings', 'moonDial', 'seals', 'familiars', 'tombstone', 'raven', 'thorns', 'flow', 'shell', 'nightshade'];
 const MOST_ACTIONS = 4;
 const ICONS = {
   moon: { kind: 'moon' }, crystal: { kind: 'crystal' }, potion: { kind: 'potion' }, mushroom: { kind: 'mushroom' }, eye: { kind: 'eye' }, candle: { kind: 'candle' },
-  comet: { special: 'cometRow' }, bomb: { special: 'bomb' }, prism: { special: 'prism' }, cat: { familiar: 'cat' }, owl: { familiar: 'owl' },
+  comet: { special: 'cometRow' }, bomb: { special: 'bomb' }, prism: { special: 'prism' }, raven: { special: 'raven' }, cat: { familiar: 'cat' }, owl: { familiar: 'owl' },
   seal: { seal: 1 }, tombstone: { blocker: 'tombstone' }, thorns: { blocker: 'thorns' }, shell: { blocker: 'shell' }, nightshade: { blocker: 'nightshade' },
   athame: { tool: 'athame' }, broom: { tool: 'broom' }, cauldron: { tool: 'cauldron' },
 };
