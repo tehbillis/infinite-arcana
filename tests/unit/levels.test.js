@@ -67,6 +67,17 @@ test('mirrors come with their lesson, one pair at first and more later', () => {
   assert.deepEqual([...seen].sort(), [...GENERATOR.mirrorsFrom.keys()]);
 });
 
+test('the tide comes with its lesson, never with familiars or mirrors, and leaves both ends of a lane clear', () => {
+  const lesson = opensAt('tide'), tidal = Array.from({ length: LAST_BAKED }, (_, i) => i + 1).filter(n => level(n).layout.ebb);
+  assert.equal(tidal[0], lesson);
+  assert.ok(tidal.length > 15, `${tidal.length} levels`);
+  for (const n of tidal) {
+    const { layout: { flow, ebb, familiars, blockers } } = level(n);
+    assert.deepEqual([flow.mirrors.length, familiars.length], [0, 0], `level ${n}`);
+    for (const lane of [...flow.lanes, ...ebb.lanes]) assert.ok(!blockers[lane[0]], `level ${n}: a way in is blocked`);
+  }
+});
+
 test('a level is the same every time, with new falls on each attempt', () => {
   assert.deepEqual(generateBoard(1234, 2), generateBoard(1234, 2));
   const cells = attempt => startLevel(level(42), attempt).pieces.map(p => p?.kind);

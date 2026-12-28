@@ -25,6 +25,7 @@ export const INTRODUCTIONS = [
   { id: 'lantern', from: 51, tip: 'A lantern opens only for its own kind. Match the pieces shown in its glass right beside it.' },
   { id: 'quill', from: 57, onBoard: false },
   { id: 'mirrors', from: 91, tip: 'What runs into one mirror comes out of its twin.' },
+  { id: 'tide', from: 131, tip: 'At each Full Moon the tide turns, and pieces flow the other way.' },
 ];
 
 export function opensAt(thing) {
