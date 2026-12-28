@@ -3,6 +3,7 @@
 import { mendClock, repairPlayer } from '../economy/player.js';
 
 const KEY = 'infiniteArcana.save', DAMAGED_KEY = 'infiniteArcana.damaged', ATTEMPTS_KEY = 'infiniteArcana.attempts';
+export const REPLACED_KEY = 'infiniteArcana.replaced'; // the save a backup code last took the place of
 export const VERSION = 3;
 const MAX_ATTEMPTS = 1000;
 // MIGRATIONS[v] turns a save of version v into version v + 1.
@@ -10,6 +11,14 @@ const MIGRATIONS = {
   1: player => ({ ...player, streak: 0, reward: { stars: 0, opened: 0 } }),
   2: player => ({ ...player, race: { racer: null, asked: false, gifted: false, week: null, stars: 0, wins: 0 } }),
 };
+
+function upgrade(save) {
+  let { version, player } = save;
+  for (; MIGRATIONS[version]; version++) player = MIGRATIONS[version](player);
+  return player;
+}
+
+const refusal = code => Object.assign(new Error(`This save can't be used: ${code}`), { code });
 
 function parse(text) {
   try {
@@ -37,14 +46,30 @@ export function openStorage(store, newId) {
   return {
     loadPlayer(time) {
       const text = read(KEY);
-      let save = text === null ? null : parse(text);
-      while (save && MIGRATIONS[save.version]) save = { version: save.version + 1, player: MIGRATIONS[save.version](save.player) };
-      const saved = save?.player;
+      const save = text === null ? null : parse(text), saved = save ? upgrade(save) : undefined;
       const player = repairPlayer(saved, newId(), time);
       if (text !== null && JSON.stringify(player) !== JSON.stringify(saved)) write(DAMAGED_KEY, text);
       return mendClock(player, time);
     },
-    savePlayer(player) { write(KEY, JSON.stringify({ version: VERSION, player })); },
+    savePlayer(player) { write(KEY, JSON.stringify(this.pack(player))); },
+
+    // For a backup code (backup.js): the save as an object, and back again.
+    // One that can't be used throws, with a `code` of 'damaged' or 'newer'.
+    pack: player => ({ version: VERSION, player }),
+    unpack(save, time) {
+      if (!Number.isInteger(save?.version) || !save.player?.id) throw refusal('damaged');
+      if (save.version > VERSION) throw refusal('newer');
+      return mendClock(repairPlayer(upgrade(save), newId(), time), time);
+    },
+    // Save this progress over what is here, which is set aside. Returns
+    // whether it was saved.
+    replacePlayer(player) {
+      const before = read(KEY);
+      this.savePlayer(player);
+      if (read(KEY) !== JSON.stringify(this.pack(player))) return false;
+      if (before !== null) write(REPLACED_KEY, before);
+      return true;
+    },
 
     // Every finished attempt, kept on this device to check the bot against.
     attempts() {
@@ -55,4 +80,11 @@ export function openStorage(store, newId) {
       write(ATTEMPTS_KEY, JSON.stringify([...this.attempts(), entry].slice(-MAX_ATTEMPTS)));
     },
   };
+}
+
+// Browsers may clear what a site has saved when the device runs low on space,
+// unless asked not to. Most decide by themselves; Firefox asks the player.
+export async function protectProgress() {
+  const { storage } = navigator; // plain http on a home network has none
+  if (storage?.persist && !await storage.persisted()) await storage.persist();
 }

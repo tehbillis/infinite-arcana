@@ -106,6 +106,8 @@ Settings has an *Install the game* button. Or do it from the browser:
 
 Installed copies update themselves: with a connection, opening the game always gets the newest version. Progress stays on the device, and each address keeps its own. On iPhone the installed app keeps its own progress, separate from Safari's.
 
+To move your progress, or keep a copy of it, use Settings → *Back up or move your progress*. It gives you a code that holds everything, to paste in wherever you want to carry on.
+
 ## <img src=".github/media/icons/cauldron.webp" height="28" alt=""> Everything in it
 
 - **Moving.** Swipe a piece, or tap it and then its neighbour. With a keyboard, arrows move, Enter picks up, and an arrow swaps.
@@ -178,8 +180,8 @@ The upload logs in with three repository secrets, `FTP_SERVER`, `FTP_USERNAME` a
 | `js/view/art/` | Drawings for the other screens, as SVG: tarot cards, the shelf, the cauldron, constellations. `js/view/card.js` lays the board's pieces over a card |
 | `js/view/charms/` | The winning streak and the Astral Reward, drawn for each theme |
 | `js/view/` (the rest) | Input, particles and beams, tweens, the dial, icons, building HTML |
-| `js/screens/` | One file each: home, Star Map, the card that opens a level, play (a level or a lesson), victory, losing, How to Play, choosing the pieces, Apothecary, fortune, Moon Tasks, lives, settings |
-| `js/services/` | Storage, clock, synthesised sound, vibration, offline play, and making later levels in the background |
+| `js/screens/` | One file each: home, Star Map, the card that opens a level, play (a level or a lesson), victory, losing, How to Play, choosing the pieces, Apothecary, fortune, Moon Tasks, lives, settings, backing up progress |
+| `js/services/` | Storage, backup codes, clock, synthesised sound, vibration, offline play, and making later levels in the background |
 | `sw.js` | Keeps the game's files (`offlineFiles.js`) for playing offline |
 | `css/theme.css` | Every colour and font |
 | `tools/`, `tests/` | Local server, simulators, level bake and picture making; unit and browser tests |

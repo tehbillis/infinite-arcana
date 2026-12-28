@@ -29,6 +29,13 @@ export function createProfile(storage, readClock) {
       watchers.forEach(watch => watch(player));
       return result;
     },
+    // Take on other progress, from a backup code. Nothing is told: the game
+    // starts again with it. Returns whether it could be saved.
+    replace(other) {
+      const saved = storage.replacePlayer(other);
+      if (saved) player = other;
+      return saved;
+    },
     watch(watcher) { watchers.add(watcher); },
   };
 }

@@ -1,4 +1,5 @@
 // Starts the game and moves between its three screens.
+import { PROTECT_FROM } from './config.js';
 import { beginLevel, isUnderway } from './economy/journey.js';
 import { canPlay } from './economy/lives.js';
 import { createProfile } from './profile.js';
@@ -19,7 +20,7 @@ import { createHaptics } from './services/haptics.js';
 import { createLevelMaker } from './services/levelMaker.js';
 import { keepForOffline } from './services/offline.js';
 import { createRacing } from './services/racing.js';
-import { openStorage } from './services/storage.js';
+import { REPLACED_KEY, openStorage, protectProgress } from './services/storage.js';
 import { paints } from './view/art/cardArt.js';
 import { charmPaints } from './view/charms/kit.js';
 import { painted } from './view/dom.js';
@@ -35,7 +36,7 @@ const deviceStore = { getItem: key => localStorage.getItem(key), setItem: (key, 
 const storage = openStorage(deviceStore, newId);
 const profile = createProfile(storage, readClock);
 const levelMaker = createLevelMaker();
-const app = { storage, profile, sound: createSound(), haptics: createHaptics(), racing: createRacing(profile), playLevel, goHome, openMap, practise };
+const app = { storage, profile, sound: createSound(), haptics: createHaptics(), racing: createRacing(profile), playLevel, goHome, openMap, practise, restart: () => location.reload() };
 
 useTheme(profile.player.theme);
 await document.fonts.load('20px "IM Fell English SC"').catch(() => {}); // the fallback font will do
@@ -114,7 +115,11 @@ function resume() {
 
 for (const type of ['pointerdown', 'pointerup', 'keydown']) addEventListener(type, () => app.sound.unlock());
 document.addEventListener('visibilitychange', () => app.sound.setHidden(document.hidden));
+// Another tab has used a backup code. What this one holds is out of date, and
+// it must not be saved over the new progress.
+addEventListener('storage', ({ key }) => key === REPLACED_KEY && app.restart());
 document.addEventListener('click', event => event.target.closest('button') && app.sound.click());
 
 resume();
 keepForOffline();
+if (profile.player.unlocked >= PROTECT_FROM) protectProgress();
