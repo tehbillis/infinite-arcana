@@ -32,6 +32,7 @@ export function weeklyMoon(app) {
     name: 'Score',
     title: NAME,
     scoring: true,
+    noPowers: true,
     start,
     player: () => ({ unlocked: 0, gifted: [], powerups: {} }),
     card: state => ({ label: NAME, className: 'full-moon', face: face(state, before) }),

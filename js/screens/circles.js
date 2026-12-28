@@ -2,6 +2,7 @@
 // looking after it.
 import { RACE } from '../config.js';
 import { cleanName } from '../economy/race.js';
+import { share } from '../services/share.js';
 import { button, el } from '../view/dom.js';
 import { boardRows } from './raceBoard.js';
 
@@ -12,16 +13,8 @@ function ranked(members, what) {
   return people.map(person => ({ ...person, rank: 1 + people.filter(other => other.value > person.value).length }));
 }
 
-async function invite({ name, code }, say) {
-  const text = `Race me in Infinite Arcana! Join my circle “${name}” with the code ${code}: ${location.origin}${location.pathname}`;
-  try {
-    if (navigator.share) return await navigator.share({ text });
-    await navigator.clipboard.writeText(text);
-    say('Copied. Paste it to a friend.');
-  } catch (error) {
-    if (error.name !== 'AbortError') say(`Send your friend this code: ${code}`);
-  }
-}
+const invite = ({ name, code }, say) =>
+  share(`Race me in Infinite Arcana! Join my circle “${name}” with the code ${code}: ${location.origin}${location.pathname}`, say, `Send your friend this code: ${code}`);
 
 // Asks once more in place before doing what can't be undone.
 function sure(label, question, run) {
