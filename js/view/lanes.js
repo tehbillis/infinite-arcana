@@ -18,9 +18,11 @@ const DOOR = { depth: 0.55, sill: 5 }; // how far the light reaches into the cel
 const middle = (board, i) => [colOf(board, i) + 0.5, rowOf(board, i) + 0.5];
 const headingOf = (board, i) => HEADINGS[board.flow.headings[i]];
 
-// A lane in the stretches between its mirrors.
-function stretches({ flow }, lane) {
-  const starts = [0, ...lane.flatMap((i, at) => (mirrorsTo(flow, i) ? [at] : []))];
+const touch = (board, i, j) => Math.abs(colOf(board, i) - colOf(board, j)) + Math.abs(rowOf(board, i) - rowOf(board, j)) === 1;
+
+// A lane in the stretches between its mirrors, and between gaps in the board's shape.
+export function stretches(board, lane) {
+  const starts = [0, ...lane.flatMap((i, at) => (at && (mirrorsTo(board.flow, i) || !touch(board, lane[at - 1], i)) ? [at] : []))];
   return starts.map((start, n) => lane.slice(start, starts[n + 1]));
 }
 
@@ -60,6 +62,23 @@ export function paintDoors(g, board, cell, theme) {
     g.fillRect(cell / 2 - DOOR.sill / 2, -cell / 2 + GAP / 2, DOOR.sill, cell - GAP);
     g.restore();
   }
+}
+
+// A wave of light running down every lane at once, as the tide turns. t: 0 to 1.
+const WAVE = 3; // how long its tail is, in cells
+export function drawWave(ctx, board, cell, theme, t) {
+  const longest = Math.max(...board.flow.lanes.map(lane => lane.length)), front = t * (longest + WAVE);
+  ctx.save();
+  ctx.fillStyle = theme.moonbeam;
+  for (const lane of board.flow.lanes) {
+    lane.forEach((i, at) => {
+      const behind = front - at;
+      if (behind <= 0 || behind >= WAVE) return;
+      ctx.globalAlpha = 0.75 * Math.min(1, behind) * (1 - behind / WAVE);
+      ctx.fillRect(colOf(board, i) * cell + GAP / 2, rowOf(board, i) * cell + GAP / 2, cell - GAP, cell - GAP);
+    });
+  }
+  ctx.restore();
 }
 
 // Where moonbeams show which way pieces go: round each corner a lane turns, into

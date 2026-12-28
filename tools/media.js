@@ -29,7 +29,7 @@ const MEDIA = fileURLToPath(new URL('../.github/media/', import.meta.url));
 const PHONE = { width: 390, height: 844 };
 const FPS = 30;
 const CLIP = { n: 45, attempt: 212, crf: 30 }; // two pairings, two ravens, and many moves to spare
-const FILMED = ['match', 'comet', 'bomb', 'prism', 'pairings', 'moonDial', 'seals', 'familiars', 'tombstone', 'raven', 'thorns', 'flow', 'shell', 'nightshade', 'lantern', 'mirrors'];
+const FILMED = ['match', 'comet', 'bomb', 'prism', 'pairings', 'moonDial', 'seals', 'familiars', 'tombstone', 'raven', 'thorns', 'flow', 'shell', 'nightshade', 'lantern', 'mirrors', 'tide'];
 const MOST_ACTIONS = 4;
 const ICONS = {
   moon: { kind: 'moon' }, crystal: { kind: 'crystal' }, potion: { kind: 'potion' }, mushroom: { kind: 'mushroom' }, eye: { kind: 'eye' }, candle: { kind: 'candle' },

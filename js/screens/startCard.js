@@ -29,12 +29,13 @@ const newTag = (thing, n) => n >= opensAt(thing) && n < opensAt(thing) + NEW_FOR
 
 // What is different about this board: how it flows, and how many of each
 // blocker it holds. Anything met lately is marked as new.
-function badges({ blockers, flow }, n) {
+function badges({ blockers, flow, ebb }, n) {
   const held = Object.entries(BLOCKER_WORDS).flatMap(([type, [one, many]]) => {
     const count = blockers.filter(blocker => blocker?.type === type).length;
     if (!count) return [];
     return el('li', {}, artIcon({ blocker: type }, BADGE_ICON), `${count} ${count === 1 ? one : many}`, newTag(type, n));
   });
+  if (ebb) return [el('li', { class: 'flows' }, 'The tide turns at each Full Moon', newTag('tide', n)), ...held];
   const pairs = flow.mirrors.length;
   if (pairs) return [el('li', {}, artIcon({ mirror: 'out' }, BADGE_ICON), pairs === 1 ? '1 pair of mirrors' : `${pairs} pairs of mirrors`, newTag('mirrors', n)), ...held];
   return isFlowing(flow) ? [el('li', { class: 'flows' }, 'Pieces follow the moonbeams', newTag('flow', n)), ...held] : held;

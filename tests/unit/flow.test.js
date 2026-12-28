@@ -8,7 +8,7 @@ import { legalMoves } from '../../js/core/moves.js';
 import { createGame, play } from '../../js/core/play.js';
 import { createRng } from '../../js/core/rng.js';
 import { parseLayout } from '../../js/levels/layout.js';
-import { FLOWING, LOOKING_GLASS, mirrored } from '../../js/levels/shapes.js';
+import { FLOWING, LOOKING_GLASS, SHAPES, mirrored } from '../../js/levels/shapes.js';
 import { draw, ofType } from './helpers.js';
 
 const swap = (state, a, b) => play(state, { type: 'swap', a, b });
@@ -143,11 +143,27 @@ test('hundreds of random moves leave every flowing board sound', () => {
 });
 
 globalThis.matchMedia ||= () => ({ matches: false }); // lanes.js asks about motion
-const { BEAM, beamsOf } = await import('../../js/view/lanes.js');
+const { BEAM, beamsOf, stretches } = await import('../../js/view/lanes.js');
 
 test('moonbeams come in waves, with quiet between them on every shape', () => {
   for (const shape of BOTH_WAYS) {
     const wave = Math.max(...beamsOf(parseLayout(shape)).map(beam => beam.wait)) + BEAM.sweep;
     assert.ok(wave < BEAM.every * 0.75, `${Math.round(wave)} ms of ${BEAM.every} on ${shape.join('/')}`);
+  }
+});
+
+test('a lane is drawn in one ribbon only where its cells touch, never across a gap or a mirror', () => {
+  assert.deepEqual(stretches(draw(['cpu', 'm.a', 'cpu']), [1, 7]), [[1], [7]]);
+  for (const layout of [...SHAPES, ...FLOWING, ...LOOKING_GLASS].map(shape => parseLayout(shape))) {
+    for (const lane of layout.flow.lanes) {
+      const ribbons = stretches(layout, lane);
+      assert.deepEqual(ribbons.flat(), lane, 'every cell once, in order');
+      for (const ribbon of ribbons) {
+        for (const [at, i] of ribbon.slice(1).entries()) {
+          const before = ribbon[at];
+          assert.equal(Math.abs(colOf(layout, i) - colOf(layout, before)) + Math.abs(rowOf(layout, i) - rowOf(layout, before)), 1);
+        }
+      }
+    }
   }
 });

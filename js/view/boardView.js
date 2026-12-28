@@ -2,7 +2,7 @@
 // animations move about; it knows nothing of the rules.
 import { cellAt, colOf, rowOf } from '../core/board.js';
 import { isFlowing } from '../core/flow.js';
-import { beamsOf, drawBeams, paintDoors, paintLanes } from './lanes.js';
+import { beamsOf, drawBeams, drawWave, paintDoors, paintLanes } from './lanes.js';
 import { createSprites } from './sprites.js';
 import { layoutBoard } from './layout.js';
 import { paintMirrors } from './mirrors.js';
@@ -17,7 +17,10 @@ export function createBoardView(canvas, theme, effects) {
   let cursor = null; // keyboard cursor: { index, picked }
   let selected = null, full = false, highlights = [];
   let beams = [], appeared = 0; // only a flowing board has beams, and they start when it appears
+  let wave = null; // how far the turn of the tide has run, from 0 to 1
   let blockers = [], seals = []; // as shown, which can lag behind the rules
+
+  const showsFlow = () => isFlowing(board.flow) || !!board.ebb;
 
   function resize() {
     const { width, height } = canvas.getBoundingClientRect();
@@ -53,7 +56,7 @@ export function createBoardView(canvas, theme, effects) {
     }
     g.fillStyle = theme.cellGap;
     eachCell((x, y) => g.fillRect(x, y, cell, cell));
-    if (isFlowing(board.flow)) {
+    if (showsFlow()) {
       paintLanes(g, board, cell, theme);
       paintMirrors(g, board, cell, theme);
       if (board.goals.some(goal => goal.type === 'familiars')) paintDoors(g, board, cell, theme);
@@ -90,7 +93,8 @@ export function createBoardView(canvas, theme, effects) {
     blockers = state.blockers.slice();
     seals = state.seals.slice();
     board = state;
-    beams = isFlowing(state.flow) ? beamsOf(state) : [];
+    beams = showsFlow() ? beamsOf(state) : [];
+    wave = null;
     actors.clear();
     state.pieces.forEach((piece, i) => piece && put(piece, colOf(state, i), rowOf(state, i)));
     if (resized) {
@@ -148,7 +152,8 @@ export function createBoardView(canvas, theme, effects) {
     ctx.scale(ratio, ratio);
     ctx.translate(layout.x, layout.y);
     drawInCells(seals, sprites.seal);
-    drawBeams(ctx, beams, layout.cell, theme, performance.now() - appeared);
+    if (wave === null) drawBeams(ctx, beams, layout.cell, theme, performance.now() - appeared);
+    else drawWave(ctx, board, layout.cell, theme, wave);
     for (const index of highlights) outlineCell(index, theme.moonlight, 2);
     for (const actor of actors.values()) if (!actor.held) drawActor(actor);
     drawInCells(blockers, sprites.blocker);
@@ -205,5 +210,14 @@ export function createBoardView(canvas, theme, effects) {
     setSelected(id) { selected = id; },
     setCursor(next) { cursor = next; },
     setFullMoon(on) { full = on; },
+    // From here on the board flows another way, and shows it once the wave is over.
+    setFlow(flow) {
+      board = { ...board, flow };
+      beams = beamsOf(board);
+    },
+    setWave(t) {
+      if (t === null) appeared = performance.now();
+      wave = t;
+    },
   };
 }
