@@ -2,14 +2,14 @@
 // and 'x' a pair of mirrors
 // and ' ' an empty cell.
 // Specials are added by cell afterwards, and blockers, as a type or [type, kind]. `arrows` draws which way each cell
-// flows; without it, everything falls.
+// flows; without it, everything falls. `tide`: whether it turns at a Full Moon.
 import { newBlocker } from '../../js/core/blockers.js';
-import { chartFlow } from '../../js/core/flow.js';
+import { chartFlow, turnedFlow } from '../../js/core/flow.js';
 import { createRng } from '../../js/core/rng.js';
 
 export const LETTERS = { m: 'moon', c: 'crystal', p: 'potion', u: 'mushroom', a: 'candle', e: 'eye' };
 
-export function draw(rows, { specials = {}, blockers = {}, seals = {}, familiars = [], goals = [], movesLeft = 50, seed = 1, moon = 0, moonDial = false, starScores = [1000, 2000], arrows = null, squares = false } = {}) {
+export function draw(rows, { specials = {}, blockers = {}, seals = {}, familiars = [], goals = [], movesLeft = 50, seed = 1, moon = 0, moonDial = false, starScores = [1000, 2000], arrows = null, squares = false, tide = false } = {}) {
   const cols = rows[0].length;
   const marks = rows.flatMap(row => [...row]);
   const open = marks.map(m => !'.Xx'.includes(m)), mirrors = marks.includes('X') ? [{ into: marks.indexOf('X'), out: marks.indexOf('x') }] : [];
@@ -20,8 +20,9 @@ export function draw(rows, { specials = {}, blockers = {}, seals = {}, familiars
     const special = specials[i] || null;
     return { id: i + 1, kind: special ? null : LETTERS[mark], special, familiar: null };
   });
+  const flow = chartFlow({ cols, rows: rows.length, open, headings, mirrors });
   return {
-    cols, rows: rows.length, open, pieces, flow: chartFlow({ cols, rows: rows.length, open, headings, mirrors }),
+    cols, rows: rows.length, open, pieces, flow, ebb: tide ? turnedFlow({ cols, rows: rows.length, open, flow }) : null,
     kinds: Object.values(LETTERS), rng: createRng(seed).state(), nextId: marks.length + 1,
     blockers: marks.map((_, i) => (blockers[i] ? newBlocker(...[blockers[i]].flat()) : null)), seals: marks.map((_, i) => seals[i] || 0),
     goals: goals.map(goal => ({ kind: null, total: goal.left, ...goal })),

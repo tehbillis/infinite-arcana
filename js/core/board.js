@@ -1,7 +1,8 @@
 // The board: a flat list of cells, row by row. `open[i]` is false where the
 // board's shape leaves a cell out. `pieces[i]` is null or { id, kind, special,
 // familiar }, `blockers[i]` null or { type, layers }, `seals[i]` a count of layers.
-// `flow` is how pieces travel over it (flow.js).
+// `flow` is how pieces travel over it (flow.js), and `ebb` how they will once the
+// tide turns, or null on a board where it never does.
 // Pieces are never changed in place, so states can share them.
 
 export const colOf = (board, i) => i % board.cols;

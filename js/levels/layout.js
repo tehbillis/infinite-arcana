@@ -1,6 +1,6 @@
 // Boards drawn as text, one character to a cell.
 import { KINDS } from '../config.js';
-import { HEADINGS, chartFlow } from '../core/flow.js';
+import { HEADINGS, chartFlow, turnedFlow } from '../core/flow.js';
 
 const BLOCKER_MARKS = { T: 'tombstone', B: 'thorns', C: 'shell', N: 'nightshade', L: 'lantern' };
 const SEAL_MARKS = { 1: 1, 2: 2 };
@@ -23,13 +23,16 @@ export function parseLayout(rows, placed = [], flowing = rows) {
   const open = marks.map(m => !isGap(m)), headings = flowing.flatMap(row => [...row]).map(m => (HEADINGS[m] ? m : DOWN));
   return {
     cols, rows: rows.length, open,
-    flow: chartFlow({ cols, rows: rows.length, open, headings, mirrors: mirrorsIn(marks) }),
+    flow: chartFlow({ cols, rows: rows.length, open, headings, mirrors: mirrorsIn(marks) }), ebb: null,
     seals: marks.map(m => SEAL_MARKS[m] || 0),
     blockers: marks.map(m => BLOCKER_MARKS[m] || null),
     familiars: marks.flatMap((m, i) => (m === FAMILIAR ? [i] : [])),
     fixed,
   };
 }
+
+// A layout on which the tide turns at each Full Moon.
+export const tidal = layout => ({ ...layout, ebb: turnedFlow(layout) });
 
 function mirrorsIn(marks) {
   const pairs = MIRRORS.map(m => ({ into: marks.indexOf(m), out: marks.indexOf(m.toLowerCase()) })).filter(({ into, out }) => into >= 0 || out >= 0);

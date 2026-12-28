@@ -96,6 +96,19 @@ export function chartFlow({ mirrors: pairs = [], ...board }) {
   return { headings, lanes, feeds, slides: chartSlides(board, mirrors, next, feeds), mirrors };
 }
 
+// Whether every lane ends at the edge of the shape, so that pieces could come in
+// there instead if the board flowed the other way.
+export const canTurn = board => board.flow.lanes.every(lane => {
+  const past = placeFrom({ ...board, headings: board.flow.headings }, lane.at(-1), 1);
+  return past < 0 || !board.open[past];
+});
+
+// The same lanes, each run from its end back to its start.
+export function turnedFlow({ cols, rows, open, flow }) {
+  const headings = flow.headings.map((heading, i) => OPPOSITE[flow.feeds[i] >= 0 && !mirrorsTo(flow, i) ? flow.headings[flow.feeds[i]] : heading]);
+  return chartFlow({ cols, rows, open, headings, mirrors: flow.mirrors.map(({ into, out }) => ({ into: out, out: into })) });
+}
+
 // The pair a piece comes through to reach a cell, if there is one.
 export const mirrorsTo = ({ mirrors }, i) => mirrors.find(({ to }) => to === i);
 
