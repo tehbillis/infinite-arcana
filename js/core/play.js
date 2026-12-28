@@ -31,7 +31,7 @@ export function createGame({ layout, kinds, boardSeed, fallSeed, goals = [], mov
   const colours = createRng(hash(`colours ${boardSeed}`)); // apart from the deal, which stays as it was
   const colourFor = (type, i) => (BLOCKERS[type].coloured ? layout.fixed[i]?.kind || colours.pick(kinds) : null);
   const board = {
-    cols: layout.cols, rows: layout.rows, open: layout.open, flow: layout.flow, kinds, squares,
+    cols: layout.cols, rows: layout.rows, open: layout.open, flow: layout.flow, ebb: layout.ebb, kinds, squares,
     seals: layout.seals,
     blockers: layout.blockers.map((type, i) => type && newBlocker(type, colourFor(type, i))),
     pieces: layout.fixed.map((piece, i) => (piece && !BLOCKERS[layout.blockers[i]]?.coloured ? makePiece(piece.kind, null, piece.special) : null)),
@@ -61,6 +61,7 @@ function beginTurn(state) {
     rng: createRng(state.rng),
     events: [],
     cutBack: false, // whether any nightshade was cleared
+    moonBefore: state.moon,
   };
 }
 
@@ -203,6 +204,7 @@ function finishTurn(turn, { isMove }) {
       cascade(turn, matchClearing(turn, findGroups(state)));
     }
   }
+  if (!isWon() && state.ebb && state.moon !== turn.moonBefore && isFullMoon(state.moon)) turnTide(turn);
   if (isWon()) win(turn);
   else {
     if (state.movesLeft <= 0) {
@@ -214,6 +216,16 @@ function finishTurn(turn, { isMove }) {
   state.rng = turn.rng.state();
   events.push({ type: 'settled' });
   return { state, events };
+}
+
+// From now on everything flows the other way. Gaps that nothing could reach
+// before may fill now.
+function turnTide(turn) {
+  const { state, events } = turn;
+  [state.flow, state.ebb] = [state.ebb, state.flow];
+  events.push({ type: 'tideTurned' });
+  dropAndWelcome(turn);
+  cascade(turn, matchClearing(turn, findGroups(state)));
 }
 
 function reshuffle(turn) {

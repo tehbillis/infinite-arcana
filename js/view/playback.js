@@ -35,6 +35,7 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
   const { tween } = timeline;
   let speed = 1, skipping = false;
   let landing = []; // falls in progress, waited for before the next step
+  let flow = null; // as it is while the events play, which changes when the tide turns
 
   const glide = (actor, x, y, duration, curve = ease.inOut) => {
     const fromX = actor.x, fromY = actor.y;
@@ -62,7 +63,8 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
   }
 
   // Travel through a list of cells, gathering speed the whole way. A new piece
-  // starts `outside` cells before its lane, and fades in as it enters.
+  // starts `outside` cells before its lane, and fades in as it enters. A piece
+  // sinks into one mirror and swells out of the other, with no way in between.
   async function fall(actor, path, board, outside = 0) {
     const stops = [[actor.x, actor.y], ...path.map(i => [colOf(board, i), rowOf(board, i)])];
     if (prefersLessMotion()) {
@@ -70,15 +72,21 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
       await tween({ duration: FEEL.fade, update(t) { actor.alpha = t; } });
       return;
     }
-    const legs = stops.slice(1).map(([x, y], n) => Math.hypot(x - stops[n][0], y - stops[n][1]));
+    const pairs = flow.mirrors, enters = path.map(i => pairs.some(({ into }) => into === i)); // at the end of each leg
+    const legs = stops.slice(1).map(([x, y], n) => (enters[n - 1] ? 0 : Math.hypot(x - stops[n][0], y - stops[n][1])));
     const distance = legs.reduce((sum, leg) => sum + leg, 0);
     await tween({ duration: Math.sqrt((2 * distance) / FEEL.gravity) * 1000 / speed, ease: ease.in, update(t) {
       let gone = t * distance, leg = 0;
-      if (outside) actor.alpha = Math.max(0, Math.min(1, gone - outside + 1));
+      const shown = outside ? Math.max(0, Math.min(1, gone - outside + 1)) : 1;
+      if (outside) actor.alpha = shown;
       while (leg < legs.length - 1 && gone > legs[leg]) gone -= legs[leg++];
       const along = legs[leg] ? Math.min(1, gone / legs[leg]) : 1;
       actor.x = stops[leg][0] + (stops[leg + 1][0] - stops[leg][0]) * along;
       actor.y = stops[leg][1] + (stops[leg + 1][1] - stops[leg][1]) * along;
+      if (!enters.includes(true)) return;
+      const fromGlass = Math.min(1, enters[leg] ? legs[leg] - gone : 1, enters[leg - 1] ? 0 : 1, enters[leg - 2] ? gone : 1); // in cells
+      actor.alpha = shown * fromGlass;
+      actor.scale = 0.35 + 0.65 * fromGlass;
     } });
     squash(actor);
   }
@@ -238,18 +246,18 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
     spawned({ pieces }, board) {
       const { after } = board;
       landing.push(...pieces.map(({ piece, entrance, height, path }) => {
-        const [dc, dr] = HEADINGS[after.flow.headings[entrance]];
+        const [dc, dr] = HEADINGS[flow.headings[entrance]];
         const actor = view.put(piece, colOf(after, entrance) - dc * height, rowOf(after, entrance) - dr * height);
         actor.alpha = 0;
         return fall(actor, path, after, height);
       }));
     },
 
-    async wentHome({ familiars }, board) {
+    async wentHome({ familiars }) {
       sound.home();
       haptics.buzz(40);
       await Promise.all(familiars.map(({ index, piece }) => {
-        const actor = view.actor(piece.id), { x, y } = actor, [dc, dr] = HEADINGS[board.after.flow.headings[index]];
+        const actor = view.actor(piece.id), { x, y } = actor, [dc, dr] = HEADINGS[flow.headings[index]];
         effects.ring(...view.centreOf(index), view.colourOf(null), 1.6);
         effects.burst(...view.centreOf(index), view.colourOf(null), PARTICLES.perPieceMax);
         return tween({ duration: FEEL.goHome, ease: ease.in, update(t) {
@@ -295,6 +303,15 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
       await timeline.wait(FEEL.transform);
     },
 
+    async tideTurned(event, board) {
+      ({ flow } = board.after);
+      view.setFlow(flow);
+      sound.tide();
+      haptics.buzz(60);
+      effects.say('The tide turns!', view.size().cols / 2, view.size().rows / 2);
+      await tween({ duration: FEEL.tide, update(t) { if (!prefersLessMotion()) view.setWave(t < 1 ? t : null); } });
+    },
+
     async shuffled({ pieces }, board) {
       sound.shuffle();
       const staying = new Set(pieces.map(({ piece }) => piece.id));
@@ -333,6 +350,7 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
     // `before` and `after` are the states either side of these events.
     async run(events, before, after) {
       const board = { before, after, shownIds: () => shown(before, events) };
+      ({ flow } = before);
       speed = 1;
       skipping = false;
       try {

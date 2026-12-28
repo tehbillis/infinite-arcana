@@ -1,6 +1,6 @@
 // Ghosts drift after every move: each trades places with a plain piece beside
 // it. They never make a match by it, nor stop up the start of a lane, where
-// new pieces come in.
+// new pieces come in, or will once the tide turns.
 import { besides, openCells } from './board.js';
 import { BLOCKERS, isPlain } from './blockers.js';
 import { matchesAt } from './matching.js';
@@ -11,7 +11,7 @@ const traded = (list, a, b) => list.map((item, i) => (i === a ? list[b] : i === 
 export function drift(turn) {
   const { state, rng, events } = turn;
   const ghosts = openCells(state).filter(i => state.blockers[i] && BLOCKERS[state.blockers[i].type].drifts);
-  const settled = new Set(state.flow.lanes.map(([start]) => start)); // and every cell one has moved through, so that no piece moves twice
+  const settled = new Set([state.flow, state.ebb].flatMap(flow => flow?.lanes.map(([start]) => start) || [])); // and every cell one has moved through, so that no piece moves twice
   const moves = [];
   for (const from of ghosts) {
     const after = to => ({ ...state, pieces: traded(state.pieces, from, to), blockers: traded(state.blockers, from, to) });

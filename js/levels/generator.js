@@ -2,12 +2,12 @@
 // another board when one turns out no good. How many moves it allows is worked
 // out afterwards, by playing it (calibrate.js).
 import { GENERATOR, HARDEST_AT, KINDS } from '../config.js';
-import { HEADINGS, turnsIn } from '../core/flow.js';
+import { HEADINGS, canTurn, turnsIn } from '../core/flow.js';
 import { createRng, hash } from '../core/rng.js';
 import { isFullMoonLevel, placeInChapter } from './chapters.js';
 import { newAt, opensAt } from './introductions.js';
-import { parseLayout } from './layout.js';
-import { FLOWING, SHAPES, mirrored } from './shapes.js';
+import { parseLayout, tidal } from './layout.js';
+import { FLOWING, LOOKING_GLASS, SHAPES, mirrored } from './shapes.js';
 
 export const PLAIN = '#';
 const FAMILIAR = 'F';
@@ -37,16 +37,18 @@ export function emptyBoard(shape) {
   const { cols, flow } = parseLayout(shape);
   return { cols, lanes: flow.lanes, marks: shape.flatMap(row => [...row]).map(mark => (HEADINGS[mark] ? PLAIN : mark)) };
 }
-export const finished = ({ cols, marks }, shape) => parseLayout(shape.map((_, r) => marks.slice(r * cols, (r + 1) * cols).join('')), [], shape);
+// tide: whether the board turns at each Full Moon.
+export const finished = ({ cols, marks, tide }, shape) => (tide ? tidal : layout => layout)(parseLayout(shape.map((_, r) => marks.slice(r * cols, (r + 1) * cols).join('')), [], shape));
 
 export function generateBoard(n, roll) {
   const rng = createRng(hash(`level ${n} roll ${roll}`));
   const progress = Math.min(1, n / HARDEST_AT), fresh = newAt(n);
-  const shape = shapeFor(rng, n, fresh);
-  const board = emptyBoard(shape);
+  const [mirrors, tide] = [has('mirrors', n, fresh), has('tide', n, fresh)];
+  const shape = mirrors ? mirrorShapeFor(n, roll) : tide ? tideShapeFor(n, roll) : shapeFor(rng, n, fresh);
+  const board = { ...emptyBoard(shape), tide: tide && !mirrors };
   const cells = board.marks.filter(mark => mark === PLAIN).length;
 
-  const plan = planFor(rng, n, fresh), hunt = plan.includes('ghosts');
+  const plan = planFor(rng, n, fresh, board.tide), hunt = plan.includes('ghosts');
   const kinds = rng.shuffle(KINDS).slice(0, kindCount(rng, n, cells));
   if (plan.includes('familiars')) placeFamiliars(rng, board, grown(GENERATOR.familiars, progress * rng.next()));
   const types = blockersFor(rng, n, fresh).filter(type => !(hunt && type === 'ghost'));
@@ -60,10 +62,12 @@ export function generateBoard(n, roll) {
   return { layout: finished(board, shape), kinds, goals, tips: fresh?.tip ? [{ text: fresh.tip }] : [] };
 }
 
-function planFor(rng, n, fresh) {
+// No familiars where the tide turns: one at the start of its lane would then be home at once.
+function planFor(rng, n, fresh, tide) {
   if (fresh?.id === 'ghost') return ['ghosts'];
   const met = n > opensAt('ghost'), two = isFullMoonLevel(n) || rng.next() < GENERATOR.twoGoals;
-  return rng.pick(two ? [...TWO_GOALS, ...(met ? GHOST_PAIRS : [])] : [...ONE_GOAL, ...(met ? GHOST_GOALS : [])]);
+  const plans = two ? [...TWO_GOALS, ...(met ? GHOST_PAIRS : [])] : [...ONE_GOAL, ...(met ? GHOST_GOALS : [])];
+  return rng.pick(plans.filter(types => !tide || !types.includes('familiars')));
 }
 
 export const turnsOf = new Map(FLOWING.map(shape => [shape, turnsIn(parseLayout(shape).flow)]));
@@ -78,6 +82,31 @@ function shapeFor(rng, n, fresh) {
   const most = GENERATOR.turnsFrom.findLastIndex(from => n >= from);
   const least = isFlowLesson ? most : isMoon ? most - 1 : 0;
   const shape = rng.pick(FLOWING.filter(one => turnsOf.get(one) >= least && turnsOf.get(one) <= most));
+  return rng.next() < 0.5 ? mirrored(shape) : shape;
+}
+
+const pairsOf = new Map(LOOKING_GLASS.map(shape => [shape, parseLayout(shape).flow.mirrors.length]));
+
+// Some levels have mirrors or a tide, whichever board they roll. This is drawn
+// from seeds of its own, so that the levels without are just as they were before.
+function has(thing, n, fresh) {
+  if (fresh) return fresh.id === thing;
+  return n > opensAt(thing) && createRng(hash(`${thing} ${n}`)).next() < GENERATOR.shareOf[thing];
+}
+
+// More pairs of mirrors later on.
+function mirrorShapeFor(n, roll) {
+  const rng = createRng(hash(`mirrors ${n} roll ${roll}`));
+  const most = GENERATOR.mirrorsFrom.findLastIndex(from => n >= from);
+  const shape = rng.pick(LOOKING_GLASS.filter(one => pairsOf.get(one) <= most));
+  return rng.next() < 0.5 ? mirrored(shape) : shape;
+}
+
+const TURNABLE = [SHAPES, FLOWING].map(shapes => shapes.filter(shape => canTurn(parseLayout(shape))));
+
+function tideShapeFor(n, roll) {
+  const rng = createRng(hash(`tide ${n} roll ${roll}`)), [falling, flowing] = TURNABLE;
+  const shape = rng.pick(isFullMoonLevel(n) || rng.next() < 0.5 ? flowing : falling);
   return rng.next() < 0.5 ? mirrored(shape) : shape;
 }
 
@@ -111,7 +140,9 @@ function placeMirrored(rng, { cols, lanes, marks }, count, [from, to], markFor) 
   }
 }
 
-export const placeBlocker = (rng, board, type, count) => placeMirrored(rng, board, count, PLACING[type].along, () => PLACING[type].mark);
+// Where the tide turns, pieces come in at either end of a lane, so both stay clear.
+const roomFor = board => (board.tide ? { ...board, lanes: board.lanes.map(lane => lane.slice(1, -1)) } : board);
+export const placeBlocker = (rng, board, type, count) => placeMirrored(rng, roomFor(board), count, PLACING[type].along, () => PLACING[type].mark);
 export const placeSeals = (rng, board, count, double) => placeMirrored(rng, board, count, GENERATOR.sealsAlong, () => (rng.next() < double ? '2' : '1'));
 
 // Each in a lane of its own: at its start, or part way along a long one.
