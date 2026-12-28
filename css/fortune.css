@@ -29,7 +29,7 @@
 
 .fo-lift { position: absolute; inset: 0; perspective: 900px; }
 .fo-turn { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(.3, 1.25, .5, 1) 0.6s; }
-.fo-back, .fo-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.fo-back, .fo-face { --frame: 3px; position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .fo-face { transform: rotateY(180deg); }
 .fo-face .card-name { padding-bottom: 2px; font-size: clamp(20px, calc(var(--cw) * 0.13), 28px); }
 .fo-face .card-name.long { font-size: clamp(17px, calc(var(--cw) * 0.105), 22px); }

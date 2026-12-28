@@ -1,9 +1,8 @@
 // The Daily Fortune: three face-down cards. Pick one, and it rises, turns over
 // and gives its gift.
 import { drawFortune, fortuneRun, fortuneWaiting, todaysCards } from '../economy/fortune.js';
-import { cardBack } from '../view/art/cardArt.js';
-import { arcanaNumber, arcanaPicture } from '../view/card.js';
-import { el, painted } from '../view/dom.js';
+import { arcanaNumber, arcanaPicture, backPicture } from '../view/card.js';
+import { el } from '../view/dom.js';
 import { prefersLessMotion } from '../view/motion.js';
 import { rewardChips } from './rewards.js';
 import { openSheet } from './sheet.js';
@@ -21,7 +20,7 @@ function cardNode({ name }, i) {
   const face = el('span', { class: 'fo-face card' }, el('span', { class: 'card-top' }, arcanaNumber(name)), arcanaPicture(name, WIDEST),
     el('b', { class: `card-name${name.length > LONG_NAME ? ' long' : ''}` }, name), el('i', { class: 'fo-shine' }));
   return el('button', { type: 'button', class: `fo-card c${i}`, 'aria-label': `Face-down card ${i + 1}` },
-    el('span', { class: 'fo-lift' }, el('span', { class: 'fo-turn' }, el('span', { class: 'fo-back card' }, painted('span', 'card-pic', cardBack('crimson'))), face)));
+    el('span', { class: 'fo-lift' }, el('span', { class: 'fo-turn' }, el('span', { class: 'fo-back card' }, backPicture('crimson')), face)));
 }
 
 export function openFortune({ profile, sound, haptics }) {

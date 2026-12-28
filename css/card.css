@@ -3,17 +3,24 @@
 
 .card {
   --card-edge: inset 0 0 0 2.5px var(--gilt), 0 0 0 3px var(--plum);
-  position: relative; display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 18px; text-align: center;
+  --glint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath fill='%23ffcf45' d='M5 0l1.1 3.9L10 5 6.1 6.1 5 10 3.9 6.1 0 5l3.9-1.1z'/%3E%3C/svg%3E");
+  isolation: isolate; position: relative; display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 18px; text-align: center;
   background: linear-gradient(135deg, var(--ivory), var(--ivory2)); color: var(--ink); box-shadow: var(--card-edge), 0 0 34px rgb(255 207 92 / 0.35), 0 9px 0 rgb(0 0 0 / 0.35);
 }
 .card p { margin: 0; }
 .card-top { font: 400 16px/1 var(--display); letter-spacing: 0.06em; }
 .card-pic { position: relative; flex: 1; align-self: stretch; min-height: 0; overflow: hidden; border-radius: 9px; box-shadow: 0 0 0 2.5px var(--plum); }
 .room::after {
-  --glint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath fill='%23ffcf45' d='M5 0l1.1 3.9L10 5 6.1 6.1 5 10 3.9 6.1 0 5l3.9-1.1z'/%3E%3C/svg%3E");
   content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--glint) 5% 5%, var(--glint) 95% 5%, var(--glint) 5% 95%, var(--glint) 95% 95%; background-size: 15px; background-repeat: no-repeat;
 }
 .sc .room::after, .victory .room::after { background-size: 24px; background-position: 4% 6%, 96% 6%, 4% 72%, 96% 72%; }
+/* A card's back: a gold frame the same distance in on all four sides, whatever
+   the card's shape, and two stars. (A margin in % is of the width all round.) */
+.back::before { content: ''; position: absolute; z-index: 1; inset: 0; background: var(--glint) 50% 14%, var(--glint) 50% 86%; background-size: 17%; background-repeat: no-repeat; }
+.back::after {
+  content: ''; position: absolute; inset: 0; margin: 4.5%; padding: var(--frame, 2px); border-radius: 7px; background: linear-gradient(var(--gold1), var(--gold2) 50%, var(--gold3));
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
 .ct-art { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 .ct-star, .star-icon .ct-art, .v-star .ct-art { position: static; height: auto; }
 .card-piece { position: absolute; aspect-ratio: 1; translate: -50% -50%; filter: drop-shadow(0 4px 5px rgb(10 0 30 / 0.45)); }

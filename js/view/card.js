@@ -1,7 +1,7 @@
 // A tarot card's picture: painted art with the board's own pieces laid over it,
 // in the theme the player has chosen. Styled in css/card.css.
 import { artIcon } from './artIcon.js';
-import { ARCANA, arcanaArt, room } from './art/cardArt.js';
+import { ARCANA, arcanaArt, cardBack, room } from './art/cardArt.js';
 import { el, painted } from './dom.js';
 
 const SHARP = 1.1; // a little larger than shown, as cards lean and grow
@@ -26,3 +26,5 @@ const FAMILIARS = ['cat', 'owl'], SPECIALS = ['prism'];
 const pieceNamed = name => ({ [FAMILIARS.includes(name) ? 'familiar' : SPECIALS.includes(name) ? 'special' : 'kind']: name });
 export const arcanaPicture = (name, wide) => picture(arcanaArt(name), ARCANA[name].pieces.map(([piece, ...place]) => [pieceNamed(piece), ...place]), wide);
 export const arcanaNumber = name => ARCANA[name].num;
+
+export const backPicture = (colour = 'violet') => painted('div', 'card-pic back', cardBack(colour));

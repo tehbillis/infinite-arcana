@@ -2,9 +2,9 @@
 // asks for, over a bar that fills. Claimed, the card turns over; with all three
 // claimed they gather into The Moon, which gives the bonus.
 import { bonusWaiting, claimBonus, claimTask, describeTasks } from '../economy/tasks.js';
-import { cardBack, goldStar } from '../view/art/cardArt.js';
+import { goldStar } from '../view/art/cardArt.js';
 import { artIcon } from '../view/artIcon.js';
-import { arcanaPicture, roomPicture } from '../view/card.js';
+import { arcanaPicture, backPicture, roomPicture } from '../view/card.js';
 import { el, painted } from '../view/dom.js';
 import { prefersLessMotion } from '../view/motion.js';
 import { price, rewardChips } from './rewards.js';
@@ -40,7 +40,7 @@ export function createMoonCloth({ profile, sound }) {
     cards = describeTasks(profile.player).map(task => {
       const front = el('div', { class: 'mc-front card' }), end = el('div', { class: 'mc-end' });
       const root = el('div', { class: 'mc-col' },
-        el('div', { class: 'mc-card' }, el('div', { class: 'mc-turn' }, front, el('div', { class: 'mc-back card' }, painted('div', 'card-pic', cardBack())))),
+        el('div', { class: 'mc-card' }, el('div', { class: 'mc-turn' }, front, el('div', { class: 'mc-back card' }, backPicture()))),
         el('p', { class: 'mc-words' }, task.text), end);
       return { root, front, end, shown: '' };
     });
