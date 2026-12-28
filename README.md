@@ -144,10 +144,10 @@ To move your progress, or keep a copy of it, use Settings → *Back up or move y
   | 51 | <img src=".github/media/icons/lantern.webp" height="20" alt=""> Colour lanterns, which open only for their own kind |
   | 57 | <img src=".github/media/icons/quill.webp" height="20" alt=""> The Star Quill, which turns a piece into a Comet |
 
-- **Lives.** Ten of them, and one comes back every five minutes. From level 11, losing a level or leaving it part way uses one. Closing the game doesn't: the level waits for you.
+- **Lives.** Five of them, and one comes back every five minutes. From level 11, losing a level or leaving it part way uses one. Closing the game doesn't: the level waits for you.
 - **Stardust.** Earned by winning levels and new stars, from Moon Tasks and from the Daily Fortune. It buys powerups, lives and five more moves. There is nothing to buy with real money.
 - **Winning streaks.** From level 11, each new level won in a row brings a gift to the next one: special pieces on the board (a Comet, then a Moon Bomb too, then a Prism too) or a Full Moon that comes 2, 4 or 6 moves sooner. Losing or leaving a level ends the streak. Playing an old level again neither adds to it nor ends it.
-- **Astral Reward.** Every new star goes in, and 15 open it for stardust and a powerup. Every third one is a Grand Reward, with lives too.
+- **Astral Reward.** Every new star goes in, and 15 open it for stardust and a powerup. Every third one is a Grand Reward, with a life too.
 - **The Moon Forge.** From level 18, make a level to order: how hard, a falling or flowing board, the goal, the colours and the blockers, with anything left to the dice. The board and the goal can be rolled again on their own. The bot plays each one to set fair moves and says how many in ten would win. A code of eight letters is the whole level, so it can be kept on a shelf or sent to a friend as a link with a score to beat. It costs a life only if lost, and pays once.
 - **Multiplayer: the Star Race.** From level 16, and only for those who choose to join. Whoever wins the most new stars from Monday to Sunday leads, in your own circles of friends (joined with a code) or against everyone. Others see your race name, emblem, level and stars. Leaving deletes all of it.
 - **Play data, if you agree.** The published game can send how levels go under a random number, with no name. It asks first, and turning it off in Settings deletes what was sent.

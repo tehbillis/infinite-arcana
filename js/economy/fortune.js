@@ -7,13 +7,13 @@ import { pay } from './wallet.js';
 
 // What the cards hold on each day in a row. The last row repeats.
 const REWARDS = [
-  { stardust: 25, powerups: 1, lives: 2 },
-  { stardust: 30, powerups: 1, lives: 3 },
-  { stardust: 40, powerups: 1, lives: 4 },
-  { stardust: 50, powerups: 2, lives: 5 },
-  { stardust: 60, powerups: 2, lives: 6 },
-  { stardust: 75, powerups: 2, lives: 8 },
-  { stardust: 100, powerups: 3, lives: 10 },
+  { stardust: 25, powerups: 1, lives: 1 },
+  { stardust: 30, powerups: 1, lives: 2 },
+  { stardust: 40, powerups: 1, lives: 2 },
+  { stardust: 50, powerups: 2, lives: 3 },
+  { stardust: 60, powerups: 2, lives: 3 },
+  { stardust: 75, powerups: 2, lives: 4 },
+  { stardust: 100, powerups: 3, lives: 5 },
 ];
 
 // The kindest nine of the tarot deck.

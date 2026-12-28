@@ -113,6 +113,15 @@ test('a save from when themes were free keeps the one it wears', () => {
   assert.equal(store.items['infiniteArcana.damaged'], undefined);
 });
 
+test('a save from when there were ten lives keeps no more than five, and nothing else changes', () => {
+  for (const [lives, kept] of [[10, 5], [6, 5], [5, 5], [2, 2], [0, 0]]) {
+    const old = { ...newPlayer('mine', time), stardust: 321, unlocked: 40, lives };
+    const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 10, player: old }) });
+    assert.deepEqual(open(store).loadPlayer(time), { ...old, lives: kept });
+    assert.equal(store.items['infiniteArcana.damaged'], undefined);
+  }
+});
+
 // Two copies of the game open at once share one save, as a browser tab and
 // the installed app do. Returns a way to open copies, each counting how often
 // it has been told that it is behind.

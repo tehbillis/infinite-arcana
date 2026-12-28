@@ -156,7 +156,7 @@ export const CALIBRATION = {
 
 const MINUTE = 60 * 1000;
 export const LIVES = {
-  max: 10,
+  max: 5,
   regen: 5 * MINUTE,
   freeUntil: 10, // the teaching levels never cost a life
 };
@@ -172,7 +172,7 @@ export const STREAK = {
 export const REWARD = {
   stars: 15,
   gift: { stardust: 40, powerups: 1, lives: 0 },
-  grand: { stardust: 100, powerups: 2, lives: 2 },
+  grand: { stardust: 100, powerups: 2, lives: 1 },
   grandEvery: 3,
 };
 
@@ -209,7 +209,7 @@ export const BREW = {
     { at: 4000, prize: { stardust: 50 } },
     { at: 12000, prize: { stardust: 100, powerups: { athame: 1 } } },
     { at: 30000, prize: { stardust: 150, powerups: { broom: 1 }, lives: 1 } },
-    { at: 75000, prize: { stardust: 300, powerups: { broom: 1, cauldron: 1 }, lives: 3 } },
+    { at: 75000, prize: { stardust: 300, powerups: { broom: 1, cauldron: 1 }, lives: 2 } },
   ],
 };
 
@@ -252,7 +252,7 @@ export const PLAY_DATA = {
 export const START_GIFT = { stardust: 60 };
 
 export const PRICES = {
-  lives: 150, // a full refill
+  lives: 75, // a full refill
   moreMoves: 50, // each time costs this much again on top, within one try
 };
 export const MORE_MOVES = 5;
@@ -267,6 +267,6 @@ export const PAY = {
   fullMoon: 40, // for a chapter's Full Moon, the first time
   firstWinOfDay: 25,
   forge: [3, 5, 8, 12], // for the first win of a level from the Moon Forge, by its difficulty
-  spareLife: 10, // stardust for each life a full player has no room for
+  spareLife: 20, // stardust for each life a full player has no room for
   spareStock: 20, // stardust for a powerup the player hasn't met yet
 };
