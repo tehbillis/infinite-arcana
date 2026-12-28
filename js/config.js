@@ -194,6 +194,20 @@ export const WEEKLY = {
   openings: [['bomb', 'bomb', 'comet'], ['prism', 'comet'], ['raven', 'raven', 'bomb'], ['comet', 'comet', 'bomb'], ['prism', 'raven']], // what the board starts with: one of these
 };
 
+// The Shared Cauldron: what a circle gathers together in a week. The bot gathers
+// about 210 pieces a level: 10,000 a week played casually, 30,000 typically.
+export const BREW = {
+  share: 500, // pieces a player must gather themselves for a share of the prizes
+  most: 500000, // the most one player's week can hold; the server takes no more
+  lookEvery: 3 * MINUTE, // between looks at whether a prize waits, from the home screen
+  marks: [
+    { at: 4000, prize: { stardust: 50 } },
+    { at: 12000, prize: { stardust: 100, powerups: { athame: 1 } } },
+    { at: 30000, prize: { stardust: 150, powerups: { broom: 1 }, lives: 1 } },
+    { at: 75000, prize: { stardust: 300, powerups: { broom: 1, cauldron: 1 }, lives: 3 } },
+  ],
+};
+
 // The Moon Forge: levels made to order. Lists go from the gentlest to the hardest.
 export const FORGE = {
   from: 18, // the level that opens it

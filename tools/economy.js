@@ -38,7 +38,7 @@ function live(kind, seed) {
   const rng = createRng(seed), { sessions, minutes, skips } = KINDS[kind];
   let now = 0;
   const clock = () => ({ now, today: new Date(now).toISOString().slice(0, 10) });
-  const profile = createProfile({ loadPlayer: time => newPlayer(`${kind}${seed}`, time), savePlayer() {} }, clock);
+  const profile = createProfile({ loadPlayer: time => newPlayer(`${kind}${seed}`, time), savePlayer() {}, isBehind: () => false }, clock);
   const earned = {}, spent = {}, count = { played: 0, won: 0, stuck: 0, daysOut: 0 };
   const add = (sums, name, amount) => { sums[name] = (sums[name] || 0) + amount; };
 

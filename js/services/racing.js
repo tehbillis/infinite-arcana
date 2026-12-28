@@ -1,15 +1,16 @@
 // Keeps this player's place in the week's contests: sends their week as it grows,
 // and fetches the boards. The game never waits for it.
-import { RACE } from '../config.js';
+import { BREW, RACE } from '../config.js';
+import { fullest, gatheredThisWeek, prizeWaiting } from '../economy/brew.js';
+import { isUnderway } from '../economy/journey.js';
 import { totalStars } from '../economy/player.js';
-import { leaveRace, thisWeek, weekOf } from '../economy/race.js';
+import { lastWeekOf, leaveRace, thisWeek, weekOf } from '../economy/race.js';
 import { readClock } from './clock.js';
 import { ask, hasServer } from './together.js';
 
-const WEEK = 7 * 24 * 60 * 60 * 1000;
-
 export function createRacing(profile) {
   let sent = '', waiting = null;
+  let seen = null; // the circles' cauldrons when last looked at: { week, at, now, last }
   const racer = () => profile.player.race.racer;
 
   // As the racer. If the server no longer knows them, they are not racing.
@@ -27,7 +28,7 @@ export function createRacing(profile) {
     if (!racer() || !hasServer()) return;
     const { player } = profile, { now } = readClock(), { name, emblem, global } = racer();
     const card = {
-      period: weekOf(now), scores: thisWeek(player, now), name, emblem, global,
+      period: weekOf(now), scores: { ...thisWeek(player, now), gathered: gatheredThisWeek(player, now) }, name, emblem, global,
       level: player.unlocked, stars: totalStars(player),
     };
     const text = JSON.stringify([racer().id, card]);
@@ -37,7 +38,9 @@ export function createRacing(profile) {
   }
 
   // What doesn't get through now goes with the next win, or when the race is opened.
+  // A level in play is sent when it ends, not with every move.
   function sendSoon() {
+    if (isUnderway(profile.player)) return;
     clearTimeout(waiting);
     waiting = setTimeout(() => send().catch(() => {}), RACE.sendAfter);
   }
@@ -45,20 +48,38 @@ export function createRacing(profile) {
   addEventListener('online', sendSoon);
   sendSoon();
 
+  // action: a route that changes a circle, or none to see them.
+  async function circles(action = 'circles', body = {}) {
+    await send();
+    const { now } = readClock(), week = weekOf(now);
+    const { circles: all } = await asRacer(action, { period: week, last: lastWeekOf(now), ...body });
+    seen = { week, at: now, ...fullest(all) };
+    return all;
+  }
+
+  // What the fullest cauldrons held, when last looked at.
+  function totals() {
+    return seen?.week === weekOf(readClock().now) && racer() ? seen : { now: 0, last: 0 };
+  }
+
   return {
     hasServer,
+    circles,
+    totals,
+    // Whether the Shared Cauldron has a prize waiting. It looks again now and
+    // then, and only for someone who has gathered enough to have a share.
+    async prizeWaits() {
+      const time = readClock(), { player } = profile;
+      const hasShare = Object.values(player.brew).some(({ gathered }) => gathered >= BREW.share);
+      if (racer() && hasServer() && hasShare && !(time.now - seen?.at < BREW.lookEvery)) await circles().catch(() => {});
+      return !!prizeWaiting(profile.player, totals(), readClock());
+    },
     join: ({ name, emblem, global }) => ask('join', { name, emblem, global }),
     leave: () => asRacer('leave'),
     // what: 'stars' or 'weekly'.
     async everyone(what) {
       await send();
       return asRacer('board', { what, period: weekOf(readClock().now) });
-    },
-    // action: a route that changes a circle, or none to see them.
-    async circles(action = 'circles', body = {}) {
-      await send();
-      const { now } = readClock();
-      return (await asRacer(action, { period: weekOf(now), last: weekOf(now - WEEK), ...body })).circles;
     },
   };
 }
