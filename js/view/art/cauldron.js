@@ -8,7 +8,7 @@ const repeat = (list, draw) => list.map(draw).join('');
 // lives: how many of `max` are full.
 export function hearth(lives, max) {
   const hearts = repeat(Array.from({ length: max }, (_, i) => i), i => {
-    const [x, y] = pol(MID, 118, 104, -78 + (i * 156) / (max - 1));
+    const [x, y] = pol(MID, 118, 97, -78 + (i * 156) / (max - 1));
     return `<g class="life${i < lives ? ' on' : ''}" style="--ld:${-i * 0.4}s"><circle class="hb" cx="${x}" cy="${y}" r="13"/><path class="hh" d="${heart(x, y + 1, 17)}"/><path class="hbl" d="M${r2(x - 8)} ${r2(y - 3)}A9 9 0 0 1 ${r2(x - 3)} ${r2(y - 8.5)}"/></g>`;
   });
   const bubbles = repeat([[-30, 0.2], [-8, 1.1], [16, 0.6], [36, 1.6], [-44, 1.4], [4, 1.9]], ([dx, wait]) => `<circle class="bub" cx="${MID + dx}" cy="${108 - Math.abs(dx) * 0.04}" r="${4 + (Math.abs(dx) % 3)}" style="--bd:${wait}s"/>`);
