@@ -52,6 +52,10 @@
 .toggle { display: flex; align-items: center; justify-content: space-between; min-height: 50px; border-bottom: 1px solid var(--rule); }
 .toggle input { width: 26px; height: 26px; accent-color: var(--seal); }
 .sheet-body > .button { margin-top: 16px; }
+.settings .sheet-body > .button { width: 100%; margin-top: 14px; }
+.steps { margin: 12px 0; padding-left: 26px; text-align: left; }
+.steps li { margin-bottom: 10px; padding-left: 4px; }
+.steps li::marker { font-weight: 900; color: var(--foil); }
 
 @media (prefers-reduced-motion: reduce) {
   .sheet[open] { animation: none; }
