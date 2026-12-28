@@ -64,3 +64,10 @@ test('a save from before the Star Race keeps all its progress', () => {
   assert.deepEqual(open(store).loadPlayer(time), { ...old, race: newRace() });
   assert.equal(store.items['infiniteArcana.damaged'], undefined);
 });
+
+test('a save from before move hints had a switch keeps its other settings, and has them on', () => {
+  const settings = { sound: false, music: true, haptics: false };
+  const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 3, player: { ...newPlayer('old', time), settings } }) });
+  assert.deepEqual(open(store).loadPlayer(time).settings, { ...settings, hints: true });
+  assert.equal(store.items['infiniteArcana.damaged'], undefined);
+});

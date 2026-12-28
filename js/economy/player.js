@@ -23,7 +23,7 @@ export function newPlayer(id, { now }) {
     firstWinDay: null,
     tasks: null, // see tasks.js
     current: null, // the level in play, as { n, attempt, actions, bought, rules, tuning, luck }
-    settings: { sound: true, music: true, haptics: true },
+    settings: { sound: true, music: true, haptics: true, hints: true },
     theme: null, // how the pieces look, once chosen (view/pieceArt.js)
     streak: 0, // new levels won in a row (streak.js)
     reward: { stars: 0, opened: 0 }, // stars in the Astral Reward, and how many have opened (reward.js)
@@ -58,7 +58,7 @@ const CHECKS = {
   reward: v => isObject(v) && isCount(v.stars) && isCount(v.opened),
   race: v => isObject(v) && isCount(v.stars) && isCount(v.wins) && ['asked', 'gifted'].every(k => typeof v[k] === 'boolean')
     && (v.week === null || typeof v.week === 'string') && (v.racer === null || isObject(v.racer) && isCount(v.racer.id) && typeof v.racer.key === 'string' && typeof v.racer.name === 'string'),
-  settings: v => isObject(v) && ['sound', 'music', 'haptics'].every(k => typeof v[k] === 'boolean'),
+  settings: v => isObject(v) && ['sound', 'music', 'haptics', 'hints'].every(k => typeof v[k] === 'boolean'),
 };
 
 // Keep every part of a save that makes sense and start the rest afresh, so
