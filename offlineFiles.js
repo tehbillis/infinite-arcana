@@ -54,6 +54,7 @@ self.GAME_FILES = [
   'js/economy/shop.js',
   'js/economy/streak.js',
   'js/economy/tasks.js',
+  'js/economy/themes.js',
   'js/economy/wallet.js',
   'js/levels/baked.js',
   'js/levels/bot.js',

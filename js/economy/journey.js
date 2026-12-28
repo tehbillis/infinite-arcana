@@ -11,6 +11,7 @@ import { countWin } from './race.js';
 import { fillReward } from './reward.js';
 import { luckFor, streakAfter } from './streak.js';
 import { progressTasks, tally } from './tasks.js';
+import { endTry } from './themes.js';
 import { pay } from './wallet.js';
 
 // tuning: for levels worked out on the device, kept so a closed game can pick
@@ -40,7 +41,7 @@ export function recordAction(player, action, events, time) {
   return progressTasks(stir(acted, events, time), tally(events), time);
 }
 
-const useAttempt = player => ({ ...player, attempts: { ...player.attempts, [player.current.n]: player.current.attempt }, current: null });
+const useAttempt = player => ({ ...endTry(player), attempts: { ...player.attempts, [player.current.n]: player.current.attempt }, current: null });
 
 // Pays for a win. Playing a level again pays only for stars it never had.
 // lines: what earned stardust. reward: what became of the Astral Reward.

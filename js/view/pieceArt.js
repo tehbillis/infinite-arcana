@@ -9,11 +9,12 @@ import tarot from './pieces/themes/tarot.js';
 const BOX = 104; // the art is drawn in a box from -50 to 50, plus its outline
 export const THEMES = [tarot, friends, gilded, bakery]; // the first is what new players see
 
-let { art } = THEMES[0];
+let { id: worn, art } = THEMES[0];
 
 // A theme that is no longer there gives way to the first.
 export const themeOf = id => THEMES.find(theme => theme.id === id) || THEMES[0];
-export function useTheme(id) { ({ art } = themeOf(id)); }
+export function useTheme(id) { ({ id: worn, art } = themeOf(id)); }
+export const wornTheme = () => worn; // not always the player's own: one may be on trial
 
 function inBox(ctx, size, paint) {
   ctx.save();

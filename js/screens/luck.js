@@ -6,6 +6,7 @@ import { isGrand } from '../economy/reward.js';
 import { luckFor, streakCounts } from '../economy/streak.js';
 import { rewardCharm, streakCharm } from '../view/charm.js';
 import { el } from '../view/dom.js';
+import { wornTheme } from '../view/pieceArt.js';
 import { rewardMarks } from './rewards.js';
 import { openSheet } from './sheet.js';
 
@@ -32,7 +33,7 @@ function bar(stars) {
   return { node, set };
 }
 
-const strip = (player, wins, words) => el('div', { class: 'luck-strip' }, streakCharm(player.theme, wins), el('div', {}, el('b', {}, inARow(wins)), el('span', {}, words)));
+const strip = (player, wins, words) => el('div', { class: 'luck-strip' }, streakCharm(wornTheme(), wins), el('div', {}, el('b', {}, inARow(wins)), el('span', {}, words)));
 export const luckStrip = (player, luck) => strip(player, player.streak, inFull(luck));
 export const stakeStrip = (player, wins) => strip(player, wins, 'Stopping here ends your streak.');
 
@@ -43,7 +44,7 @@ function openStreak({ profile: { player } }) {
   openSheet({
     title: player.streak ? inARow(player.streak) : 'Winning streak',
     body: [
-      el('div', { class: 'luck-large' }, streakCharm(player.theme, player.streak)),
+      el('div', { class: 'luck-large' }, streakCharm(wornTheme(), player.streak)),
       luck && el('p', {}, el('strong', {}, `On level ${player.unlocked}: `), inFull(luck)),
       el('p', {}, 'Each new level you win in a row brings a gift to the next: special pieces on the board, or a Full Moon that comes sooner. Three wins bring the best gifts.'),
       el('p', { class: 'muted' }, 'Losing or leaving a level ends the streak. Playing an old level again doesn’t change it.'),
@@ -57,7 +58,7 @@ function openReward({ profile: { player } }) {
   openSheet({
     title: grand ? 'Grand Astral Reward' : 'Astral Reward',
     body: [
-      el('div', { class: 'luck-large' }, rewardCharm(player.theme, stars / REWARD.stars), bar(stars).node),
+      el('div', { class: 'luck-large' }, rewardCharm(wornTheme(), stars / REWARD.stars), bar(stars).node),
       el('p', {}, `Every new star you earn goes in. ${plural(REWARD.stars - stars, 'more star')} and it opens by itself.`),
       el('p', {}, el('strong', {}, 'Inside: '), `${listed([`${stardust} stardust`, plural(powerups, 'powerup'), lives && plural(lives, 'life').replace('lifes', 'lives')].filter(Boolean))}.`),
       !grand && el('p', { class: 'muted' }, 'Every third one is a Grand Reward, with more inside.'),

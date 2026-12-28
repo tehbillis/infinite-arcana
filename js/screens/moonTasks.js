@@ -7,6 +7,7 @@ import { artIcon } from '../view/artIcon.js';
 import { arcanaPicture, backPicture, roomPicture } from '../view/card.js';
 import { el, painted } from '../view/dom.js';
 import { prefersLessMotion } from '../view/motion.js';
+import { wornTheme } from '../view/pieceArt.js';
 import { price, rewardChips } from './rewards.js';
 
 const BONUS_CARD = 'The Moon', WIDE = 110; // CSS pixels
@@ -51,7 +52,7 @@ export function createMoonCloth({ profile, sound }) {
   function show() {
     if (day !== profile.player.tasks.day) build();
     describeTasks(profile.player).forEach((task, i) => {
-      const card = cards[i], state = stateOf(task), now = `${state} ${task.progress} ${profile.player.theme}`;
+      const card = cards[i], state = stateOf(task), now = `${state} ${task.progress} ${wornTheme()}`;
       if (card.shown === now) return;
       card.shown = now;
       card.root.className = `mc-col ${state}`;

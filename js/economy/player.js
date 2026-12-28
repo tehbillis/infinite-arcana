@@ -6,6 +6,7 @@ import { earlier } from './days.js';
 import { newForge } from './forge.js';
 import { POWERUPS } from './powerups.js';
 import { newRace } from './race.js';
+import { newThemes } from './themes.js';
 
 const none = () => Object.fromEntries(POWERUPS.map(p => [p.id, 0]));
 
@@ -32,6 +33,8 @@ export function newPlayer(id, { now }) {
     race: newRace(), // the Star Race (race.js)
     forge: newForge(), // the Moon Forge (forge.js)
     brew: newBrew(), // the Shared Cauldron (brew.js)
+    themes: newThemes(), // which looks are theirs (themes.js)
+    // Add new fields here, at the end, or a sound save from before them is taken for a damaged one.
   };
 }
 
@@ -58,6 +61,7 @@ const CHECKS = {
   tasks: v => v === null || (isObject(v) && isDay(v.day) && Array.isArray(v.list) && v.list.every(t => isObject(t) && isCount(t.tier) && isCount(t.progress))),
   current: v => v === null || (isObject(v) && isCount(v.n) && isCount(v.attempt) && Array.isArray(v.actions) && isCount(v.bought)),
   theme: v => v === null || typeof v === 'string',
+  themes: v => isObject(v) && Array.isArray(v.owned) && Array.isArray(v.tried) && (v.trying === null || typeof v.trying === 'string'),
   streak: isCount,
   reward: v => isObject(v) && isCount(v.stars) && isCount(v.opened),
   race: v => isObject(v) && isCount(v.stars) && isCount(v.wins) && isCount(v.weekly ?? 0) && ['asked', 'gifted'].every(k => typeof v[k] === 'boolean')

@@ -243,6 +243,8 @@ export const PRICES = {
   moreMoves: 50, // each time costs this much again on top, within one try
 };
 export const MORE_MOVES = 5;
+// By theme (js/view/pieces/themes/). One that isn't here is free.
+export const THEME_PRICES = { friends: 2500, gilded: 5000, bakery: 7500 };
 
 export const PAY = {
   firstWin: 5, // for a level never won before

@@ -11,6 +11,7 @@ import { multiplayerIcon } from '../view/charm.js';
 import { el, painted } from '../view/dom.js';
 import { icon } from '../view/icons.js';
 import { prefersLessMotion } from '../view/motion.js';
+import { wornTheme } from '../view/pieceArt.js';
 import { playOrb, rosette } from '../view/playOrb.js';
 import { openApothecary } from './apothecary.js';
 import { openForge } from './forge.js';
@@ -62,7 +63,7 @@ export function createHome(app) {
   function showRace(player) {
     if (!raceIsOpen(player) || !app.racing.hasServer()) return;
     shelf.append(race.node);
-    if (raceShown !== player.theme) race.thing.innerHTML = multiplayerIcon(raceShown = player.theme);
+    if (raceShown !== wornTheme()) race.thing.innerHTML = multiplayerIcon(raceShown = wornTheme());
     if (!player.race.asked) setTimeout(() => !root.hidden && !profile.player.race.asked && !sheetIsOpen() && openRace(app), RACE.inviteAfter);
   }
 
@@ -72,8 +73,8 @@ export function createHome(app) {
     race.node.classList.toggle('waiting', prizeWaits);
   }
 
-  function showPlay({ unlocked, firstWinDay, theme }, { today }) {
-    const bonus = firstWinDay !== today, now = `${unlocked} ${bonus} ${theme}`;
+  function showPlay({ unlocked, firstWinDay }, { today }) {
+    const bonus = firstWinDay !== today, now = `${unlocked} ${bonus} ${wornTheme()}`;
     if (now === playShown) return;
     playShown = now;
     const sign = signOf(chapterOf(unlocked)), title = isFullMoonLevel(unlocked) ? 'Full Moon' : sign;
