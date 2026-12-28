@@ -89,6 +89,8 @@ for (const [width, height] of [[360, 640], [390, 844], [1280, 720]]) {
     await start(page);
     await page.waitForTimeout(1300);
     assert.deepEqual(await cut(), []);
+    const ribbon = await page.locator('.sc-face .ribbon').boundingBox(), words = await page.locator('.wk-text').boundingBox();
+    assert.ok(words.y >= ribbon.y + ribbon.height + 11, 'the words start below the ends of the ribbon');
     const box = await page.locator('.sc-begin').boundingBox();
     assert.ok(box.y + box.height <= height, 'the way to begin is on the screen');
     await page.close();
