@@ -81,6 +81,7 @@ The rest arrive one at a time:
   <tr>
     <td align="center"><img src=".github/media/lessons/nightshade.avif" width="200" alt="Lesson: nightshade creeps into another cell after a move, and a match beside it cuts it back"><br><sub><img src=".github/media/icons/nightshade.webp" height="20" alt=""> Nightshade</sub></td>
     <td align="center"><img src=".github/media/lessons/lantern.avif" width="200" alt="Lesson: a lantern showing a potion opens when three potions are matched beside it"><br><sub><img src=".github/media/icons/lantern.webp" height="20" alt=""> Colour lanterns</sub></td>
+    <td align="center"><img src=".github/media/lessons/mirrors.avif" width="200" alt="Lesson: a match on the right draws a cat into the mirror on the left, and it comes out of the twin above the match"><br><sub><img src=".github/media/icons/mirrors.webp" height="20" alt=""> Mirror pairs</sub></td>
   </tr>
 </table>
 
@@ -143,6 +144,7 @@ To move your progress, or keep a copy of it, use Settings → *Back up or move y
   | 47 | <img src=".github/media/icons/wands.webp" height="20" alt=""> The Crossed Wands, which swap any two neighbours |
   | 51 | <img src=".github/media/icons/lantern.webp" height="20" alt=""> Colour lanterns, which open only for their own kind |
   | 57 | <img src=".github/media/icons/quill.webp" height="20" alt=""> The Star Quill, which turns a piece into a Comet |
+  | 91 | <img src=".github/media/icons/mirrors.webp" height="20" alt=""> Mirror pairs: what runs into one comes out of its twin |
 
 - **Lives.** Five of them, and one comes back every five minutes. From level 11, losing a level or leaving it part way uses one. Closing the game doesn't: the level waits for you.
 - **Stardust.** Earned by winning levels and new stars, from Moon Tasks and from the Daily Fortune. It buys powerups, lives and five more moves. There is nothing to buy with real money.
