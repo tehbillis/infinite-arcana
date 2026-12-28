@@ -1,4 +1,4 @@
-// Keeps this player's place in the Star Race: sends their week as it grows,
+// Keeps this player's place in the week's contests: sends their week as it grows,
 // and fetches the boards. The game never waits for it.
 import { RACE } from '../config.js';
 import { totalStars } from '../economy/player.js';
@@ -49,9 +49,10 @@ export function createRacing(profile) {
     hasServer,
     join: ({ name, emblem, global }) => ask('join', { name, emblem, global }),
     leave: () => asRacer('leave'),
-    async everyone() {
+    // what: 'stars' or 'weekly'.
+    async everyone(what) {
       await send();
-      return asRacer('board', { what: 'stars', period: weekOf(readClock().now) });
+      return asRacer('board', { what, period: weekOf(readClock().now) });
     },
     // action: a route that changes a circle, or none to see them.
     async circles(action = 'circles', body = {}) {

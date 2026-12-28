@@ -1,4 +1,4 @@
-// The Star Race: joining it, and the week's boards.
+// Multiplayer: joining, and the boards of the week's two contests.
 import { RACE } from '../config.js';
 import { changeRacer, cleanName, joinRace, leaveRace, raceAsked, thisWeek, untilNextWeek } from '../economy/race.js';
 import { fitReward } from '../economy/wallet.js';
@@ -29,11 +29,17 @@ function timeLeft(ms) {
   return `${hours} ${hours === 1 ? 'hour' : 'hours'}`;
 }
 
-export function openRace(app) {
+const CONTESTS = [
+  { id: 'stars', what: 'stars', mark: 'star', name: 'Star Race', mine: stars => `Your new ${stars === 1 ? 'star' : 'stars'} this week`, empty: 'No stars yet this week. The first ones could be yours.' },
+  { id: 'weekly', what: 'weekly', mark: 'moon', name: 'Weekly Moon', mine: () => 'Your best this week', empty: 'Nobody has played this week’s moon yet. Yours could be the first score.' },
+];
+
+// first: the contest to show.
+export function openRace(app, first = 'stars') {
   const { profile, racing } = app;
   const said = el('p', { class: 'rc-said', role: 'status' });
-  const sheet = openSheet({ title: 'Multiplayer Star Race', className: 'race' });
-  let tab = 'circles', turn = 0;
+  const sheet = openSheet({ title: 'Multiplayer', className: 'race' });
+  let tab = 'circles', turn = 0, contest = CONTESTS.find(({ id }) => id === first);
 
   const show = (...parts) => {
     turn += 1;
@@ -84,7 +90,7 @@ export function openRace(app) {
     show(
       !racer && el('div', { class: 'rc-rivals', 'aria-hidden': 'true' }, [['owl', 'A friend', 21], ['cat', 'You', 18], ['moon', 'Anyone', 15]].map(([emblem, who, stars]) =>
         el('span', {}, emblemIcon(emblem, 46), el('b', {}, who), el('small', {}, icon('star'), String(stars))))),
-      !racer && el('p', {}, 'Race real people! Win more new stars this week than your friends, or everyone who plays. A new race starts every Monday.'),
+      !racer && el('p', {}, 'Race real people! Win the most new stars this week, or the best score on the Weekly Moon: one board, the same for everybody. Both start again every Monday.'),
       !racer && !gifted && el('div', { class: 'rc-gift' }, el('span', {}, 'A gift for joining'), rewardChips(fitReward(profile.player, RACE.gift))),
       el('label', { class: 'rc-field' }, 'Your race name', name),
       el('div', { class: 'rc-emblems', role: 'radiogroup', 'aria-label': 'Your emblem' }, emblems),
@@ -112,23 +118,31 @@ export function openRace(app) {
 
   // ---- The boards ----
   function showBoards(given = null) {
-    const { player } = profile, { now } = readClock(), { stars } = thisWeek(player, now);
+    const { player } = profile, { now } = readClock(), value = thisWeek(player, now)[contest.what];
     const list = el('div', { class: 'rc-list' }, el('p', { class: 'muted' }, 'Reading the stars…'));
-    const choice = (id, label) => button(label, () => {
-      tab = id;
+    const choice = (label, isOn, choose) => button(label, () => {
+      choose();
       showBoards();
-    }, { class: 'rc-tab', 'aria-pressed': String(tab === id) });
+    }, { class: 'rc-tab', 'aria-pressed': String(isOn) });
+    const view = (id, label) => choice(label, tab === id, () => { tab = id; });
+    const play = () => {
+      sheet.close();
+      app.playWeekly();
+    };
     show(
       given && el('div', { class: 'rc-gift' }, el('span', {}, 'Welcome! Your gift'), rewardChips(given)),
-      el('div', { class: 'rc-week' }, el('span', { class: 'rc-mine' }, icon('star'), el('b', {}, String(stars))),
-        el('span', {}, el('b', {}, `Your new ${stars === 1 ? 'star' : 'stars'} this week`), el('small', {}, `Ends in ${timeLeft(untilNextWeek(now))}`))),
-      el('div', { class: 'rc-tabs' }, choice('circles', 'My circles'), choice('everyone', 'Everyone')),
+      el('div', { class: 'rc-contests' }, CONTESTS.map(one => choice(one.name, one === contest, () => { contest = one; }))),
+      el('div', { class: 'rc-week' }, el('span', { class: 'rc-mine' }, icon(contest.mark), el('b', {}, value.toLocaleString())),
+        el('span', {}, el('b', {}, contest.mine(value)), el('small', {}, `Ends in ${timeLeft(untilNextWeek(now))}`))),
+      contest.id === 'weekly' && el('div', { class: 'rc-play' }, el('p', { class: 'small' }, 'One board, the same for everybody. It costs no life, and only your best score counts.'),
+        button(value ? 'Play it again' : 'Play this week’s moon', play, { class: 'button primary' })),
+      el('div', { class: 'rc-tabs' }, view('circles', 'My circles'), view('everyone', 'Everyone')),
       list,
     );
     sheet.setActions([{ label: 'My race card', stays: true, run: showCard }, { label: 'Close' }]);
     const mine = turn;
     const fill = async () => {
-      const parts = tab === 'circles' ? circleList({ circles: await racing.circles(), act, say, player }) : everyone(await racing.everyone());
+      const parts = tab === 'circles' ? circleList({ circles: await racing.circles(), contest, act, say }) : everyone(await racing.everyone(contest.what));
       if (mine === turn) list.replaceChildren(...parts);
     };
     fill().catch(error => {
@@ -142,7 +156,7 @@ export function openRace(app) {
     function act(route, body) {
       return busy(async () => {
         const circles = await racing.circles(route, body);
-        if (mine === turn) list.replaceChildren(...circleList({ circles, act, say, player }));
+        if (mine === turn) list.replaceChildren(...circleList({ circles, contest, act, say }));
         say('');
       });
     }
@@ -151,16 +165,16 @@ export function openRace(app) {
   // The best fifty, and this player below them if they are further down.
   function everyone({ top, you, racers }) {
     const { racer } = profile.player.race;
-    if (!top.length) return [el('p', {}, 'No stars yet this week. The first ones could be yours.')];
+    if (!top.length) return [el('p', {}, contest.empty)];
     let rank = 0;
     const people = top.map((person, i) => {
-      if (!i || person.value < top[i - 1].value) rank = i + 1; // the same stars share a place
+      if (!i || person.value < top[i - 1].value) rank = i + 1; // the same value shares a place
       return { ...person, rank };
     });
     const listed = people.some(person => person.you);
     return [
-      boardRows(people),
-      !listed && you.rank && boardRows([{ ...racer, level: profile.player.unlocked, value: you.value, rank: you.rank, you: true }]),
+      boardRows(people, contest.mark),
+      !listed && you.rank && boardRows([{ ...racer, level: profile.player.unlocked, value: you.value, rank: you.rank, you: true }], contest.mark),
       !racer.global && el('p', { class: 'muted small' }, 'You are hidden here. Your race card has the switch.'),
       el('p', { class: 'muted small' }, `${racers} ${racers === 1 ? 'person is' : 'people are'} racing this week.`),
     ].filter(Boolean);

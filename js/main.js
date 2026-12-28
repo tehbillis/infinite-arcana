@@ -14,6 +14,7 @@ import { practiceBoard } from './screens/practice.js';
 import { applySettings } from './screens/settings.js';
 import { openSheet } from './screens/sheet.js';
 import { createStarMap } from './screens/starMap.js';
+import { weeklyMoon } from './screens/weekly.js';
 import { createSound } from './services/audio.js';
 import { readClock } from './services/clock.js';
 import { createHaptics } from './services/haptics.js';
@@ -40,7 +41,7 @@ const storage = openStorage(deviceStore, newId);
 const catchUp = () => document.hidden || location.reload();
 const profile = createProfile(storage, readClock, catchUp);
 const levelMaker = createLevelMaker();
-const app = { storage, profile, sound: createSound(), haptics: createHaptics(), racing: createRacing(profile), playLevel, goHome, openMap, practise, restart: () => location.reload() };
+const app = { storage, profile, sound: createSound(), haptics: createHaptics(), racing: createRacing(profile), playLevel, goHome, openMap, practise, playWeekly, restart: () => location.reload() };
 
 useTheme(profile.player.theme);
 await document.fonts.load('20px "IM Fell English SC"').catch(() => {}); // the fallback font will do
@@ -101,6 +102,12 @@ function practise(lesson) {
     openHowToPlay(app);
   };
   openPractice(lesson, { skip: { label: 'Back', run: goBack }, onDone: goBack, onLeave: goBack });
+}
+
+function playWeekly() {
+  home.hide();
+  starMap.hide();
+  playScreen.open(weeklyMoon(app));
 }
 
 // Pick up a level left part way. If the rules have changed since and it can't

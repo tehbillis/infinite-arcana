@@ -1,5 +1,6 @@
-// The Star Race: who wins the most new stars in a week. Everyone's week is
-// counted all along, so joining part way through loses nothing.
+// The week's two contests: the Star Race, for the most new stars, and the Weekly
+// Moon, for the best score on one board. Everyone's week is counted all along,
+// so joining part way through loses nothing.
 import { RACE } from '../config.js';
 import { pay } from './wallet.js';
 
@@ -22,17 +23,23 @@ export const newRace = () => ({
   asked: false, // whether the invitation has been shown
   gifted: false, // whether the gift for joining has been given
   week: null, stars: 0, wins: 0, // this week's
+  // weekly: and its best score on the Weekly Moon, once there is one
 });
 
+const withRace = (player, changes) => ({ ...player, race: { ...player.race, ...changes } });
+
 export const raceIsOpen = player => player.unlocked >= RACE.from;
-export const thisWeek = ({ race }, now) => (race.week === weekOf(now) ? { stars: race.stars, wins: race.wins } : { stars: 0, wins: 0 });
+export const thisWeek = ({ race }, now) => (race.week === weekOf(now) ? { stars: race.stars, wins: race.wins, weekly: race.weekly || 0 } : { stars: 0, wins: 0, weekly: 0 });
 
 export function countWin(player, newStars, { now }) {
-  const { stars, wins } = thisWeek(player, now);
-  return { ...player, race: { ...player.race, week: weekOf(now), stars: stars + newStars, wins: wins + 1 } };
+  const { stars, wins, weekly } = thisWeek(player, now);
+  return withRace(player, { week: weekOf(now), stars: stars + newStars, wins: wins + 1, weekly });
+}
+export function recordWeekly(player, score, { now }) {
+  const week = thisWeek(player, now);
+  return withRace(player, { ...week, week: weekOf(now), weekly: Math.max(week.weekly, score) });
 }
 
-const withRace = (player, changes) => ({ ...player, race: { ...player.race, ...changes } });
 export const raceAsked = player => withRace(player, { asked: true });
 
 // Returns the player and what joining gave them: nothing the second time.

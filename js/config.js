@@ -187,6 +187,13 @@ export const RACE = {
   inviteAfter: 900, // ms on the home screen before the invitation
 };
 
+// The Weekly Moon: one board a week, the same for everybody, played for score.
+export const WEEKLY = {
+  moves: 25,
+  kinds: 5,
+  openings: [['bomb', 'bomb', 'comet'], ['prism', 'comet'], ['raven', 'raven', 'bomb'], ['comet', 'comet', 'bomb'], ['prism', 'raven']], // what the board starts with: one of these
+};
+
 // Looking for a newer release while the game is open (services/updates.js).
 export const UPDATES = {
   every: 30 * MINUTE,

@@ -1,9 +1,10 @@
 // The play screen: joins the rules, the board on screen and a session. The rules
 // decide a turn at once and it is saved at once; the screen then catches up.
 //
-// A session is what is being played: a real level (campaign.js) or a lesson
-// (practice.js). It has
-//   name, title      for the top of the screen; practice: true for a lesson
+// A session is what is being played: a real level (campaign.js), a lesson
+// (practice.js) or the Weekly Moon (weekly.js). It has
+//   name, title      for the top of the screen; practice: true for a
+//                    lesson, scoring: true where only the score counts
 //   start            the state to begin from; gift: a powerup to point out
 //   player()         whose powerups are in the bar
 //   card(state)      for openingCard.js
@@ -79,7 +80,8 @@ export function createPlayScreen(app) {
     timeline.rate = 1;
     cheers.textContent = '';
     root.classList.toggle('practice', !!session.practice);
-    root.classList.toggle('no-powers', !!session.practice && !session.gift);
+    root.classList.toggle('scoring', !!session.scoring);
+    root.classList.toggle('no-powers', !!(session.practice || session.scoring) && !session.gift);
     root.hidden = false;
     input.reset();
     view.sync(state);

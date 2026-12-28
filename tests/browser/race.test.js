@@ -15,10 +15,10 @@ const ROUTES = {
   join: () => ({ id: 7, key: KEY }),
   send: () => ({}),
   leave: () => ({}),
-  board: () => ({ top: [{ ...person(2, 'Hazel', 'owl', 80), value: 31 }, { ...person(3, '<i>Rook</i>', 'moon', 44), value: 31 }, { ...person(7, 'Moth', 'cat', 16), value: 6 }], you: { value: 6, rank: 3 }, racers: 3 }),
+  board: ({ what }) => (what === 'weekly' ? { top: [{ ...person(2, 'Hazel', 'owl', 80), value: 12400 }], you: { value: 0, rank: null }, racers: 3 } : { top: [{ ...person(2, 'Hazel', 'owl', 80), value: 31 }, { ...person(3, '<i>Rook</i>', 'moon', 44), value: 31 }, { ...person(7, 'Moth', 'cat', 16), value: 6 }], you: { value: 6, rank: 3 }, racers: 3 }),
   circles: () => ({ circles }),
   circle_make: ({ name }) => {
-    circles = [{ id: 1, name, code: 'ABC234', owner: true, members: [{ ...person(7, 'Moth', 'cat', 16), owner: true, now: { stars: 6 }, last: {} }, { ...person(2, 'Hazel', 'owl', 80), owner: false, now: { stars: 9 }, last: { stars: 4 } }] }];
+    circles = [{ id: 1, name, code: 'ABC234', owner: true, members: [{ ...person(7, 'Moth', 'cat', 16), owner: true, now: { stars: 6 }, last: {} }, { ...person(2, 'Hazel', 'owl', 80), owner: false, now: { stars: 9, weekly: 12400 }, last: { stars: 4 } }] }];
     return { circles };
   },
   circle_join: () => ({ ok: false, error: 'no_circle' }),
@@ -55,7 +55,7 @@ const text = page => page.locator('dialog[open]').innerText();
 
 test('the race invites a player once, and joining brings the gift and sends their week', async () => {
   const { page, errors } = await openIt({ race: racing({ racer: null, asked: false, gifted: false }), stardust: 5 });
-  await page.waitForSelector('dialog[open] >> text=Multiplayer Star Race'); // by itself
+  await page.waitForSelector('dialog[open] >> text=Join the race'); // by itself
   await page.click('text=Join the race');
   assert.match(await text(page), /Give yourself a name first/);
   await page.fill('#raceName', 'Moth!');
@@ -67,7 +67,7 @@ test('the race invites a player once, and joining brings the gift and sends thei
   assert.deepEqual([player.stardust, player.powerups.broom], [105, 1]);
   await page.waitForSelector('text=Start a circle');
   assert.deepEqual(calls.map(call => call.route), ['join', 'send', 'circles']);
-  assert.deepEqual(calls[1].body.scores, { stars: 6, wins: 3 });
+  assert.deepEqual(calls[1].body.scores, { stars: 6, wins: 3, weekly: 0 });
   assert.equal(calls[1].body.period, week());
   assert.deepEqual(errors, []);
   await page.close();

@@ -22,7 +22,7 @@
 
 /* Nothing is scored in a lesson, and powerups show only if it is about one. */
 .practice .score { visibility: hidden; }
-.practice.no-powers .powers { visibility: hidden; }
+.no-powers .powers { visibility: hidden; }
 .practice:not(.no-powers) .power:disabled { display: none; }
 .practice .tip { font-size: 18px; color: #fff; }
 .goals:has(.hud-title) { border-color: transparent; background: none; box-shadow: none; }
