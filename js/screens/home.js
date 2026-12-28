@@ -28,7 +28,7 @@ export function createHome(app) {
   const lives = el('span', {}), livesNext = el('small', {}), dust = el('span', { id: 'dust' });
   const play = el('button', { type: 'button', class: 'play-btn', id: 'playNext', onclick: start });
   const cloth = createMoonCloth(app), luck = createLuckRow(app);
-  let starting = false, playShown = '', raceShown = 'nothing yet';
+  let starting = false, playShown = '', raceShown = 'nothing yet', prizeWaits = false;
 
   const curio = (name, art, open) => {
     const thing = painted('span', 'sh-obj', art);
@@ -47,7 +47,7 @@ export function createHome(app) {
   const shop = curio({ id: 'shop', text: 'Apothecary' }, cauldron(), () => openApothecary(app));
 
   const forge = curio({ id: 'forge', text: 'Forge' }, flask(), () => openForge(app));
-  const race = curio({ id: 'race', text: 'Multiplayer' }, '', () => openRace(app));
+  const race = curio({ id: 'race', text: 'Multiplayer' }, '', () => openRace(app, prizeWaits ? 'cauldron' : 'stars'));
   const shelf = el('nav', { class: 'shelf', 'aria-label': 'More' }, map.node, fortune.node, shop.node);
 
   root.append(
@@ -64,6 +64,12 @@ export function createHome(app) {
     shelf.append(race.node);
     if (raceShown !== player.theme) race.thing.innerHTML = multiplayerIcon(raceShown = player.theme);
     if (!player.race.asked) setTimeout(() => !root.hidden && !profile.player.race.asked && !sheetIsOpen() && openRace(app), RACE.inviteAfter);
+  }
+
+  // The way in glows while the Shared Cauldron has a prize to give, and opens on it.
+  async function lookAtCauldron() {
+    prizeWaits = await app.racing.prizeWaits();
+    race.node.classList.toggle('waiting', prizeWaits);
   }
 
   function showPlay({ unlocked, firstWinDay, theme }, { today }) {
@@ -107,6 +113,7 @@ export function createHome(app) {
     cloth.show();
     if (forgeIsOpen(player) && !forge.node.isConnected) shop.node.after(forge.node);
     showRace(player);
+    lookAtCauldron();
     shelf.classList.toggle('four', shelf.children.length === 4);
     shelf.classList.toggle('five', shelf.children.length === 5);
     fortune.node.classList.toggle('waiting', fortuneWaiting(player, time));

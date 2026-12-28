@@ -1,0 +1,40 @@
+/* The Shared Cauldron (js/screens/brew.js, js/view/art/brew.js). */
+.bw-view { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); align-items: center; gap: 12px; margin-top: 8px; }
+.bw-view span, .bw-view small, .bw-total { display: block; }
+.bw-total { font: 900 30px/1.1 var(--body); font-variant-numeric: tabular-nums; color: var(--moonlight); }
+.bw-view p { margin: 6px 0; font-weight: 800; text-wrap: balance; }
+.bw-pot { --aF1: #ff8a3d; --aF2: #ffc14d; --aF3: #fff3c4; display: block; width: 100%; overflow: visible; }
+
+.bw-glass { fill: color-mix(in srgb, var(--violet4) 70%, transparent); }
+.bw-line { fill: none; stroke: var(--foil); stroke-width: 2.4; }
+.bw-brew { fill: var(--violet2); }
+.bw-top { fill: var(--violet1); }
+.bw-shine { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; opacity: 0.35; }
+.bw-iron { fill: var(--gold5); stroke: var(--foil); stroke-width: 1.4; stroke-linejoin: round; }
+.bw-rim { fill: var(--gold3); stroke: var(--gold5); stroke-width: 1.4; }
+.bw-riml { fill: none; stroke: var(--gold1); stroke-width: 2; stroke-linecap: round; }
+.bw-notch { stroke: var(--foil); stroke-width: 1.4; opacity: 0.6; }
+.bw-star { fill: var(--violet4); stroke: var(--foil); stroke-width: 1; }
+.bw-star.on { fill: var(--gold1); }
+.bw-pot .f1 { fill: var(--aF1); } .bw-pot .f2 { fill: var(--aF2); } .bw-pot .f3 { fill: var(--aF3); }
+.bw-pot .fl { transform-box: fill-box; transform-origin: 50% 100%; animation: mFlick 0.9s ease-in-out infinite alternate; }
+.bw-bubble { fill: var(--violet1); opacity: 0; animation: bwRise 3s ease-in infinite; }
+@keyframes bwRise { 15% { opacity: 0.9; } 85% { opacity: 0.7; } 100% { transform: translateY(var(--rise)); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .bw-pot .fl, .bw-bubble { animation: none; } }
+
+.bw-marks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin: 8px 0; padding: 0; list-style: none; }
+.bw-marks li { display: grid; grid-template-rows: auto 1fr 16px; gap: 6px; justify-items: center; padding: 8px 2px 4px; border-radius: 10px; background: var(--card2); }
+.bw-marks li.on { background: var(--violet3); box-shadow: 0 0 0 2px var(--foil); }
+.bw-marks li > b { font-size: 15px; color: var(--moonlight); }
+.bw-marks .chips { flex-direction: column; flex-wrap: nowrap; justify-content: start; gap: 4px; }
+.bw-marks .chip { padding: 0; background: none; font-size: 13px; font-weight: 800; }
+.bw-marks small { font-size: 12px; font-weight: 800; color: var(--foil); }
+
+.bw-people { display: grid; gap: 2px; margin: 8px 0; padding: 0; list-style: none; }
+.bw-people li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 34px; padding: 2px 10px 2px 6px; border-radius: 8px; }
+.bw-people li.you { background: var(--violet3); }
+.bw-people span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bw-people b { font-variant-numeric: tabular-nums; }
+
+.bw-part { padding: 10px 12px; border-radius: 10px; background: var(--violet4); font-weight: 800; }
+.bw-prize { margin: 0 0 14px; }
