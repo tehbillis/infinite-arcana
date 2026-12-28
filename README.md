@@ -1,10 +1,92 @@
+<div align="center">
+
+<img src="icons/icon-512.png" width="128" alt="Infinite Arcana app icon">
+
 # Infinite Arcana
 
-A spooky, cosy, witchy match-3 puzzle game: the sister game to Infinite Bubble. Plain HTML, CSS and JavaScript, with no runtime dependencies and no build step.
+**A spooky, cosy, witchy match-3 whose levels never run out.**
 
-**Where it is now:** Milestone 3, endless. Ten teaching levels, then as many as you like, in ten-level chapters that each end in a Full Moon. There is a Star Map of every chapter; installing and offline play come next. The full brief is in `PROMPT.md`.
+Line up moons, potions and crystals, set off Comets under a Full Moon, and guide lost familiars home.
 
-## Run it
+[![Play now](https://img.shields.io/badge/Play_now-tehbillis.github.io%2Finfinite--arcana-d4a63c?style=for-the-badge)](https://tehbillis.github.io/infinite-arcana/)
+
+![PWA: installs and plays offline](https://img.shields.io/badge/PWA-installs_%26_plays_offline-6f4fd8)
+![No build step, no dependencies](https://img.shields.io/badge/build_step-none-3fd6b8)
+
+<img src=".github/media/gameplay.avif" width="320" alt="A level in play: pieces are matched into Comets, Moon Bombs and Prisms, specials are swapped together for bigger blasts, the last wax seals break, a cat goes home, and the moves left over go off as a finale before the victory card">
+
+</div>
+
+The sister game to [Infinite Bubble](https://github.com/tehbillis/infinite-bubble). Built mobile-first for phones, and it plays on tablets and desktops too. There are no accounts, no build step and no dependencies: it's plain HTML, CSS and JavaScript. Play it at **[tehbillis.github.io/infinite-arcana](https://tehbillis.github.io/infinite-arcana/)**.
+
+## <img src=".github/media/icons/prism.webp" height="28" alt=""> Highlights
+
+- <img src=".github/media/icons/moon.webp" height="22" alt=""> **Endless levels.** Every ten make a zodiac chapter that ends in a *Full Moon*, and after Pisces the wheel turns again. They get slowly harder up to level 150, and then no harder.
+- <img src=".github/media/icons/bomb.webp" height="22" alt=""> **Specials for any colour.** Comets, Moon Bombs and Prisms work with whatever is beside them, and swapping two together does something bigger. There are six pairings to find.
+- <img src=".github/media/icons/crystal.webp" height="22" alt=""> **Boards that flow.** Pieces don't always fall. On some boards they follow the moonbeams, round as many as four corners.
+- <img src=".github/media/icons/cat.webp" height="22" alt=""> **Lost familiars.** Clear the way for cats and owls, and see them safely home.
+- <img src=".github/media/icons/potion.webp" height="22" alt=""> **Learn by playing.** Each new thing arrives with a small practice board of its own, just before the first level that has it.
+- <img src=".github/media/icons/eye.webp" height="22" alt=""> **Something for every day.** Three Moon Tasks, a tarot card to turn over, and a bonus for the first win.
+- <img src=".github/media/icons/mushroom.webp" height="22" alt=""> **Four sets of pieces.** Tarot foil, storybook friends, gilded enamel or a witch's bakery. Pieces differ by shape as well as colour.
+- <img src=".github/media/icons/candle.webp" height="22" alt=""> **Installs like an app** and plays offline. Nothing about you or how you play leaves your device.
+
+## <img src=".github/media/icons/eye.webp" height="28" alt=""> A look around
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src=".github/media/home.webp" width="240" alt="The home screen: the pieces drifting in a crystal ball above the Play button, three Moon Tasks as tarot cards, and a shelf with the Star Map, the Daily Fortune and the Apothecary"><br><sub><b>Home.</b> The next level, today's Moon Tasks and a shelf of curios.</sub></td>
+    <td align="center" width="33%"><img src=".github/media/card.webp" width="240" alt="The tarot card that opens level 57: a violet eye on green rays, the goal to gather 28 eyes in 18 moves, and the scores for two and three stars"><br><sub><b>A level's card.</b> What to do, and the scores to aim for.</sub></td>
+    <td align="center" width="33%"><img src=".github/media/victory.webp" width="240" alt="The victory card: three gold stars over a black cat, the score, the points for moves to spare, and the stardust earned"><br><sub><b>Victory.</b> Moves to spare turn into points.</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src=".github/media/map.webp" width="240" alt="The Star Map: each chapter's ten levels strung along its zodiac constellation, with the stars won on each"><br><sub><b>Star Map.</b> Each chapter sits on its constellation.</sub></td>
+    <td align="center"><img src=".github/media/fortune.webp" width="240" alt="The Daily Fortune: The Lovers turned face up, a cat and an owl under a heart, with its gift below"><br><sub><b>Daily Fortune.</b> Pick a card, keep its gift.</sub></td>
+    <td align="center"><img src=".github/media/shop.webp" width="240" alt="The Apothecary: a cauldron of Life Elixir ringed by lives, and a scroll of powerups to brew with stardust"><br><sub><b>Apothecary.</b> Brew powerups and refill your lives.</sub></td>
+  </tr>
+</table>
+
+## <img src=".github/media/icons/comet.webp" height="28" alt=""> Learn as you go
+
+These are the game's own practice boards, being played. A new player starts with matching and the three special pieces:
+
+<table>
+  <tr>
+    <td align="center" width="25%"><img src=".github/media/lessons/match.avif" width="200" alt="Lesson: a potion is swiped up to line up three, and they are gathered"><br><sub><img src=".github/media/icons/potion.webp" height="20" alt=""> Match three</sub></td>
+    <td align="center" width="25%"><img src=".github/media/lessons/comet.avif" width="200" alt="Lesson: four crystals in a line leave a Comet, which then clears a whole line"><br><sub><img src=".github/media/icons/comet.webp" height="20" alt=""> Comet</sub></td>
+    <td align="center" width="25%"><img src=".github/media/lessons/bomb.avif" width="200" alt="Lesson: five mushrooms in a corner leave a Moon Bomb, which bursts everything around it"><br><sub><img src=".github/media/icons/bomb.webp" height="20" alt=""> Moon Bomb</sub></td>
+    <td align="center" width="25%"><img src=".github/media/lessons/prism.avif" width="200" alt="Lesson: five candles in a line leave a Prism, which clears every piece of one kind"><br><sub><img src=".github/media/icons/prism.webp" height="20" alt=""> Prism</sub></td>
+  </tr>
+</table>
+
+### What waits further on
+
+The rest arrive one at a time:
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src=".github/media/lessons/moonDial.avif" width="200" alt="Lesson: under a Full Moon, a match of only three leaves a Comet"><br><sub><img src=".github/media/icons/moon.webp" height="20" alt=""> The Full Moon</sub></td>
+    <td align="center" width="33%"><img src=".github/media/lessons/seals.avif" width="200" alt="Lesson: matches made on top of wax seals break them"><br><sub><img src=".github/media/icons/seal.webp" height="20" alt=""> Wax seals</sub></td>
+    <td align="center" width="33%"><img src=".github/media/lessons/pairings.avif" width="200" alt="Lesson: a Comet and a Moon Bomb swapped together clear three rows and three columns"><br><sub><img src=".github/media/icons/bomb.webp" height="20" alt=""> Pairings</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src=".github/media/lessons/familiars.avif" width="200" alt="Lesson: the pieces beneath a cat are cleared and it drops to the bottom and home"><br><sub><img src=".github/media/icons/owl.webp" height="20" alt=""> Lost familiars</sub></td>
+    <td align="center"><img src=".github/media/lessons/tombstone.avif" width="200" alt="Lesson: a match beside a tombstone makes it crumble"><br><sub><img src=".github/media/icons/tombstone.webp" height="20" alt=""> Tombstones</sub></td>
+    <td align="center"><img src=".github/media/lessons/thorns.avif" width="200" alt="Lesson: a piece held by thorns is matched where it is and comes free"><br><sub><img src=".github/media/icons/thorns.webp" height="20" alt=""> Thorns</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src=".github/media/lessons/flow.avif" width="200" alt="Lesson: pieces fall, then turn a corner and travel sideways, following the moonbeams"><br><sub><img src=".github/media/icons/crystal.webp" height="20" alt=""> Boards that flow</sub></td>
+    <td align="center"><img src=".github/media/lessons/shell.avif" width="200" alt="Lesson: two matches beside a crystal shell crack it open"><br><sub><img src=".github/media/icons/shell.webp" height="20" alt=""> Crystal shells</sub></td>
+    <td align="center"><img src=".github/media/lessons/nightshade.avif" width="200" alt="Lesson: nightshade creeps into another cell after a move, and a match beside it cuts it back"><br><sub><img src=".github/media/icons/nightshade.webp" height="20" alt=""> Nightshade</sub></td>
+  </tr>
+</table>
+
+## <img src=".github/media/icons/mushroom.webp" height="28" alt=""> Themes
+
+Settings → *Choose your pieces* repaints every piece, obstacle and powerup, and the pictures on the cards with them. The same board in Tarot foil, Storybook friends, Gilded enamel and Witch's bakery:
+
+<p align="center"><img src=".github/media/themes.webp" alt="One level in four themes: Tarot foil, Storybook friends, Gilded enamel and Witch's bakery"></p>
+
+## <img src=".github/media/icons/candle.webp" height="28" alt=""> Play locally
 
 ```sh
 npm start              # http://localhost:8080
@@ -13,52 +95,81 @@ npm run start:phone    # also prints an address for phones on the same Wi-Fi
 
 This needs Node.js 22 or newer, and nothing installed.
 
-## Play it
+## <img src=".github/media/icons/crystal.webp" height="28" alt=""> Install it on your phone
 
-Swipe a piece, or tap it and then its neighbour. With a keyboard: arrows move, Enter picks up, an arrow swaps.
+Infinite Arcana is a Progressive Web App (PWA), so you can install it from https://tehbillis.github.io/infinite-arcana/ and it opens full screen like any other app, even offline.
 
-- Four in a line makes a **Comet**, an L or T a **Moon Bomb**, five in a line a **Prism**. They have no colour: swap one with any neighbour, or line up two alike with it. Swap two specials together for something bigger.
-- Every eighth move is a **Full Moon**: your match leaves at least a Comet behind.
-- Meet the goals before the moves run out. Each move left over earns 200 points and becomes a special that goes off in a finale, so quick wins earn more stars.
-- From level 25, some boards **flow**: pieces follow the moonbeams round the shape, turning up to four corners on later levels. Every Full Moon from level 30 does. Familiars go home by the lit doorways at the ends.
-- From level 11, losing or leaving part way uses a life. Lives come back every five minutes. Closing the game doesn't cost one: the level waits for you.
+- **Android (Chrome):** open the browser menu and choose *Install app* or *Add to Home screen*.
+- **iPhone / iPad (Safari):** tap Share, then *Add to Home Screen*.
 
-## Publishing
+Installed copies update themselves: with a connection, opening the game always gets the newest version. Progress stays on the device. On iPhone the installed app keeps its own progress, separate from Safari's.
 
-The repo is on GitHub, and GitHub Pages serves `main` at https://tehbillis.github.io/infinite-arcana/. Pushing `main` publishes it; a phone may keep the old files for about ten minutes. "Add to Home Screen" opens it full screen, but it still needs a connection.
+## <img src=".github/media/icons/cauldron.webp" height="28" alt=""> Everything in it
 
-## Checks
+- **Moving.** Swipe a piece, or tap it and then its neighbour. With a keyboard, arrows move, Enter picks up, and an arrow swaps.
+- **Specials.** Four in a line leave a **Comet**, which clears a line. An L or a T of five leaves a **Moon Bomb**, which bursts everything around it. Five in a line leave a **Prism**, which clears every piece of one kind. Swap one with any neighbour to set it off, or swap two together for something bigger.
+- **The moon dial.** Every move turns it, and every eighth move is a **Full Moon**, when even a match of three leaves a Comet.
+- **Goals.** Gather pieces, break wax seals, guide familiars home, or two of these at once, before the moves run out. Each move left over earns 200 points and goes off in a finale, so quick wins earn more stars.
+- **Difficulty.** A bot plays every level hundreds of times to set its moves and its star scores. At the hardest, from level 150 on, about two thirds of tries should earn three stars.
+- **When things arrive.** Each comes with a practice board first, which can be skipped, or played again from Settings → *How to play*.
+
+  | Level | What arrives |
+  | --- | --- |
+  | 1 | Matching, <img src=".github/media/icons/comet.webp" height="20" alt=""> Comets, <img src=".github/media/icons/bomb.webp" height="20" alt=""> Moon Bombs, <img src=".github/media/icons/prism.webp" height="20" alt=""> Prisms and moves to spare |
+  | 3 | <img src=".github/media/icons/moon.webp" height="20" alt=""> The Full Moon |
+  | 5 | <img src=".github/media/icons/seal.webp" height="20" alt=""> Wax seals |
+  | 7 | Pairings |
+  | 8 | <img src=".github/media/icons/cat.webp" height="20" alt=""> Lost familiars |
+  | 9 | <img src=".github/media/icons/athame.webp" height="20" alt=""> The Silver Athame, which removes any one piece |
+  | 11 | <img src=".github/media/icons/tombstone.webp" height="20" alt=""> Tombstones |
+  | 16 | <img src=".github/media/icons/broom.webp" height="20" alt=""> The Witch's Broom, which sweeps a row |
+  | 22 | <img src=".github/media/icons/thorns.webp" height="20" alt=""> Thorns |
+  | 25 | <img src=".github/media/icons/crystal.webp" height="20" alt=""> Boards that flow |
+  | 28 | <img src=".github/media/icons/shell.webp" height="20" alt=""> Crystal shells |
+  | 34 | <img src=".github/media/icons/cauldron.webp" height="20" alt=""> The Cauldron, which stirs the whole board |
+  | 41 | <img src=".github/media/icons/nightshade.webp" height="20" alt=""> Nightshade |
+
+- **Lives.** Ten of them, and one comes back every five minutes. From level 11, losing a level or leaving it part way uses one. Closing the game doesn't: the level waits for you.
+- **Stardust.** Earned by winning levels and new stars, from Moon Tasks and from the Daily Fortune. It buys powerups, lives and five more moves. There is nothing to buy with real money.
+- **Moon Tasks.** Three small goals a day. Finish all three and the cards gather into The Moon, with a bonus gift.
+- **Daily Fortune.** Three cards lie face down. Pick one of nine to turn over, with gifts that grow the more days you come back in a row.
+- **Comfort.** Sound, music and vibration each have a switch, and the game keeps still if your device asks for reduced motion.
+
+## <img src=".github/media/icons/athame.webp" height="28" alt=""> Working on it
 
 ```sh
 npm install
 npx playwright install chromium   # once
 npm run check                     # lint, unit tests, then the game in a phone-sized browser
-npm run sim -- 11 60              # the bot plays levels 11-60: win rates against their targets
+npm run sim -- 11 60              # the bot plays levels 11-60: wins and stars against their targets
 npm run economy                   # stardust earned and spent over 30 days
 npm run bake                      # work out levels 11-300 again (a few minutes)
-npm run icons                     # paint the app icons from the game's art again
 npm run cascades                  # how lively boards are with 4, 5 and 6 kinds
+npm run offline                   # list the game's files again, after adding or removing one
+npm run icons                     # paint the app icons from the game's art again
+npm run media                     # film this page's pictures again (a few minutes; needs ffmpeg)
 ```
 
-## Code map
+GitHub Pages serves `main`, so pushing `main` publishes the game.
 
 | Where | What it does |
 | --- | --- |
 | `js/config.js` | Every tunable number |
 | `js/core/play.js` | The rules: `play(state, action)` returns the new state and what happened |
 | `js/core/` (the rest) | Board, matching, specials, blockers, goals, flow (which way pieces travel) and falling, nightshade, moon dial, dealing, seeded chance |
-| `js/levels/` | The teaching levels, the generator, how hard each level should be, the bot that tunes them, and the baked results |
+| `js/levels/` | The teaching levels, lessons, the generator, how hard each level should be, the bot that tunes them, and the baked results |
 | `js/economy/` | Lives, wallet, shop, Daily Fortune, Moon Tasks, and what a level pays or costs. Pure, with the time passed in |
 | `js/profile.js` | Holds the player's progress and saves every change at once |
 | `js/view/playback.js` | Turns events from the rules into animation, sound and vibration |
 | `js/view/boardView.js` | Draws the board on its canvas |
 | `js/view/lanes.js` | The lanes, moonbeams and doorways of a flowing board |
 | `js/view/pieces/` | All the art on the board. Each file in `themes/` draws every piece in one look, and the player picks one in Settings. Reached only through `js/view/pieceArt.js` |
-| `js/view/art/` | Drawings for the other screens, as SVG: tarot cards, the shelf, the cauldron, constellations. `js/view/card.js` lays the board’s pieces over a card |
+| `js/view/art/` | Drawings for the other screens, as SVG: tarot cards, the shelf, the cauldron, constellations. `js/view/card.js` lays the board's pieces over a card |
 | `js/view/` (the rest) | Input, particles and beams, tweens, the dial, icons, building HTML |
 | `js/screens/` | One file each: home, Star Map, the card that opens a level, play (a level or a lesson), victory, losing, How to Play, choosing the pieces, Apothecary, fortune, Moon Tasks, lives, settings |
-| `js/services/` | Storage, clock, synthesised sound, vibration, and making later levels in the background |
+| `js/services/` | Storage, clock, synthesised sound, vibration, offline play, and making later levels in the background |
+| `sw.js` | Keeps the game's files (`offlineFiles.js`) for playing offline |
 | `css/theme.css` | Every colour and font |
-| `tools/`, `tests/` | Local server, simulators and level bake; unit and browser tests |
+| `tools/`, `tests/` | Local server, simulators, level bake and picture making; unit and browser tests |
 
 Fonts are IM Fell English SC and Nunito, under the Open Font License (`fonts/`).
