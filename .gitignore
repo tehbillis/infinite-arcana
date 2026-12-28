@@ -1,2 +1,5 @@
 node_modules/
 test-results/
+
+# The server settings hold the database password.
+infinite-arcana-config.php
