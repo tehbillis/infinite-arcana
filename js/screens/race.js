@@ -1,10 +1,13 @@
-// Multiplayer: joining, and the boards of the week's two contests.
-import { RACE } from '../config.js';
+// Multiplayer: joining, the boards of the week's two contests, and the cauldron
+// each circle fills together.
+import { BREW, RACE } from '../config.js';
+import { gatheredThisWeek } from '../economy/brew.js';
 import { changeRacer, cleanName, joinRace, leaveRace, raceAsked, thisWeek, untilNextWeek } from '../economy/race.js';
 import { fitReward } from '../economy/wallet.js';
 import { readClock } from '../services/clock.js';
 import { button, el } from '../view/dom.js';
 import { icon } from '../view/icons.js';
+import { brewOf, brewPrize } from './brew.js';
 import { circleList } from './circles.js';
 import { EMBLEMS, boardRows, emblemIcon } from './raceBoard.js';
 import { rewardChips } from './rewards.js';
@@ -29,9 +32,12 @@ function timeLeft(ms) {
   return `${hours} ${hours === 1 ? 'hour' : 'hours'}`;
 }
 
+const inRace = what => (player, now) => thisWeek(player, now)[what];
+// board: how a circle shows it, if not as a ranked list. Without a list for everyone, only circles have it.
 const CONTESTS = [
-  { id: 'stars', what: 'stars', mark: 'star', name: 'Star Race', mine: stars => `Your new ${stars === 1 ? 'star' : 'stars'} this week`, empty: 'No stars yet this week. The first ones could be yours.' },
-  { id: 'weekly', what: 'weekly', mark: 'moon', name: 'Weekly Moon', mine: () => 'Your best this week', empty: 'Nobody has played this week’s moon yet. Yours could be the first score.' },
+  { id: 'stars', what: 'stars', mark: 'star', name: 'Star Race', verb: 'race', about: 'A circle is a race between friends.', value: inRace('stars'), mine: stars => `Your new ${stars === 1 ? 'star' : 'stars'} this week`, empty: 'No stars yet this week. The first ones could be yours.' },
+  { id: 'weekly', what: 'weekly', mark: 'moon', name: 'Weekly Moon', verb: 'race', about: 'A circle is a race between friends.', value: inRace('weekly'), mine: () => 'Your best this week', empty: 'Nobody has played this week’s moon yet. Yours could be the first score.' },
+  { id: 'cauldron', what: 'gathered', mark: 'cauldron', name: 'Cauldron', verb: 'help fill it', about: 'A circle of friends fills one cauldron together.', value: gatheredThisWeek, mine: () => 'Pieces you gathered this week', board: brewOf },
 ];
 
 // first: the contest to show.
@@ -90,12 +96,12 @@ export function openRace(app, first = 'stars') {
     show(
       !racer && el('div', { class: 'rc-rivals', 'aria-hidden': 'true' }, [['owl', 'A friend', 21], ['cat', 'You', 18], ['moon', 'Anyone', 15]].map(([emblem, who, stars]) =>
         el('span', {}, emblemIcon(emblem, 46), el('b', {}, who), el('small', {}, icon('star'), String(stars))))),
-      !racer && el('p', {}, 'Race real people! Win the most new stars this week, or the best score on the Weekly Moon: one board, the same for everybody. Both start again every Monday.'),
+      !racer && el('p', {}, 'Race real people! Win the most new stars this week, or the best score on the Weekly Moon: one board, the same for everybody. Both start again every Monday. Or fill a cauldron together with friends, and share its prizes.'),
       !racer && !gifted && el('div', { class: 'rc-gift' }, el('span', {}, 'A gift for joining'), rewardChips(fitReward(profile.player, RACE.gift))),
       el('label', { class: 'rc-field' }, 'Your race name', name),
       el('div', { class: 'rc-emblems', role: 'radiogroup', 'aria-label': 'Your emblem' }, emblems),
       el('label', { class: 'toggle' }, 'Show me to everyone', global),
-      el('p', { class: 'muted small' }, 'Other players see this name, your emblem, level and stars. Choose a nickname, not your full name. With the switch off, only your circles see you. Leaving the race deletes it all.'),
+      el('p', { class: 'muted small' }, 'Other players see this name, your emblem, level and stars. Choose a nickname, not your full name. With the switch off, only your circles see you. They also see how many pieces you gather. Leaving the race deletes it all.'),
       racer && button('Leave the race', confirmLeave, { class: 'button rc-quiet' }),
     );
     sheet.setActions([
@@ -118,7 +124,7 @@ export function openRace(app, first = 'stars') {
 
   // ---- The boards ----
   function showBoards(given = null) {
-    const { player } = profile, { now } = readClock(), value = thisWeek(player, now)[contest.what];
+    const { player } = profile, { now } = readClock(), value = contest.value(player, now), together = !!contest.board;
     const list = el('div', { class: 'rc-list' }, el('p', { class: 'muted' }, 'Reading the stars…'));
     const choice = (label, isOn, choose) => button(label, () => {
       choose();
@@ -136,13 +142,15 @@ export function openRace(app, first = 'stars') {
         el('span', {}, el('b', {}, contest.mine(value)), el('small', {}, `Ends in ${timeLeft(untilNextWeek(now))}`))),
       contest.id === 'weekly' && el('div', { class: 'rc-play' }, el('p', { class: 'small' }, 'One board, the same for everybody. It costs no life, and only your best score counts.'),
         button(value ? 'Play it again' : 'Play this week’s moon', play, { class: 'button primary' })),
-      el('div', { class: 'rc-tabs' }, view('circles', 'My circles'), view('everyone', 'Everyone')),
+      together && el('p', { class: 'small' }, `Every piece you gather in a level goes into the cauldron of each circle you are in. At each mark there is a prize for everyone who gathered ${BREW.share} or more.`),
+      !together && el('div', { class: 'rc-tabs' }, view('circles', 'My circles'), view('everyone', 'Everyone')),
       list,
     );
     sheet.setActions([{ label: 'My race card', stays: true, run: showCard }, { label: 'Close' }]);
     const mine = turn;
+    const inCircles = circles => [together && brewPrize(app), ...circleList({ circles, contest, act, say })].filter(Boolean);
     const fill = async () => {
-      const parts = tab === 'circles' ? circleList({ circles: await racing.circles(), contest, act, say }) : everyone(await racing.everyone(contest.what));
+      const parts = tab === 'circles' || together ? inCircles(await racing.circles()) : everyone(await racing.everyone(contest.what));
       if (mine === turn) list.replaceChildren(...parts);
     };
     fill().catch(error => {
@@ -156,7 +164,7 @@ export function openRace(app, first = 'stars') {
     function act(route, body) {
       return busy(async () => {
         const circles = await racing.circles(route, body);
-        if (mine === turn) list.replaceChildren(...circleList({ circles, contest, act, say }));
+        if (mine === turn) list.replaceChildren(...inCircles(circles));
         say('');
       });
     }

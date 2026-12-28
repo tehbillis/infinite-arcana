@@ -53,7 +53,7 @@
 /* The light behind the card while it waits. */
 .sh-obj::before { content: ""; position: absolute; left: 50%; top: 2px; width: 86px; height: 86px; margin-left: -43px; border-radius: 50%; opacity: 0;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--seal) 70%, var(--foil)), color-mix(in srgb, var(--seal) 30%, transparent) 55%, transparent); }
-.sh-fortune.waiting .sh-obj::before { opacity: 0.55; animation: shGlow 3.2s ease-in-out infinite; }
+:is(.sh-fortune, .sh-race).waiting .sh-obj::before { opacity: 0.55; animation: shGlow 3.2s ease-in-out infinite; }
 @keyframes shGlow { 50% { opacity: 0.85; } }
 /* The shelf: its top, then its front edge with the plate set in it. One
    piece per tile, so the three of a row join into one board. */

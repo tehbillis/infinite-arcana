@@ -16,6 +16,7 @@ export function weekOf(now) {
   const week = Math.floor((thursday - Date.UTC(year, 0, 1) / DAY) / 7) + 1; // eslint-disable-line no-restricted-globals -- arithmetic, not the clock
   return `${year}-W${String(week).padStart(2, '0')}`;
 }
+export const lastWeekOf = now => weekOf(now - 7 * DAY);
 export const untilNextWeek = now => (mondayOf(now) + 7) * DAY - now;
 
 export const newRace = () => ({
