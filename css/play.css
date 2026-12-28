@@ -65,38 +65,54 @@
 /* Always two lines tall, so the board never moves when a tip comes or goes. */
 .tip { margin: 0; padding: 0 14px; min-height: 44px; display: grid; place-content: center; text-align: center; font-size: 16px; color: var(--moonlight); }
 
-.powers { display: flex; justify-content: center; gap: 12px; padding: 8px 10px 6px; }
+/* A hand of tarot cards held up from the foot of the screen, as in Infinite
+   Bubble: they run on below its edge, and one that is drawn rises. The hand
+   reaches up over the board's foot to leave room for that. */
+.powers { --foot: calc(8px + var(--safe-bottom)); position: relative; display: flex; justify-content: center; gap: 12px; height: calc(138px + var(--foot)); margin: -40px 0 calc(-1 * var(--foot)); padding: 48px 10px 0; overflow: clip; pointer-events: none; }
 .power {
-  position: relative; flex: 0 1 68px; min-width: 44px; height: 84px; padding: 5px 5px 22px;
-  border: 0; border-radius: 9px; font: inherit; color: var(--ink); cursor: pointer; touch-action: manipulation;
-  background: linear-gradient(135deg, var(--ivory), var(--ivory2));
-  box-shadow: inset 0 0 0 2px var(--gilt), 0 0 0 1.5px var(--plum), 0 4px 0 var(--jet);
-  transform-origin: 50% 340%; rotate: var(--tilt); transition: transform .2s cubic-bezier(.2, .9, .3, 1.3);
+  --stock: var(--card); --edge: var(--foil2);
+  position: relative; flex: 0 1 74px; min-width: 44px; height: calc(116px + var(--foot)); padding: 0; border: 0; border-radius: 7px; pointer-events: auto; font: inherit; color: var(--foil); cursor: pointer; touch-action: manipulation;
+  background: var(--star) no-repeat right 6px top 6px / 9px, linear-gradient(color-mix(in srgb, var(--card2) 70%, #fff1), var(--card) 60%);
+  box-shadow: inset 0 0 0 1.5px var(--jet), inset 0 0 0 4px var(--stock), inset 0 0 0 5.2px var(--edge), 0 -1px 0 1px #0007, -3px 0 8px -2px #0009;
+  transform-origin: 50% 340%; rotate: var(--tilt); transition: transform .3s cubic-bezier(.2, .9, .3, 1.3);
 }
 .power:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.power-art {
-  display: grid; place-items: center; width: 100%; height: 100%; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 1.5px var(--plum);
-  background: repeating-conic-gradient(from 4deg at 50% 60%, var(--violet3) 0 9deg, var(--violet2) 9deg 18deg);
-}
-.power-art .icon { width: 20px; height: 20px; color: var(--foil); }
-.power-count {
-  position: absolute; right: -6px; top: -6px; min-width: 25px; height: 25px; padding: 0 5px; border-radius: 13px;
-  background: var(--seal); color: #fff; box-shadow: 0 0 0 2px var(--foil); font: 900 15px/25px var(--body); text-align: center;
-}
+/* The count in the corner, a little star beneath it. */
+.power-count { position: absolute; left: 7px; top: 7px; min-width: 14px; font: 900 16px/1 var(--body); letter-spacing: -.05em; font-variant-numeric: tabular-nums; text-align: center; text-shadow: 0 1px 0 #000; }
+.power-count::after { content: ""; display: block; height: 8px; margin-top: 1px; background: var(--star) center / contain no-repeat; }
 .power-count:empty { display: none; }
-.power-name { position: absolute; inset: auto 0 5px; font: 900 13px/14px var(--body); letter-spacing: -.01em; text-align: center; }
-.power.down { color: var(--foil); background: repeating-linear-gradient(45deg, transparent 0 6px, #d2a64a40 6px 7px), repeating-linear-gradient(-45deg, transparent 0 6px, #d2a64a40 6px 7px), var(--violet4); }
-.power.down .power-art { opacity: .75; } .power.down .power-name { margin-inline: 4px; border-radius: 3px; background: var(--violet4); }
-.power.down .power-count { background: linear-gradient(var(--gold1), var(--gold2) 50%, var(--gold3)); color: var(--gold5); font-size: 20px; }
-.power:disabled { cursor: default; } .power:disabled .power-art { background: none; box-shadow: none; }
+/* The picture, in a foil ring. */
+.power-art {
+  position: absolute; left: 50%; top: 15px; width: 44px; height: 44px; margin-left: -20px; display: grid; place-items: center; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--card2) 60%, #fff2), var(--jet) 75%);
+  box-shadow: inset 0 0 0 1.5px var(--foil), inset 0 0 0 3px var(--jet), 0 0 0 1px #0008;
+}
+.power-art .icon { width: 20px; height: 20px; }
+/* The name, on a ribbon. */
+.power-name {
+  position: absolute; inset: 64px 2px auto; height: 19px; font: 900 13px/19px var(--body); letter-spacing: -.02em; text-align: center; white-space: nowrap; color: var(--jet);
+  background: linear-gradient(color-mix(in srgb, var(--foil) 60%, #fff), var(--foil) 60%, var(--foil2)); clip-path: polygon(0 0, 100% 0, 95% 50%, 100% 100%, 0 100%, 5% 50%);
+}
+/* Face down: deep ink under a foil lattice. */
+.power.down {
+  --stock: color-mix(in srgb, var(--card2) 55%, var(--sky-mid)); --lattice: transparent 0 6px, color-mix(in srgb, var(--foil) 35%, transparent) 6px 7px;
+  background: repeating-linear-gradient(45deg, var(--lattice)), repeating-linear-gradient(-45deg, var(--lattice)), var(--stock);
+}
+.power.down .power-art { margin-left: -22px; }
+.power.down .power-art canvas { opacity: .45; }
+.power.down .power-name { inset-inline: 7px; border-radius: 3px; background: var(--jet); color: var(--foil); clip-path: none; }
+.power.down .power-count { left: 50%; top: 23px; z-index: 1; width: 28px; margin-left: -14px; font-size: 28px; }
+.power.down .power-count::after { content: none; }
+.power:disabled { cursor: default; }
 .power:active:not(:disabled) { transform: translateY(3px); }
-.power.ready { transform: translateY(-10px); box-shadow: inset 0 0 0 2px var(--gilt), 0 0 0 3px var(--moonlight), 0 0 18px 4px #ffcf5c99, 0 12px 0 -2px rgb(0 0 0 / .3); }
+.power.ready { --edge: var(--foil); transform: translateY(-12px); outline: 2px solid var(--foil); box-shadow: inset 0 0 0 1.5px var(--jet), inset 0 0 0 4px var(--stock), inset 0 0 0 5.2px var(--edge), 0 0 18px 4px color-mix(in srgb, var(--foil) 60%, transparent); }
+.power.ready .power-art, .power.new .power-art { box-shadow: inset 0 0 0 1.5px var(--foil), inset 0 0 0 3px var(--jet), 0 0 12px 3px color-mix(in srgb, var(--foil) 70%, transparent); }
 .power.new { animation: beckon 1s ease-in-out infinite alternate; }
-@keyframes beckon { to { box-shadow: inset 0 0 0 2px var(--gilt), 0 0 0 2px var(--moonlight), 0 0 18px 5px color-mix(in srgb, var(--moonlight) 65%, transparent); } }
+@keyframes beckon { to { box-shadow: inset 0 0 0 1.5px var(--jet), inset 0 0 0 4px var(--stock), inset 0 0 0 5.2px var(--foil), 0 0 0 2px var(--foil), 0 0 20px 6px color-mix(in srgb, var(--moonlight) 60%, transparent); } }
 
 @media (prefers-reduced-motion: reduce) {
   .dial .dial-moon { transition: none; }
   .marks-bar i { transition: none; }
   .power { transition: none; }
-  .power.new { animation: none; box-shadow: inset 0 0 0 2px var(--gilt), 0 0 14px 3px var(--moonlight); }
+  .power.new { animation: none; outline: 2px solid var(--foil); }
 }
