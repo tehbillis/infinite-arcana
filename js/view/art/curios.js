@@ -66,13 +66,13 @@ const cauldronInner = (cx = 36, top = 40, { hearts = true, fire = true } = {}) =
 const cauldronDefs = (cx = 36, top = 40) => `<clipPath id="cBrew@"><ellipse cx="${cx}" cy="${top}" rx="19.6" ry="3.6"/></clipPath>` + rg('cGlow', cx, top + 32, 26, 'var(--aF1)', 0.75, [0.45, 0.3]);
 export const cauldron = () => svg('0 0 72 80', cauldronDefs(), cauldronInner());
 
-// A gold star on a brass foot, trailing light: the Star Race.
-export const starCup = () => svg('0 0 64 76', lg('cupG', 18, 6, 46, 50, [[0, '#fff3b8'], [0.5, '#f3bd4b'], [1, '#a8601a']]),
-  '<ellipse class="sh" cx="32" cy="72.5" rx="17" ry="3"/><path class="md" d="M20 71.5Q20 65 32 65T44 71.5Z"/><path class="m" d="M29.8 46h4.4v20h-4.4Z"/><path class="ln" d="M18 71.2h28"/>'
-  + '<g fill="none" stroke="#ffd977" stroke-linecap="round"><path d="M10 52Q8 34 20 24" stroke-width="2.4" opacity=".8"/><path d="M54 52Q56 34 44 24" stroke-width="2.4" opacity=".8"/></g>'
-  + [[11, 46, -20], [9.6, 38, 0], [12, 30, 25], [53, 46, 20], [54.4, 38, 0], [52, 30, -25]].map(([x, y, turn]) => `<ellipse cx="${x}" cy="${y}" rx="2.6" ry="5" fill="#e0a53a" transform="rotate(${turn} ${x} ${y})"/>`).join('')
-  + `<path d="${s5(32, 28, 22, 10.6)}" fill="url(#cupG@)" stroke="#5a2c0a" stroke-width="2" stroke-linejoin="round"/><path d="${s5(32, 28, 14, 6.8)}" fill="none" stroke="#fff6cf" stroke-width="1.3" stroke-linejoin="round" opacity=".75"/>`
-  + `<path d="${s4(23, 19, 4)}" fill="#fff"/>`);
+// Two witches either side of one gold star: playing with others.
+const witch = (x, cloak, shade, skin) => `<path d="M${x - 13} 74Q${x - 14} 51 ${x} 49Q${x + 14} 51 ${x + 13} 74Z" fill="${cloak}" stroke="var(--jet)" stroke-width="1.6"/><path d="M${x} 50Q${x + 9} 54 ${x + 9} 73H${x + 13}Q${x + 14} 51 ${x} 49Z" fill="${shade}"/>`
+  + `<circle cx="${x}" cy="44" r="7.6" fill="${skin}" stroke="var(--jet)" stroke-width="1.4"/><path d="M${x - 12} 40Q${x} 45 ${x + 12} 40L${x + 5} 37L${x + 2} 22L${x - 5} 37Z" fill="${cloak}" stroke="var(--jet)" stroke-width="1.6" stroke-linejoin="round"/><path d="M${x - 5.4} 38Q${x} 40.4 ${x + 5.2} 38L${x + 4.6} 34.6Q${x} 37 ${x - 3.8} 34.6Z" fill="#ffd977"/>`
+  + `<path d="M${x - 3} 45v1.6M${x + 3} 45v1.6" stroke="#2a1430" stroke-width="1.8" stroke-linecap="round"/><path d="M${x - 2} 48.4Q${x} 50 ${x + 2} 48.4" fill="none" stroke="#2a1430" stroke-width="1.1" stroke-linecap="round"/>`;
+export const rivals = () => svg('0 0 84 80', lg('cupG', 30, 2, 54, 30, [[0, '#fff3b8'], [0.5, '#f3bd4b'], [1, '#a8601a']]),
+  `<ellipse class="sh" cx="42" cy="76" rx="32" ry="3"/>${witch(20, '#8f5ff0', '#5a31b0', '#ffe0c2')}${witch(64, '#1fae9b', '#0f6f69', '#c98d62')}`
+  + `<path d="${s5(42, 18, 17, 8.2)}" fill="url(#cupG@)" stroke="#5a2c0a" stroke-width="1.8" stroke-linejoin="round"/><path d="${s4(36, 12, 3.4)}" fill="#fff"/>`);
 
 export function cardOnStand() {
   const card = framedBack('crimson').replace('<svg class="ct-art ', '<svg x="11.5" y="6" width="37" height="59.2" class="m-card ');

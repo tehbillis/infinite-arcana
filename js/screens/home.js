@@ -5,7 +5,7 @@ import { fortuneWaiting } from '../economy/fortune.js';
 import { untilNextLife } from '../economy/lives.js';
 import { raceIsOpen } from '../economy/race.js';
 import { CHAPTER_LENGTH, chapterOf, isFullMoonLevel, placeInChapter, signOf } from '../levels/chapters.js';
-import { cardOnStand, cauldron, globe, starCup } from '../view/art/curios.js';
+import { cardOnStand, cauldron, globe, rivals } from '../view/art/curios.js';
 import { el, painted } from '../view/dom.js';
 import { icon } from '../view/icons.js';
 import { prefersLessMotion } from '../view/motion.js';
@@ -43,7 +43,7 @@ export function createHome(app) {
   const fortune = curio({ id: 'fortune', text: [el('span', { class: 'sh-long' }, 'Daily '), 'Fortune'] }, cardOnStand(), () => openFortune(app));
   const shop = curio({ id: 'shop', text: 'Apothecary' }, cauldron(), () => openApothecary(app));
 
-  const race = curio({ id: 'race', text: 'Star Race' }, starCup(), () => openRace(app));
+  const race = curio({ id: 'race', text: 'Multiplayer' }, rivals(), () => openRace(app));
   const shelf = el('nav', { class: 'shelf', 'aria-label': 'More' }, map.node, fortune.node, shop.node);
 
   root.append(

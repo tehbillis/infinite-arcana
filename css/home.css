@@ -48,7 +48,7 @@
 .sh-map .sh-obj { --h: 70px; --sw: 34px; }
 .sh-fortune .sh-obj { --h: 70px; --sw: 40px; }
 .sh-shop .sh-obj { --h: 68px; --sw: 54px; }
-.sh-race .sh-obj { --h: 70px; --sw: 34px; }
+.sh-race .sh-obj { --h: 70px; --sw: 58px; }
 /* The light behind the card while it waits. */
 .sh-obj::before { content: ""; position: absolute; left: 50%; top: 2px; width: 86px; height: 86px; margin-left: -43px; border-radius: 50%; opacity: 0;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--seal) 70%, var(--foil)), color-mix(in srgb, var(--seal) 30%, transparent) 55%, transparent); }
