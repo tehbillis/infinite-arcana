@@ -184,6 +184,8 @@ export const RACE = {
   inviteAfter: 900, // ms on the home screen before the invitation
 };
 
+export const PROTECT_FROM = 11; // the level from which the browser is asked never to clear progress by itself
+
 export const START_GIFT = { stardust: 60 };
 
 export const PRICES = {

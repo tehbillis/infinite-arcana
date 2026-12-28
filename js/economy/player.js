@@ -31,6 +31,8 @@ export function newPlayer(id, { now }) {
   };
 }
 
+export const totalStars = ({ levels }) => Object.values(levels).reduce((sum, { stars }) => sum + stars, 0);
+
 const isObject = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const isCount = v => Number.isInteger(v) && v >= 0;
 const isDay = v => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v);
