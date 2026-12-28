@@ -29,12 +29,12 @@ const MEDIA = fileURLToPath(new URL('../.github/media/', import.meta.url));
 const PHONE = { width: 390, height: 844 };
 const FPS = 30;
 const CLIP = { n: 45, attempt: 212, crf: 30 }; // two pairings, two ravens, and many moves to spare
-const FILMED = ['match', 'comet', 'bomb', 'prism', 'pairings', 'moonDial', 'seals', 'familiars', 'tombstone', 'raven', 'thorns', 'flow', 'shell', 'nightshade', 'lantern', 'ghost', 'gate', 'mirrors', 'tide'];
+const FILMED = ['match', 'comet', 'bomb', 'prism', 'pairings', 'moonDial', 'seals', 'familiars', 'tombstone', 'raven', 'thorns', 'flow', 'shell', 'nightshade', 'lantern', 'ghost', 'gate', 'mirrors', 'pot', 'tide'];
 const MOST_ACTIONS = 4;
 const ICONS = {
   moon: { kind: 'moon' }, crystal: { kind: 'crystal' }, potion: { kind: 'potion' }, mushroom: { kind: 'mushroom' }, eye: { kind: 'eye' }, candle: { kind: 'candle' },
   comet: { special: 'cometRow' }, bomb: { special: 'bomb' }, prism: { special: 'prism' }, raven: { special: 'raven' }, cat: { familiar: 'cat' }, owl: { familiar: 'owl' },
-  seal: { seal: 1 }, tombstone: { blocker: 'tombstone' }, thorns: { blocker: 'thorns' }, shell: { blocker: 'shell' }, nightshade: { blocker: 'nightshade' }, lantern: { blocker: 'lantern', kind: 'potion' }, ghost: { blocker: 'ghost' }, gate: { blocker: 'gate' }, mirrors: { mirror: 'out' },
+  seal: { seal: 1 }, tombstone: { blocker: 'tombstone' }, thorns: { blocker: 'thorns' }, shell: { blocker: 'shell' }, nightshade: { blocker: 'nightshade' }, lantern: { blocker: 'lantern', kind: 'potion' }, ghost: { blocker: 'ghost' }, gate: { blocker: 'gate' }, pot: { blocker: 'pot' }, mirrors: { mirror: 'out' },
   athame: { tool: 'athame' }, broom: { tool: 'broom' }, cauldron: { tool: 'cauldron' }, moonCharm: { tool: 'moonCharm' }, wands: { tool: 'wands' }, quill: { tool: 'quill' },
 };
 

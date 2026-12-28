@@ -197,6 +197,12 @@ export const LESSONS = [
     steps: [{ text: 'Make this match, and keep an eye on the cat.', move: [[4, 5], [5, 5]] }, { text: 'Out it came! Clear the pieces ahead of the cat to bring it to the lit doorway.' }],
   },
   {
+    id: 'pot', deal: 9, late: true, title: 'The bubbling pot', cheer: 'What a splash!', picture: [...three('potion'), { blocker: 'pot' }, '>', { special: 'bomb' }],
+    text: 'A pot takes up four cells, and it’s hungry. Every match beside it feeds it once. The fourth fills it, and it bursts along its rows and columns.',
+    limit: 24, clear: true, rows: ['######', '######', '##PP##', '##PP##', '######', '######'], pieces: at('potion', [1, 1], [1, 2], [0, 3]),
+    steps: [{ text: 'Make this match right beside the pot.', move: [[0, 3], [1, 3]] }, { text: 'One star lit! Keep matching beside the pot until all four are.' }],
+  },
+  {
     id: 'tide', late: true, title: 'The turning tide', cheer: 'The tide has turned!', picture: ['down', 'moon', 'moonDial', 'moon', 'up'],
     text: 'On some boards the moon pulls the tide. At each Full Moon it turns, and every piece flows the other way until the next.',
     limit: 12, moonStart: 5, rows: PLAIN, tide: true,

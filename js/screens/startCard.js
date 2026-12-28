@@ -13,7 +13,7 @@ const ROOMS = ['violet', 'teal', 'crimson', 'blue', 'pink', 'green']; // one for
 const NEW_FOR = 5; // levels a blocker is still marked as new
 const BLOCKER_WORDS = {
   thorns: ['patch of thorns', 'patches of thorns'], shell: ['crystal shell', 'crystal shells'],
-  tombstone: ['tombstone', 'tombstones'], nightshade: ['nightshade', 'nightshades'], lantern: ['colour lantern', 'colour lanterns'], ghost: ['ghost', 'ghosts'], gate: ['moon gate', 'moon gates'],
+  tombstone: ['tombstone', 'tombstones'], nightshade: ['nightshade', 'nightshades'], lantern: ['colour lantern', 'colour lanterns'], ghost: ['ghost', 'ghosts'], gate: ['moon gate', 'moon gates'], pot: ['bubbling pot', 'bubbling pots'],
 };
 const NUMERALS = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
 
@@ -31,7 +31,7 @@ const newTag = (thing, n) => n >= opensAt(thing) && n < opensAt(thing) + NEW_FOR
 // blocker it holds. Anything met lately is marked as new.
 function badges({ blockers, flow, ebb }, n) {
   const held = Object.entries(BLOCKER_WORDS).flatMap(([type, [one, many]]) => {
-    const count = blockers.filter(blocker => blocker?.type === type).length;
+    const count = blockers.filter(blocker => blocker?.type === type && !blocker.corner).length; // a wide one by its first cell
     if (!count) return [];
     return el('li', {}, artIcon({ blocker: type }, BADGE_ICON), `${count} ${count === 1 ? one : many}`, newTag(type, n));
   });

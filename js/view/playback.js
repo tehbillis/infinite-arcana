@@ -22,6 +22,7 @@ const BLAST_LOOKS = {
   bomb: { ring: 2 },
   prism: { sparkleEach: true },
   raven: { ring: 1.4 },
+  pot: { beams: [[true, 2], [false, 2]], ring: 3, wide: true },
   'comet+comet': { beams: [[true, 1], [false, 1]] },
   'bomb+comet': { beams: [[true, 3], [false, 3]] },
   'bomb+bomb': { ring: 3.6 },
@@ -98,8 +99,8 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
   }
 
   function showBlast(lookup, { index, effect, cells }) {
-    const [x, y] = view.centreOf(index), { cols, rows } = view.size();
-    const colour = view.colourOf(lookup.get(index)), look = BLAST_LOOKS[effect];
+    const look = BLAST_LOOKS[effect], { cols, rows } = view.size(), [x, y] = view.centreOf(index).map(at => at + (look.wide ? 0.5 : 0));
+    const colour = look.wide ? view.brewColour : view.colourOf(lookup.get(index));
     for (const [across, width] of look.beams || []) effects.beam(x, y, colour, { across, width, length: Math.max(cols, rows) });
     if (look.ring) effects.ring(x, y, colour, look.ring);
     if (look.sparkleEach) cells.forEach(cell => effects.ring(...view.centreOf(cell), view.colourOf(lookup.get(cell)), 0.9));
@@ -127,7 +128,23 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
     sound.crack();
   }
 
-  function breakBlocker(index, type, layers, kind) {
+  // A pot takes what it is given with a gulp. When it is full, its burst comes next.
+  function feedPot([first, ...rest], layers) {
+    const [x, y] = view.centreOf(first).map(at => at + 0.5);
+    for (const cell of [first, ...rest]) view.setBlocker(cell, layers ? { ...view.blockerAt(cell), layers } : null);
+    effects.burst(x, y - 0.6, view.brewColour, PARTICLES.perPieceMax);
+    if (!layers) return;
+    effects.ring(x, y, view.brewColour, 1.3);
+    sound.feed(layers);
+    if (prefersLessMotion()) return;
+    tween({ duration: FEEL.gulp, update(t) {
+      const shown = view.blockerAt(first);
+      if (shown?.type === 'pot') view.setBlocker(first, { ...shown, swell: t < 1 ? Math.sin(t * Math.PI) * 0.12 : 0 });
+    } });
+  }
+
+  function breakBlocker({ index, type, layers, kind, cells }) {
+    if (cells) return feedPot(cells, layers);
     view.setBlocker(index, layers ? { type, layers } : null);
     const isGhost = type === 'ghost';
     effects.burst(...view.centreOf(index), kind || isGhost ? view.colourOf({ kind }) : view.dustColour, PARTICLES.perPieceMax);
@@ -211,7 +228,8 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
 
       sound.clear(step, cells.length);
       haptics.buzz(8 + Math.min(step, 6) * 3);
-      praise(step, cells);
+      if (blasts[0]?.effect === 'pot') effects.say('It bubbles over!', ...view.centreOf(blasts[0].index).map(at => at + 0.5));
+      else praise(step, cells);
       const shows = blasts.map((blast, n) => {
         const actor = view.actor(byIndex.get(blast.index)?.id);
         const swell = actor && tween({
@@ -223,7 +241,7 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
       const after = index => (cellTimes.get(index) ?? 0) / speed;
       const breaks = [
         ...event.seals.map(({ index, layers }) => tween({ delay: after(index), duration: 0, update: () => breakSeal(index, layers) })),
-        ...event.blockers.map(({ index, type, layers, kind }) => tween({ delay: after(index), duration: 0, update: () => breakBlocker(index, type, layers, kind) })),
+        ...event.blockers.map(blocker => tween({ delay: Math.min(...(blocker.cells || [blocker.index]).map(after)), duration: 0, update: () => breakBlocker(blocker) })),
       ];
       await Promise.all([...shows.flat(), ...breaks, ...cells.map(cell => clearCell(cell, after(cell.index), step))]);
     },

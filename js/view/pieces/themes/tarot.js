@@ -592,6 +592,30 @@ function nightshade(ctx) {
   dot(ctx, 0, 0, 4.4, '#7a4310'); dot(ctx, 0, 0, 3.4, glow(ctx, -1, -1, 4, '#fffbe0', '#ffd257'));
 }
 
+// A great iron pot of green brew. A star lights on it each time it is fed.
+function pot(ctx, layers) {
+  const fed = 4 - layers, body = 'M-41 -14C-52 12 -42 40 0 40S52 12 41 -14Z', rim = 'M-46 -17A46 10.5 0 1 1 46 -17A46 10.5 0 1 1 -46 -17Z', brew = 'M-39 -18A39 6.6 0 1 1 39 -18A39 6.6 0 1 1 -39 -18Z';
+  const feet = 'M-31 29L-35 45Q-31 49 -26 46L-16 36ZM31 29L35 45Q31 49 26 46L16 36Z';
+  dot(ctx, 0, -20, 34, glow(ctx, 0, -20, 34, `rgba(120, 255, 170, ${0.3 + fed * 0.16})`, 'rgba(60, 220, 140, 0)'));
+  mount(ctx, feet, body, rim);
+  plate(ctx, feet, PURPLE, undefined, { depth: 3 });
+  plate(ctx, body, PURPLE, () => {
+    cut(ctx, 'rgba(31, 7, 72, 0.7)', 1.6, [45, -4, 47, 22, 17, 38], [41, 4, 40, 22, 16, 34]);
+    cut(ctx, 'rgba(236, 216, 255, 0.85)', 2.6, [-41, -4, -43, 14, -31, 28]);
+  }, { depth: 7 });
+  plate(ctx, rim, GILT, undefined, { depth: 1.6, r: 34 });
+  stroke(ctx, brew, GREEN.ink, 2.4); shape(ctx, brew, GREEN.base);
+  within(ctx, new Path2D(brew), () => shape(ctx, 'M-46 -15Q-10 -22 46 -16V0H-46Z', GREEN.light));
+  for (const [x, y, r] of [[-14, -21, 5.6], [16, -20, 4.6], [2, -27, 7.4], [-25, -26, 5], [26, -29, 6], [-9, -38, 5.4], [13, -41, 4.4]].slice(0, 1 + fed * 2)) {
+    dot(ctx, x, y, r + 1.2, GREEN.ink); dot(ctx, x, y, r, glow(ctx, x - r * 0.3, y - r * 0.4, r * 1.3, '#ffffff', GREEN.light, GREEN.base));
+  }
+  STARS.forEach(([x, y], i) => {
+    dot(ctx, x, y, 8.6, PURPLE.ink); dot(ctx, x, y, 7.4, i < fed ? glow(ctx, x, y, 7.4, '#fffbe0', '#f7b830') : '#2c0f63');
+    spark(ctx, x, y, 7, i < fed ? '#ffffff' : '#6a3fb4');
+  });
+}
+const STARS = [[-28, 9], [-10, 17], [10, 17], [28, 9]];
+
 // A shut gate of night and gilt, with the moon for a lock.
 function gate(ctx) {
   const arch = 'M-44 47V-14C-44 -36 -26 -47 0 -47S44 -36 44 -14V47Z', inner = 'M-34 44V-12C-34 -28 -20 -37 0 -37S34 -28 34 -12V44Z';
@@ -786,6 +810,6 @@ export default {
   art: {
     moon, crystal, potion, mushroom, candle, eye, cat, owl,
     cometRow: ctx => comet(ctx, 0), cometCol: ctx => comet(ctx, Math.PI / 2), bomb, prism, raven,
-    thorns, shell, tombstone, nightshade, lantern, ghost, gate, seal, athame, broom, cauldron, moonCharm, wands, quill,
+    thorns, shell, tombstone, nightshade, lantern, ghost, gate, pot, seal, athame, broom, cauldron, moonCharm, wands, quill,
   },
 };

@@ -171,6 +171,7 @@ export function createSound() {
     creep: () => tone({ freq: 150, slide: 1.5, dur: 0.3, vol: 0.13, type: 'triangle' }),
     drift: () => tone({ freq: 420, slide: 1.35, dur: 0.28, vol: 0.045 }),
     caught: () => arpeggio(740, [0, 4, 9], 0.06, { dur: 0.22, vol: 0.1, type: 'triangle' }),
+    feed: left => arpeggio(330 * 2 ** ((4 - left) / 6), [0, 7], 0.07, { dur: 0.16, vol: 0.14, type: 'sine' }),
     gates() {
       noise({ dur: 0.5, vol: 0.25, freq: 260, q: 0.8 });
       arpeggio(294, [0, 7, 12, 16], 0.09, { dur: 0.5, vol: 0.1, type: 'triangle' });

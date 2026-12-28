@@ -211,7 +211,7 @@ function assertFilled(state) {
 
 // The teaching levels, the first of each blocker, of flowing boards, of
 // mirrors and of the tide, and a spread of the rest. The later Full Moons all flow.
-const PLAYED = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 22, 25, 28, 41, 60, 61, 71, 80, 91, 100, 115, 131, 140, 153, 175, 180, 220, 260, 300];
+const PLAYED = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 22, 25, 28, 41, 60, 61, 71, 80, 91, 100, 111, 115, 131, 140, 153, 175, 180, 220, 260, 300];
 
 function aPower(choose, state) {
   const type = choose.pick(['athame', 'broom', 'cauldron', 'moonCharm', 'wands', 'quill']), at = choose.below(state.open.length);

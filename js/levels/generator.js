@@ -26,6 +26,7 @@ const PLACING = {
   lantern: { mark: 'L', along: [0.25, 1] },
   ghost: { mark: 'G', along: [0.25, 1] },
   gate: { mark: 'D', place: placeGates },
+  pot: { mark: 'P', place: placePots },
 };
 
 export const within = (rng, [low, high]) => low + rng.below(high - low + 1);
@@ -36,7 +37,7 @@ export const grown = (range, progress) => Math.round(between(range, progress));
 // A shape as somewhere to place things, and the layout once they are placed.
 export function emptyBoard(shape) {
   const { cols, flow } = parseLayout(shape);
-  return { cols, lanes: flow.lanes, marks: shape.flatMap(row => [...row]).map(mark => (HEADINGS[mark] ? PLAIN : mark)) };
+  return { cols, lanes: flow.lanes, mirrors: flow.mirrors, marks: shape.flatMap(row => [...row]).map(mark => (HEADINGS[mark] ? PLAIN : mark)) };
 }
 // tide: whether the board turns at each Full Moon.
 export const finished = ({ cols, marks, tide }, shape) => (tide ? tidal : layout => layout)(parseLayout(shape.map((_, r) => marks.slice(r * cols, (r + 1) * cols).join('')), [], shape));
@@ -163,6 +164,21 @@ function placeGates(rng, { cols, lanes, marks }, count) {
     for (const i of cells) marks[i] = PLACING.gate.mark;
     placed += cells.length;
   }
+}
+
+// One pot, in the middle if it fits there, or two that match across the board.
+// Never right before or after a mirror, which it would shut.
+function placePots(rng, { cols, lanes, mirrors, marks, tide }, count) {
+  const byGlass = new Set(mirrors.flatMap(({ from, to }) => [from, to]));
+  const clear = new Set(lanes.flatMap(lane => lane.slice(1, tide ? -1 : undefined)).filter(i => marks[i] === PLAIN && !byGlass.has(i)));
+  const cellsAt = i => [i, i + 1, i + cols, i + cols + 1], acrossFrom = i => i - (i % cols) + cols - 2 - (i % cols);
+  const spots = [...clear].filter(i => i % cols < cols - 1 && cellsAt(i).every(cell => clear.has(cell)));
+  const middle = spots.filter(i => acrossFrom(i) === i), sides = spots.filter(i => acrossFrom(i) > i + 1 && spots.includes(acrossFrom(i)));
+  const two = sides.length && count > 1 && rng.next() < GENERATOR.twoPots;
+  const from = two ? sides : [middle, spots].find(list => list.length);
+  if (!from) return;
+  const first = rng.pick(from);
+  for (const i of two ? [first, acrossFrom(first)] : [first]) for (const cell of cellsAt(i)) marks[cell] = PLACING.pot.mark;
 }
 
 // Each in a lane of its own: at its start, or part way along a long one.

@@ -693,6 +693,28 @@ const obstacles = {
   },
 };
 
+// A pot with a big appetite: happier each time it is fed.
+obstacles.pot = (ctx, layers) => {
+  const fed = 4 - layers, iron = TONES.eye, brew = TONES.potion;
+  for (const x of [-26, 26]) puff(ctx, ball(x, 40, 8, 7), iron, [x, 40, 9]);
+  puff(ctx, blob([[0, -18], [32, -17], [46, 4], [41, 30], [20, 43], [-20, 43], [-41, 30], [-46, 4], [-32, -17]]), iron, [0, 12, 48]);
+  for (const [x, y, r] of [[-27, -23, 7], [27, -23, 7], [0, -26, 9], [-14, -30, 8], [15, -32, 7], [-3, -40, 6], [-26, -38, 5]].slice(0, 1 + fed * 2)) puff(ctx, ball(x, y, r), brew, [x, y, r]);
+  puff(ctx, ball(0, -17, 43, 8.5), brew, [0, -17, 40]);
+  const starry = i => starShape(5, 6.6, 3.2, 1.6, [-29, -10, 10, 29][i], [28, 35, 35, 28][i]);
+  for (let i = 0; i < 4; i++) {
+    line(ctx, starry(i), iron.line, 3);
+    ctx.fillStyle = i < fed ? '#ffe14a' : '#4a1c9c';
+    ctx.fill(new Path2D(starry(i)));
+  }
+  cheeks(ctx, 0, 13, 23, 6, iron.blush, 0.95);
+  for (const s of [-1, 1]) {
+    if (fed > 2) line(ctx, `M${s * 21} 7Q${s * 14.5} -1 ${s * 8} 7`, iron.ink, 3.4);
+    else { dot(ctx, s * 14, 5, 5.4, iron.ink); dot(ctx, s * 14 - 1.6, 3, 2, '#fff'); }
+  }
+  if (fed) dot(ctx, 0, 14, 3 + fed * 1.5, iron.ink);
+  else smile(ctx, 0, 13, 4.4, 2.4, iron.ink);
+};
+
 // A dozing gatekeeper, who only wakes for the Full Moon.
 obstacles.gate = ctx => {
   const stone = TONES.stone, lock = TONES.moon, inner = new Path2D('M-31 44V-10C-31 -26 -18 -34 0 -34S31 -26 31 -10V44Z');

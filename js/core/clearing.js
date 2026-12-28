@@ -10,9 +10,9 @@
 // made: new specials to leave behind
 import { SCORE } from '../config.js';
 import { besides } from './board.js';
-import { BLOCKERS, answersTo, canBreak } from './blockers.js';
+import { BLOCKERS, answersTo, canBreak, wholeOf } from './blockers.js';
 import { progressGoals } from './goals.js';
-import { SPECIALS } from './specials.js';
+import { SPECIALS, crossOf } from './specials.js';
 import { bestTargets } from './worth.js';
 
 export const clearingOf = parts => ({ hits: [], matched: [], blasts: [], made: [], spent: new Set(), ...parts });
@@ -65,14 +65,18 @@ function breaksFromBeside(board, i) {
   return canBreak(blocker) && !BLOCKERS[blocker.type].matches;
 }
 
-// Each blocker loses at most one layer a step.
-function wearBlockers(turn, cells) {
-  const { state } = turn;
-  return cells.map(index => {
+// Each blocker loses at most one layer a step, however many of its cells were hit.
+function wearBlockers(turn, struck) {
+  const { state } = turn, worn = new Set();
+  return struck.flatMap(index => {
+    if (worn.has(index)) return [];
+    const cells = wholeOf(state, index);
+    cells.forEach(cell => worn.add(cell));
     const { type, layers, kind } = state.blockers[index];
-    state.blockers[index] = layers > 1 ? { type, layers: layers - 1 } : null;
+    for (const cell of cells) state.blockers[cell] = layers > 1 ? { ...state.blockers[cell], layers: layers - 1 } : null;
     if (BLOCKERS[type].spreads) turn.cutBack = true;
-    return { index, type, layers: layers - 1, ...(kind && { kind }) };
+    if (BLOCKERS[type].bursts && layers === 1) turn.bursting.push({ index: cells[0], effect: type, cells: crossOf(state, cells), flights: [] });
+    return [{ index, type, layers: layers - 1, ...(kind && { kind }), ...(cells.length > 1 && { cells }) }];
   });
 }
 

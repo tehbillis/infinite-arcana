@@ -3,7 +3,7 @@
 // events back; it never decides anything.
 import { FINALE, SCORE } from '../config.js';
 import { areNeighbours, besides, colOf, openCells, rowOf, swapped } from './board.js';
-import { BLOCKERS, canBreak, isFree, isPlain, newBlocker } from './blockers.js';
+import { BLOCKERS, canBreak, cornersOf, isFree, isPlain, newBlocker } from './blockers.js';
 import { blastFrom, clearPieces, clearingOf, hitsOn } from './clearing.js';
 import { dealPieces, reshufflePieces } from './deal.js';
 import { drift } from './ghosts.js';
@@ -31,10 +31,11 @@ export function createGame({ layout, kinds, boardSeed, fallSeed, goals = [], mov
   const makePiece = (kind, familiar = null, special = null) => ({ id: nextId++, kind, special, familiar });
   const colours = createRng(hash(`colours ${boardSeed}`)); // apart from the deal, which stays as it was
   const colourFor = (type, i) => (BLOCKERS[type].coloured ? layout.fixed[i]?.kind || colours.pick(kinds) : null);
+  const corners = cornersOf(layout.blockers, layout.cols);
   const board = {
     cols: layout.cols, rows: layout.rows, open: layout.open, flow: layout.flow, ebb: layout.ebb, kinds, squares,
     seals: layout.seals,
-    blockers: layout.blockers.map((type, i) => type && newBlocker(type, colourFor(type, i))),
+    blockers: layout.blockers.map((type, i) => type && newBlocker(type, colourFor(type, i), corners.get(i))),
     pieces: layout.fixed.map((piece, i) => (piece && !BLOCKERS[layout.blockers[i]]?.coloured ? makePiece(piece.kind, null, piece.special) : null)),
   };
   layout.familiars.forEach((cell, n) => { board.pieces[cell] = makePiece(null, FAMILIARS[n % FAMILIARS.length]); });
@@ -62,6 +63,7 @@ function beginTurn(state) {
     rng: createRng(state.rng),
     events: [],
     cutBack: false, // whether any nightshade was cleared
+    bursting: [], // the blasts of pots that have just been filled
     moonBefore: state.moon,
   };
 }
@@ -178,6 +180,7 @@ function cascade(turn, first) {
   let clearing = first;
   for (let step = 1; clearing; step++) {
     clearPieces(turn, clearing, step);
+    while (turn.bursting.length) clearPieces(turn, clearingOf({ blasts: turn.bursting.splice(0) }), step); // which may fill another pot
     dropAndWelcome(turn);
     clearing = matchClearing(turn, findGroups(turn.state));
   }

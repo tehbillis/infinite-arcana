@@ -88,6 +88,9 @@ The rest arrive one at a time:
     <td align="center"><img src=".github/media/lessons/mirrors.avif" width="200" alt="Lesson: a match on the right draws a cat into the mirror on the left, and it comes out of the twin above the match"><br><sub><img src=".github/media/icons/mirrors.webp" height="20" alt=""> Mirror pairs</sub></td>
     <td align="center"><img src=".github/media/lessons/tide.avif" width="200" alt="Lesson: the moon comes full, light runs up the board, and from then on pieces rise from below"><br><sub><img src=".github/media/icons/moon.webp" height="20" alt=""> The turning tide</sub></td>
   </tr>
+  <tr>
+    <td align="center"><img src=".github/media/lessons/pot.avif" width="200" alt="Lesson: matches beside a pot light its stars, and it bursts across the board"><br><sub><img src=".github/media/icons/pot.webp" height="20" alt=""> Bubbling pots</sub></td>
+  </tr>
 </table>
 
 ## <img src=".github/media/icons/mushroom.webp" height="28" alt=""> Themes
@@ -152,6 +155,7 @@ To move your progress, or keep a copy of it, use Settings → *Back up or move y
   | 61 | <img src=".github/media/icons/ghost.webp" height="20" alt=""> Wandering ghosts, which drift after every move, and the goal of catching them |
   | 71 | <img src=".github/media/icons/gate.webp" height="20" alt=""> Moon gates, which open at the Full Moon |
   | 91 | <img src=".github/media/icons/mirrors.webp" height="20" alt=""> Mirror pairs: what runs into one comes out of its twin |
+  | 111 | <img src=".github/media/icons/pot.webp" height="20" alt=""> Bubbling pots, which burst across the board once four matches have fed them |
   | 131 | <img src=".github/media/icons/moon.webp" height="20" alt=""> The turning tide: at each Full Moon, pieces start to flow the other way |
 
 - **Lives.** Five of them, and one comes back every five minutes. From level 11, losing a level or leaving it part way uses one. Closing the game doesn't: the level waits for you.
@@ -198,7 +202,7 @@ The upload logs in with three repository secrets, `FTP_SERVER`, `FTP_USERNAME` a
 | --- | --- |
 | `js/config.js` | Every tunable number |
 | `js/core/play.js` | The rules: `play(state, action)` returns the new state and what happened |
-| `js/core/` (the rest) | Board, matching, specials, blockers, goals, flow (which way pieces travel) and falling, nightshade, drifting ghosts, moon gates, where a raven flies, moon dial, dealing, seeded chance |
+| `js/core/` (the rest) | Board, matching, specials, blockers, goals, flow (which way pieces travel) and falling, nightshade, drifting ghosts, moon gates, bubbling pots, where a raven flies, moon dial, dealing, seeded chance |
 | `js/levels/` | The teaching levels, lessons, the generator, how hard each level should be, the bot that tunes them, and the baked results |
 | `js/economy/` | Lives, wallet, shop, Daily Fortune, Moon Tasks, and what a level pays or costs. Pure, with the time passed in |
 | `js/profile.js` | Holds the player's progress and saves every change at once |

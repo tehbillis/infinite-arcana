@@ -629,6 +629,21 @@ function seal(ctx, layers) {
   spaced(pts, 28).forEach(([x, y], i) => { const r = i % 2 ? 3.3 : 4.6; disc(ctx, x, y, r + 0.7, t.deep); pearl(ctx, x, y, r, t); });
 }
 
+// A cake pot of green icing. A sugar star goes on each time it is fed.
+function pot(ctx, layers) {
+  const fed = 4 - layers;
+  const body = trace('M-39 -12 C-51 10 -45 41 -16 42 L16 42 C45 41 51 10 39 -12 L-39 -12'), rim = trace('M-45 -13 C-45 -24 45 -24 45 -13 C45 -2 -45 -2 -45 -13'), feet = [[-27, 42], [27, 42]].map(([x, y]) => ring(x, y, 6));
+  const froth = [[-26, -22, 8], [26, -22, 8], [0, -26, 11], [-13, -33, 9], [15, -34, 9], [1, -42, 7]].slice(0, 2 * fed), balls = froth.map(([x, y, r]) => ring(x, y, r));
+  bake(ctx, join(body, rim, ...feet, ...balls));
+  feet.forEach(foot => flood(ctx, foot, PURPLE, 46, 0.6));
+  flood(ctx, body, PURPLE, 44, 1.2);
+  froth.forEach(([x, y, r]) => pearl(ctx, x, y, r, GREEN));
+  raised(ctx, rim, GREEN, 32, 0.8);
+  raised(ctx, trace('M-40 -12 C-30 -6 30 -6 40 -12 C41 -2 35 2 31 -1 C28 8 18 7 16 0 C13 -3 8 -2 7 2 C4 10 -6 9 -7 1 C-9 -3 -14 -2 -16 2 C-19 9 -28 7 -30 -1 C-35 2 -41 -2 -40 -12'), GREEN, 26, 0.7);
+  [[-30, 17], [-10.5, 26], [10.5, 26], [30, 17]].forEach(([x, y], i) => (i < fed ? iceStar(ctx, x, y, 9, LEMON, 0, 0.9) : pearl(ctx, x, y, 3.4, COCOA)));
+  shine(ctx, trace('M-41 4 C-43 14 -39 25 -33 32'), 3, 0.75);
+}
+
 // A chocolate gate with bars of candy cane, and a lemon moon to lock it.
 function gate(ctx) {
   const wall = trace('M-44 45 L-44 -14 C-44 -36 -26 -47 0 -47 C26 -47 44 -36 44 -14 L44 45 L-44 45'), inner = trace('M-33 42 L-33 -12 C-33 -28 -19 -36 0 -36 C19 -36 33 -28 33 -12 L33 42 L-33 42'), opening = path(inner);
@@ -797,5 +812,5 @@ const baked = { moon, crystal, potion, mushroom, candle, eye, cat, owl, cometRow
 
 export default {
   id: 'bakery', name: 'Witch’s bakery', blurb: 'Biscuits, sweets and little cakes under thick, glossy icing, finished with piping and sugar pearls.',
-  art: { ...Object.fromEntries(Object.entries(baked).map(([name, paint]) => [name, larger(paint)])), thorns, shell, nightshade, lantern, ghost, gate, seal },
+  art: { ...Object.fromEntries(Object.entries(baked).map(([name, paint]) => [name, larger(paint)])), thorns, shell, nightshade, lantern, ghost, gate, pot, seal },
 };

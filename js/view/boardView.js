@@ -124,6 +124,16 @@ export function createBoardView(canvas, theme, effects) {
     list.forEach((item, i) => item && ctx.drawImage(spriteOf(item), colOf(board, i) * cell, rowOf(board, i) * cell, cell, cell));
   }
 
+  // A wide blocker is drawn once, over all four of its cells.
+  function drawBlockers() {
+    const { cell } = layout;
+    blockers.forEach((blocker, i) => {
+      if (!blocker || blocker.corner) return;
+      const width = blocker.corner === 0 ? cell * 2 : cell, swell = blocker.swell || 0;
+      ctx.drawImage(sprites.blocker(blocker), colOf(board, i) * cell - swell * width / 2, rowOf(board, i) * cell - swell * width, width * (1 + swell), width * (1 + swell));
+    });
+  }
+
   function drawHalo(cell) {
     ctx.fillStyle = theme.moonlight;
     ctx.save();
@@ -158,7 +168,7 @@ export function createBoardView(canvas, theme, effects) {
     else drawWave(ctx, board, layout.cell, theme, wave);
     for (const index of highlights) outlineCell(index, theme.moonlight, 2);
     for (const actor of actors.values()) if (!actor.held) drawActor(actor);
-    drawInCells(blockers, sprites.blocker);
+    drawBlockers();
     for (const { blocker, x, y, alpha } of roaming) {
       ctx.globalAlpha = alpha;
       ctx.drawImage(sprites.blocker(blocker), x * layout.cell, y * layout.cell, layout.cell, layout.cell);
@@ -185,6 +195,7 @@ export function createBoardView(canvas, theme, effects) {
     mirrorColour: n => theme.mirrors[n],
     sealColour: theme.seal,
     dustColour: '#a99fc6',
+    brewColour: theme.pieces.potion,
     centreOf: index => [colOf(board, index) + 0.5, rowOf(board, index) + 0.5],
     size: () => ({ cols: board.cols, rows: board.rows }),
 
@@ -212,6 +223,7 @@ export function createBoardView(canvas, theme, effects) {
     cellNear: (x, y) => cellAt(board, Math.floor(x), Math.floor(y)),
 
     setBlocker(index, blocker) { blockers[index] = blocker; },
+    blockerAt: index => blockers[index],
     // Takes a blocker out of its cell, to be moved about until it is put down in another.
     liftBlocker(index) {
       const lifted = { blocker: blockers[index], x: colOf(board, index), y: rowOf(board, index), alpha: 1 };
