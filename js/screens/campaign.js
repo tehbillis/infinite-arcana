@@ -9,6 +9,7 @@ import { level } from '../levels/levels.js';
 import { startLevel } from '../levels/startLevel.js';
 import { offerPowerup } from './apothecary.js';
 import { goalCount } from './goals.js';
+import { luckStrip } from './luck.js';
 import { confirmLeaving, showLoss } from './results.js';
 import { levelCard } from './startCard.js';
 import { showWin } from './victory.js';
@@ -29,7 +30,7 @@ function reminder({ status, movesLeft, goals }) {
 // The level the player's progress says is in play, wherever it had got to.
 // See play.js for what a session is.
 export function campaignLevel(app, gifts = []) {
-  const { profile, storage } = app, { n, attempt, actions, rules, tuning } = profile.player.current;
+  const { profile, storage } = app, { n, attempt, actions, rules, tuning, luck } = profile.player.current;
   if (rules !== RULES) throw new Error('This level was saved under older rules');
   const def = level(n, tuning);
 
@@ -37,7 +38,7 @@ export function campaignLevel(app, gifts = []) {
     const { current } = profile.player;
     storage.recordAttempt({
       level: n, attempt, won: end.status === 'won', moves: end.moves, limit: def.moveLimit, movesLeft: end.movesLeft, score: end.score, stars: end.stars,
-      goalsLeft: end.goals.map(goal => goal.left), powerups: current.actions.filter(a => a.type !== 'swap' && a.type !== 'moreMoves').length, bought: current.bought, at: Date.now(),
+      goalsLeft: end.goals.map(goal => goal.left), powerups: current.actions.filter(a => a.type !== 'swap' && a.type !== 'moreMoves').length, bought: current.bought, luck, at: Date.now(),
     });
   }
 
@@ -48,10 +49,10 @@ export function campaignLevel(app, gifts = []) {
 
   return {
     name: `Level ${n}`,
-    start: actions.reduce(replay, startLevel(def, attempt)),
+    start: actions.reduce(replay, startLevel(def, attempt, luck)),
     gift: gifts[0]?.id,
     player: () => profile.player,
-    card: state => levelCard(state, n, profile.player.levels[n]),
+    card: state => levelCard(state, n, { best: profile.player.levels[n], luck: luck && luckStrip(profile.player, luck) }),
     tip(state) {
       const taught = state.status === 'playing' && def.tips[state.moves];
       if (!taught) return { text: reminder(state) };
@@ -71,8 +72,8 @@ export function campaignLevel(app, gifts = []) {
       });
     },
 
-    over(state, { lines, newBest }) {
-      showWin(app, { n, state, lines, newBest }, { onNext: () => app.playLevel(n + 1), onReplay: () => app.playLevel(n), onHome: app.goHome });
+    over(state, { lines, reward, newBest }) {
+      showWin(app, { n, state, lines, reward, newBest }, { onNext: () => app.playLevel(n + 1), onReplay: () => app.playLevel(n), onHome: app.goHome });
     },
 
     // resume(action) carries on with the moves bought.
@@ -99,7 +100,7 @@ export function campaignLevel(app, gifts = []) {
         giveUp(state);
         app.goHome();
       };
-      if (isUnderway(profile.player) && costsLife(n)) confirmLeaving(go);
+      if (isUnderway(profile.player) && costsLife(n)) confirmLeaving(profile.player, go);
       else go();
     },
   };

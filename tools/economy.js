@@ -71,7 +71,7 @@ function live(kind, seed) {
       if (lacking) change('Powerups', player => buyPowerup(player, powerup(lacking.id).id));
     }
     profile.update(player => beginLevel(player, n));
-    let state = startLevel(levelFor(n), profile.player.current.attempt);
+    let state = startLevel(levelFor(n), profile.player.current.attempt, profile.player.current.luck);
     count.played++;
     for (;;) {
       if (state.status === 'lost') {
@@ -88,8 +88,9 @@ function live(kind, seed) {
       }
       state = result.state;
       if (state.status === 'won') {
-        const { lines } = profile.update((player, time) => winLevel(recordAction(player, action, result.events, time), state, time));
+        const { lines, reward } = profile.update((player, time) => winLevel(recordAction(player, action, result.events, time), state, time));
         lines.forEach(line => add(earned, line.label.startsWith('Level') ? 'Levels won' : line.label, line.stardust));
+        if (reward?.given) add(earned, 'Astral Reward', reward.given.stardust);
         count.won++;
         return;
       }

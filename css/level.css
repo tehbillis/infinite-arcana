@@ -105,6 +105,10 @@
   .sc-goal { font-size: 16px; }
   .sc-goal canvas { width: 30px !important; height: 30px !important; }
   .sc-moves strong { font-size: 30px; }
+  .sc .luck-strip { margin-top: 0; padding-block: 1px; }
+  .sc .luck-strip .charm-box { width: 44px; }
+  .sc .luck-strip b { font-size: 17px; }
+  .sc-face:has(> .luck-strip) > .card-pic { min-height: 60px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sc, .sc *, .victory *, .victory *::after { animation-duration: 0s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }

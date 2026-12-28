@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { openStorage } from '../../js/services/storage.js';
 import { createProfile } from '../../js/profile.js';
 import { drawFortune } from '../../js/economy/fortune.js';
+import { newPlayer } from '../../js/economy/player.js';
 
 const time = { now: 1e12, today: '2027-01-10' };
 function memory(items = {}) {
@@ -43,4 +44,13 @@ test('attempts are kept, up to a limit', () => {
   for (let i = 0; i < 1005; i++) storage.recordAttempt({ i });
   assert.equal(storage.attempts().length, 1000);
   assert.equal(storage.attempts().at(-1).i, 1004);
+});
+
+test('a save from before streaks keeps all its progress', () => {
+  const old = { ...newPlayer('mine', time), stardust: 321, unlocked: 40, firstWinDay: '2027-01-09' };
+  delete old.streak;
+  delete old.reward;
+  const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 1, player: old }) });
+  assert.deepEqual(open(store).loadPlayer(time), { ...old, streak: 0, reward: { stars: 0, opened: 0 } });
+  assert.equal(store.items['infiniteArcana.damaged'], undefined, 'and is not taken for a damaged one');
 });

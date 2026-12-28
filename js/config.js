@@ -158,6 +158,21 @@ export const LIVES = {
   freeUntil: 10, // the teaching levels never cost a life
 };
 
+// Both begin once the teaching levels are done.
+export const STREAK = {
+  from: 11, // the first level whose win counts
+  // What the next level starts with after one win in a row, two, and three or more: one or the other.
+  moon: [2, 4, 6], // moves sooner that the Full Moon comes
+  pieces: [['comet'], ['comet', 'bomb'], ['comet', 'bomb', 'prism']],
+};
+// The Astral Reward: filled by new stars, and opened by the win that fills it.
+export const REWARD = {
+  stars: 15,
+  gift: { stardust: 40, powerups: 1, lives: 0 },
+  grand: { stardust: 100, powerups: 2, lives: 2 },
+  grandEvery: 3,
+};
+
 export const START_GIFT = { stardust: 60 };
 
 export const PRICES = {
