@@ -35,6 +35,7 @@ export default [
     },
   },
   { files: ['js/view/**', 'js/screens/**', 'js/services/**', 'js/main.js'], languageOptions: { globals: globals.browser } },
+  { files: ['sw.js', 'offlineFiles.js'], languageOptions: { globals: globals.serviceworker } },
   { files: ['tools/**', 'tests/**'], languageOptions: { globals: globals.node } },
   { files: ['tests/browser/**'], languageOptions: { globals: globals.browser } },
   pureLogic,

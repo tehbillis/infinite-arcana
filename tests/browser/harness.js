@@ -12,6 +12,8 @@ import { LESSONS } from '../../js/levels/lessons.js';
 import { level } from '../../js/levels/levels.js';
 import { startLevel } from '../../js/levels/startLevel.js';
 
+const BLOCKED = 'Service Worker registration blocked'; // by us, to keep each test's page its own
+
 let browser, server;
 
 export async function openBrowser() {
@@ -29,15 +31,17 @@ export async function closeBrowser() {
 export const aPlayer = (over = {}) => ({ ...newPlayer('tester', readClock()), lessons: LESSONS.map(({ id }) => id), ...over });
 
 // player: progress to start from. Omit it for someone new.
-export async function openGame({ width = 390, height = 780, player = null, ...context } = {}) {
-  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, ...context });
+// prepare: what to do with the page before the game opens on it.
+export async function openGame({ width = 390, height = 780, player = null, prepare = null, ...context } = {}) {
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block', ...context });
   const errors = [];
   page.on('pageerror', error => errors.push(String(error)));
-  page.on('console', message => ['error', 'warning'].includes(message.type()) && errors.push(message.text()));
+  page.on('console', message => ['error', 'warning'].includes(message.type()) && !message.text().includes(BLOCKED) && errors.push(message.text()));
   page.on('response', response => response.status() >= 400 && errors.push(`${response.status()} ${response.url()}`));
   if (player) {
     await page.addInitScript(save => localStorage.getItem('infiniteArcana.save') || localStorage.setItem('infiniteArcana.save', save), JSON.stringify({ version: 1, player }));
   }
+  await prepare?.(page);
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   await page.waitForSelector('main:not([hidden])');
   return { page, errors };
