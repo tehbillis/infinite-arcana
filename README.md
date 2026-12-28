@@ -85,8 +85,6 @@ The rest arrive one at a time:
   </tr>
   <tr>
     <td align="center"><img src=".github/media/lessons/mirrors.avif" width="200" alt="Lesson: a match on the right draws a cat into the mirror on the left, and it comes out of the twin above the match"><br><sub><img src=".github/media/icons/mirrors.webp" height="20" alt=""> Mirror pairs</sub></td>
-  </tr>
-  <tr>
     <td align="center"><img src=".github/media/lessons/tide.avif" width="200" alt="Lesson: the moon comes full, light runs up the board, and from then on pieces rise from below"><br><sub><img src=".github/media/icons/moon.webp" height="20" alt=""> The turning tide</sub></td>
   </tr>
 </table>
