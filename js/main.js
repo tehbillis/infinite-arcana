@@ -20,7 +20,7 @@ import { createHaptics } from './services/haptics.js';
 import { createLevelMaker } from './services/levelMaker.js';
 import { keepForOffline } from './services/offline.js';
 import { createRacing } from './services/racing.js';
-import { REPLACED_KEY, openStorage, protectProgress } from './services/storage.js';
+import { openStorage, protectProgress } from './services/storage.js';
 import { watchForUpdates } from './services/updates.js';
 import { paints } from './view/art/cardArt.js';
 import { charmPaints } from './view/charms/kit.js';
@@ -35,7 +35,10 @@ const newId = () => [...crypto.getRandomValues(new Uint32Array(3))].map(n => n.t
 const deviceStore = { getItem: key => localStorage.getItem(key), setItem: (key, value) => localStorage.setItem(key, value) };
 
 const storage = openStorage(deviceStore, newId);
-const profile = createProfile(storage, readClock);
+// Another open copy of the game has newer progress than this one, so this one
+// starts again from the save. Out of sight, it waits until it is looked at.
+const catchUp = () => document.hidden || location.reload();
+const profile = createProfile(storage, readClock, catchUp);
 const levelMaker = createLevelMaker();
 const app = { storage, profile, sound: createSound(), haptics: createHaptics(), racing: createRacing(profile), playLevel, goHome, openMap, practise, restart: () => location.reload() };
 
@@ -115,10 +118,11 @@ function resume() {
 }
 
 for (const type of ['pointerdown', 'pointerup', 'keydown']) addEventListener(type, () => app.sound.unlock());
-document.addEventListener('visibilitychange', () => app.sound.setHidden(document.hidden));
-// Another tab has used a backup code. What this one holds is out of date, and
-// it must not be saved over the new progress.
-addEventListener('storage', ({ key }) => key === REPLACED_KEY && app.restart());
+document.addEventListener('visibilitychange', () => {
+  app.sound.setHidden(document.hidden);
+  if (!document.hidden) profile.refresh();
+});
+addEventListener('storage', () => profile.refresh()); // another open copy has saved
 document.addEventListener('click', event => event.target.closest('button') && app.sound.click());
 
 resume();

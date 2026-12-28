@@ -3,7 +3,7 @@
 import { mendClock, repairPlayer } from '../economy/player.js';
 
 const KEY = 'infiniteArcana.save', DAMAGED_KEY = 'infiniteArcana.damaged', ATTEMPTS_KEY = 'infiniteArcana.attempts';
-export const REPLACED_KEY = 'infiniteArcana.replaced'; // the save a backup code last took the place of
+const REPLACED_KEY = 'infiniteArcana.replaced'; // the save a backup code last took the place of
 export const VERSION = 4;
 const MAX_ATTEMPTS = 1000;
 // MIGRATIONS[v] turns a save of version v into version v + 1.
@@ -29,8 +29,13 @@ function parse(text) {
   }
 }
 
+const countIn = text => parse(text)?.count || 0;
+
 export function openStorage(store, newId) {
   let warned = false;
+  // The save as this copy of the game last read or wrote it. Each one says how
+  // many came before it, so that two open copies can tell whose is newer.
+  let mine = null;
   // Private browsing and full disks refuse storage. The game plays on unsaved.
   const attempt = (work, fallback) => {
     try {
@@ -46,13 +51,25 @@ export function openStorage(store, newId) {
 
   return {
     loadPlayer(time) {
-      const text = read(KEY);
+      const text = mine = read(KEY);
       const save = text === null ? null : parse(text), saved = save ? upgrade(save) : undefined;
       const player = repairPlayer(saved, newId(), time);
       if (text !== null && JSON.stringify(player) !== JSON.stringify(saved)) write(DAMAGED_KEY, text);
       return mendClock(player, time);
     },
-    savePlayer(player) { write(KEY, JSON.stringify(this.pack(player))); },
+    // Returns whether it was saved.
+    savePlayer(player) {
+      const text = JSON.stringify({ ...this.pack(player), count: countIn(mine) + 1 });
+      write(KEY, text);
+      if (read(KEY) !== text) return false;
+      mine = text;
+      return true;
+    },
+    // Whether another open copy of the game has saved since this one did.
+    isBehind() {
+      const text = read(KEY);
+      return text !== null && text !== mine && countIn(text) >= countIn(mine);
+    },
 
     // For a backup code (backup.js): the save as an object, and back again.
     // One that can't be used throws, with a `code` of 'damaged' or 'newer'.
@@ -65,11 +82,9 @@ export function openStorage(store, newId) {
     // Save this progress over what is here, which is set aside. Returns
     // whether it was saved.
     replacePlayer(player) {
-      const before = read(KEY);
-      this.savePlayer(player);
-      if (read(KEY) !== JSON.stringify(this.pack(player))) return false;
-      if (before !== null) write(REPLACED_KEY, before);
-      return true;
+      const before = read(KEY), saved = this.savePlayer(player);
+      if (saved && before !== null) write(REPLACED_KEY, before);
+      return saved;
     },
 
     // Every finished attempt, kept on this device to check the bot against.
