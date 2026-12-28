@@ -20,6 +20,7 @@ import { createLevelMaker } from './services/levelMaker.js';
 import { keepForOffline } from './services/offline.js';
 import { openStorage } from './services/storage.js';
 import { paints } from './view/art/cardArt.js';
+import { charmPaints } from './view/charms/kit.js';
 import { painted } from './view/dom.js';
 import { useTheme } from './view/pieceArt.js';
 import { createSky } from './view/sky.js';
@@ -38,7 +39,7 @@ const app = { storage, profile, sound: createSound(), haptics: createHaptics(), 
 useTheme(profile.player.theme);
 await document.fonts.load('20px "IM Fell English SC"').catch(() => {}); // the fallback font will do
 const home = createHome(app), playScreen = createPlayScreen(app), starMap = createStarMap(app);
-document.body.append(painted('div', 'paints', paints), createSky(), home.root, starMap.root, playScreen.root);
+document.body.append(painted('div', 'paints', paints + charmPaints), createSky(), home.root, starMap.root, playScreen.root);
 applySettings(app, profile.player.settings);
 
 function goHome() {

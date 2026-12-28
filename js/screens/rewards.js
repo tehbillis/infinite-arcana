@@ -15,6 +15,8 @@ function parts({ stardust = 0, powerups = {}, lives = 0 }) {
 }
 
 export const rewardChips = reward => el('div', { class: 'chips' }, parts(reward).map(({ name, text }) => el('span', { class: 'chip' }, icon(name), text)));
+// The same with no more than an icon and a number each, where room is short.
+export const rewardMarks = reward => el('div', { class: 'chips' }, parts(reward).map(({ name, count, text }) => el('span', { class: 'chip', role: 'img', 'aria-label': text }, icon(name), `+${count}`)));
 // Its main part, as an icon and a number: "+2".
 export function rewardMark(reward) {
   const [main] = parts(reward);

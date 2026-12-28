@@ -127,7 +127,7 @@ async function filmLesson(id) {
 
 function busyDay() {
   const levels = Object.fromEntries(Array.from({ length: 56 }, (_, i) => [i + 1, { stars: i % 5 === 3 ? 2 : 3, score: 4000 }]));
-  const player = withTodaysTasks(aPlayer({ unlocked: 57, levels, stardust: 340, lives: 8, gifted: ['athame', 'broom', 'cauldron'], powerups: { athame: 3, broom: 2, cauldron: 1 } }), readClock());
+  const player = withTodaysTasks(aPlayer({ unlocked: 57, levels, stardust: 340, lives: 8, streak: 3, reward: { stars: 9, opened: 1 }, gifted: ['athame', 'broom', 'cauldron'], powerups: { athame: 3, broom: 2, cauldron: 1 } }), readClock());
   const goals = describeTasks(player).map(({ goal }) => goal);
   player.tasks.list.forEach((task, i) => Object.assign(task, [{ progress: Math.ceil(goals[0] * 0.6) }, { progress: goals[1] }, { progress: goals[2], claimed: true }][i]));
   return player;

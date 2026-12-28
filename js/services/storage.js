@@ -3,10 +3,12 @@
 import { mendClock, repairPlayer } from '../economy/player.js';
 
 const KEY = 'infiniteArcana.save', DAMAGED_KEY = 'infiniteArcana.damaged', ATTEMPTS_KEY = 'infiniteArcana.attempts';
-const VERSION = 1;
+export const VERSION = 2;
 const MAX_ATTEMPTS = 1000;
 // MIGRATIONS[v] turns a save of version v into version v + 1.
-const MIGRATIONS = {};
+const MIGRATIONS = {
+  1: player => ({ ...player, streak: 0, reward: { stars: 0, opened: 0 } }),
+};
 
 function parse(text) {
   try {

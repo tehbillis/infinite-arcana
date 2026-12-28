@@ -95,6 +95,12 @@ export const LESSONS = [
     steps: [{ text: 'Make this match beside the tombstone.', move: [[2, 4], [2, 3]] }, { text: 'One down. Now match beside the other.' }],
   },
   {
+    id: 'streak', title: 'Winning streaks', cheer: 'Lucky you!', picture: ['streak', '>', { special: 'cometRow' }, { special: 'bomb' }],
+    text: 'Win new levels in a row and the next one starts with a gift: special pieces on the board, or a Full Moon that comes sooner. Losing a level ends the streak.',
+    limit: 6, rows: PLAIN, pieces: [{ at: [1, 1], special: 'cometRow' }, { at: [4, 4], special: 'bomb' }],
+    steps: [{ text: 'This board starts with a gift. Swap a special piece to set it off.', use: true }, { text: 'And there’s another. Use it when you like.', use: true }],
+  },
+  {
     id: 'broom', title: 'The Witch’s Broom', cheer: 'Swept clean!', picture: [{ tool: 'broom' }, 'eye', { blocker: 'tombstone' }, 'potion'],
     text: 'A new gift! The Witch’s Broom sweeps a whole row clean, tombstones and all.',
     limit: 6, clear: true, rows: ['######', '######', '######', 'T##T#T', '######', '######'],

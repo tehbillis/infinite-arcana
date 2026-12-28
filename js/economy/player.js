@@ -21,9 +21,11 @@ export function newPlayer(id, { now }) {
     fortune: { day: null, run: 0, drawn: null },
     firstWinDay: null,
     tasks: null, // see tasks.js
-    current: null, // the level in play, as { n, attempt, actions, bought, rules, tuning }
+    current: null, // the level in play, as { n, attempt, actions, bought, rules, tuning, luck }
     settings: { sound: true, music: true, haptics: true },
     theme: null, // how the pieces look, once chosen (view/pieceArt.js)
+    streak: 0, // new levels won in a row (streak.js)
+    reward: { stars: 0, opened: 0 }, // stars in the Astral Reward, and how many have opened (reward.js)
   };
 }
 
@@ -48,6 +50,8 @@ const CHECKS = {
   tasks: v => v === null || (isObject(v) && isDay(v.day) && Array.isArray(v.list) && v.list.every(t => isObject(t) && isCount(t.tier) && isCount(t.progress))),
   current: v => v === null || (isObject(v) && isCount(v.n) && isCount(v.attempt) && Array.isArray(v.actions) && isCount(v.bought)),
   theme: v => v === null || typeof v === 'string',
+  streak: isCount,
+  reward: v => isObject(v) && isCount(v.stars) && isCount(v.opened),
   settings: v => isObject(v) && ['sound', 'music', 'haptics'].every(k => typeof v[k] === 'boolean'),
 };
 
