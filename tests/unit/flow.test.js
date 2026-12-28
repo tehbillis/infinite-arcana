@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { KINDS } from '../../js/config.js';
 import { cellAt, colOf, openCells, rowOf } from '../../js/core/board.js';
-import { HEADINGS, turnsIn } from '../../js/core/flow.js';
+import { HEADINGS, isFlowing, turnsIn } from '../../js/core/flow.js';
 import { findGroups } from '../../js/core/matching.js';
 import { legalMoves } from '../../js/core/moves.js';
 import { createGame, play } from '../../js/core/play.js';
@@ -57,6 +57,41 @@ test('a flow that goes in a circle, or joins two lanes, is refused', () => {
 
 test('lanes that meet head on both end there', () => {
   assert.deepEqual(draw(['cpua'], { arrows: ['>><<'] }).flow.lanes, [[0, 1], [3, 2]]);
+});
+
+// The left lane runs into the mirror at its foot and on down the right one.
+const MIRRORS = ['cp.x', 'uauc', 'pcpm', 'aeua', 'Xpcm'];
+
+test('what runs into one mirror comes out of the other', () => {
+  const { flow } = draw(MIRRORS);
+  assert.deepEqual(flow.lanes, [[0, 4, 8, 12, 7, 11, 15, 19], [1, 5, 9, 13, 17], [6, 10, 14, 18]]);
+  assert.deepEqual(flow.mirrors, [{ into: 16, out: 3, from: 12, to: 7 }]);
+  assert.equal(turnsIn(flow), 0, 'it is no corner');
+  assert.ok(isFlowing(flow), 'though everything falls');
+});
+
+test('clearing below one mirror brings pieces through the pair, with both on their path', () => {
+  const { events } = play(draw(MIRRORS), { type: 'athame', at: 19 });
+  const [{ falls }] = ofType(events, 'fell'), [{ pieces }] = ofType(events, 'spawned');
+  assert.deepEqual(falls.map(f => [f.from, ...f.path]), [[15, 19], [11, 15], [7, 11], [12, 16, 3, 7], [8, 12], [4, 8], [0, 4]]);
+  assert.deepEqual(pieces.map(p => [p.entrance, ...p.path]), [[0, 0]], 'new ones come in only where the first lane starts');
+});
+
+test('a familiar goes through the mirrors and home at the end of the second lane', () => {
+  const goals = [{ type: 'familiars', left: 1 }], options = { familiars: [12], goals };
+  let state = draw(MIRRORS, options);
+  for (let hit = 0; hit < 4; hit++) {
+    assert.equal(state.status, 'playing');
+    state = play(state, { type: 'athame', at: 19 }).state;
+  }
+  assert.equal(state.status, 'won');
+});
+
+test('a mirror needs its twin, and one lane each to take from and give to', () => {
+  assert.throws(() => parseLayout(['v', 'X']), /on its own/);
+  assert.throws(() => parseLayout(['vx', 'Xv', '^.']), /Bad flow/, 'two lanes run into one');
+  assert.throws(() => parseLayout(['vx', 'X.']), /Bad flow/, 'the other leads nowhere');
+  assert.throws(() => parseLayout(['x', 'v', 'X']), /circle/, 'it feeds itself');
 });
 
 const BOTH_WAYS = FLOWING.flatMap(shape => [shape, mirrored(shape)]);
