@@ -8,7 +8,7 @@ Match-3 game in plain ES modules. The brief is `PROMPT.md`; work goes milestone 
 - `npm run check`: lint, unit tests, browser tests. Each also runs alone: `lint`, `test`, `test:browser`
 - `npm run sim -- 11 60 [games]`: bot win rates against targets. Split a long range into parts and run them side by side
 - `npm run economy -- [players] [kind]`: stardust earned and spent over 30 days
-- `npm run bake`: works out levels 11-300 again. Needed after changing the rules, bot, generator, difficulty or calibration; bump `RULES` in `js/core/play.js` too
+- `npm run bake`: works out levels 11-1500 again, which takes about 40 minutes; `-- 1500 301` keeps those before 301. Needed after changing the rules, bot, generator, difficulty or calibration; bump `RULES` in `js/core/play.js` too
 - `npm run cascades`: cascade statistics
 - `npm run offline`: lists the game's files for offline play. Needed after adding, moving or removing a file; a test checks this
 - `npm run release`: stamps the game so that open copies notice the new version. Run it on `development` and commit, just before merging into `main`; a test on `main` checks this

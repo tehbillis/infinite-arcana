@@ -157,6 +157,11 @@ export const GENERATOR = {
 export const CALIBRATION = {
   games: 120, // played on the device for each board tried
   bakedGames: 300,
+  // From this level the bot sets move limits with a full winning streak's gift,
+  // as players nearly always have one: without it they won 99 tries in 100.
+  // Earlier levels keep the limits that people have already played them with.
+  giftsFrom: 301,
+  giftWorth: 0.2, // the most that starting without the gift may take off a level's win rate
   shortest: 12, // move limits
   longest: 30,
   closeEnough: 0.03, // to the target win rate; otherwise roll again
