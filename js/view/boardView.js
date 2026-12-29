@@ -190,6 +190,11 @@ export function createBoardView(canvas, theme, effects) {
     draw,
     put,
     actor: id => actors.get(id),
+    // Where the player left a piece, if anywhere, back to its own place.
+    putBack(id) {
+      const actor = actors.get(id);
+      if (actor && !actor.held) actor.dx = actor.dy = 0;
+    },
     remove: id => actors.delete(id),
     colourOf: piece => (piece?.kind ? theme.pieces[piece.kind] : theme.moonlight),
     mirrorColour: n => theme.mirrors[n],

@@ -7,7 +7,7 @@ import { areNeighbours, cellAt, colOf, rowOf } from '../core/board.js';
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const PICK = ['Enter', ' '];
 
-export function attachInput(canvas, view, { getState, onSwap, onPick, isPicking, isAiming, onTouch, announce }) {
+export function attachInput(canvas, view, { getState, canSwap, onSwap, onPick, isPicking, isAiming, onTouch, announce }) {
   let drag = null; // { pointer, actor, x, y }
   let aim = null; // { pointer, cell, x, y }: a powerup being swiped along a row or down a column
   let selected = null;
@@ -31,12 +31,18 @@ export function attachInput(canvas, view, { getState, onSwap, onPick, isPicking,
     return across + down > 0.5 && across + down < 1.5 && Math.min(across, down) < 0.5;
   };
 
-  function swipe(dx, dy) {
-    const { actor } = drag;
+  // The piece that one would swap with if it were moved that way, or null.
+  function towards(actor, dx, dy) {
     const [sx, sy] = Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)];
     const other = view.pieceNear(actor.x + 0.5 + sx, actor.y + 0.5 + sy);
-    if (!other || other === actor) return letGo();
-    drag = null; // the swap animation takes the piece from here, held as it is
+    return other === actor ? null : other;
+  }
+
+  function swipe(dx, dy) {
+    const { actor } = drag, other = towards(actor, dx, dy);
+    if (!other) return letGo();
+    if (canSwap(actor.id, other.id)) drag = null; // the swap animation takes the piece from here, held as it is
+    else letGo();
     actor.held = false;
     select(null);
     onSwap(actor.id, other.id);
@@ -89,6 +95,11 @@ export function attachInput(canvas, view, { getState, onSwap, onPick, isPicking,
     const [x, y] = view.toCells(event.clientX, event.clientY);
     const dx = x - drag.x, dy = y - drag.y;
     if (Math.max(Math.abs(dx), Math.abs(dy)) >= INPUT.swipe) return swipe(dx, dy);
+    const other = towards(drag.actor, dx, dy);
+    if (other && !canSwap(drag.actor.id, other.id)) { // it stays where it is
+      drag.actor.dx = drag.actor.dy = 0;
+      return;
+    }
     const follow = v => Math.max(-INPUT.dragFollow, Math.min(INPUT.dragFollow, v));
     drag.actor.dx = Math.abs(dx) > Math.abs(dy) ? follow(dx) : 0;
     drag.actor.dy = Math.abs(dx) > Math.abs(dy) ? 0 : follow(dy);

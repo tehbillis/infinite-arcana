@@ -52,6 +52,7 @@ export function createPlayScreen(app) {
 
   const input = attachInput(canvas, view, {
     getState: () => state,
+    canSwap,
     onSwap: (idA, idB) => request(() => swapOf(idA, idB)),
     onPick: (at, down) => request(() => powerAt(at, down)),
     isPicking: () => powers.ready() !== null && !isReady('pair'), // a pair is swapped by hand
@@ -111,13 +112,28 @@ export function createPlayScreen(app) {
 
   // ---- Taking a turn ----
 
-  function swapOf(idA, idB) {
+  // The swap of two pieces, or null if they are no longer side by side.
+  function pairUp(idA, idB) {
     const [a, b] = [idA, idB].map(id => state.pieces.findIndex(piece => piece?.id === id));
-    if (a >= 0 && b >= 0 && areNeighbours(state, a, b)) {
-      const type = isReady('pair') ? powers.ready() : 'swap';
-      if (type !== 'swap') powers.setReady(null);
-      return allowed({ type, a, b });
+    return a >= 0 && b >= 0 && areNeighbours(state, a, b) ? { type: isReady('pair') ? powers.ready() : 'swap', a, b } : null;
+  }
+
+  // Whether a piece may follow the finger towards another. While the board
+  // settles nobody can tell yet, so it may.
+  function canSwap(idA, idB) {
+    const action = busy ? null : pairUp(idA, idB);
+    return !action || session.allows(action, state);
+  }
+
+  function swapOf(idA, idB) {
+    const action = pairUp(idA, idB);
+    if (action) {
+      const taken = allowed(action);
+      if (!taken) view.putBack(idA); // it was asked for while the board settled
+      else if (action.type !== 'swap') powers.setReady(null);
+      return taken;
     }
+    view.putBack(idA);
     playback.wiggle(idA, 1, 0); // cleared or parted while the board settled
     return null;
   }
