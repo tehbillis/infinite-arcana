@@ -30,7 +30,7 @@ import { createOpeningCard } from './openingCard.js';
 import { createPowerBar } from './powerBar.js';
 import { sheetIsOpen } from './sheet.js';
 
-const KEYBOARD_HELP = 'Game board. Arrow keys move, Enter picks up a piece, then an arrow swaps it. With a powerup ready, Enter uses it; a Broom or a Quill goes down instead of across with Shift and Enter.';
+const KEYBOARD_HELP = 'Game board. Arrow keys move, Enter picks up a piece, then an arrow swaps it. With a powerup ready, Enter uses it; a Broom goes down instead of across with Shift and Enter.';
 
 export function createPlayScreen(app) {
   const { sound, haptics } = app;

@@ -21,6 +21,12 @@ test('a charm is paid once', () => {
   assert.throws(() => takeCharm(after, charm, clock));
 });
 
+test('a Star Quill sent before they were taken out of the game arrives as a Broom', () => {
+  const [charm] = charmsWaiting(player, [{ id: 8, what: 'quill', name: 'Hazel' }]);
+  assert.deepEqual(charm, { id: 8, what: 'broom', name: 'Hazel' });
+  assert.equal(takeCharm(player, charm, clock).player.powerups.broom, 3);
+});
+
 test('a life waits for room, and never turns into stardust', () => {
   assert.throws(() => takeCharm({ ...player, lives: LIVES.max }, { id: 1, what: 'life' }, clock));
   const { player: after } = takeCharm({ ...player, lives: 3 }, { id: 1, what: 'life' }, clock);
