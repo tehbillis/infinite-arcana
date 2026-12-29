@@ -16,7 +16,7 @@ export const challengeLink = (code, score) => `${location.origin}${location.path
 // { code, beat } from such a link, or null. The link is used up, so that opening
 // the game again doesn't bring it back.
 export function takeChallenge() {
-  const [, code, beat] = /^#forge=([A-Z0-9]{8})(?:\.(\d{1,7}))?$/i.exec(location.hash) || [];
+  const [, code, beat] = /^#forge=([A-Z0-9]{8,9})(?:\.(\d{1,7}))?$/i.exec(location.hash) || [];
   if (!code) return null;
   history.replaceState(null, '', location.pathname + location.search);
   return { code: code.toUpperCase(), beat: Number(beat) || 0 };

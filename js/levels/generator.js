@@ -87,7 +87,7 @@ function shapeFor(rng, n, fresh) {
   return rng.next() < 0.5 ? mirrored(shape) : shape;
 }
 
-const pairsOf = new Map(LOOKING_GLASS.map(shape => [shape, parseLayout(shape).flow.mirrors.length]));
+export const pairsOf = new Map(LOOKING_GLASS.map(shape => [shape, parseLayout(shape).flow.mirrors.length]));
 
 // Some levels have mirrors or a tide, whichever board they roll. This is drawn
 // from seeds of its own, so that the levels without are just as they were before.
@@ -104,7 +104,8 @@ function mirrorShapeFor(n, roll) {
   return rng.next() < 0.5 ? mirrored(shape) : shape;
 }
 
-const TURNABLE = [SHAPES, FLOWING].map(shapes => shapes.filter(shape => canTurn(parseLayout(shape))));
+// Boards the tide can turn: those that fall, and those that flow.
+export const TURNABLE = [SHAPES, FLOWING].map(shapes => shapes.filter(shape => canTurn(parseLayout(shape))));
 
 function tideShapeFor(n, roll) {
   const rng = createRng(hash(`tide ${n} roll ${roll}`)), [falling, flowing] = TURNABLE;
@@ -149,6 +150,7 @@ export function placeBlocker(rng, board, type, count) {
   if (place) place(rng, board, count);
   else placeMirrored(rng, roomFor(board), count, along, () => mark);
 }
+export const holds = ({ marks }, type) => marks.includes(PLACING[type].mark);
 export const placeSeals = (rng, board, count, double) => placeMirrored(rng, board, count, GENERATOR.sealsAlong, () => (rng.next() < double ? '2' : '1'));
 
 // Shuts the ends of lanes side by side, in the middle of the board or at both

@@ -10,8 +10,8 @@ import { aPlayer, after, begin, closeBrowser, openBrowser, openGame, savedPlayer
 test.before(openBrowser);
 test.after(closeBrowser);
 
-const EASY = toCode({ difficulty: 0, flowing: false, goal: 'collect', colours: 4, blockers: [], board: 77, aim: 5 });
-const HARD = toCode({ difficulty: 3, flowing: false, goal: 'seals', colours: 6, blockers: ['tombstone'], board: 77, aim: 5 });
+const EASY = toCode({ difficulty: 0, way: 'falling', goal: 'collect', colours: 4, blockers: [], board: 77, aim: 5 });
+const HARD = toCode({ difficulty: 3, way: 'falling', goal: 'seals', colours: 6, blockers: ['tombstone'], board: 77, aim: 5 });
 const weighed = page => page.waitForFunction(() => /win$|wins$|again\.$/.test(document.querySelector('#forgeVerdict')?.textContent), null, { timeout: 30000 });
 const goTo = (page, link) => page.evaluate(hash => { location.hash = hash; }, link);
 

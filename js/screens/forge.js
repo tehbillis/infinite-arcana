@@ -2,7 +2,7 @@
 // how hard it is. Anything left on Surprise is chosen by the dice.
 import { FORGE } from '../config.js';
 import { bestForged, isKept, keepForged, letForgedGo } from '../economy/forge.js';
-import { BLOCKERS, CODE_LENGTH, COLOURS, DIFFICULTIES, GOALS, decide, forgedLevel, fromCode, isFair, nameOf, newAim, newBoard, tidyCode, toCode } from '../levels/forge.js';
+import { BLOCKERS, CODE_LENGTHS, COLOURS, DIFFICULTIES, GOALS, NEEDS, WAYS, decide, forgedLevel, fromCode, goTogether, isFair, nameOf, newAim, newBoard, tidyCode, toCode } from '../levels/forge.js';
 import { opensAt } from '../levels/introductions.js';
 import { startLevel } from '../levels/startLevel.js';
 import { bottle } from '../view/art/bottles.js';
@@ -18,10 +18,11 @@ import { price } from './rewards.js';
 import { openSheet } from './sheet.js';
 
 const BLURBS = ['Calm and kind', 'A fair test', 'Few moves, more trouble', 'For the bold'];
-const GOAL_WORDS = { collect: 'Gather', seals: 'Wax seals', familiars: 'Familiars' };
-const BLOCKER_WORDS = { tombstone: 'Tombstones', thorns: 'Thorns', shell: 'Crystal shells', nightshade: 'Nightshade' };
-const NOTHING_CHOSEN = { difficulty: 1, flowing: null, goal: null, colours: null, blockers: null };
-const BOARD_ICON = 26;
+const WAY_WORDS = { falling: 'Falling', flowing: 'Flowing', mirrors: 'Mirrors', tide: 'Tide' };
+const GOAL_WORDS = { collect: 'Gather', seals: 'Wax seals', familiars: 'Familiars', ghosts: 'Ghosts' };
+const BLOCKER_WORDS = { tombstone: 'Tombstones', thorns: 'Thorns', shell: 'Crystal shells', nightshade: 'Nightshade', lantern: 'Lanterns', ghost: 'Ghosts', gate: 'Moon gates', pot: 'Bubbling pots' };
+const NOTHING_CHOSEN = { difficulty: 1, way: null, goal: null, colours: null, blockers: null };
+const BOARD_ICON = 26, SLOW_TYPING = 1500; // ms
 
 let last = null; // { choices, code }, so that the Forge is as it was left
 
@@ -31,7 +32,7 @@ const odds = wins => (wins >= 0.95 ? 'Nearly everyone wins' : `About ${Math.max(
 // code, beat: a level to show, and a friend's score on it.
 export function openForge(app, { code: given = null, beat: toBeat = 0 } = {}) {
   const { profile, levelMaker } = app, has = id => profile.player.unlocked >= opensAt(id);
-  let choices, code, beat = 0, tuning = null, waiting = null;
+  let choices, code, beat = 0, tuning = null, waiting = null, typing = null;
 
   const said = el('p', { class: 'fg-said', role: 'status' }), say = text => { said.textContent = text; };
   const name = el('h3', { class: 'fg-name' }), facts = el('ul', { class: 'fg-facts' }), verdict = el('p', { class: 'fg-verdict', id: 'forgeVerdict', role: 'status' });
@@ -45,20 +46,26 @@ export function openForge(app, { code: given = null, beat: toBeat = 0 } = {}) {
   function roll(...parts) {
     const wish = fromCode(code), fresh = decide(choices, has, Math.random);
     const next = { ...wish, difficulty: choices.difficulty, board: parts.includes('board') ? newBoard(Math.random) : wish.board, aim: parts.includes('aim') ? newAim(Math.random) : wish.aim };
-    for (const part of ['flowing', 'goal', 'colours', 'blockers']) if (choices[part] !== null || parts.includes(part)) next[part] = fresh[part];
+    for (const part of ['way', 'goal', 'colours', 'blockers']) if (choices[part] !== null || parts.includes(part)) next[part] = fresh[part];
     show(toCode(next));
   }
-  const ON_BOARD = ['board', 'flowing', 'blockers'], IN_GOAL = ['aim', 'goal', 'colours'];
+  const ON_BOARD = ['board', 'way', 'blockers'], IN_GOAL = ['aim', 'goal', 'colours'];
 
   function choose(part, value) {
     choices = { ...choices, [part]: value };
+    // The way pieces travel and the goal may not go together: then the other gives way.
+    const other = { way: 'goal', goal: 'way' }[part], now = { ...fromCode(code), [part]: value };
+    if (other && !goTogether(now.way, now.goal)) {
+      choices[other] = null;
+      return roll(part, other);
+    }
     roll(...(part === 'difficulty' ? [...ON_BOARD, ...IN_GOAL].filter(one => one !== 'board' && one !== 'aim') : [part]));
   }
 
   // A level from a code: what it asks for is what is chosen.
   function take(from, friendScore = 0) {
-    const { difficulty, flowing, goal, colours, blockers } = fromCode(from);
-    choices = { difficulty, flowing, goal, colours, blockers };
+    const { difficulty, way, goal, colours, blockers } = fromCode(from);
+    choices = { difficulty, way, goal, colours, blockers };
     show(from, friendScore);
   }
 
@@ -70,13 +77,13 @@ export function openForge(app, { code: given = null, beat: toBeat = 0 } = {}) {
   const rack = (title, ...vials) => el('div', { class: 'fg-rack', role: 'group', 'aria-label': title }, el('b', {}, title), el('div', {}, vials.flat()));
 
   function showRacks() {
-    const { difficulty, flowing, goal, colours, blockers } = choices, wish = fromCode(code);
+    const { difficulty, way, goal, colours, blockers } = choices, wish = fromCode(code);
     const toggled = type => (blockers || wish.blockers).includes(type) ? (blockers || wish.blockers).filter(one => one !== type) : [...(blockers || wish.blockers), type];
     racks.replaceChildren(
       el('div', { class: 'fg-potions', role: 'group', 'aria-label': 'Difficulty' }, DIFFICULTIES.map((label, i) => el('button', { type: 'button', class: 'fg-potion', 'aria-pressed': String(i === difficulty), onclick: () => choose('difficulty', i) },
         painted('span', '', bottle(i)), el('b', {}, label), el('small', {}, BLURBS[i])))),
-      rack('Board', vial('Surprise', flowing === null, () => choose('flowing', null)), vial('Falling', flowing === false, () => choose('flowing', false)), vial('Flowing', flowing === true, () => choose('flowing', true), { locked: lockOn('flow') })),
-      rack('Goal', vial('Surprise', goal === null, () => choose('goal', null)), GOALS.map(id => vial(GOAL_WORDS[id], goal === id, () => choose('goal', id)))),
+      rack('Board', vial('Surprise', way === null, () => choose('way', null)), WAYS.map(id => vial(WAY_WORDS[id], way === id, () => choose('way', id), { locked: NEEDS[id] && lockOn(NEEDS[id]), 'aria-label': WAY_WORDS[id] }))),
+      rack('Goal', vial('Surprise', goal === null, () => choose('goal', null)), GOALS.map(id => vial(GOAL_WORDS[id], goal === id, () => choose('goal', id), { locked: NEEDS[id] && lockOn(NEEDS[id]), 'aria-label': GOAL_WORDS[id] }))),
       rack('Colours', vial('Surprise', colours === null, () => choose('colours', null)), COLOURS.map(count => vial(String(count), colours === count, () => choose('colours', count), { 'aria-label': `${count} colours` }))),
       rack('Blockers', vial('Surprise', blockers === null, () => choose('blockers', null)), BLOCKERS.map(type => vial(artIcon({ blocker: type }, BOARD_ICON), !!blockers?.includes(type), () => choose('blockers', blockers === null ? [type] : toggled(type)), { locked: lockOn(type), className: 'picture', 'aria-label': BLOCKER_WORDS[type] })),
         vial('None', blockers?.length === 0, () => choose('blockers', []))),
@@ -144,8 +151,13 @@ export function openForge(app, { code: given = null, beat: toBeat = 0 } = {}) {
 
   typed.addEventListener('input', () => {
     const tidy = tidyCode(typed.value);
-    if (tidy.length < CODE_LENGTH) return say('');
-    if (!fromCode(tidy)) return say('No level has that code. Check each letter.');
+    clearTimeout(typing);
+    say('');
+    if (tidy.length < CODE_LENGTHS[0]) return;
+    if (!fromCode(tidy)) { // another letter may be on its way
+      typing = setTimeout(() => say('No level has that code. Check each letter.'), tidy.length < CODE_LENGTHS.at(-1) ? SLOW_TYPING : 0);
+      return;
+    }
     if (tidy !== code) take(tidy);
     typed.blur();
   });
