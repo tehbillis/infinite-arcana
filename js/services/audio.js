@@ -56,7 +56,7 @@ export function createSound() {
     osc.stop(t + dur + 0.05);
   }
 
-  function noise({ dur, vol, freq, q = 1, type = 'bandpass' }) {
+  function noise({ dur, vol, freq, q = 1, type = 'bandpass', delay = 0 }) {
     if (!ctx) return;
     if (!noiseBuffers.has(dur)) {
       const length = Math.floor(ctx.sampleRate * dur), buffer = ctx.createBuffer(1, length, ctx.sampleRate);
@@ -71,7 +71,7 @@ export function createSound() {
     filter.Q.value = q;
     gain.gain.value = vol;
     source.connect(filter).connect(gain).connect(effects);
-    source.start();
+    source.start(ctx.currentTime + delay);
   }
 
   // Beats are queued ahead on the audio clock, so a slow frame can't make the
@@ -156,6 +156,10 @@ export function createSound() {
     made: () => arpeggio(660, [0, 7, 12], 0.05, { dur: 0.3, vol: 0.12, type: 'triangle' }),
     transform: () => arpeggio(330, [0, 2, 4, 7, 9, 12], 0.04, { dur: 0.25, vol: 0.09, type: 'triangle' }),
     shuffle: () => noise({ dur: 0.5, vol: 0.25, freq: 2400, q: 0.7 }),
+    tide() { // a wave drawing back, then coming in
+      noise({ dur: 0.6, vol: 0.22, freq: 900, q: 0.5 });
+      noise({ dur: 0.9, vol: 0.3, freq: 420, q: 0.5, type: 'lowpass', delay: 0.35 });
+    },
     crack() {
       noise({ dur: 0.08, vol: 0.3, freq: 3200, q: 2 });
       tone({ freq: 880, slide: 0.6, dur: 0.08, vol: 0.06, type: 'triangle' });
@@ -165,6 +169,13 @@ export function createSound() {
       tone({ freq: 140, slide: 0.6, dur: 0.16, vol: 0.18 });
     },
     creep: () => tone({ freq: 150, slide: 1.5, dur: 0.3, vol: 0.13, type: 'triangle' }),
+    drift: () => tone({ freq: 420, slide: 1.35, dur: 0.28, vol: 0.045 }),
+    caught: () => arpeggio(740, [0, 4, 9], 0.06, { dur: 0.22, vol: 0.1, type: 'triangle' }),
+    feed: left => arpeggio(330 * 2 ** ((4 - left) / 6), [0, 7], 0.07, { dur: 0.16, vol: 0.14, type: 'sine' }),
+    gates() {
+      noise({ dur: 0.5, vol: 0.25, freq: 260, q: 0.8 });
+      arpeggio(294, [0, 7, 12, 16], 0.09, { dur: 0.5, vol: 0.1, type: 'triangle' });
+    },
     home: () => arpeggio(660, [0, 5, 9, 12], 0.07, { dur: 0.35, vol: 0.12 }),
     goal: () => tone({ freq: 1175, dur: 0.12, vol: 0.05, type: 'triangle' }),
     powerup(power) {

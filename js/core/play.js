@@ -3,9 +3,11 @@
 // events back; it never decides anything.
 import { FINALE, SCORE } from '../config.js';
 import { areNeighbours, besides, colOf, openCells, rowOf, swapped } from './board.js';
-import { BLOCKERS, isFree, isPlain, newBlocker } from './blockers.js';
+import { BLOCKERS, canBreak, cornersOf, isFree, isPlain, newBlocker } from './blockers.js';
 import { blastFrom, clearPieces, clearingOf, hitsOn } from './clearing.js';
 import { dealPieces, reshufflePieces } from './deal.js';
+import { drift } from './ghosts.js';
+import { openGates } from './gates.js';
 import { allGoalsMet, familiarsHome, openGoals, progressGoals } from './goals.js';
 import { findGroups, groupsMade } from './matching.js';
 import { isFullMoon, moonPhase, movesToFullMoon } from './moon.js';
@@ -17,7 +19,7 @@ import { PAIRINGS, cellsOfKind, commonestKind, pairingName, specialFor, specialS
 
 // Raise this whenever the same actions could play out differently. A saved
 // level from older rules can't be picked up again.
-export const RULES = 9;
+export const RULES = 10;
 
 const FAMILIARS = ['cat', 'owl'], COMETS = ['cometRow', 'cometCol'];
 
@@ -29,10 +31,11 @@ export function createGame({ layout, kinds, boardSeed, fallSeed, goals = [], mov
   const makePiece = (kind, familiar = null, special = null) => ({ id: nextId++, kind, special, familiar });
   const colours = createRng(hash(`colours ${boardSeed}`)); // apart from the deal, which stays as it was
   const colourFor = (type, i) => (BLOCKERS[type].coloured ? layout.fixed[i]?.kind || colours.pick(kinds) : null);
+  const corners = cornersOf(layout.blockers, layout.cols);
   const board = {
-    cols: layout.cols, rows: layout.rows, open: layout.open, flow: layout.flow, kinds, squares,
+    cols: layout.cols, rows: layout.rows, open: layout.open, flow: layout.flow, ebb: layout.ebb, kinds, squares,
     seals: layout.seals,
-    blockers: layout.blockers.map((type, i) => type && newBlocker(type, colourFor(type, i))),
+    blockers: layout.blockers.map((type, i) => type && newBlocker(type, colourFor(type, i), corners.get(i))),
     pieces: layout.fixed.map((piece, i) => (piece && !BLOCKERS[layout.blockers[i]]?.coloured ? makePiece(piece.kind, null, piece.special) : null)),
   };
   layout.familiars.forEach((cell, n) => { board.pieces[cell] = makePiece(null, FAMILIARS[n % FAMILIARS.length]); });
@@ -60,6 +63,8 @@ function beginTurn(state) {
     rng: createRng(state.rng),
     events: [],
     cutBack: false, // whether any nightshade was cleared
+    bursting: [], // the blasts of pots that have just been filled
+    moonBefore: state.moon,
   };
 }
 
@@ -89,7 +94,7 @@ function playSwap(state, action) {
 // Removes any one piece, or one layer of a blocker.
 function playAthame(state, action) {
   const { at } = action;
-  if (state.status !== 'playing' || state.pieces[at]?.familiar || !(state.pieces[at] || state.blockers[at])) return reject(state, action);
+  if (state.status !== 'playing' || state.pieces[at]?.familiar || !(state.pieces[at] || canBreak(state.blockers[at]))) return reject(state, action);
   const turn = beginTurn(state);
   turn.events.push({ type: 'powerup', power: 'athame', at });
   cascade(turn, clearingOf({ hits: hitsOn([at]) }));
@@ -177,6 +182,7 @@ function cascade(turn, first) {
   let clearing = first;
   for (let step = 1; clearing; step++) {
     clearPieces(turn, clearing, step);
+    while (turn.bursting.length) clearPieces(turn, clearingOf({ blasts: turn.bursting.splice(0) }), step); // which may fill another pot
     dropAndWelcome(turn);
     clearing = matchClearing(turn, findGroups(turn.state));
   }
@@ -195,11 +201,23 @@ function dropAndWelcome(turn) {
   }
 }
 
+// After the board itself has changed: pieces run into what has opened up, and
+// any matches they make are cleared.
+function comeToRest(turn) {
+  dropAndWelcome(turn);
+  cascade(turn, matchClearing(turn, findGroups(turn.state)));
+}
+
 function finishTurn(turn, { isMove }) {
-  const { state, events } = turn;
-  if (state.goals.length && allGoalsMet(state)) win(turn);
+  const { state, events } = turn, isWon = () => state.goals.length > 0 && allGoalsMet(state);
+  if (!isWon() && openGates(turn)) comeToRest(turn); // before the tide turns, or they would shut out what comes in
+  if (isMove && !isWon()) {
+    creep(turn);
+    if (drift(turn)) comeToRest(turn);
+  }
+  if (!isWon() && state.ebb && state.moon !== turn.moonBefore && isFullMoon(state.moon)) turnTide(turn);
+  if (isWon()) win(turn);
   else {
-    if (isMove) creep(turn);
     if (state.movesLeft <= 0) {
       state.status = 'lost';
       events.push({ type: 'lost' });
@@ -209,6 +227,15 @@ function finishTurn(turn, { isMove }) {
   state.rng = turn.rng.state();
   events.push({ type: 'settled' });
   return { state, events };
+}
+
+// From now on everything flows the other way. Gaps that nothing could reach
+// before may fill now.
+function turnTide(turn) {
+  const { state, events } = turn;
+  [state.flow, state.ebb] = [state.ebb, state.flow];
+  events.push({ type: 'tideTurned' });
+  comeToRest(turn);
 }
 
 function reshuffle(turn) {

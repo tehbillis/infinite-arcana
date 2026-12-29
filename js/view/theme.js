@@ -6,6 +6,7 @@ export function readTheme() {
   const read = name => style.getPropertyValue(`--${name}`).trim();
   return {
     pieces: Object.fromEntries(KINDS.map(kind => [kind, read(`piece-${kind}`)])),
+    mirrors: [1, 2, 3, 4].map(n => read(`mirror-${n}`)),
     cream: read('piece-cream'),
     outline: read('outline'),
     foil: read('foil'),
