@@ -1,7 +1,7 @@
 // The Apothecary: a cauldron of Life Elixir, and powerups as recipes on a
 // scroll. Buying pours stardust into the pot and brews what was bought.
 import { LIVES, PRICES } from '../config.js';
-import { POWERUPS, isOpen, powerup } from '../economy/powerups.js';
+import { isOpen, powerup, shownPowerups } from '../economy/powerups.js';
 import { buyLives, buyPowerup } from '../economy/shop.js';
 import { canAfford } from '../economy/wallet.js';
 import { opensAt } from '../levels/introductions.js';
@@ -21,6 +21,9 @@ const BREWS = { // what the pot turns while it makes each
   athame: ['#8fb4d8', '#f2f7ff'],
   broom: ['#c98a3a', '#ffd98a'],
   cauldron: ['#7a4fd0', '#5fe0a8'],
+  moonCharm: ['#3b459c', '#fff0b4'],
+  wands: ['#a2385e', '#ffc4dc'],
+  quill: ['#7a3fd6', '#ffd75e'],
 };
 
 export function openApothecary({ profile, sound }) {
@@ -54,7 +57,7 @@ export function openApothecary({ profile, sound }) {
     count.textContent = `${player.lives}/${LIVES.max} lives`;
     pot.querySelectorAll('.life').forEach((life, i) => life.classList.toggle('on', i < player.lives));
     refill.replaceChildren(full ? button('Lives full', null, { class: 'button primary cd-btn', disabled: true, 'aria-label': 'Buy Lives: already full' }) : buyButton('Lives', 'Refill', PRICES.lives, brewLives));
-    recipes.replaceChildren(...POWERUPS.map(recipe));
+    recipes.replaceChildren(...shownPowerups(player).map(recipe));
   }
 
   // The purchase is saved before any of it is shown.
@@ -66,7 +69,7 @@ export function openApothecary({ profile, sound }) {
   }
 
   function brew(id) {
-    profile.update(player => buyPowerup(player, id));
+    profile.update(player => buyPowerup(player, id), id);
     const lands = pour();
     if (prefersLessMotion()) return;
     setTimeout(() => {
@@ -85,7 +88,7 @@ export function openApothecary({ profile, sound }) {
 
   function brewLives() {
     const before = profile.player.lives;
-    profile.update(buyLives);
+    profile.update(buyLives, 'lives');
     pour();
     pot.querySelectorAll('.life').forEach((life, i) => {
       if (i < before) return;
@@ -112,7 +115,7 @@ export function offerPowerup({ profile, sound }, id, onBought) {
     ],
     actions: [
       { label: 'Brew one', note: `${cost} stardust`, primary: true, disabled: !affordable, run() {
-        profile.update(player => buyPowerup(player, id));
+        profile.update(player => buyPowerup(player, id), id);
         sound.reward();
         onBought();
       } },

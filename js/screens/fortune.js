@@ -1,9 +1,11 @@
 // The Daily Fortune: three face-down cards. Pick one, and it rises, turns over
 // and gives its gift.
 import { drawFortune, fortuneRun, fortuneWaiting, todaysCards } from '../economy/fortune.js';
+import { DECK, countPainted } from '../economy/deck.js';
 import { arcanaNumber, arcanaPicture, backPicture } from '../view/card.js';
-import { el } from '../view/dom.js';
+import { button, el } from '../view/dom.js';
 import { prefersLessMotion } from '../view/motion.js';
+import { openDeck } from './deck.js';
 import { rewardChips } from './rewards.js';
 import { openSheet } from './sheet.js';
 
@@ -30,6 +32,7 @@ export function openFortune({ profile, sound, haptics }) {
   const meaning = el('span', { class: 'fo-meaning' }), gift = el('div', { class: 'fo-result', 'aria-live': 'polite' });
   const spread = el('div', { class: 'fo-spread' }, nodes);
   const root = el('div', { class: 'fortune' }, el('p', { class: 'fo-ask' }, asking, meaning), spread, gift);
+  const deck = button(['Your tarot deck ', el('b', {}, `${countPainted(profile.player)}/${DECK.length}`)], () => openDeck({ profile }), { class: 'button fo-deck' });
   let sheet = null;
 
   function mark(choice) {
@@ -43,7 +46,7 @@ export function openFortune({ profile, sound, haptics }) {
 
   function pick(choice) {
     if (root.classList.contains('chosen')) return;
-    const { given } = profile.update((player, at) => drawFortune(player, choice, at)); // saved before it is shown
+    const { given } = profile.update((player, at) => drawFortune(player, choice, at), 'fortune'); // saved before it is shown
     const pace = prefersLessMotion() ? 0 : 1;
     sound.flip();
     haptics.buzz(15);
@@ -70,5 +73,5 @@ export function openFortune({ profile, sound, haptics }) {
     meaning.textContent = 'The cards have spoken for today.';
     gift.append(el('p', { class: 'big-number' }, untilMidnight()), el('p', { class: 'muted small' }, `until your next reading, day ${run + 1} in a row`));
   }
-  sheet = openSheet({ title: 'Daily Fortune', className: 'bare', body: [root], actions: [{ label: waiting ? 'Later' : 'Close' }] });
+  sheet = openSheet({ title: 'Daily Fortune', className: 'bare', body: [root, deck], actions: [{ label: waiting ? 'Later' : 'Close' }] });
 }

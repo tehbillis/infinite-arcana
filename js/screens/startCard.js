@@ -13,7 +13,7 @@ const ROOMS = ['violet', 'teal', 'crimson', 'blue', 'pink', 'green']; // one for
 const NEW_FOR = 5; // levels a blocker is still marked as new
 const BLOCKER_WORDS = {
   thorns: ['patch of thorns', 'patches of thorns'], shell: ['crystal shell', 'crystal shells'],
-  tombstone: ['tombstone', 'tombstones'], nightshade: ['nightshade', 'nightshades'],
+  tombstone: ['tombstone', 'tombstones'], nightshade: ['nightshade', 'nightshades'], lantern: ['colour lantern', 'colour lanterns'],
 };
 const NUMERALS = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
 
@@ -41,9 +41,9 @@ function badges({ blockers, flow }, n) {
 const aim = (stars, score) => el('span', { class: 'sc-aim' }, el('i', { 'aria-hidden': 'true' }, '★'.repeat(stars)), el('b', { 'aria-label': `${score.toLocaleString()} for ${stars} stars` }, score.toLocaleString()));
 
 // best: { stars, score } from an earlier win, and luck: what a winning streak
-// brings, if there are any.
+// brings, if there are any. charms: from openingCharms.js, to buy on the card.
 // top: in the card's corner. kicker: under the title. n: to mark what is new.
-export const cardFace = (state, { top, room, title, kicker, fullMoon = false, best, luck, note, n = Infinity }) => begin => {
+export const cardFace = (state, { top, room, title, kicker, fullMoon = false, best, luck, charms, note, n = Infinity }) => begin => {
   const [two, three] = state.starScores, extras = badges(state, n);
   return el('div', { class: 'sc-face card' },
     el('span', { class: 'card-top', 'aria-hidden': 'true' }, top),
@@ -52,14 +52,14 @@ export const cardFace = (state, { top, room, title, kicker, fullMoon = false, be
     el('div', { class: 'sc-goals' }, state.goals.map(goal => el('p', { class: 'sc-goal' }, goalIcon(goal, GOAL_ICON), goalText(goal, state)))),
     el('p', { class: 'sc-moves' }, 'in ', el('strong', {}, String(state.movesLeft)), state.movesLeft === 1 ? ' move' : ' moves'),
     el('div', { class: 'sc-aims' }, aim(2, two), best && el('span', { class: 'sc-best' }, 'Your best', el('b', {}, best.score.toLocaleString())), aim(3, three)),
-    luck, note,
+    luck, charms?.root, note,
     extras.length > 0 && el('ul', { class: 'sc-badges' }, extras),
-    button(state.moves ? 'Carry on' : 'Begin', begin, { class: 'button primary sc-begin' }));
+    button(state.moves ? 'Carry on' : 'Begin', event => { charms?.use(); begin(event); }, { class: 'button primary sc-begin' }));
 };
 
-function levelFace(state, n, { best, luck }) {
+function levelFace(state, n, { best, luck, charms }) {
   const sign = signOf(chapterOf(n)), fullMoon = isFullMoonLevel(n);
-  return cardFace(state, { top: roman(n), room: ROOMS[chapterOf(n) % ROOMS.length], title: `Level ${n}`, kicker: `${sign} · ${fullMoon ? 'Full Moon' : placeInChapter(n)}`, fullMoon, best, luck, n });
+  return cardFace(state, { top: roman(n), room: ROOMS[chapterOf(n) % ROOMS.length], title: `Level ${n}`, kicker: `${sign} · ${fullMoon ? 'Full Moon' : placeInChapter(n)}`, fullMoon, best, luck, charms, n });
 }
 
 export const levelCard = (state, n, extras) => ({ label: `Level ${n}`, className: isFullMoonLevel(n) ? 'full-moon' : '', face: levelFace(state, n, extras) });

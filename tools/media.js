@@ -29,13 +29,13 @@ const MEDIA = fileURLToPath(new URL('../.github/media/', import.meta.url));
 const PHONE = { width: 390, height: 844 };
 const FPS = 30;
 const CLIP = { n: 45, attempt: 212, crf: 30 }; // two pairings, two ravens, and many moves to spare
-const FILMED = ['match', 'comet', 'bomb', 'prism', 'pairings', 'moonDial', 'seals', 'familiars', 'tombstone', 'raven', 'thorns', 'flow', 'shell', 'nightshade'];
+const FILMED = ['match', 'comet', 'bomb', 'prism', 'pairings', 'moonDial', 'seals', 'familiars', 'tombstone', 'raven', 'thorns', 'flow', 'shell', 'nightshade', 'lantern'];
 const MOST_ACTIONS = 4;
 const ICONS = {
   moon: { kind: 'moon' }, crystal: { kind: 'crystal' }, potion: { kind: 'potion' }, mushroom: { kind: 'mushroom' }, eye: { kind: 'eye' }, candle: { kind: 'candle' },
   comet: { special: 'cometRow' }, bomb: { special: 'bomb' }, prism: { special: 'prism' }, raven: { special: 'raven' }, cat: { familiar: 'cat' }, owl: { familiar: 'owl' },
-  seal: { seal: 1 }, tombstone: { blocker: 'tombstone' }, thorns: { blocker: 'thorns' }, shell: { blocker: 'shell' }, nightshade: { blocker: 'nightshade' },
-  athame: { tool: 'athame' }, broom: { tool: 'broom' }, cauldron: { tool: 'cauldron' },
+  seal: { seal: 1 }, tombstone: { blocker: 'tombstone' }, thorns: { blocker: 'thorns' }, shell: { blocker: 'shell' }, nightshade: { blocker: 'nightshade' }, lantern: { blocker: 'lantern', kind: 'potion' },
+  athame: { tool: 'athame' }, broom: { tool: 'broom' }, cauldron: { tool: 'cauldron' }, moonCharm: { tool: 'moonCharm' }, wands: { tool: 'wands' }, quill: { tool: 'quill' },
 };
 
 const still = (from, to, ...how) => run('ffmpeg', ['-v', 'error', '-y', '-i', from, ...how, '-c:v', 'libwebp', '-quality', '88', to]);
@@ -127,7 +127,7 @@ async function filmLesson(id) {
 
 function busyDay() {
   const levels = Object.fromEntries(Array.from({ length: 56 }, (_, i) => [i + 1, { stars: i % 5 === 3 ? 2 : 3, score: 4000 }]));
-  const player = withTodaysTasks(aPlayer({ unlocked: 57, levels, stardust: 340, lives: 8, streak: 3, reward: { stars: 9, opened: 1 }, gifted: ['athame', 'broom', 'cauldron'], powerups: { athame: 3, broom: 2, cauldron: 1 } }), readClock());
+  const player = withTodaysTasks(aPlayer({ unlocked: 57, levels, stardust: 340, lives: 4, streak: 3, reward: { stars: 9, opened: 1 }, gifted: ['athame', 'broom', 'cauldron'], powerups: { athame: 3, broom: 2, cauldron: 1 } }), readClock());
   const goals = describeTasks(player).map(({ goal }) => goal);
   player.tasks.list.forEach((task, i) => Object.assign(task, [{ progress: Math.ceil(goals[0] * 0.6) }, { progress: goals[1] }, { progress: goals[2], claimed: true }][i]));
   return player;

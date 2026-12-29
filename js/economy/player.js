@@ -2,10 +2,12 @@
 // one and returns a new one, and is told the time as { now, today }.
 import { LIVES, START_GIFT } from '../config.js';
 import { newBrew } from './brew.js';
+import { newCharms } from './charms.js';
 import { earlier } from './days.js';
 import { newForge } from './forge.js';
 import { POWERUPS } from './powerups.js';
 import { newRace } from './race.js';
+import { newThemes } from './themes.js';
 
 const none = () => Object.fromEntries(POWERUPS.map(p => [p.id, 0]));
 
@@ -32,6 +34,9 @@ export function newPlayer(id, { now }) {
     race: newRace(), // the Star Race (race.js)
     forge: newForge(), // the Moon Forge (forge.js)
     brew: newBrew(), // the Shared Cauldron (brew.js)
+    themes: newThemes(), // which looks are theirs (themes.js)
+    charms: newCharms(), // sent by friends (charms.js)
+    // Add new fields here, at the end, or a sound save from before them is taken for a damaged one.
   };
 }
 
@@ -58,11 +63,13 @@ const CHECKS = {
   tasks: v => v === null || (isObject(v) && isDay(v.day) && Array.isArray(v.list) && v.list.every(t => isObject(t) && isCount(t.tier) && isCount(t.progress))),
   current: v => v === null || (isObject(v) && isCount(v.n) && isCount(v.attempt) && Array.isArray(v.actions) && isCount(v.bought)),
   theme: v => v === null || typeof v === 'string',
+  themes: v => isObject(v) && Array.isArray(v.owned) && Array.isArray(v.tried) && (v.trying === null || typeof v.trying === 'string'),
   streak: isCount,
   reward: v => isObject(v) && isCount(v.stars) && isCount(v.opened),
   race: v => isObject(v) && isCount(v.stars) && isCount(v.wins) && isCount(v.weekly ?? 0) && ['asked', 'gifted'].every(k => typeof v[k] === 'boolean')
     && (v.week === null || typeof v.week === 'string') && (v.racer === null || isObject(v.racer) && isCount(v.racer.id) && typeof v.racer.key === 'string' && typeof v.racer.name === 'string'),
   forge: v => isObject(v) && Array.isArray(v.kept) && v.kept.every(code => typeof code === 'string') && isObject(v.scores) && Object.values(v.scores).every(s => isObject(s) && isCount(s.stars) && isCount(s.score)),
+  charms: v => isObject(v) && Array.isArray(v.taken) && isObject(v.lives) && isDayOrNone(v.lives.day) && isCount(v.lives.count),
   brew: v => isObject(v) && Object.values(v).every(part => isObject(part) && isCount(part.gathered) && isCount(part.taken)),
   settings: v => isObject(v) && ['sound', 'music', 'haptics', 'hints'].every(k => typeof v[k] === 'boolean'),
 };

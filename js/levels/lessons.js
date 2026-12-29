@@ -6,7 +6,8 @@
 // rows, flow, pieces: the board (layout.js). steps: what to do, one at a time:
 //   { text, move }       only this swap, [from, to] as [col, row]
 //   { text, use: true }  swap a special piece with anything
-//   { text, power, at }  use a powerup, on that cell if one is given
+//   { text, power, at }  use a powerup, on that cell if one is given, or with
+//                        `move` on that pair
 //   { text }             any move; the last step lasts until the lesson is over
 // deal: which of the board's many deals to use: one where the move shown does
 // only what it says (tests/unit/shownMoves.test.js).
@@ -109,9 +110,15 @@ export const LESSONS = [
   },
   {
     id: 'broom', title: 'The Witch’s Broom', cheer: 'Swept clean!', picture: [{ tool: 'broom' }, 'eye', { blocker: 'tombstone' }, 'potion'],
-    text: 'A new gift! The Witch’s Broom sweeps a whole row clean, tombstones and all.',
+    text: 'A new gift! The Witch’s Broom sweeps a whole row clean, tombstones and all. Swipe down instead, and it sweeps a column.',
     limit: 6, clear: true, rows: ['######', '######', '######', 'T##T#T', '######', '######'],
     steps: [{ text: 'Tap the Broom below, then the row of tombstones.', power: 'broom', at: [2, 3] }],
+  },
+  {
+    id: 'opening', late: true, title: 'Opening charms', cheer: 'A fine start!', picture: [{ special: 'cometRow' }, { special: 'bomb' }, { special: 'prism' }],
+    text: 'The card before each level now sells charms. Pay stardust for a Comet, a Moon Bomb or a Prism, and it’s on the board when you begin.',
+    limit: 6, rows: PLAIN, pieces: [{ at: [1, 1], special: 'cometRow' }, { at: [4, 4], special: 'bomb' }],
+    steps: [{ text: 'This board began with two charms. Swap one to set it off.', use: true }, { text: 'And now the other.', use: true }],
   },
   {
     id: 'thorns', deal: 6, title: 'Thorns', cheer: 'Free!', picture: [{ blocker: 'thorns' }, ...three('crystal')],
@@ -134,7 +141,7 @@ export const LESSONS = [
   },
   {
     id: 'cauldron', title: 'Stir the Cauldron', cheer: 'All mixed up!', picture: [{ tool: 'cauldron' }, 'moon', 'eye', 'potion'],
-    text: 'One last gift! A stir of the Cauldron shuffles every piece on the board, for when you can’t see a good move.',
+    text: 'A new gift! A stir of the Cauldron shuffles every piece on the board, for when you can’t see a good move.',
     limit: 6, rows: PLAIN,
     steps: [{ text: 'Tap the Cauldron below, then the board.', power: 'cauldron' }],
   },
@@ -143,6 +150,31 @@ export const LESSONS = [
     text: 'Nightshade creeps into another cell after every move. Match right beside it to cut it back, before it takes over.',
     limit: 20, clear: true, rows: ['######', '######', '######', '######', '######', '##N###'], pieces: at('moon', [1, 0], [2, 0], [3, 1]),
     steps: [{ text: 'Make this match, and keep an eye on the nightshade.', move: [[3, 1], [3, 0]] }, { text: 'Match right beside it until it’s all gone.' }],
+  },
+  {
+    id: 'moonCharm', late: true, title: 'The Moon Charm', cheer: 'Moonstruck!', picture: [{ tool: 'moonCharm' }, '>', 'moonDial'],
+    text: 'A new gift! The Moon Charm turns the dial straight to the Full Moon, so your next match leaves a Comet or better.',
+    limit: 8, moonStart: 1, rows: PLAIN,
+    steps: [{ text: 'Tap the Moon Charm below, then the board.', power: 'moonCharm' }, { text: 'Full Moon! Match any three and see what they leave.' }, { text: 'A Comet, whenever you need one. Set it off!', use: true }],
+  },
+  {
+    id: 'wands', late: true, title: 'The Crossed Wands', cheer: 'Swish and home!', picture: [{ tool: 'wands' }, { familiar: 'cat' }, 'crystal'],
+    text: 'A new gift! The Crossed Wands swap any two neighbours, whether or not they make a match. A special piece moves without going off.',
+    limit: 6, goals: [{ type: 'familiars' }], rows: ['######', '######', '######', '######', '##F###', '######'],
+    steps: [{ text: 'Tap the Wands below, then swap the cat with the piece beneath it.', power: 'wands', move: [[2, 4], [2, 5]] }],
+  },
+  {
+    id: 'lantern', deal: 15, late: true, title: 'Colour lanterns', cheer: 'All alight!', picture: [{ blocker: 'lantern', kind: 'potion' }, ...three('potion')],
+    text: 'Each lantern shows the piece it wants. Match three of those right beside it and it opens. No other match will do, but a blast from a special piece will.',
+    limit: 24, clear: true, rows: ['######', '######', '######', '###L##', '######', '#L####'],
+    pieces: [{ at: [3, 3], kind: 'potion' }, { at: [1, 5], kind: 'crystal' }, ...at('potion', [0, 3], [1, 3], [2, 4])],
+    steps: [{ text: 'This lantern wants potions. Make this match beside it.', move: [[2, 4], [2, 3]] }, { text: 'The other wants crystals. Match three right beside it.' }],
+  },
+  {
+    id: 'quill', late: true, title: 'The Star Quill', cheer: 'Beautifully written!', picture: [{ tool: 'quill' }, 'moon', '>', { special: 'cometRow' }],
+    text: 'A new gift! The Star Quill rewrites any plain piece as a Comet. Swipe across or down to choose which way it flies.',
+    limit: 6, rows: PLAIN,
+    steps: [{ text: 'Tap the Quill below, then the glowing piece.', power: 'quill', at: [2, 3] }, { text: 'There’s your Comet. Swap it to set it off.', use: true }],
   },
 ].map(lesson => ({ goals: [], clear: false, kinds: 4, from: lesson.from || opensAt(lesson.id), ...lesson }));
 
@@ -179,23 +211,27 @@ const hasSpecial = state => state.pieces.some((piece, i) => piece?.special && is
 
 // The swap to show for a step, or null if it wants a powerup.
 export function moveFor(step, state) {
-  if (step.power) return null;
+  if (step.power && !step.move) return null;
   if (step.move) return { a: cellIn(state, step.move[0]), b: cellIn(state, step.move[1]) };
   return (step.use && legalMoves(state).find(move => usesSpecial(state, move))) || suggestMove(state);
 }
 
 export const targetOf = (step, state) => (step.at ? cellIn(state, step.at) : null);
 
+function isThatSwap(step, state, action) {
+  const { a, b } = moveFor(step, state);
+  return (action.a === a && action.b === b) || (action.a === b && action.b === a);
+}
+
 // Whether an action is what the step asks for, so a lesson can't go astray.
 export function suits(step, state, action) {
   if (step.power) {
-    const sameRow = step.at && Math.floor(action.at / state.cols) === step.at[1];
-    return action.type === step.power && (!step.at || action.at === targetOf(step, state) || (step.power === 'broom' && sameRow));
+    if (action.type !== step.power) return false;
+    if (step.move) return isThatSwap(step, state, action);
+    const sameRow = step.at && !action.down && Math.floor(action.at / state.cols) === step.at[1];
+    return !step.at || (step.power === 'broom' ? sameRow : action.at === targetOf(step, state));
   }
   if (action.type !== 'swap') return false;
-  if (step.move) {
-    const { a, b } = moveFor(step, state);
-    return (action.a === a && action.b === b) || (action.a === b && action.b === a);
-  }
+  if (step.move) return isThatSwap(step, state, action);
   return !step.use || !hasSpecial(state) || usesSpecial(state, action);
 }

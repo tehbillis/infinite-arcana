@@ -1,6 +1,6 @@
 // Boards drawn as text. Lower case letters are plain pieces, '.' is a gap
 // and ' ' an empty cell.
-// Specials are added by cell afterwards. `arrows` draws which way each cell
+// Specials are added by cell afterwards, and blockers, as a type or [type, kind]. `arrows` draws which way each cell
 // flows; without it, everything falls.
 import { newBlocker } from '../../js/core/blockers.js';
 import { chartFlow } from '../../js/core/flow.js';
@@ -22,7 +22,7 @@ export function draw(rows, { specials = {}, blockers = {}, seals = {}, familiars
   return {
     cols, rows: rows.length, open, pieces, flow: chartFlow({ cols, rows: rows.length, open, headings }),
     kinds: Object.values(LETTERS), rng: createRng(seed).state(), nextId: marks.length + 1,
-    blockers: marks.map((_, i) => (blockers[i] ? newBlocker(blockers[i]) : null)), seals: marks.map((_, i) => seals[i] || 0),
+    blockers: marks.map((_, i) => (blockers[i] ? newBlocker(...[blockers[i]].flat()) : null)), seals: marks.map((_, i) => seals[i] || 0),
     goals: goals.map(goal => ({ kind: null, total: goal.left, ...goal })),
     status: 'playing', movesLeft, moves: 0, score: 0, starScores, stars: 0, moonDial, moon, squares,
   };

@@ -13,12 +13,17 @@ export const INTRODUCTIONS = [
   { id: 'tombstone', from: 11, tip: 'Match beside a tombstone and it crumbles.' },
   { id: 'streak', from: 12, onBoard: false },
   { id: 'raven', from: 14, tip: 'Match four in a square and a Raven appears. Swap it, and it flies off to help.' },
-  { id: 'broom', from: 16, tip: 'A new gift: the Witch’s Broom. Tap it, then a row, to sweep that row clean.' },
+  { id: 'broom', from: 16, tip: 'A new gift: the Witch’s Broom. Tap it, then a row, to sweep that row clean, or swipe down for a column.' },
+  { id: 'opening', from: 19, onBoard: false },
   { id: 'thorns', from: 22, tip: 'Thorns hold a piece still. Match it where it is to free the cell.' },
   { id: 'flow', from: 25, tip: 'Pieces don’t always fall. Here they flow the way the moonbeams sweep.' },
   { id: 'shell', from: 28, tip: 'A crystal shell takes two matches beside it to crack. Then the piece inside is yours.' },
-  { id: 'cauldron', from: 34, tip: 'One last gift: the Cauldron. Give it a stir to shuffle every piece on the board.' },
+  { id: 'cauldron', from: 34, tip: 'A new gift: the Cauldron. Give it a stir to shuffle every piece on the board.' },
+  { id: 'moonCharm', from: 37, onBoard: false },
   { id: 'nightshade', from: 41, tip: 'Nightshade creeps after every move, unless you match beside it and cut it back.' },
+  { id: 'wands', from: 47, onBoard: false },
+  { id: 'lantern', from: 51, tip: 'A lantern opens only for its own kind. Match the pieces shown in its glass right beside it.' },
+  { id: 'quill', from: 57, onBoard: false },
 ];
 
 export function opensAt(thing) {

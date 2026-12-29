@@ -31,7 +31,7 @@ export function openLives({ profile, sound }, onReady = null) {
     label: 'Refill them all', note: `${PRICES.lives} stardust`, primary: true,
     disabled: profile.player.lives >= LIVES.max || !canAfford(profile.player, PRICES.lives),
     run() {
-      profile.update(buyLives);
+      profile.update(buyLives, 'lives');
       sound.reward();
       onReady?.();
     },

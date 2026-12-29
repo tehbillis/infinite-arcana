@@ -75,10 +75,18 @@ async function check(address) {
     expect((await ask('circle_peek', { code })).members === 1, 'an invite shows the circle first');
     const seen = await ask('circle_join', { ...ben, period, code });
     expect(seen.circles?.[0].members.find(m => m.owner)?.now.stars === 9, 'a friend joins, and sees the larger score');
+    expect((await ask('charm_send', { ...ann, to: ben.id, what: 'broom' })).sent?.[0] === ben.id, 'a friend is sent a charm');
+    expect((await ask('charm_send', { ...ann, to: ben.id, what: 'life' })).error === 'already_sent', 'a second on the same day is refused');
+    expect((await ask('charm_send', { ...ann, to: ben.id, what: 'gold' })).error === 'bad_charm', 'only real charms can be sent');
+    const { charms: [charm] = [] } = await ask('charms', ben);
+    expect(charm?.what === 'broom' && charm.name === 'Check One', 'they find it waiting');
+    expect((await ask('charm_take', { ...ann, charm: charm?.id })).ok && (await ask('charms', ben)).charms?.length === 1, 'nobody else can take it');
+    expect((await ask('charm_take', { ...ben, charm: charm?.id })).charms?.length === 0, 'they take it, once');
     expect((await ask('circle_remove', { ...ben, period, circle, racer: ann.id })).error === 'not_owner', 'only the owner removes people');
     expect((await ask('circle_leave', { ...ann, period, circle })).error === 'owner_cannot_leave', 'the owner can’t leave their circle');
     expect((await ask('circle_remove', { ...ann, period, circle, racer: ben.id })).circles?.[0].members.length === 1, 'the owner removes a friend');
     expect((await ask('circle_join', { ...ben, period, code })).error === 'removed', 'who can’t come back with the old code');
+    expect((await ask('charm_send', { ...ben, to: ann.id, what: 'life' })).error === 'not_friends', 'nor send a charm to someone they share no circle with');
     const fresh = await ask('circle_new_code', { ...ann, period, circle });
     expect(fresh.circles?.[0].code !== code && (await ask('circle_peek', { code })).error === 'no_circle', 'a new code ends the old one');
     expect((await ask('circle_delete', { ...ann, period, circle })).circles?.length === 0, 'the owner deletes the circle');

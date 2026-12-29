@@ -6,11 +6,13 @@ import { RULES } from '../core/play.js';
 import { isFullMoonLevel } from '../levels/chapters.js';
 import { stir } from './brew.js';
 import { costsLife, loseLife } from './lives.js';
+import { payOpening } from './openings.js';
 import { openPowerups } from './powerups.js';
 import { countWin } from './race.js';
 import { fillReward } from './reward.js';
 import { luckFor, streakAfter } from './streak.js';
 import { progressTasks, tally } from './tasks.js';
+import { endTry } from './themes.js';
 import { pay } from './wallet.js';
 
 // tuning: for levels worked out on the device, kept so a closed game can pick
@@ -36,11 +38,11 @@ export function recordAction(player, action, events, time) {
     if (!powerups[action.type]) throw new Error(`No ${action.type} left`);
     powerups[action.type]--;
   }
-  const acted = { ...player, powerups, current: { ...current, actions: [...current.actions, action] } };
+  const acted = { ...payOpening(player, action), powerups, current: { ...current, actions: [...current.actions, action] } };
   return progressTasks(stir(acted, events, time), tally(events), time);
 }
 
-const useAttempt = player => ({ ...player, attempts: { ...player.attempts, [player.current.n]: player.current.attempt }, current: null });
+const useAttempt = player => ({ ...endTry(player), attempts: { ...player.attempts, [player.current.n]: player.current.attempt }, current: null });
 
 // Pays for a win. Playing a level again pays only for stars it never had.
 // lines: what earned stardust. reward: what became of the Astral Reward.

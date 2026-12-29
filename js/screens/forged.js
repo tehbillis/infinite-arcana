@@ -54,7 +54,7 @@ export function forgedSession(app, { code, tuning, beat = 0 }) {
     onEmpty: () => {},
 
     save(action, after) {
-      if (after.status === 'won') return profile.update(player => winForged(player, def, after));
+      if (after.status === 'won') return profile.update(player => winForged(player, def, after), 'forge');
       if (after.status === 'lost') profile.update(loseForged);
       return null;
     },

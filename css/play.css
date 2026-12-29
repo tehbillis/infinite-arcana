@@ -68,7 +68,7 @@
 /* A hand of tarot cards held up from the foot of the screen, as in Infinite
    Bubble: they run on below its edge, and one that is drawn rises. The hand
    reaches up over the board's foot to leave room for that. */
-.powers { --foot: calc(8px + var(--safe-bottom)); position: relative; display: flex; justify-content: center; gap: 12px; height: calc(138px + var(--foot)); margin: -40px 0 calc(-1 * var(--foot)); padding: 48px 10px 0; overflow: clip; pointer-events: none; }
+.powers { --foot: calc(8px + var(--safe-bottom)); position: relative; display: flex; justify-content: center; gap: clamp(4px, 1.6vw, 12px); height: calc(138px + var(--foot)); margin: -40px 0 calc(-1 * var(--foot)); padding: 48px 10px 0; overflow: clip; pointer-events: none; }
 .power {
   --stock: var(--card); --edge: var(--foil2);
   position: relative; flex: 0 1 74px; min-width: 44px; height: calc(116px + var(--foot)); padding: 0; border: 0; border-radius: 7px; pointer-events: auto; font: inherit; color: var(--foil); cursor: pointer; touch-action: manipulation;
@@ -90,7 +90,7 @@
 .power-art .icon { width: 20px; height: 20px; }
 /* The name, on a ribbon. */
 .power-name {
-  position: absolute; inset: 64px 2px auto; height: 19px; font: 900 13px/19px var(--body); letter-spacing: -.02em; text-align: center; white-space: nowrap; color: var(--jet);
+  position: absolute; inset: 64px 2px auto; height: 19px; font: 900 var(--small, 13px)/19px var(--body); letter-spacing: -.02em; text-align: center; white-space: nowrap; color: var(--jet);
   background: linear-gradient(color-mix(in srgb, var(--foil) 60%, #fff), var(--foil) 60%, var(--foil2)); clip-path: polygon(0 0, 100% 0, 95% 50%, 100% 100%, 0 100%, 5% 50%);
 }
 /* Face down: deep ink under a foil lattice. */
@@ -109,6 +109,15 @@
 .power.ready .power-art, .power.new .power-art { box-shadow: inset 0 0 0 1.5px var(--foil), inset 0 0 0 3px var(--jet), 0 0 12px 3px color-mix(in srgb, var(--foil) 70%, transparent); }
 .power.new { animation: beckon 1s ease-in-out infinite alternate; }
 @keyframes beckon { to { box-shadow: inset 0 0 0 1.5px var(--jet), inset 0 0 0 4px var(--stock), inset 0 0 0 5.2px var(--foil), 0 0 0 2px var(--foil), 0 0 20px 6px color-mix(in srgb, var(--moonlight) 60%, transparent); } }
+
+/* A full hand on a phone: the cards are narrower, and so is what they say. */
+@media (max-width: 480px) {
+  .powers { padding-inline: 14px; }
+  .power:nth-last-child(n + 5):first-child, .power:nth-last-child(n + 5):first-child ~ .power { --small: 10px; }
+}
+@media (max-width: 350px) {
+  .power:nth-last-child(n + 5):first-child, .power:nth-last-child(n + 5):first-child ~ .power { --small: 8.8px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .dial .dial-moon { transition: none; }

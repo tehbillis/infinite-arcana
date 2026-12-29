@@ -7,6 +7,7 @@ import { artIcon } from '../view/artIcon.js';
 import { arcanaPicture, backPicture, roomPicture } from '../view/card.js';
 import { el, painted } from '../view/dom.js';
 import { prefersLessMotion } from '../view/motion.js';
+import { wornTheme } from '../view/pieceArt.js';
 import { price, rewardChips } from './rewards.js';
 
 const BONUS_CARD = 'The Moon', WIDE = 110; // CSS pixels
@@ -51,7 +52,7 @@ export function createMoonCloth({ profile, sound }) {
   function show() {
     if (day !== profile.player.tasks.day) build();
     describeTasks(profile.player).forEach((task, i) => {
-      const card = cards[i], state = stateOf(task), now = `${state} ${task.progress} ${profile.player.theme}`;
+      const card = cards[i], state = stateOf(task), now = `${state} ${task.progress} ${wornTheme()}`;
       if (card.shown === now) return;
       card.shown = now;
       card.root.className = `mc-col ${state}`;
@@ -66,7 +67,7 @@ export function createMoonCloth({ profile, sound }) {
   }
 
   function claim({ id }) {
-    profile.update(player => claimTask(player, id));
+    profile.update(player => claimTask(player, id), 'tasks');
     sound.reward();
     show();
   }
@@ -74,7 +75,7 @@ export function createMoonCloth({ profile, sound }) {
   // The gift is saved at once; the cards then gather and turn up as The Moon.
   function bless() {
     cloth.classList.add('blessed');
-    const { given } = profile.update(claimBonus), pace = prefersLessMotion() ? 0 : 1, middle = cards[1];
+    const { given } = profile.update(claimBonus, 'tasks'), pace = prefersLessMotion() ? 0 : 1, middle = cards[1];
     setTimeout(() => {
       middle.front.replaceChildren(arcanaPicture(BONUS_CARD, WIDE), el('b', { class: 'card-name' }, BONUS_CARD));
       middle.root.classList.add('up');

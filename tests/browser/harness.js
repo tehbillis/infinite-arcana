@@ -29,16 +29,21 @@ export async function closeBrowser() {
 }
 
 // Someone who has met every lesson, unless told otherwise.
-export const aPlayer = (over = {}) => ({ ...newPlayer('tester', readClock()), lessons: LESSONS.map(({ id }) => id), ...over });
+export function aPlayer(over = {}) {
+  const fresh = newPlayer('tester', readClock());
+  return { ...fresh, lessons: LESSONS.map(({ id }) => id), ...over, powerups: { ...fresh.powerups, ...over.powerups } };
+}
 
 // player: progress to start from. Omit it for someone new.
 // prepare: what to do with the page before the game opens on it.
-export async function openGame({ width = 390, height = 780, player = null, prepare = null, ...context } = {}) {
+export async function openGame({ width = 390, height = 780, player = null, prepare = null, asksAboutData = false, ...context } = {}) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block', ...context });
   const errors = [];
   page.on('pageerror', error => errors.push(String(error)));
   page.on('console', message => ['error', 'warning'].includes(message.type()) && !message.text().includes(BLOCKED) && errors.push(message.text()));
   page.on('response', response => response.status() >= 400 && errors.push(`${response.status()} ${response.url()}`));
+  // They have answered the notice about play data, unless a test is about it.
+  if (!asksAboutData) await page.addInitScript(() => localStorage.getItem('infiniteArcana.playData') || localStorage.setItem('infiniteArcana.playData', '{"told":true,"on":false}'));
   if (player) {
     await page.addInitScript(save => localStorage.getItem('infiniteArcana.save') || localStorage.setItem('infiniteArcana.save', save), JSON.stringify({ version: VERSION, player }));
   }

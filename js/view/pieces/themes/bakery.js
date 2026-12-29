@@ -629,6 +629,25 @@ function seal(ctx, layers) {
   spaced(pts, 28).forEach(([x, y], i) => { const r = i % 2 ? 3.3 : 4.6; disc(ctx, x, y, r + 0.7, t.deep); pearl(ctx, x, y, r, t); });
 }
 
+// A gingerbread lantern with a window of boiled sugar.
+const SUGAR = { moon: LEMON, crystal: BLUE, potion: GREEN, mushroom: RED, candle: ORANGE, eye: PURPLE };
+function lantern(ctx, layers, kind = 'crystal') {
+  const wanted = { moon, crystal, potion, mushroom, candle, eye }, t = SUGAR[kind];
+  const house = trace('M-34 -24 C-26 -38 -14 -40 0 -40 C14 -40 26 -38 34 -24 C41 0 40 24 34 42 Q30 46 24 46 L-24 46 Q-30 46 -34 42 C-40 24 -41 0 -34 -24'), pane0 = ring(0, 6, 29);
+  pipe(ctx, trace('M-10 -38 C-10 -50 10 -50 10 -38'), 5, RED);
+  bake(ctx, path(house));
+  flood(ctx, house, TOFFEE, 46, 1);
+  flood(ctx, pane0, { ...t, light: t.pale, base: t.light, dark: t.base }, 30, 0.6);
+  ctx.save();
+  ctx.translate(0, 6);
+  ctx.scale(0.54, 0.54);
+  wanted[kind](ctx);
+  ctx.restore();
+  pipe(ctx, pane0, 4.4, WHITE, true);
+  [[-28, 38], [28, 38], [-24, -25], [24, -25]].forEach(([x, y]) => pearl(ctx, x, y, 3, t));
+  pearls(ctx, [[-10, -32], [0, -33.5], [10, -32]], 2.2);
+}
+
 /* ---------- powerups ---------- */
 function athame(ctx) {
   ctx.save();
@@ -681,6 +700,51 @@ function cauldron(ctx) {
   [[-17, 25], [17, 25], [-22, 14], [22, 14]].forEach(([x, y]) => pearl(ctx, x, y, 2));
 }
 
+function moonCharm(ctx) {
+  const disc0 = ring(0, 9, 33), loop = trace('M-25 -47 C-20 -28 -8 -26 0 -26 C8 -26 20 -28 25 -47');
+  bake(ctx, join(disc0, ring(0, -25, 6)));
+  pipe(ctx, loop, 5, PINK);
+  flood(ctx, disc0, { ...BLUE, light: '#6f7ee6', base: '#3a45b4', dark: '#262c84', deep: '#12164e' }, 40, 1);
+  spaced(ring(0, 9, 27.5), 22).forEach(([x, y]) => pearl(ctx, x, y, 1.8));
+  raised(ctx, move(crescent([0, 0, 20], [8, -3, 16], 0.5), -3, 9), LEMON, 22, 0.8);
+  iceStar(ctx, 11, 6, 7, WHITE, 0, 0.9);
+  pearl(ctx, 0, -25, 5.4, PINK);
+}
+
+function wands(ctx) {
+  for (const s of [-1, 1]) {
+    ctx.save();
+    ctx.translate(0, 5);
+    ctx.rotate(s * 0.7);
+    const stick = trace('M-4.5 -24 L4.5 -24 L4.5 42 Q0 47 -4.5 42 L-4.5 -24'), tip = starPts(0, -32, 5, 20, 10);
+    bake(ctx, join(stick, tip));
+    flood(ctx, stick, s < 0 ? COCOA : VANILLA, 44, 0.6);
+    [-12, -3, 6, 15, 24, 33].forEach(y => pipe(ctx, [[-4.5, y + 3], [4.5, y - 2]], 2.4, s < 0 ? PINK : RED));
+    raised(ctx, tip, s < 0 ? BLUE : PINK, 24, 0.9);
+    pearl(ctx, 0, -32, 4.2, LEMON);
+    ctx.restore();
+  }
+  iceStar(ctx, 0, 5, 8, LEMON, 0, 0.9);
+}
+
+function quill(ctx) {
+  ctx.save();
+  ctx.rotate(0.62);
+  const vane = trace('M0 -53 C18 -42 22 -14 12 10 L0 30 L-12 10 C-22 -14 -18 -42 0 -53'), nib = trace('M-4.5 28 L4.5 28 L3.5 40 L0 52 L-3.5 40 L-4.5 28');
+  bake(ctx, join(vane, nib));
+  flood(ctx, nib, COCOA, 40, 0.5);
+  flood(ctx, vane, PURPLE, 44, 1);
+  within(ctx, path(vane), () => {
+    for (const y of [-28, -15, -2, 11]) for (const s of [-1, 1]) pipe(ctx, [[0, y + 6], [s * 9, y], [s * 15, y - 8]], 2.6, { ...PURPLE, light: '#f0dcff', base: '#d6a4ff', dark: '#9a48f2' });
+  });
+  pipe(ctx, [[0, -44], [1, 0], [0, 30]], 3.4, WHITE);
+  shine(ctx, [[-10, -34], [-13, -18], [-12, -4]], 2.6, 0.7);
+  pearl(ctx, 0, 29, 4.4, LEMON);
+  ctx.restore();
+  iceStar(ctx, -31, 27, 8, LEMON, 0, 0.9);
+  sprinkle(ctx, 32, 32, 0.5, PINK, 0.9); sprinkle(ctx, -36, 4, -0.6, BLUE, 0.9);
+}
+
 // Drawn a little larger than on the page, up to the edge of its square.
 const FILL = 1.06;
 const larger = paint => (ctx, ...how) => {
@@ -689,9 +753,9 @@ const larger = paint => (ctx, ...how) => {
   paint(ctx, ...how);
   ctx.restore();
 };
-const baked = { moon, crystal, potion, mushroom, candle, eye, cat, owl, cometRow, cometCol, bomb, prism, raven, tombstone, athame, broom, cauldron };
+const baked = { moon, crystal, potion, mushroom, candle, eye, cat, owl, cometRow, cometCol, bomb, prism, raven, tombstone, athame, broom, cauldron, moonCharm, wands, quill };
 
 export default {
   id: 'bakery', name: 'Witch’s bakery', blurb: 'Biscuits, sweets and little cakes under thick, glossy icing, finished with piping and sugar pearls.',
-  art: { ...Object.fromEntries(Object.entries(baked).map(([name, paint]) => [name, larger(paint)])), thorns, shell, nightshade, seal },
+  art: { ...Object.fromEntries(Object.entries(baked).map(([name, paint]) => [name, larger(paint)])), thorns, shell, nightshade, lantern, seal },
 };

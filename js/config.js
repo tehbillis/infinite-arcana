@@ -132,7 +132,7 @@ export const GENERATOR = {
   plainLevels: 0.2, // levels with no blockers, for breathing room
   twoBlockersFrom: 50,
   twoBlockers: 0.4,
-  blockers: { tombstone: [4, 9], thorns: [4, 10], shell: [3, 8], nightshade: [2, 4] },
+  blockers: { tombstone: [4, 9], thorns: [4, 10], shell: [3, 8], nightshade: [2, 4], lantern: [3, 7] },
   seals: [10, 22],
   doubleSeals: 0.4, // share of seals with two layers, late on
   sealsAlong: [0.2, 1], // how far along a lane
@@ -156,7 +156,7 @@ export const CALIBRATION = {
 
 const MINUTE = 60 * 1000;
 export const LIVES = {
-  max: 10,
+  max: 5,
   regen: 5 * MINUTE,
   freeUntil: 10, // the teaching levels never cost a life
 };
@@ -172,7 +172,7 @@ export const STREAK = {
 export const REWARD = {
   stars: 15,
   gift: { stardust: 40, powerups: 1, lives: 0 },
-  grand: { stardust: 100, powerups: 2, lives: 2 },
+  grand: { stardust: 100, powerups: 2, lives: 1 },
   grandEvery: 3,
 };
 
@@ -186,6 +186,11 @@ export const RACE = {
   lookEvery: 3 * MINUTE, // between looks at the circles, from the home screen and the Star Map
   sendAfter: 2500, // ms after a change to send it, so a win goes in one
   inviteAfter: 900, // ms on the home screen before the invitation
+};
+
+// Charms sent between friends.
+export const CHARMS = {
+  livesADay: 5, // the most lives taken from friends in a day; powerups come out of the sender's own, so they have no limit
 };
 
 // The Weekly Moon: one board a week, the same for everybody, played for score.
@@ -204,7 +209,7 @@ export const BREW = {
     { at: 4000, prize: { stardust: 50 } },
     { at: 12000, prize: { stardust: 100, powerups: { athame: 1 } } },
     { at: 30000, prize: { stardust: 150, powerups: { broom: 1 }, lives: 1 } },
-    { at: 75000, prize: { stardust: 300, powerups: { broom: 1, cauldron: 1 }, lives: 3 } },
+    { at: 75000, prize: { stardust: 300, powerups: { broom: 1, cauldron: 1 }, lives: 2 } },
   ],
 };
 
@@ -236,13 +241,25 @@ export const UPDATES = {
 
 export const PROTECT_FROM = 11; // the level from which the browser is asked never to clear progress by itself
 
+// Anonymous play data (js/services/playData.js). The last three keep within what the server takes.
+export const PLAY_DATA = {
+  tellFrom: 3, // the level from which the notice is shown, once the game has been met
+  sendAfter: 8000, // ms after the latest change
+  most: 200, // tries at levels kept while there is no connection
+  batch: 50, counts: 200, errors: 20, // sent at a time
+};
+
 export const START_GIFT = { stardust: 60 };
 
 export const PRICES = {
-  lives: 150, // a full refill
+  lives: 75, // a full refill
   moreMoves: 50, // each time costs this much again on top, within one try
 };
 export const MORE_MOVES = 5;
+// Special pieces to start a level with (js/economy/openings.js).
+export const OPENING_PRICES = { comet: 40, bomb: 60, prism: 120 };
+// By theme (js/view/pieces/themes/). One that isn't here is free.
+export const THEME_PRICES = { friends: 2500, gilded: 5000, bakery: 7500 };
 
 export const PAY = {
   firstWin: 5, // for a level never won before
@@ -250,6 +267,6 @@ export const PAY = {
   fullMoon: 40, // for a chapter's Full Moon, the first time
   firstWinOfDay: 25,
   forge: [3, 5, 8, 12], // for the first win of a level from the Moon Forge, by its difficulty
-  spareLife: 10, // stardust for each life a full player has no room for
+  spareLife: 20, // stardust for each life a full player has no room for
   spareStock: 20, // stardust for a powerup the player hasn't met yet
 };
