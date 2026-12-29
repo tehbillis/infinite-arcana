@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { WEEKLY } from '../../js/config.js';
-import { duelNews, hasNews, hidePerson, isHidden, sawDuel, showEverybody, triesLeft, useTry } from '../../js/economy/duel.js';
+import { duelNews, hasNews, hasTry, hidePerson, isHidden, sawDuel, showEverybody, useTry } from '../../js/economy/duel.js';
 import { newPlayer } from '../../js/economy/player.js';
 import { countWin, recordWeekly } from '../../js/economy/race.js';
 
@@ -10,13 +9,17 @@ const fresh = () => newPlayer('test', time);
 const someone = (id, value, name = `P${id}`) => ({ id, value, name });
 const duel = (over = {}) => ({ rival: null, challengers: [], others: 0, friends: [], last: null, ...over });
 
-test('three tries a week count, and a new week brings three more', () => {
-  let player = fresh();
-  for (let i = 0; i < WEEKLY.tries; i++) player = countWin(useTry(player, time), 3, time);
-  assert.equal(triesLeft(player, time.now), 0);
-  assert.equal(triesLeft(useTry(player, time), time.now), 0);
-  assert.equal(triesLeft(player, later.now), WEEKLY.tries);
-  assert.equal(triesLeft(useTry(player, later), later.now), WEEKLY.tries - 1);
+test('one try a day counts, and a new week has one waiting', () => {
+  const at = (date, today) => ({ now: Date.parse(date), today });
+  const sunday = at('2026-12-27T20:00Z', '2026-12-27'), newWeek = at('2026-12-28T01:00Z', '2026-12-27'), monday = at('2026-12-28T20:00Z', '2026-12-28'), tuesday = at('2026-12-29T20:00Z', '2026-12-29');
+  let player = newPlayer('me', sunday);
+  assert.ok(hasTry(player, sunday));
+  player = countWin(useTry(player, sunday), 3, sunday);
+  assert.ok(!hasTry(player, sunday), 'and a win leaves it used');
+  assert.ok(hasTry(player, newWeek), 'a new board, though it is still Sunday here');
+  player = useTry(player, monday);
+  assert.ok(!hasTry(player, monday));
+  assert.ok(hasTry(player, tuesday));
 });
 
 test('being passed is news once, and only for someone with a score', () => {

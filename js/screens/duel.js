@@ -1,7 +1,7 @@
 // Duels on the Weekly Moon: the valley's first place, choosing a rival, and
 // anyone set beside the player. A duel is two scores on the week's one board.
-import { RACE, WEEKLY } from '../config.js';
-import { isHidden, triesLeft } from '../economy/duel.js';
+import { RACE } from '../config.js';
+import { hasTry, isHidden } from '../economy/duel.js';
 import { readClock } from '../services/clock.js';
 import { button, el } from '../view/dom.js';
 import { icon } from '../view/icons.js';
@@ -23,12 +23,6 @@ const facing = (me, other, middle, withScores = true) => el('div', { class: 'du-
   side('You', me.emblem, withScores ? me.weekly : undefined), el('span', { class: 'du-mid' }, middle), side(other.name, other.emblem, withScores ? other.value : undefined));
 
 const tug = (mine, theirs) => el('div', { class: 'du-tug', 'aria-hidden': 'true' }, el('i', { style: { width: `${mine + theirs ? mine / (mine + theirs) * 100 : 50}%` } }));
-
-function triesLine(player) {
-  const left = triesLeft(player, readClock().now);
-  return el('p', { class: 'du-tries' }, el('span', { 'aria-hidden': 'true' }, Array.from({ length: WEEKLY.tries }, (_, i) => el('i', { class: i < left ? 'on' : '' }))),
-    left ? `${plural(left, 'try', 'tries')} left this week` : 'Your tries are used. Play on for fun.');
-}
 
 function newsOf({ passed, result }, { pick, me }) {
   const won = result && result.mine > result.value, level = result && result.mine === result.value;
@@ -53,14 +47,15 @@ function chasing({ challengers, others, rival }, { player, me, pick }) {
 // ctx: { player, me, duel, news, people, play, pick, choose, open }
 export function duelPlace(ctx) {
   const { player, me, duel, news, people, play, pick, choose, open } = ctx, rival = duel?.rival;
-  const playButton = button(!triesLeft(player, readClock().now) ? 'Play for fun' : me.weekly ? 'Play it again' : 'Play this week’s puzzle', play, { class: 'button primary' });
+  const ready = hasTry(player, readClock());
+  const playButton = button(!ready ? 'Play for fun' : me.weekly ? 'Play today’s try' : 'Play this week’s puzzle', play, { class: 'button primary' });
   const best = ranked(people.filter(({ weekly }) => weekly), 'weekly');
   return [
     ...newsOf(news, ctx),
     el('section', { class: 'du-card' },
       rival ? [facing(me, rival, rival.mutual && rival.picked ? 'mutual duel' : 'versus'), tug(me.weekly, rival.value), el('p', { class: 'du-says', role: 'status' }, standing(rival.name, me.weekly, rival.value))]
       : el('p', { class: 'du-says' }, me.weekly ? `Your best this week is ${count(me.weekly)}.` : 'One board, the same for everybody. Whose score will be best?'),
-      playButton, triesLine(player),
+      playButton, el('p', { class: 'du-tries' }, ready ? 'One try a day counts. Today’s is ready!' : 'You’ve had today’s try. Another comes tomorrow.'),
       duel?.offer && el('p', { class: 'du-offer' }, el('span', {}, `${duel.offer.name} has played: ${count(duel.offer.value)}`), button('Duel them instead', () => pick(duel.offer), { class: 'rc-small' })),
       duel && button(rival ? 'Choose another rival' : 'Choose a rival', choose, { class: 'vl-link' })),
     duel && chasing(duel, ctx),

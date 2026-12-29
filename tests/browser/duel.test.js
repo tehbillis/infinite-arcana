@@ -58,7 +58,7 @@ test('news of the duel lights the way in once, and it opens on the duel', async 
   const { page, errors } = await openIt();
   await page.click('.sh-race.waiting');
   await page.waitForSelector('text=You beat <i>Rook</i> last week!');
-  assert.match(await duel(page).innerText(), /Hazel is 3,250 ahead\.[^]*3 tries left[^]*Challenging you[^]*<i>Rook<\/i>\s+9,800[^]*3 others are chasing/);
+  assert.match(await duel(page).innerText(), /Hazel is 3,250 ahead\.[^]*Today’s is ready[^]*Challenging you[^]*<i>Rook<\/i>\s+9,800[^]*3 others are chasing/);
   assert.equal(await page.locator('.vl-way[aria-pressed=true]').innerText(), 'Duel');
   await shot(page, 'duel');
   await page.click('.sheet-actions >> text=Close');

@@ -1,14 +1,14 @@
-// Duels on the Weekly Moon: the week's tries that count, what is new since the
+// Duels on the Weekly Moon: the day's try that counts, what is new since the
 // player last looked, and the people they would rather not see. The server knows
 // who is up against whom; a duel is only two scores on the same board.
-import { WEEKLY } from '../config.js';
 import { lastWeekOf, thisWeek, weekOf } from './race.js';
 
 const withRace = (player, changes) => ({ ...player, race: { ...player.race, ...changes } });
 
-const triesUsed = ({ race }, now) => (race.tries?.week === weekOf(now) ? race.tries.used : 0);
-export const triesLeft = (player, now) => Math.max(0, WEEKLY.tries - triesUsed(player, now));
-export const useTry = (player, { now }) => withRace(player, { tries: { week: weekOf(now), used: triesUsed(player, now) + 1 } });
+// One try a day counts, by the player's own calendar, and a new week's board has
+// one waiting whatever the day.
+export const hasTry = ({ race: { tries } }, { now, today }) => tries?.week !== weekOf(now) || tries.day !== today;
+export const useTry = (player, { now, today }) => withRace(player, { tries: { week: weekOf(now), day: today } });
 
 export const isHidden = ({ race }, id) => (race.hidden || []).includes(id);
 export const hiddenPeople = ({ race }) => race.hidden || [];

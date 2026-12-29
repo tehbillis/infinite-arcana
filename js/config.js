@@ -209,7 +209,6 @@ export const CHARMS = {
 
 // The Weekly Moon: one board a week, the same for everybody, played for score.
 export const WEEKLY = {
-  tries: 3, // a week that count; after them it is for fun
   moves: 25,
   kinds: 5,
   openings: [['bomb', 'bomb', 'comet'], ['prism', 'comet'], ['raven', 'raven', 'bomb'], ['comet', 'comet', 'bomb'], ['prism', 'raven']], // what the board starts with: one of these
