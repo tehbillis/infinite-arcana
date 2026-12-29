@@ -28,7 +28,7 @@ export function newPlayer(id, { now }) {
     firstWinDay: null,
     tasks: null, // see tasks.js
     current: null, // the level in play, as { n, attempt, actions, bought, rules, tuning, luck }
-    settings: { sound: true, music: true, haptics: true, hints: true },
+    settings: { sound: true, music: true, haptics: true, hints: true, lessons: true },
     theme: null, // how the pieces look, once chosen (view/pieceArt.js)
     streak: 0, // new levels won in a row (streak.js)
     reward: { stars: 0, opened: 0 }, // stars in the Astral Reward, and how many have opened (reward.js)
@@ -38,6 +38,7 @@ export function newPlayer(id, { now }) {
     themes: newThemes(), // which looks are theirs (themes.js)
     charms: newCharms(), // sent by friends (charms.js)
     familiars: newFamiliars(), // which are theirs, and the one shown (familiars.js)
+    skippedLesson: false, // whether they have ever skipped one (levels/lessons.js)
     // Add new fields here, at the end, or a sound save from before them is taken for a damaged one.
   };
 }
@@ -74,7 +75,8 @@ const CHECKS = {
   charms: v => isObject(v) && Array.isArray(v.taken) && isObject(v.lives) && isDayOrNone(v.lives.day) && isCount(v.lives.count),
   brew: v => isObject(v) && Object.values(v).every(part => isObject(part) && isCount(part.gathered) && isCount(part.taken)),
   familiars: v => isObject(v) && Array.isArray(v.owned) && (v.chosen === null || v.owned.includes(v.chosen)),
-  settings: v => isObject(v) && ['sound', 'music', 'haptics', 'hints'].every(k => typeof v[k] === 'boolean'),
+  settings: v => isObject(v) && ['sound', 'music', 'haptics', 'hints', 'lessons'].every(k => typeof v[k] === 'boolean'),
+  skippedLesson: v => typeof v === 'boolean',
 };
 
 // Keep every part of a save that makes sense and start the rest afresh, so

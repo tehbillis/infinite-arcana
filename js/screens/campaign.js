@@ -6,6 +6,7 @@ import { endLevel, isUnderway, recordAction, winLevel } from '../economy/journey
 import { costsLife } from '../economy/lives.js';
 import { isOpen } from '../economy/powerups.js';
 import { buyMoreMoves } from '../economy/shop.js';
+import { pointsOutMoves } from '../levels/lessons.js';
 import { level } from '../levels/levels.js';
 import { startLevel } from '../levels/startLevel.js';
 import { offerPowerup } from './apothecary.js';
@@ -70,7 +71,7 @@ export function campaignLevel(app, gifts = []) {
       const taught = state.status === 'playing' && def.tips[state.moves];
       if (!taught) return { text: reminder(state) };
       const [a, b] = (taught.move || []).map(([col, row]) => row * state.cols + col);
-      return { text: taught.text, move: taught.move && { a, b } };
+      return { text: taught.text, move: taught.move && pointsOutMoves(profile.player) && { a, b } };
     },
     allows: () => true,
     isOver: state => state.status === 'won',

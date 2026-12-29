@@ -81,6 +81,27 @@ export function endingWith(n, status, choose = suggestMove, luck = null) {
   throw new Error(`No attempt at level ${n} ended ${status}`);
 }
 
+// Skip the lesson whose card is up: 'Just this one' or 'All lessons'.
+export async function skipLesson(page, which) {
+  await page.click('.sc >> text=Skip');
+  await page.click(`dialog button:has-text("${which}")`);
+}
+
+// Whether the board outlines this cell in gold, as it does a move it points out.
+// Looks along the cell's top edge, where nothing else is drawn.
+export async function isOutlined(page, state, index) {
+  const { width, height } = await page.locator('#board').boundingBox(), { cell, x, y } = layoutBoard(width, height, state.cols, state.rows);
+  const at = [x + (index % state.cols + 0.5) * cell, y + Math.floor(index / state.cols) * cell + 2];
+  return page.evaluate(async ([left, top]) => {
+    await new Promise(done => { requestAnimationFrame(() => requestAnimationFrame(done)); });
+    const board = document.querySelector('#board'), ratio = board.width / board.clientWidth;
+    const dot = new OffscreenCanvas(1, 1).getContext('2d'); // reading the board itself again and again makes the browser complain
+    dot.drawImage(board, Math.round(left * ratio), Math.round(top * ratio), 1, 1, 0, 0, 1, 1);
+    const [r, g, b] = dot.getImageData(0, 0, 1, 1).data;
+    return r > 230 && g > 220 && b > 150;
+  }, at);
+}
+
 export async function startLevelFromHome(page, n) {
   await page.click('.sh-map');
   await page.click(`[data-level="${n}"]`);
