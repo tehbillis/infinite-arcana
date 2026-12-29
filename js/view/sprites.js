@@ -19,13 +19,13 @@ function paint(size, draw) {
 // `cell` is the size of a cell in device pixels.
 export function createSprites(cell) {
   const stamps = new Map(), glows = new Map();
-  const stamp = (key, fill, draw) => {
-    if (!stamps.has(key)) stamps.set(key, paint(cell, (ctx, size) => draw(ctx, size * fill)));
+  const stamp = (key, fill, draw, cells = 1) => {
+    if (!stamps.has(key)) stamps.set(key, paint(cell * cells, (ctx, size) => draw(ctx, size * fill)));
     return stamps.get(key);
   };
   const sprites = {
     piece: piece => stamp(`${piece.kind}|${piece.special}|${piece.familiar}`, PIECE_FILL, (ctx, size) => drawPiece(ctx, piece, size)),
-    blocker: blocker => stamp(`${blocker.type}|${blocker.layers}|${blocker.kind}`, BLOCKER_FILL, (ctx, size) => drawBlocker(ctx, blocker, size)),
+    blocker: blocker => stamp(`${blocker.type}|${blocker.layers}|${blocker.kind}`, BLOCKER_FILL, (ctx, size) => drawBlocker(ctx, blocker, size), blocker.corner === undefined ? 1 : 2),
     raven: beat => stamp(`raven|${beat}`, PIECE_FILL, (ctx, size) => drawRaven(ctx, WING_BEAT[beat], size)),
     seal: layers => stamp(`seal|${layers}`, 1, (ctx, size) => drawSeal(ctx, layers, size)),
     glow(colour) {

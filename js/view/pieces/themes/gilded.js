@@ -543,6 +543,60 @@ const OBSTACLES = {
   },
 };
 
+// A pot of violet enamel, set with four stones that light as it is fed.
+OBSTACLES.pot = (ctx, layers) => {
+  const fed = 4 - layers;
+  dot(ctx, 0, -20, 32, glow(ctx, 0, -20, 32, `rgba(110, 255, 170, ${0.3 + fed * 0.17})`, 'rgba(60, 220, 140, 0)'));
+  for (const x of [-29, 29]) set(ctx, `M${x} 33V44`, GOLD, { y: 38, w: 8, shine: 0 });
+  set(ctx, 'M-39 -12C-50 14 -39 41 0 41S50 14 39 -12Z', E.eye, { y: 14, r: 42, w: 5.4, inset: 0.82, shine: 0.6, inlay: () => {
+    engrave(ctx, 0, -20, 48, 0.1);
+    wire(ctx, 'M-50 0Q-34 8 -17 2T17 2T50 0', 1.8);
+  } });
+  set(ctx, 'M-44 -16A44 10 0 1 1 44 -16A44 10 0 1 1 -44 -16Z', E.potion, { y: -16, r: 45, w: 5.4, shine: 0 });
+  for (const [x, y, r] of [[-17, -21, 6], [18, -20, 5], [2, -28, 8], [-27, -30, 5], [26, -32, 6], [-9, -42, 5], [14, -44, 4]].slice(0, 1 + fed * 2)) {
+    dot(ctx, x, y, r + 1.3, E.potion.line);
+    dot(ctx, x, y, r, glow(ctx, x + r * 0.2, y + r * 0.5, r * 1.4, '#d6ffe2', '#34d97e', '#079149'));
+    dot(ctx, x - r * 0.35, y - r * 0.4, r * 0.28, '#fff');
+  }
+  [[-27, 15], [-9.5, 23], [9.5, 23], [27, 15]].forEach(([x, y], i) => {
+    if (i < fed) dot(ctx, x, y, 14, glow(ctx, x, y, 14, 'rgba(255, 236, 120, 0.9)', 'rgba(255, 210, 60, 0)'));
+    gem(ctx, x, y, 6.6, i < fed ? E.moon : E.night);
+  });
+};
+
+// A locked gate of night enamel and gold bars, with a moonstone seal.
+OBSTACLES.gate = ctx => {
+  const arch = 'M-41 44V-12C-41 -34 -24 -45 0 -45S41 -34 41 -12V44Z';
+  set(ctx, arch, E.night, { y: 0, r: 46, w: 6, shine: 0.4, inlay: () => engrave(ctx, 0, 4, 40, 0.14) });
+  ctx.save();
+  ctx.clip(new Path2D('M-37 41V-12C-37 -31 -22 -41 0 -41S37 -31 37 -12V41Z'));
+  for (const x of [-24, -12, 0, 12, 24]) rail(ctx, new Path2D(`M${x} -46V46`), 4, { x, y: 0 });
+  for (const y of [-20, 31]) rail(ctx, new Path2D(`M-42 ${y}H42`), 4, { x: 0, y });
+  ctx.restore();
+  set(ctx, disc(0, 5, 18), E.eye, { y: 5, r: 19, w: 4.4, shine: 0.5, inlay: () => engrave(ctx, 0, 5, 24, 0.16) });
+  turned(ctx, -0.4, () => set(ctx, 'M6.6 -9.6A12 12 0 1 0 6.6 9.6A10 10 0 1 1 6.6 -9.6Z', E.crescent, { r: 12, w: 2.2, shine: 0 }), 0, 5);
+  for (const s of [-1, 1]) gem(ctx, s * 32, 37, 3.6, E.crystal);
+};
+
+// A ghost in moonstone enamel, hung with pearls.
+const MOONSTONE = { hi: '#ffffff', base: '#dcd8ff', deep: '#8f86d8', line: '#2a2068' };
+OBSTACLES.ghost = ctx => {
+  for (const s of [-1, 1]) set(ctx, `M${s * 29} 6Q${s * 45} 1 ${s * 44} 14Q${s * 40} 23 ${s * 29} 19Z`, MOONSTONE, { x: s * 36, y: 12, r: 12, w: 3.4, shine: 0 });
+  set(ctx, 'M-32 40V-8C-32 -30 -18 -44 0 -44S32 -30 32 -8V40Q26 28 20 36Q11 48 4 36Q0 30 -4 36Q-11 48 -20 36Q-26 28 -32 40Z', MOONSTONE, { y: -4, r: 44, w: 5, shine: 0.7, inlay: () => {
+    engrave(ctx, 0, -10, 36, 0.3);
+    wire(ctx, 'M-22 32Q-24 22 -21 14M22 32Q24 22 21 14M-12 38V28M12 38V28M0 32V25', 1.7);
+  } });
+  for (const s of [-1, 1]) {
+    oval(ctx, s * 11.6, -7, 7.6, 10, 0, E.night.line);
+    dot(ctx, s * 11.6 - 2.4, -11, 3, '#fff');
+    dot(ctx, s * 11.6 + 2.6, -3, 1.5, '#b9aeff');
+    gem(ctx, s * 21, 7, 3.2, E.mushroom);
+  }
+  oval(ctx, 0, 11, 4.2, 5.4, 0, E.night.line);
+  gem(ctx, 0, -29, 4.4, E.moon);
+  for (const s of [-1, 1]) pearl(ctx, s * 12, 45, 3);
+};
+
 // A jewelled lantern: the piece it wants hangs in lit enamel.
 OBSTACLES.lantern = (ctx, layers, kind = 'crystal') => {
   const tone = E[kind];
