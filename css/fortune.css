@@ -53,6 +53,9 @@
 .fo-face .ct-turn { transform-origin: 50px 50px; animation: foTurn 60s linear infinite; }
 @keyframes foTurn { to { transform: rotate(360deg); } }
 
+/* Smaller cards on a short screen, so that the way to the deck still shows. */
+@media (max-height: 640px) { .fo-spread { --cw: min(56cqi, 17.5dvh); } .fortune + .fo-deck { margin-top: 4px; } }
+
 /* The gift, below the cards. */
 .fo-result { display: grid; justify-items: center; gap: 8px; min-height: 104px; padding-top: 6px; }
 .fo-result p { margin: 0; max-width: 32ch; color: var(--text); }
