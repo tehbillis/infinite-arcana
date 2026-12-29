@@ -185,7 +185,7 @@ npx playwright install chromium   # once
 npm run check                     # lint, unit tests, then the game in a phone-sized browser
 npm run sim -- 11 60              # the bot plays levels 11-60: wins and stars against their targets
 npm run economy                   # stardust earned and spent over 30 days
-npm run bake                      # work out levels 11-300 again (a few minutes)
+npm run bake                      # work out levels 11-1500 again (about 40 minutes)
 npm run cascades                  # how lively boards are with 4, 5 and 6 kinds
 npm run offline                   # list the game's files again, after adding or removing one
 npm run release                   # stamp a release, so that open games notice it

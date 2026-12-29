@@ -51,7 +51,7 @@ test('a tap skips the finale', async () => {
 });
 
 test('a level past the baked ones is worked out in the background, then picked up at once', async () => {
-  const n = 301, tuning = calibrate(n), state = startLevel(level(n, tuning), 1);
+  const n = 1501, tuning = calibrate(n), state = startLevel(level(n, tuning), 1);
   const { page, errors } = await openGame({ player: aPlayer({ unlocked: n, gifted: ['athame', 'broom', 'cauldron'] }) });
   await page.click('#playNext');
   await settled(page, 0);
