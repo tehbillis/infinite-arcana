@@ -42,8 +42,8 @@ export function charmsBox({ profile, racing, sound }) {
   return box;
 }
 
-// Choosing a charm, and who it goes to: anyone in one of the player's circles.
-// send(friend, what) asks the server; act(route, body) joins or starts a circle.
+// Choosing a charm, and who it goes to: anyone in one of the player's groups.
+// send(friend, what) asks the server; act(route, body) joins or starts a group.
 export function charmSender({ profile, racing }, { circles, send, act, say }) {
   let what = 'life';
   const list = el('ul', { class: 'ch-list' }), picks = el('div', { class: 'ch-picks', role: 'radiogroup', 'aria-label': 'Which charm to send' });
@@ -59,9 +59,9 @@ export function charmSender({ profile, racing }, { circles, send, act, say }) {
   const invites = circles.map(circle => inviteTo(circle, say)), some = racing.friends().length > 0;
   return { show, nodes: [
     some && [el('p', {}, 'One charm a day for each friend. A powerup comes out of your own.'), picks, list],
-    el('p', { class: some ? 'small ch-who' : '' }, 'Your friends here are the people in your circles. ', some ? 'Invite someone to add them.'
+    el('p', { class: some ? 'small ch-who' : '' }, 'Your friends here are the people in your groups. ', some ? 'Invite someone to add them.'
     : circles.length ? 'Nobody has joined you yet. Invite someone, and then you can send each other charms.'
-    : 'Join a friend’s circle with their code, or start your own and invite people.'),
+    : 'Join a friend’s group with their code, or start your own and invite people.'),
     invites, !circles.length && circleStart({ act, say }),
   ].flat().filter(Boolean) };
 }

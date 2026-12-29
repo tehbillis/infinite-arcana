@@ -10,6 +10,18 @@ export async function share(text, say, other) {
   }
 }
 
+// A link that brings a friend into a group.
+export const groupLink = code => `${location.origin}${location.pathname}#join=${code}`;
+
+// The code from such a link, or null. It is used up, as a challenge is. A chat
+// app may have taken the full stop after a link for part of it.
+export function takeInvite() {
+  const [, code] = /^#join=([A-Z0-9]{6})(?![A-Z0-9])/i.exec(location.hash) || [];
+  if (!code) return null;
+  history.replaceState(null, '', location.pathname + location.search);
+  return code.toUpperCase();
+}
+
 // A link that opens a level from the Moon Forge, with a score to beat.
 export const challengeLink = (code, score) => `${location.origin}${location.pathname}#forge=${code}${score ? `.${score}` : ''}`;
 

@@ -1,60 +1,46 @@
-// Multiplayer: joining, the boards of the week's two contests, and the cauldron
-// each circle fills together.
-import { BREW, RACE } from '../config.js';
-import { gatheredThisWeek } from '../economy/brew.js';
+// Multiplayer: joining, the card others see, and the way into the valley
+// (js/screens/valley.js), where the rest of it is.
+import { RACE } from '../config.js';
 import { sendCharm } from '../economy/charms.js';
+import { hiddenPeople, showEverybody } from '../economy/duel.js';
 import { familiar } from '../economy/familiars.js';
-import { changeRacer, cleanName, joinRace, leaveRace, raceAsked, thisWeek, untilNextWeek } from '../economy/race.js';
+import { changeRacer, cleanName, joinRace, keepInvite, leaveRace, raceAsked } from '../economy/race.js';
 import { fitReward } from '../economy/wallet.js';
-import { readClock } from '../services/clock.js';
 import { button, el } from '../view/dom.js';
 import { icon } from '../view/icons.js';
-import { charmSender, charmsBox } from './charms.js';
-import { brewOf, brewPrize } from './brew.js';
-import { circleList } from './circles.js';
-import { FREE_EMBLEMS, boardRows, emblemIcon } from './raceBoard.js';
+import { charmSender } from './charms.js';
+import { FREE_EMBLEMS, emblemIcon } from './raceBoard.js';
 import { rewardChips } from './rewards.js';
 import { openSheet } from './sheet.js';
+import { createValley } from './valley.js';
 
 const PROBLEMS = {
-  offline: 'The race can’t be reached just now. Your stars are still counted, and go up when it can.',
+  offline: 'The valley can’t be reached just now. Your stars are still counted, and go up when it can.',
   slow_down: 'That was a lot at once. Try again in a minute.',
-  bad_name: 'That name has symbols the race can’t show.',
+  bad_name: 'That name has symbols the game can’t show.',
   bad_code: 'A code is six letters and numbers.',
-  no_circle: 'No circle has that code. Check it with your friend.',
-  circle_full: 'That circle is full.',
-  too_many_circles: 'You are in as many circles as you can be. Leave one first.',
+  no_circle: 'No group has that code. Check it with your friend.',
+  circle_full: 'That group is full.',
+  too_many_circles: 'You are in as many groups as you can be. Leave one first.',
   already_sent: 'You have sent them a charm today. Tomorrow you can send another.',
-  not_friends: 'You are no longer in a circle together.',
-  removed: 'The owner removed you from that circle.',
-  unknown_racer: 'Your place in the race is gone. You can join again.',
+  not_friends: 'You are no longer in a group together.',
+  removed: 'The owner removed you from that group.',
+  unknown_racer: 'Your place here is gone. You can join again.',
+  no_rival: 'They can’t be dueled any more. Choose someone else.',
 };
+const TRY_LATER = ['offline', 'slow_down', 'unknown_racer']; // a friend's link is kept through these
 const problem = ({ code }) => PROBLEMS[code] || 'Something went wrong. Try again in a moment.';
 
-function timeLeft(ms) {
-  const hours = Math.max(1, Math.floor(ms / 3600000)), days = Math.floor(hours / 24);
-  if (days) return `${days} ${days === 1 ? 'day' : 'days'}, ${hours % 24} h`;
-  return `${hours} ${hours === 1 ? 'hour' : 'hours'}`;
-}
-
-const inRace = what => (player, now) => thisWeek(player, now)[what];
-// board: how a circle shows it, if not as a ranked list. Without a list for everyone, only circles have it.
-const CONTESTS = [
-  { id: 'stars', what: 'stars', mark: 'star', name: 'Star Race', verb: 'race', about: 'A circle is a race between friends.', value: inRace('stars'), mine: stars => `Your new ${stars === 1 ? 'star' : 'stars'} this week`, empty: 'No stars yet this week. The first ones could be yours.' },
-  { id: 'weekly', what: 'weekly', mark: 'moon', name: 'Weekly Moon', verb: 'race', about: 'A circle is a race between friends.', value: inRace('weekly'), mine: () => 'Your best this week', empty: 'Nobody has played this week’s moon yet. Yours could be the first score.' },
-  { id: 'cauldron', what: 'gathered', mark: 'cauldron', name: 'Cauldron', verb: 'help fill it', about: 'A circle of friends fills one cauldron together.', value: gatheredThisWeek, mine: () => 'Pieces you gathered this week', board: brewOf },
-];
-
-// first: the contest to show.
-export function openRace(app, first = 'stars') {
+// where: the part of the valley to open on.
+export function openRace(app, where = 'group') {
   const { profile, racing } = app;
   const said = el('p', { class: 'rc-said', role: 'status' });
   const sheet = openSheet({ title: 'Multiplayer', className: 'race' });
-  let tab = 'circles', turn = 0, contest = CONTESTS.find(({ id }) => id === first);
 
-  const show = (...parts) => {
-    turn += 1;
+  // inValley: the sheet keeps its height, and each place scrolls by itself.
+  const show = (parts, inValley = false) => {
     said.textContent = '';
+    sheet.content.parentElement.classList.toggle('in-valley', inValley);
     sheet.content.replaceChildren(...parts.flat().filter(Boolean), said);
     sheet.content.scrollTop = 0;
   };
@@ -78,7 +64,7 @@ export function openRace(app, first = 'stars') {
   // ---- The card others see: filled in to join, or changed later ----
   function showCard() {
     const { racer, gifted } = profile.player.race, now = racer || { name: '', emblem: 'cat', global: true };
-    const name = el('input', { type: 'text', id: 'raceName', maxlength: RACE.name, value: now.name, autocomplete: 'off', spellcheck: 'false', placeholder: 'A name for the race' });
+    const name = el('input', { type: 'text', id: 'raceName', maxlength: RACE.name, value: now.name, autocomplete: 'off', spellcheck: 'false', placeholder: 'What others call you' });
     const emblems = [...profile.player.familiars.owned, ...FREE_EMBLEMS].map(id => el('label', { class: 'rc-emblem' }, el('input', { type: 'radio', name: 'emblem', value: id, checked: id === now.emblem, 'aria-label': familiar(id)?.name || id }), emblemIcon(id, 44)));
     const global = el('input', { type: 'checkbox', checked: now.global });
     const read = () => ({ name: cleanName(name.value, RACE.name), emblem: sheet.content.querySelector('[name=emblem]:checked').value, global: global.checked });
@@ -90,37 +76,42 @@ export function openRace(app, first = 'stars') {
       }
       if (racer) {
         profile.update(player => changeRacer(player, card));
-        return showBoards();
+        return valley.open();
       }
       return busy(async () => {
         const { id, key } = await racing.join(card);
         const { given } = profile.update(player => joinRace(player, { id, key, ...card }), 'joining');
-        showBoards(given);
+        await enter(given);
       });
     };
-    show(
-      !racer && el('div', { class: 'rc-rivals', 'aria-hidden': 'true' }, [['owl', 'A friend', 21], ['cat', 'You', 18], ['moon', 'Anyone', 15]].map(([emblem, who, stars]) =>
+    show([
+      !racer && !group && el('div', { class: 'rc-rivals', 'aria-hidden': 'true' }, [['owl', 'A friend', 21], ['cat', 'You', 18], ['moon', 'Anyone', 15]].map(([emblem, who, stars]) =>
         el('span', {}, emblemIcon(emblem, 46), el('b', {}, who), el('small', {}, icon('star'), String(stars))))),
-      !racer && el('p', {}, 'Race real people! Win the most new stars this week, or the best score on the Weekly Moon: one board, the same for everybody. Both start again every Monday. Or fill a cauldron together with friends, and share its prizes.'),
+      !racer && !group && el('p', {}, 'Play with real people! Sit round a fire with your friends, see how everyone is doing, and duel anyone on the week’s puzzle: one board, the same for everybody.'),
+      !racer && group && [el('p', {}, 'A friend invites you to play in their group'), el('h3', { class: 'vl-head' }, group.name), el('p', {}, 'Tell them who you are, and you’re in.')],
       !racer && !gifted && el('div', { class: 'rc-gift' }, el('span', {}, 'A gift for joining'), rewardChips(fitReward(profile.player, RACE.gift))),
-      el('label', { class: 'rc-field' }, 'Your race name', name),
-      el('div', { class: 'rc-emblems', role: 'radiogroup', 'aria-label': 'Your emblem' }, emblems),
-      racer && el('p', { class: 'muted small' }, 'Every familiar you buy can be your emblem too.'),
-      el('label', { class: 'toggle' }, 'Show me to everyone', global),
-      el('p', { class: 'muted small' }, 'Other players see this name, your emblem, level and stars. Choose a nickname, not your full name. With the switch off, only your circles see you. They also see how many pieces you gather. Leaving the race deletes it all.'),
-      racer && button('Leave the race', confirmLeave, { class: 'button rc-quiet' }),
-    );
+      el('label', { class: 'rc-field' }, 'Your name', name),
+      el('div', { class: 'rc-emblems', role: 'radiogroup', 'aria-label': 'Your picture' }, emblems),
+      racer && el('p', { class: 'muted small' }, 'Every familiar you buy can be your picture too.'),
+      el('label', { class: 'toggle' }, 'Let everyone see my stats', global),
+      el('p', { class: 'muted small' }, 'Other players see this name, your picture, level, stars and puzzle score. Choose a nickname, not your full name. With the switch off, only your groups see you, and only they can duel you. Your groups also see how many pieces you gather. Leaving deletes it all.'),
+      racer && hiddenPeople(profile.player).length > 0 && button('Show the people I hid', ({ target }) => {
+        profile.update(showEverybody);
+        target.replaceWith(el('p', { class: 'small' }, 'You will see them again.'));
+      }, { class: 'button rc-quiet' }),
+      racer && button('Leave Multiplayer', confirmLeave, { class: 'button rc-quiet' }),
+    ]);
     sheet.setActions([
-      { label: racer ? 'Save' : 'Join the race', primary: true, stays: true, run: save },
-      racer ? { label: 'Back', stays: true, run: () => showBoards() } : { label: 'Not now' },
+      { label: racer ? 'Save' : 'Join in', primary: true, stays: true, run: save },
+      racer ? { label: 'Back', stays: true, run: () => valley.draw() } : { label: 'Not now' },
     ]);
   }
 
   function confirmLeave() {
-    show(el('p', {}, 'Your name and scores come off every board, and any circle you made is deleted. Your levels, stars and stardust stay as they are.'));
+    show([el('p', {}, 'Your name and scores come off every board, and any group you made is deleted. Your levels, stars and stardust stay as they are.')]);
     sheet.setActions([
-      { label: 'Stay in the race', primary: true, stays: true, run: () => showBoards() },
-      { label: 'Leave the race', stays: true, run: () => busy(async () => {
+      { label: 'Stay', primary: true, stays: true, run: () => valley.draw() },
+      { label: 'Leave', stays: true, run: () => busy(async () => {
         await racing.leave();
         profile.update(leaveRace);
         sheet.close();
@@ -137,76 +128,67 @@ export function openRace(app, first = 'stars') {
     const act = (route, body) => busy(async () => showCharms(await racing.circles(route, body)));
     const sender = charmSender(app, { circles, send, act, say });
     show(sender.nodes);
-    sheet.setActions([{ label: 'Back', primary: true, stays: true, run: () => showBoards() }]);
+    sheet.setActions([{ label: 'Back', primary: true, stays: true, run: () => valley.open() }]);
   }
 
-  // ---- The boards ----
-  function showBoards(given = null) {
-    const { player } = profile, { now } = readClock(), value = contest.value(player, now), together = !!contest.board;
-    const list = el('div', { class: 'rc-list' }, el('p', { class: 'muted' }, 'Reading the stars…'));
-    const choice = (label, isOn, choose) => button(label, () => {
-      choose();
-      showBoards();
-    }, { class: 'rc-tab', 'aria-pressed': String(isOn) });
-    const view = (id, label) => choice(label, tab === id, () => { tab = id; });
-    const play = () => {
-      sheet.close();
-      app.playWeekly();
-    };
-    show(
-      given && el('div', { class: 'rc-gift' }, el('span', {}, 'Welcome! Your gift'), rewardChips(given)),
-      el('div', { class: 'rc-contests' }, CONTESTS.map(one => choice(one.name, one === contest, () => { contest = one; }))),
-      el('div', { class: 'rc-week' }, el('span', { class: 'rc-mine' }, icon(contest.mark), el('b', {}, value.toLocaleString())),
-        el('span', {}, el('b', {}, contest.mine(value)), el('small', {}, `Ends in ${timeLeft(untilNextWeek(now))}`))),
-      contest.id === 'weekly' && el('div', { class: 'rc-play' }, el('p', { class: 'small' }, 'One board, the same for everybody. It costs no life, and only your best score counts.'),
-        button(value ? 'Play it again' : 'Play this week’s moon', play, { class: 'button primary' })),
-      together && el('p', { class: 'small' }, `Every piece you gather in a level goes into the cauldron of each circle you are in. At each mark there is a prize for everyone who gathered ${BREW.share} or more.`),
-      !together && el('div', { class: 'rc-tabs' }, view('circles', 'My circles'), view('everyone', 'Everyone')),
-      list,
-    );
-    sheet.setActions([{ label: 'My race card', stays: true, run: showCard }, { label: 'Close' }]);
-    const mine = turn;
-    const inCircles = circles => [charmsBox(app), racing.canSendCharms() && button('Send a charm to a friend', () => showCharms(circles), { class: 'button ch-open' }), together && brewPrize(app), ...circleList({ circles, contest, act, say })].filter(Boolean);
-    const fill = async () => {
-      const parts = tab === 'circles' || together ? inCircles((await Promise.all([racing.circles(), racing.findCharms()]))[0]) : everyone(await racing.everyone(contest.what));
-      if (mine === turn) list.replaceChildren(...parts);
-    };
-    fill().catch(error => {
-      if (mine !== turn) return;
-      if (error.code === 'unknown_racer') showCard();
-      else list.replaceChildren();
-      say(problem(error));
-      if (!error.code) throw error;
-    });
-    // A change to a circle: shows them all as they are after it.
-    function act(route, body) {
-      return busy(async () => {
-        const circles = await racing.circles(route, body);
-        if (mine === turn) list.replaceChildren(...inCircles(circles));
-        say('');
-      });
+  // ---- Into the valley ----
+  const valley = createValley({ app, show, say, busy, showCard, showCharms, close: sheet.close, setActions: sheet.setActions, failed(error) {
+    say(problem(error));
+    if (!error.code) throw error;
+  } });
+  // given: the gift for joining. Anyone with a friend's code goes into their
+  // group first, and someone who has never played goes on to the tutorial.
+  async function enter(given = null) {
+    let joined = null, failed = null;
+    const { invite: code } = profile.player.race;
+    if (code) {
+      try {
+        joined = (await racing.circles('circle_join', { code })).find(circle => circle.code === code);
+      } catch (error) {
+        failed = error;
+      }
+      if (failed?.code === 'unknown_racer') {
+        showCard();
+        return say(problem(failed));
+      }
+      if (!TRY_LATER.includes(failed?.code)) profile.update(player => keepInvite(player, null));
+      if (!sheet.content.isConnected) return;
+      if (isNew) return joined ? startPlaying() : showSorry(failed);
     }
+    const welcome = (joined || given) && el('div', { class: 'rc-gift' }, el('span', {}, joined ? `You are in ${joined.name}!` : 'Welcome! Your gift'), given && rewardChips(given));
+    await valley.open(joined ? 'group' : where, welcome, joined?.id);
+    if (failed) say(problem(failed));
+  }
+  function startPlaying() {
+    sheet.close();
+    app.playLevel(profile.player.unlocked);
+  }
+  function showSorry(error) {
+    show([el('p', {}, problem(error)), el('p', {}, 'You can still play, and join with a new link from your friend whenever you like.')]);
+    sheet.setActions([{ label: 'Play', primary: true, stays: true, run: startPlaying }]);
   }
 
-  // The best fifty, and this player below them if they are further down.
-  function everyone({ top, you, racers }) {
-    const { racer } = profile.player.race;
-    if (!top.length) return [el('p', {}, contest.empty)];
-    let rank = 0;
-    const people = top.map((person, i) => {
-      if (!i || person.value < top[i - 1].value) rank = i + 1; // the same value shares a place
-      return { ...person, rank };
-    });
-    const listed = people.some(person => person.you);
-    return [
-      boardRows(people, contest.mark),
-      !listed && you.rank && boardRows([{ ...racer, level: profile.player.unlocked, value: you.value, rank: you.rank, you: true }], contest.mark),
-      !racer.global && el('p', { class: 'muted small' }, 'You are hidden here. Your race card has the switch.'),
-      el('p', { class: 'muted small' }, `${racers} ${racers === 1 ? 'person is' : 'people are'} racing this week.`),
-    ].filter(Boolean);
+  // Someone without a card fills it in on the way: their friends need a name to know them by.
+  async function meetInvite(code) {
+    show([el('p', { class: 'muted' }, 'Reading the stars…')]);
+    let failed = null;
+    try {
+      group = await racing.peek(code);
+    } catch (error) {
+      failed = error;
+      if (!TRY_LATER.includes(error.code)) profile.update(player => keepInvite(player, null));
+    }
+    if (!sheet.content.isConnected) return;
+    if (failed && isNew && !TRY_LATER.includes(failed.code)) return showSorry(failed);
+    showCard();
+    if (failed) say(problem(failed));
   }
 
-  if (!profile.player.race.asked) profile.update(raceAsked);
-  if (profile.player.race.racer) showBoards();
+  let group = null; // the one a friend's link leads to: { name, members }
+  const { player } = profile, { asked, invite, racer } = player.race;
+  const isNew = player.unlocked === 1 && !player.lessons.length && !player.current;
+  if (!asked) profile.update(raceAsked);
+  if (racer) enter();
+  else if (invite) meetInvite(invite);
   else showCard();
 }

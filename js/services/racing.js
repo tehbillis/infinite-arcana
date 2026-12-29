@@ -1,6 +1,7 @@
 // Keeps this player's place in the week's contests: sends their week as it grows,
 // and fetches the boards. The game never waits for it.
 import { BREW, RACE } from '../config.js';
+import { hiddenPeople } from '../economy/duel.js';
 import { fullest, gatheredThisWeek, prizeWaiting } from '../economy/brew.js';
 import { isUnderway } from '../economy/journey.js';
 import { totalStars } from '../economy/player.js';
@@ -16,10 +17,12 @@ function friendsIn(circles) {
 
 // playId(): the number the player's anonymous play data is under, if it is on.
 export function createRacing(profile, playId = () => null) {
-  let sent = '', waiting = null;
+  let sent = '', waiting = null, going = null; // going: { text, done }, what is on its way now
   let seen = null; // the circles when last looked at: { week, at, friends, now, last }, the last two being their fullest cauldrons
   let postAt = -Infinity; // when charms were last asked about, answered or not
   let post = null; // the charms then: { waiting: [{ id, what, name, emblem }], sent: ids sent one today }
+  let duelAt = -Infinity, duel = null; // the same, for the week's duel; null from a server without them
+  let hasDuels = true, asking = null; // the duel being read now, so that two who want it ask once
   const racer = () => profile.player.race.racer;
 
   // As the racer. If the server no longer knows them, they are not racing.
@@ -48,8 +51,14 @@ export function createRacing(profile, playId = () => null) {
     };
     const text = JSON.stringify([racer().id, card]);
     if (text === sent) return;
-    await withEmblem(body => asRacer('send', body), card);
-    sent = text;
+    if (going?.text !== text) going = { text, done: withEmblem(body => asRacer('send', body), card) };
+    const { done } = going;
+    try {
+      await done;
+      sent = text;
+    } finally {
+      if (going?.done === done) going = null;
+    }
   }
 
   // What doesn't get through now goes with the next win, or when the race is opened.
@@ -85,9 +94,32 @@ export function createRacing(profile, playId = () => null) {
     post = { waiting, sent: to };
   }
 
+  async function askDuel(body = {}) {
+    duelAt = readClock().now;
+    await send();
+    const { now } = readClock();
+    const nothing = { rival: null, offer: null, challengers: [], others: 0, friends: [], last: null };
+    const answer = await asRacer('duel', { period: weekOf(now), last: lastWeekOf(now), skip: hiddenPeople(profile.player), ...body });
+    return duel = { ...nothing, ...answer };
+  }
+
   return {
     hasServer,
     circles,
+    // Whom this player is up against on the Weekly Moon, and who picked them.
+    duel: () => (racer() && duel) || null,
+    // Not on the way into a friend's group: they may be the rival.
+    async findDuel() {
+      if (racer() && hasServer() && !profile.player.race.invite && readClock().now - duelAt >= RACE.lookEvery) await this.readDuel().catch(() => {});
+      return this.duel();
+    },
+    // As it is now, or null from a server without duels.
+    readDuel: async () => hasDuels && (asking ||= askDuel().finally(() => { asking = null; })).catch(error => {
+      if (error.code !== 'no_route') throw error;
+      hasDuels = false;
+      return null;
+    }),
+    pickRival: id => askDuel({ rival: id }),
     totals,
     // Everyone who shares a circle with this player: { name, emblem, level }.
     // Those already known come at once; the promise brings the latest.
@@ -117,10 +149,13 @@ export function createRacing(profile, playId = () => null) {
     },
     join: ({ name, emblem, global }) => withEmblem(card => ask('join', card), { name, emblem, global }),
     leave: () => asRacer('leave'),
+    // The name of a group and how many are in it, from its code.
+    peek: code => ask('circle_peek', { code }),
     // what: 'stars' or 'weekly'.
     async everyone(what) {
       await send();
-      return asRacer('board', { what, period: weekOf(readClock().now) });
+      const { now } = readClock();
+      return asRacer('board', { what, period: weekOf(now), last: lastWeekOf(now) });
     },
   };
 }

@@ -16,9 +16,9 @@ const week = () => weekOf(readClock().now), sent = [];
 const person = (id, name, value) => ({ id, name, emblem: 'owl', level: 80, you: id === 7, value });
 const REPLIES = { board: { top: [person(2, 'Hazel', 12400)], you: { value: 0, rank: null }, racers: 2 }, circles: { circles: [] }, send: {} };
 
-async function openMoon({ weekly, ...options } = {}) {
+async function openMoon({ weekly, isUsed, ...options } = {}) {
   sent.length = 0;
-  const race = { ...newRace(), racer: { id: 7, key: 'a'.repeat(48), name: 'Moth', emblem: 'cat', global: true }, asked: true, gifted: true, week: week(), stars: 6, wins: 3, ...(weekly && { weekly }) };
+  const race = { ...newRace(), racer: { id: 7, key: 'a'.repeat(48), name: 'Moth', emblem: 'cat', global: true }, asked: true, gifted: true, week: week(), stars: 6, wins: 3, ...(weekly && { weekly }), ...(isUsed && { tries: { week: week(), day: readClock().today } }) };
   const game = await openGame({ player: aPlayer({ unlocked: 16, lives: 3, race }), ...options, async prepare(page) {
     await page.addInitScript(() => { window.ARCANA_SERVER = 'https://race.test/'; });
     await page.route('https://race.test/**', route => {
@@ -28,16 +28,14 @@ async function openMoon({ weekly, ...options } = {}) {
     });
   } });
   await game.page.click('.sh-race');
-  await game.page.click('.rc-contests >> text=Weekly Moon');
+  await game.page.click('.vl-way >> text=Duel');
   return game;
 }
-const start = page => page.click('.rc-play button');
+const start = page => page.click('.du-card .primary');
 
 test('a turn’s score is the week’s best at once, and touches nothing else', async () => {
   const { page, errors } = await openMoon();
-  await page.click('.rc-tab >> text=Everyone');
-  await page.waitForSelector('.rc-row >> text=12,400');
-  assert.equal(sent.at(-1).body.what, 'weekly');
+  await page.waitForSelector('.vl-duel .rc-row >> text=12,400');
   const before = await savedPlayer(page);
   await start(page);
   const state = startWeekly(week()), move = suggestMove(state), next = play(state, { type: 'swap', ...move }).state;
@@ -46,9 +44,9 @@ test('a turn’s score is the week’s best at once, and touches nothing else', 
   await assertShows(page, next);
   assert.equal(await page.locator('.power:visible, .marks:visible').count(), 0);
   const saved = await savedPlayer(page);
-  assert.deepEqual(saved, { ...before, race: { ...before.race, weekly: next.score } });
+  assert.deepEqual(saved, { ...before, race: { ...before.race, weekly: next.score, tries: { week: week(), day: readClock().today } } });
   await page.click('#back');
-  await page.waitForSelector(`.rc-mine >> text=${next.score.toLocaleString()}`);
+  await page.waitForSelector(`.vl-duel .rc-row.you >> text=${next.score.toLocaleString()}`);
   await page.waitForTimeout(300);
   assert.equal(sent.filter(({ what }) => what === 'send').at(-1).body.scores.weekly, next.score);
   assert.deepEqual(errors, []);
@@ -68,7 +66,7 @@ test('the last move brings the score, and trying again deals the same board', as
   }
   await page.waitForSelector('dialog[open] >> text=New best!');
   assert.equal(await page.locator('#weeklyScore').innerText(), state.score.toLocaleString());
-  await page.click('text=Try again');
+  await page.click('text=Play for fun');
   await settled(page, 0);
   await assertShows(page, startWeekly(week()));
   assert.match(await page.locator('#tip').innerText(), new RegExp(state.score.toLocaleString()));
@@ -80,11 +78,27 @@ test('the last move brings the score, and trying again deals the same board', as
   await page.close();
 });
 
+test('after the day’s try it is for fun, and no longer counts', async () => {
+  const { page, errors } = await openMoon({ weekly: 5, isUsed: true, reducedMotion: 'reduce' });
+  await page.click('.vl-duel >> text=Play for fun');
+  assert.match(await page.locator('.sc-face').innerText(), /had today’s try/);
+  await begin(page);
+  const state = startWeekly(week());
+  await swipe(page, state, suggestMove(state));
+  await settled(page, 1);
+  assert.match(await page.locator('#tip').innerText(), /doesn’t count/);
+  const { race } = await savedPlayer(page);
+  assert.deepEqual([race.weekly, race.tries.day], [5, readClock().today]);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 for (const [width, height] of [[360, 640], [390, 844], [1280, 720]]) {
   test(`the Weekly Moon fits at ${width} x ${height}`, async () => {
     const { page } = await openMoon({ weekly: 123456, width, height });
-    const cut = () => page.evaluate(() => [...document.querySelectorAll('dialog *, .sc-face, .sc-face *')].filter(node => node.checkVisibility() && !node.closest('svg, .card-pic, [aria-hidden=true]') && !node.matches('.ribbon'))
-      .filter(node => node.getBoundingClientRect().right > innerWidth + 0.5 || node.getBoundingClientRect().left < 0 || node.scrollWidth > node.clientWidth + 1 && getComputedStyle(node).display !== 'inline').map(node => node.className || node.tagName));
+    const cut = () => page.evaluate(() => [...document.querySelectorAll('dialog *, .sc-face, .sc-face *')].filter(node => node.checkVisibility() && !node.closest('svg, .card-pic, [aria-hidden=true]') && !node.matches('.ribbon') && !node.closest('.vl-place:not(.vl-duel), .vl-way'))
+      .filter(node => !node.matches('.valley') && ( node.getBoundingClientRect().right > innerWidth + 0.5 || node.getBoundingClientRect().left < 0 || node.scrollWidth > node.clientWidth + 1 && getComputedStyle(node).display !== 'inline')).map(node => node.className || node.tagName));
+    await page.waitForTimeout(700); // it slides there
     assert.deepEqual(await cut(), []);
     await start(page);
     await page.waitForTimeout(1300);

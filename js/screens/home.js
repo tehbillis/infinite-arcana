@@ -5,7 +5,8 @@ import { canTake, charmsWaiting } from '../economy/charms.js';
 import { forgeIsOpen } from '../economy/forge.js';
 import { fortuneWaiting } from '../economy/fortune.js';
 import { untilNextLife } from '../economy/lives.js';
-import { raceIsOpen } from '../economy/race.js';
+import { duelNews, hasNews } from '../economy/duel.js';
+import { raceToSuggest } from '../economy/race.js';
 import { CHAPTER_LENGTH, chapterOf, isFullMoonLevel, placeInChapter, signOf } from '../levels/chapters.js';
 import { cardOnStand, cauldron, flask, globe } from '../view/art/curios.js';
 import { multiplayerIcon } from '../view/charm.js';
@@ -33,7 +34,7 @@ export function createHome(app) {
   const play = el('button', { type: 'button', class: 'play-btn', id: 'playNext', onclick: start });
   const cloth = createMoonCloth(app), luck = createLuckRow(app);
   const familiars = el('button', { class: 'round fm-door', type: 'button', id: 'familiars', 'aria-label': 'Familiars', onclick: () => openFamiliars(app) });
-  let starting = false, playShown = '', companyShown = '', raceShown = 'nothing yet', prizeWaits = false;
+  let starting = false, playShown = '', companyShown = '', raceShown = 'nothing yet', raceNews = false;
 
   const curio = (name, art, open) => {
     const thing = painted('span', 'sh-obj', art);
@@ -53,7 +54,7 @@ export function createHome(app) {
   const shop = curio({ id: 'shop', text: 'Apothecary' }, cauldron(), () => openApothecary(app));
 
   const forge = curio({ id: 'forge', text: 'Forge' }, flask(), () => openForge(app));
-  const race = curio({ id: 'race', text: 'Multiplayer' }, '', () => openRace(app, prizeWaits ? 'cauldron' : 'stars'));
+  const race = curio({ id: 'race', text: 'Multiplayer' }, '', () => openRace(app, raceNews ? 'duel' : 'group'));
   const shelf = el('nav', { class: 'shelf', 'aria-label': 'More' }, map.node, fortune.node, shop.node);
 
   root.append(
@@ -65,20 +66,21 @@ export function createHome(app) {
     el('div', { class: 'title' }, el('h1', {}, 'Infinite Arcana')),
     play, luck.root, cloth.root, shelf);
 
-  // It joins the shelf once it is open. The first time, it introduces itself.
+  // On the shelf wherever there is a server. It introduces itself once, later on.
   function showRace(player) {
-    if (!raceIsOpen(player) || !app.racing.hasServer()) return;
+    if (!app.racing.hasServer()) return;
     shelf.append(race.node);
     if (raceShown !== wornTheme()) race.thing.innerHTML = multiplayerIcon(raceShown = wornTheme());
-    if (!player.race.asked) setTimeout(() => !root.hidden && !profile.player.race.asked && !sheetIsOpen() && openRace(app), RACE.inviteAfter);
+    if (raceToSuggest(player)) setTimeout(() => !root.hidden && raceToSuggest(profile.player) && !sheetIsOpen() && openRace(app), RACE.inviteAfter);
   }
 
-  // The way in glows while the Shared Cauldron has a prize to give, and opens on
-  // it, or while a charm from a friend waits that can be taken.
+  // The way in glows while the Shared Cauldron has a prize to give, a charm from
+  // a friend can be taken, or there is news of the week's duel. It opens on that.
   async function lookForGifts() {
-    const [prize, { waiting }] = await Promise.all([app.racing.prizeWaits(), app.racing.findCharms()]), { player } = profile;
-    prizeWaits = prize;
-    race.node.classList.toggle('waiting', prize || charmsWaiting(player, waiting).some(charm => canTake(player, charm, readClock())));
+    const [prize, { waiting }, duel] = await Promise.all([app.racing.prizeWaits(), app.racing.findCharms(), app.racing.findDuel()]), { player } = profile;
+    const gift = prize || charmsWaiting(player, waiting).some(charm => canTake(player, charm, readClock())), news = hasNews(duelNews(player, duel, readClock().now));
+    raceNews = news && !gift;
+    race.node.classList.toggle('waiting', gift || news);
   }
 
   function showPlay({ unlocked, firstWinDay }, { today }) {
