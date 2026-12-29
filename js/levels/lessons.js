@@ -159,7 +159,7 @@ export const LESSONS = [
   },
   {
     id: 'wands', late: true, title: 'The Crossed Wands', cheer: 'Swish and home!', picture: [{ tool: 'wands' }, { familiar: 'cat' }, 'crystal'],
-    text: 'A new gift! The Crossed Wands swap any two neighbours, whether or not they make a match.',
+    text: 'A new gift! The Crossed Wands swap any two neighbours, whether or not they make a match. A special piece moves without going off.',
     limit: 6, goals: [{ type: 'familiars' }], rows: ['######', '######', '######', '######', '##F###', '######'],
     steps: [{ text: 'Tap the Wands below, then swap the cat with the piece beneath it.', power: 'wands', move: [[2, 4], [2, 5]] }],
   },

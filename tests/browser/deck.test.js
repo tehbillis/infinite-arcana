@@ -19,10 +19,9 @@ test('a Full Moon paints a card on the victory screen, and it is in the deck', a
   await page.waitForTimeout(900);
   await shot(page, 'deck-win');
   await page.click('dialog.win >> text=Home');
-  await page.click('.sh-map');
-  await page.waitForSelector('#map:not([hidden])');
-  assert.match(await page.locator('.map-deck').innerText(), /2\/22/);
-  await page.click('.map-deck');
+  await page.click('.sh-fortune');
+  assert.match(await page.locator('.fo-deck').innerText(), /2\/22/);
+  await page.click('.fo-deck');
   assert.equal(await page.locator('.dk-place.painted').count(), 2);
   await page.click('.dk-place >> text=The Magician');
   await page.waitForSelector('text=Everything you need is already in your hand.');
@@ -35,10 +34,18 @@ test('a Full Moon paints a card on the victory screen, and it is in the deck', a
 for (const [width, height] of [[320, 568], [390, 780], [1280, 720]]) {
   test(`the deck and a card fit at ${width} x ${height}`, async () => {
     const { page } = await openGame({ width, height, player: aPlayer({ unlocked: 221, levels: won(220) }) });
-    await page.click('.sh-map');
-    await page.waitForSelector('#map:not([hidden])');
-    await shot(page, `deck-map-${width}`);
-    await page.click('.map-deck');
+    await page.click('.sh-fortune');
+    await page.waitForSelector('.fo-deck');
+    await page.waitForTimeout(700);
+    await shot(page, `deck-fortune-${width}`);
+    const seen = () => page.locator('.fo-deck').evaluate(node => { const box = node.getBoundingClientRect(); return node.contains(document.elementFromPoint(box.x + box.width / 2, box.bottom - 4)); });
+    assert.ok(await seen(), 'the way to the deck is in sight without scrolling');
+    await page.click('.fo-card.c1');
+    await page.waitForSelector('.fortune.done');
+    await page.waitForTimeout(500);
+    await shot(page, `deck-drawn-${width}`);
+    assert.ok(await seen(), 'and still is once a card is drawn');
+    await page.click('.fo-deck');
     const cut = () => page.evaluate(() => [...document.querySelectorAll('dialog *')].filter(node => node.checkVisibility() && !node.closest('svg, .card-pic') && (node.getBoundingClientRect().right > innerWidth + 0.5 || node.getBoundingClientRect().left < -0.5)).map(node => node.className || node.tagName));
     assert.deepEqual(await cut(), []);
     await shot(page, `deck-${width}`);
