@@ -357,6 +357,12 @@ function duel(array $me, string $period, string $last, array $skip): array {
   $row = run('SELECT rival_id, picked FROM rivals WHERE racer_id = ? AND period = ?', [$me['id'], $period])->fetch();
   $rival = $row && !in_array((int) $row['rival_id'], $skip, true) ? rival($me, (int) $row['rival_id'], $period) : null;
   $picked = $rival && $row['picked'];
+  // Before the first try, a stranger who was only suggested gives way to a friend
+  // who has played: someone may have joined their friends since.
+  if ($rival && !$picked && !$rival['friend'] && !weekly($me['id'], $period)) {
+    $friends = array_filter(friends_scores($me, $period), fn($f) => !in_array((int) $f['id'], $skip, true));
+    if ($friends) $rival = null;
+  }
   if (!$rival && $id = suggest($me, $period, $last, $skip)) {
     set_rival($me, $period, $id, 0);
     $rival = rival($me, $id, $period);
