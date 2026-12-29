@@ -23,7 +23,7 @@ export function openHowToPlay(app) {
         }, { 'aria-label': `Practise ${lesson.title}` })),
         lessonPicture(lesson, PICTURE),
         el('p', {}, lesson.text))),
-      met.length < LESSONS.length && el('p', { class: 'muted small' }, met.length ? 'There is more to meet as you go.' : 'Press Play, and you’ll be shown how.'),
+      met.length < LESSONS.length && el('p', { class: 'muted small' }, met.length || !app.profile.player.settings.lessons ? 'There is more to meet as you go.' : 'Press Play, and you’ll be shown how.'),
     ].filter(Boolean),
     actions: [{ label: 'Close' }],
   });

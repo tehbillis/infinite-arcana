@@ -12,12 +12,12 @@ export const HANDMADE = [
   { // Matching
     kinds: 4, limit: 10, stars: [1700, 1900], goals: [collect('potion', 12)],
     rows: ['######', '######', '######', '#pp###', '###p##', '######'],
-    tips: [{ text: 'Swipe the potion up to line up three.', move: [[3, 4], [3, 3]] }, { text: 'Lovely. Keep going until the potions are gathered.' }],
+    tips: [{ text: 'Swipe a potion to line up three.', move: [[3, 4], [3, 3]] }, { text: 'Lovely. Keep going until the potions are gathered.' }],
   },
   { // Comets
     kinds: 4, limit: 12, stars: [2100, 2500], goals: [collect('crystal', 18)],
     rows: ['######', '######', '######', '#cc#c#', '###c##', '######'],
-    tips: [{ text: 'Four in a line leaves a Comet.', move: [[3, 4], [3, 3]] }, { text: 'Swap the Comet with any neighbour, and it clears its whole line.' }],
+    tips: [{ text: 'Four in a line leaves a Comet.', move: [[3, 4], [3, 3]] }, { text: 'Swap a Comet with any neighbour, and it clears its whole line.' }],
   },
   { // The moon dial
     kinds: 5, limit: 14, stars: [1600, 1900], goals: [collect('moon', 12)], moonStart: 4,
@@ -27,7 +27,7 @@ export const HANDMADE = [
   { // Moon Bombs
     kinds: 5, limit: 12, stars: [1800, 2200], goals: [collect('mushroom', 14)],
     rows: ['#######', '###u###', '#uu####', '###u###', '###u###', '#######', '#######'],
-    tips: [{ text: 'An L or T of five makes a Moon Bomb.', move: [[3, 1], [3, 2]] }, { text: 'Swap the Moon Bomb with any neighbour to burst everything around it.' }],
+    tips: [{ text: 'An L or T of five makes a Moon Bomb.', move: [[3, 1], [3, 2]] }, { text: 'Swap a Moon Bomb with any neighbour to burst everything around it.' }],
   },
   { // Wax seals
     deal: 3, kinds: 5, limit: 12, stars: [1700, 2100], goals: [seals],
@@ -37,7 +37,7 @@ export const HANDMADE = [
   { // Prisms
     kinds: 5, limit: 15, stars: [1900, 2400], goals: [collect('candle', 18)],
     rows: ['#######', '#######', '#######', '#aa#aa#', '###a###', '#######', '#######'],
-    tips: [{ text: 'Five in a line makes a Prism.', move: [[3, 4], [3, 3]] }, { text: 'Swap the Prism with any piece to clear every one of its kind.' }],
+    tips: [{ text: 'Five in a line makes a Prism.', move: [[3, 4], [3, 3]] }, { text: 'Swap a Prism with any piece to clear every one of that kind.' }],
   },
   { // Pairings
     kinds: 5, limit: 12, stars: [1900, 2300], goals: [collect('crystal', 16), collect('potion', 16)],
