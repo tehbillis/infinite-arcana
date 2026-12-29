@@ -1,13 +1,16 @@
 // The rows of a race's board, and the emblems people choose.
+import { FAMILIARS } from '../economy/familiars.js';
 import { artIcon } from '../view/artIcon.js';
 import { el } from '../view/dom.js';
 import { icon } from '../view/icons.js';
 
-// As the server lists them.
-export const EMBLEMS = {
+// As the server lists them. FREE_EMBLEMS are everyone's; the rest are bought.
+const FREE = {
   crystal: { kind: 'crystal' }, mushroom: { kind: 'mushroom' }, potion: { kind: 'potion' }, moon: { kind: 'moon' },
   prism: { special: 'prism' }, comet: { special: 'cometRow' }, cat: { familiar: 'cat' }, owl: { familiar: 'owl' },
 };
+export const FREE_EMBLEMS = Object.keys(FREE);
+export const EMBLEMS = { ...FREE, ...Object.fromEntries(FAMILIARS.map(({ id }) => [id, { familiar: id }])) };
 
 export const emblemIcon = (id, size) => artIcon(EMBLEMS[id] || EMBLEMS.crystal, size);
 

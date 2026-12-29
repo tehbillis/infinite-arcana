@@ -8,7 +8,9 @@
 .home > .mc-cloth { margin-top: auto; margin-bottom: 10px; }
 .home > .shelf { margin-top: auto; margin-bottom: auto; }
 .top-bar { display: flex; gap: 9px; align-items: center; }
-.top-bar .round { margin-left: auto; }
+.top-bar .round { flex: none; }
+.top-bar .fm-door { margin-left: auto; padding: 0; overflow: hidden; }
+@media (max-width: 400px) { .top-bar { gap: 6px; } .top-bar .pill { gap: 5px; padding: 0 8px; font-size: 16px; } }
 .pill {
   display: flex;
   align-items: center;
