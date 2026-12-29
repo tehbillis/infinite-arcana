@@ -151,7 +151,6 @@ To move your progress, or keep a copy of it, use Settings → *Back up or move y
   | 41 | <img src=".github/media/icons/nightshade.webp" height="20" alt=""> Nightshade |
   | 47 | <img src=".github/media/icons/wands.webp" height="20" alt=""> The Crossed Wands, which swap any two neighbours |
   | 51 | <img src=".github/media/icons/lantern.webp" height="20" alt=""> Colour lanterns, which open only for their own kind |
-  | 57 | <img src=".github/media/icons/quill.webp" height="20" alt=""> The Star Quill, which turns a piece into a Comet |
   | 61 | <img src=".github/media/icons/ghost.webp" height="20" alt=""> Wandering ghosts, which drift after every move, and the goal of catching them |
   | 71 | <img src=".github/media/icons/gate.webp" height="20" alt=""> Moon gates, which open at the Full Moon |
   | 91 | <img src=".github/media/icons/mirrors.webp" height="20" alt=""> Mirror pairs: what runs into one comes out of its twin |

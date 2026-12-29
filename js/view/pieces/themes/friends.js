@@ -859,24 +859,6 @@ const tools = {
     twinkle(ctx, 0, -34, 7, '#fff4b8');
     twinkle(ctx, 0, 40, 5.6, '#fff4b8');
   },
-
-  // A plump feather with a story to tell.
-  quill(ctx) {
-    const t = TONES.eye;
-    ctx.save();
-    ctx.rotate(0.6);
-    puff(ctx, 'M-4 26H4L3.4 40L0 53L-3.4 40Z', TONES.gold, [0, 38, 12], () => line(ctx, 'M0 42V52', TONES.gold.line, 2), { edge: 4.6 });
-    puff(ctx, blob([[0, -54], [16, -42], [22, -20], [18, 6], [9, 20], [0, 32], [-10, 20], [-20, 6], [-22, -18], [-14, -42]]), t, [0, -10, 40], () => {
-      line(ctx, 'M0 -50Q3 -30 1 34', 'rgba(255, 240, 255, 0.7)', 3);
-      line(ctx, 'M-2 -34L-13 -42M3 -34L14 -40M-1 20L-12 10M2 20L13 10', 'rgba(79, 20, 176, 0.45)', 2.6);
-    });
-    cheeks(ctx, 0, -1, 13, 5.6, t.blush, 0.95);
-    for (const s of [-1, 1]) button(ctx, s * 8, -9, 6.6, t.ink, '#d08cff');
-    laugh(ctx, 0, -2, 4.6, 6.4, t.ink);
-    ctx.restore();
-    twinkle(ctx, -34, 26, 8, '#fff4b8');
-    twinkle(ctx, 32, 32, 6, '#fff4b8');
-  },
 };
 
 export default {

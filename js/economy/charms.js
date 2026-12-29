@@ -18,8 +18,10 @@ export function sendCharm(player, what) {
 }
 
 export const rewardOf = what => (what === 'life' ? { lives: 1 } : { powerups: { [what]: 1 } });
+// Friends whose game hasn't updated yet can still send a Star Quill, which this one no longer has.
+const nowCalled = charm => (charm.what === 'quill' ? { ...charm, what: 'broom' } : charm);
 const isKnown = what => what === 'life' || POWERUPS.some(({ id }) => id === what);
-export const charmsWaiting = (player, charms) => charms.filter(({ id, what }) => isKnown(what) && !player.charms.taken.includes(id));
+export const charmsWaiting = (player, charms) => charms.map(nowCalled).filter(({ id, what }) => isKnown(what) && !player.charms.taken.includes(id));
 const livesTaken = ({ charms: { lives } }, { today }) => (lives.day === today ? lives.count : 0);
 // Why a life has to wait: 'full' until there is room for it, as it never turns
 // into stardust, or 'limit' until tomorrow. null if it can be taken.

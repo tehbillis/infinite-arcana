@@ -172,12 +172,6 @@ export const LESSONS = [
     steps: [{ text: 'This lantern wants potions. Make this match beside it.', move: [[2, 4], [2, 3]] }, { text: 'The other wants crystals. Match three right beside it.' }],
   },
   {
-    id: 'quill', late: true, title: 'The Star Quill', cheer: 'Beautifully written!', picture: [{ tool: 'quill' }, 'moon', '>', { special: 'cometRow' }],
-    text: 'A new gift! The Star Quill rewrites any plain piece as a Comet. Swipe across or down to choose which way it flies.',
-    limit: 6, rows: PLAIN,
-    steps: [{ text: 'Tap the Quill below, then the glowing piece.', power: 'quill', at: [2, 3] }, { text: 'There’s your Comet. Swap it to set it off.', use: true }],
-  },
-  {
     id: 'ghost', deal: 125, late: true, title: 'Wandering ghosts', cheer: 'Boo to you too!', picture: [{ blocker: 'ghost' }, ...three('potion')],
     text: 'Ghosts drift one cell after every move. Match right beside one to catch it, before it wanders off. A blast catches them too.',
     limit: 24, clear: true, rows: ['######', '####G#', '######', '###G##', '######', '######'], pieces: at('potion', [0, 3], [1, 3], [2, 4]),

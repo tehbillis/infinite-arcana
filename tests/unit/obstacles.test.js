@@ -214,7 +214,7 @@ function assertFilled(state) {
 const PLAYED = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 22, 25, 28, 41, 60, 61, 71, 80, 91, 100, 111, 115, 131, 140, 153, 175, 180, 220, 260, 300];
 
 function aPower(choose, state) {
-  const type = choose.pick(['athame', 'broom', 'cauldron', 'moonCharm', 'wands', 'quill']), at = choose.below(state.open.length);
+  const type = choose.pick(['athame', 'broom', 'cauldron', 'moonCharm', 'wands']), at = choose.below(state.open.length);
   return type === 'wands' ? { type, a: at, b: at + choose.pick([1, state.cols]) } : { type, at, down: !choose.below(2) };
 }
 

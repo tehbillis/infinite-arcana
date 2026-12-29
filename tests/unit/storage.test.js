@@ -128,6 +128,23 @@ test('a save from when there were ten lives keeps no more than five, and nothing
   }
 });
 
+test('a save from when there was a Star Quill has a Broom for each one left', () => {
+  const now = { ...newPlayer('mine', time), stardust: 321, unlocked: 60, gifted: ['athame', 'broom', 'wands'], lessons: ['match', 'lantern'] };
+  const powerups = { athame: 1, broom: 2, cauldron: 0, moonCharm: 4, wands: 1 };
+  const old = { ...now, powerups: { ...powerups, quill: 3 }, gifted: [...now.gifted, 'quill'], lessons: [...now.lessons, 'quill'] };
+  const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 12, player: old }) });
+  assert.deepEqual(open(store).loadPlayer(time), { ...now, powerups: { ...powerups, broom: 5 } });
+  assert.equal(store.items['infiniteArcana.damaged'], undefined);
+});
+
+test('an old save with parts missing still opens, and is set aside', () => {
+  for (const player of [undefined, null, {}, { ...newPlayer('mine', time), powerups: null, gifted: 7 }]) {
+    const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 12, player }) });
+    assert.deepEqual(open(store).loadPlayer(time).powerups, newPlayer('mine', time).powerups);
+    assert.ok(store.items['infiniteArcana.damaged']);
+  }
+});
+
 // Two copies of the game open at once share one save, as a browser tab and
 // the installed app do. Returns a way to open copies, each counting how often
 // it has been told that it is behind.

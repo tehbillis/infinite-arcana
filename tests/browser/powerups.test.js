@@ -11,7 +11,7 @@ import { aPlayer, assertShows, begin, centreOf, closeBrowser, openBrowser, openG
 test.before(openBrowser);
 test.after(closeBrowser);
 
-const N = 58, ALL = ['athame', 'broom', 'cauldron', 'moonCharm', 'wands', 'quill'];
+const N = 58, ALL = ['athame', 'broom', 'cauldron', 'moonCharm', 'wands'];
 const stocked = over => aPlayer({ unlocked: N, gifted: ALL, powerups: Object.fromEntries(ALL.map(id => [id, 1])), stardust: 200, ...over });
 const shot = async (page, name) => {
   if (!process.env.SHOTS) return;
@@ -25,8 +25,8 @@ async function openLevel(options = {}, over = {}) {
   return { page, errors, state: startLevel(level(N), 1) };
 }
 
-test('the Broom and the Quill go the way they are swiped, and the Wands swap what makes nothing', async () => {
-  const { page, errors, state: start } = await openLevel();
+test('the Broom goes the way it is swiped, and the Wands swap what makes nothing', async () => {
+  const { page, errors, state: start } = await openLevel({}, { powerups: { ...stocked().powerups, broom: 2 } });
   await begin(page);
   let state = start;
   const plain = i => state.pieces[i]?.kind && !state.blockers[i];
@@ -47,7 +47,7 @@ test('the Broom and the Quill go the way they are swiped, and the Wands swap wha
     await page.mouse.up();
   };
   const at = state.pieces.findIndex((_, i) => plain(i));
-  await use({ type: 'quill', at, down: true }, pull(at, 4, 60));
+  await use({ type: 'broom', at, down: true }, pull(at, 4, 60));
   const row = state.pieces.findIndex((_, i) => plain(i));
   await use({ type: 'broom', at: row }, pull(row, 60, 4));
   const a = state.pieces.findIndex((piece, i) => plain(i) && (i + 1) % state.cols && plain(i + 1) && piece.kind !== state.pieces[i + 1].kind);
@@ -99,7 +99,7 @@ test('touching the board instead leaves the charms unbought', async () => {
 });
 
 for (const [width, height] of [[320, 568], [390, 844], [1280, 720]]) {
-  test(`the card with its charms, and all six powerups, fit at ${width} x ${height}`, async () => {
+  test(`the card with its charms, and all five powerups, fit at ${width} x ${height}`, async () => {
     const { page } = await openLevel({ width, height }, { streak: 3 });
     await page.evaluate(() => Promise.all(document.querySelector('.sc').getAnimations({ subtree: true }).filter(a => a.effect.getComputedTiming().iterations !== Infinity).map(a => a.finished))); // the card is dealt and turned
     await shot(page, `opening-${width}`);
@@ -109,7 +109,7 @@ for (const [width, height] of [[320, 568], [390, 844], [1280, 720]]) {
     }).map(node => `${node.className} ${node.textContent}`), selector);
     assert.deepEqual(await spilt('.sc-goals, .oc-charm, .oc-says, .sc-begin'), []);
     await begin(page);
-    assert.equal(await page.locator('.power:visible').count(), 6);
+    assert.equal(await page.locator('.power:visible').count(), 5);
     assert.deepEqual(await spilt('.power-name'), []);
     await shot(page, `powers-${width}`);
     await page.close();

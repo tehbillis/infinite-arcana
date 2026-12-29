@@ -791,25 +791,11 @@ function wands(ctx) {
   spark(ctx, 0, -34, 6.5); spark(ctx, 0, 41, 5);
 }
 
-function quill(ctx) {
-  at(ctx, 0, 0, Math.PI / 5, () => {
-    const vane = 'M2 -54C20 -40 23 -12 13 8L8 5L9 14L2 24L-4 15L-9 17L-8 8C-22 -10 -16 -38 2 -54Z', nib = 'M-4 32H6L5 41L1 54L-3 41Z';
-    mount(ctx, vane, nib);
-    plate(ctx, vane, PURPLE, () => {
-      cut(ctx, 'rgba(31, 7, 72, 0.65)', 1.3, ...many(9, (i, t) => [2, -32 + t * 48, 10, -36 + t * 46, 20, -44 + t * 48]), ...many(9, (i, t) => [1, -32 + t * 48, -8, -36 + t * 46, -18, -40 + t * 48]));
-      cut(ctx, 'rgba(240, 220, 255, 0.8)', 1.6, [-9, -28, -14, -14, -9, 2]);
-    }, { depth: 4 });
-    stroke(ctx, 'M1.5 -46Q4 0 1 34', '#43230a', 4.6); stroke(ctx, 'M1.5 -46Q4 0 1 34', '#ffe08a', 2.4);
-    plate(ctx, nib, GILT, () => cut(ctx, '#43230a', 1.3, [1, 40, 1, 46, 1, 54]), { depth: 2 });
-  }, 0.92);
-  spark(ctx, -30, 24, 9, '#ffe49a'); spark(ctx, -40, 6, 5); spark(ctx, 31, 30, 6);
-}
-
 export default {
   id: 'tarot', name: 'Tarot foil', blurb: 'Like a fine modern tarot deck: rich colour, engraved ink lines and gleaming gold foil.',
   art: {
     moon, crystal, potion, mushroom, candle, eye, cat, owl,
     cometRow: ctx => comet(ctx, 0), cometCol: ctx => comet(ctx, Math.PI / 2), bomb, prism, raven,
-    thorns, shell, tombstone, nightshade, lantern, ghost, gate, pot, seal, athame, broom, cauldron, moonCharm, wands, quill,
+    thorns, shell, tombstone, nightshade, lantern, ghost, gate, pot, seal, athame, broom, cauldron, moonCharm, wands,
   },
 };
