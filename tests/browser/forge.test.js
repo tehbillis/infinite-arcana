@@ -8,7 +8,7 @@ import { aPlayer, closeBrowser, openBrowser, openGame, savedPlayer } from './har
 test.before(openBrowser);
 test.after(closeBrowser);
 
-const EASY = toCode({ difficulty: 0, flowing: false, goal: 'collect', colours: 4, blockers: [], board: 77, aim: 5 });
+const EASY = toCode({ difficulty: 0, way: 'falling', goal: 'collect', colours: 4, blockers: [], board: 77, aim: 5 });
 // The first level with the longest name there is.
 const LONG_NAME = Array.from({ length: 4000 }, (_, aim) => toCode({ ...fromCode(EASY), board: aim >> 10, aim: aim & 1023 })).find(code => nameOf(code) === 'The Whispering Staircase');
 const codeOn = async page => (await page.inputValue('#forgeCode')).replace(' ', '');
@@ -38,6 +38,26 @@ test('choices change what they name and nothing else, and the bot weighs each le
   assert.equal(await page.locator('.forge .sheet-actions .primary').isDisabled(), true, 'not before it is weighed');
   await weighed(page);
   assert.equal(await page.locator('.forge .sheet-actions .primary').isDisabled(), false);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('later obstacles are locked until they are met, and take a longer code', async () => {
+  const early = await openIt();
+  assert.equal(await early.page.locator('.fg-rack[aria-label=Blockers] >> [aria-label=Lanterns]').isDisabled(), true);
+  assert.equal(await early.page.locator('.fg-rack[aria-label=Board] >> [aria-label=Tide]').isDisabled(), true);
+  await early.page.close();
+  const { page, errors } = await openIt({ unlocked: 140 });
+  await page.click('.fg-rack[aria-label=Goal] >> [aria-label=Familiars]');
+  await page.click('.fg-rack[aria-label=Board] >> [aria-label=Tide]');
+  await page.click('.fg-rack[aria-label=Blockers] >> [aria-label="Bubbling pots"]');
+  const code = await codeOn(page), wish = fromCode(code);
+  assert.deepEqual([code.length, wish.way, wish.blockers], [9, 'tide', ['pot']]);
+  assert.notEqual(wish.goal, 'familiars', 'which would be home at once when the tide turns');
+  await weighed(page);
+  await page.click('.fg-dice >> text=Both');
+  await page.fill('#forgeCode', code.toLowerCase());
+  assert.equal(await codeOn(page), code);
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -89,7 +109,7 @@ test('a link reaches someone still learning later, and nonsense in one does no h
 
 for (const [width, height] of [[360, 640], [390, 844], [1280, 720]]) {
   test(`the Moon Forge and a full shelf fit at ${width} x ${height}`, async () => {
-    const { page } = await openGame({ player: aPlayer({ unlocked: 45 }), width, height, prepare: one => one.addInitScript(() => { window.ARCANA_SERVER = 'http://127.0.0.1:1/'; }) });
+    const { page } = await openGame({ player: aPlayer({ unlocked: 140 }), width, height, prepare: one => one.addInitScript(() => { window.ARCANA_SERVER = 'http://127.0.0.1:1/'; }) });
     const cut = root => page.evaluate(within => [...document.querySelectorAll(`${within} *`)].filter(node => node.checkVisibility() && !node.closest('svg, [aria-hidden=true]') && !node.matches('.ribbon') && !node.matches('.play-btn, .orb-stage, input'))
       .filter(node => node.getBoundingClientRect().right > innerWidth + 0.5 || node.getBoundingClientRect().left < 0 || node.scrollWidth > node.clientWidth + 1 && getComputedStyle(node).display !== 'inline').map(node => node.id || node.className || node.tagName), root);
     await page.waitForTimeout(1200);
