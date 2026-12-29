@@ -6,13 +6,13 @@ import { canPlay } from './economy/lives.js';
 import { ownsTheme, themeToWear } from './economy/themes.js';
 import { createProfile } from './profile.js';
 import { fromCode as isForged } from './levels/forge.js';
-import { TUTORIAL, isTutorial, learn, lessonsDue } from './levels/lessons.js';
+import { TUTORIAL, learn, lessonsDue, skip, skipAll } from './levels/lessons.js';
 import { campaignLevel } from './screens/campaign.js';
 import { openForge } from './screens/forge.js';
 import { forgedSession } from './screens/forged.js';
 import { createHome } from './screens/home.js';
 import { openHowToPlay } from './screens/howToPlay.js';
-import { lessonKicker } from './screens/lessonCard.js';
+import { askToSkip, lessonKicker } from './screens/lessonCard.js';
 import { openLives } from './screens/lives.js';
 import { tellAboutPlayData } from './screens/playData.js';
 import { createPlayScreen } from './screens/play.js';
@@ -93,7 +93,8 @@ async function playLevel(n) {
     return openLives(app, () => playLevel(n));
   }
   const due = lessonsDue(profile.player, n);
-  if (due.length) return teach(due, n);
+  if (due.length && profile.player.settings.lessons) return teach(due[0], n);
+  if (due.length) profile.update(player => learn(player, due)); // so that they can be practised from How to Play
   const waiting = levelMaker.isMade(n) ? null : openSheet({ title: 'Reading the stars…', mustChoose: true });
   const tuning = await levelMaker.prepare(n);
   waiting?.close();
@@ -110,14 +111,15 @@ function openPractice(lesson, options) {
   playScreen.open(practiceBoard(lesson, { kicker: lessonKicker(lesson, TUTORIAL), ...options }));
 }
 
-// The lessons due before level n, one after another, and then the level.
-function teach(due, n) {
-  const [lesson] = due, goOn = met => () => {
-    profile.update(player => learn(player, met));
+// A lesson due before level n, and then whatever is next: another, or the level.
+function teach(lesson, n) {
+  const goOn = change => () => {
+    profile.update(change);
     playLevel(n);
   };
+  const ask = () => askToSkip({ onOne: goOn(player => skip(player, lesson)), onAll: goOn(skipAll) });
   levelMaker.prepare(n); // while the lesson is being played
-  openPractice(lesson, { skip: { label: isTutorial(lesson) ? 'Skip the tutorial' : 'Skip this lesson', run: goOn(due) }, onDone: goOn([lesson]), onLeave: goHome });
+  openPractice(lesson, { skip: { label: 'Skip', run: ask }, onDone: goOn(player => learn(player, [lesson])), onLeave: goHome });
 }
 
 // A lesson played again, from How to Play.

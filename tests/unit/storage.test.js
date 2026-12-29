@@ -61,8 +61,9 @@ test('a save from before streaks keeps all its progress', () => {
   delete old.themes;
   delete old.charms;
   delete old.familiars;
+  delete old.skippedLesson;
   const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 1, player: old }) });
-  assert.deepEqual(open(store).loadPlayer(time), { ...old, streak: 0, reward: { stars: 0, opened: 0 }, race: newRace(), forge: newForge(), brew: {}, themes: newThemes(), charms: newCharms(), familiars: newFamiliars() });
+  assert.deepEqual(open(store).loadPlayer(time), { ...old, streak: 0, reward: { stars: 0, opened: 0 }, race: newRace(), forge: newForge(), brew: {}, themes: newThemes(), charms: newCharms(), familiars: newFamiliars(), skippedLesson: false });
   assert.equal(store.items['infiniteArcana.damaged'], undefined, 'and is not taken for a damaged one');
 });
 
@@ -74,15 +75,24 @@ test('a save from before the Star Race keeps all its progress', () => {
   delete old.themes;
   delete old.charms;
   delete old.familiars;
+  delete old.skippedLesson;
   const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 2, player: old }) });
-  assert.deepEqual(open(store).loadPlayer(time), { ...old, race: newRace(), forge: newForge(), brew: {}, themes: newThemes(), charms: newCharms(), familiars: newFamiliars() });
+  assert.deepEqual(open(store).loadPlayer(time), { ...old, race: newRace(), forge: newForge(), brew: {}, themes: newThemes(), charms: newCharms(), familiars: newFamiliars(), skippedLesson: false });
   assert.equal(store.items['infiniteArcana.damaged'], undefined);
 });
 
 test('a save from before move hints had a switch keeps its other settings, and has them on', () => {
   const settings = { sound: false, music: true, haptics: false };
   const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 3, player: { ...newPlayer('old', time), settings } }) });
-  assert.deepEqual(open(store).loadPlayer(time).settings, { ...settings, hints: true });
+  assert.deepEqual(open(store).loadPlayer(time).settings, { ...settings, hints: true, lessons: true });
+  assert.equal(store.items['infiniteArcana.damaged'], undefined);
+});
+
+test('a save from before lessons had a switch has them on, and keeps everything else', () => {
+  const old = { ...newPlayer('mine', time), stardust: 321, unlocked: 40, familiars: { owned: ['fennec'], chosen: 'fennec' }, settings: { sound: true, music: false, haptics: true, hints: false } };
+  delete old.skippedLesson;
+  const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 12, player: old }) });
+  assert.deepEqual(open(store).loadPlayer(time), { ...old, settings: { ...old.settings, lessons: true }, skippedLesson: false });
   assert.equal(store.items['infiniteArcana.damaged'], undefined);
 });
 
@@ -93,8 +103,9 @@ test('a save from before the Moon Forge keeps all its progress, its race include
   delete old.themes;
   delete old.charms;
   delete old.familiars;
+  delete old.skippedLesson;
   const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 4, player: old }) });
-  assert.deepEqual(open(store).loadPlayer(time), { ...old, forge: newForge(), brew: {}, themes: newThemes(), charms: newCharms(), familiars: newFamiliars() });
+  assert.deepEqual(open(store).loadPlayer(time), { ...old, forge: newForge(), brew: {}, themes: newThemes(), charms: newCharms(), familiars: newFamiliars(), skippedLesson: false });
   assert.equal(store.items['infiniteArcana.damaged'], undefined);
 });
 
@@ -104,8 +115,9 @@ test('a save from before the Shared Cauldron keeps all its progress', () => {
   delete old.themes;
   delete old.charms;
   delete old.familiars;
+  delete old.skippedLesson;
   const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 5, player: old }) });
-  assert.deepEqual(open(store).loadPlayer(time), { ...old, brew: {}, themes: newThemes(), charms: newCharms(), familiars: newFamiliars() });
+  assert.deepEqual(open(store).loadPlayer(time), { ...old, brew: {}, themes: newThemes(), charms: newCharms(), familiars: newFamiliars(), skippedLesson: false });
   assert.equal(store.items['infiniteArcana.damaged'], undefined);
 });
 
@@ -114,8 +126,9 @@ test('a save from when themes were free keeps the one it wears', () => {
   delete old.themes;
   delete old.charms;
   delete old.familiars;
+  delete old.skippedLesson;
   const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 6, player: old }) });
-  assert.deepEqual(open(store).loadPlayer(time), { ...old, themes: { owned: ['bakery'], tried: [], trying: null }, charms: newCharms(), familiars: newFamiliars() });
+  assert.deepEqual(open(store).loadPlayer(time), { ...old, themes: { owned: ['bakery'], tried: [], trying: null }, charms: newCharms(), familiars: newFamiliars(), skippedLesson: false });
   assert.equal(store.items['infiniteArcana.damaged'], undefined);
 });
 
@@ -132,7 +145,7 @@ test('a save from when there was a Star Quill has a Broom for each one left', ()
   const now = { ...newPlayer('mine', time), stardust: 321, unlocked: 60, gifted: ['athame', 'broom', 'wands'], lessons: ['match', 'lantern'] };
   const powerups = { athame: 1, broom: 2, cauldron: 0, moonCharm: 4, wands: 1 };
   const old = { ...now, powerups: { ...powerups, quill: 3 }, gifted: [...now.gifted, 'quill'], lessons: [...now.lessons, 'quill'] };
-  const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 12, player: old }) });
+  const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 13, player: old }) });
   assert.deepEqual(open(store).loadPlayer(time), { ...now, powerups: { ...powerups, broom: 5 } });
   assert.equal(store.items['infiniteArcana.damaged'], undefined);
 });

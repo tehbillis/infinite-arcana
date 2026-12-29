@@ -214,6 +214,15 @@ export const hasMet = (player, { id, from, late }) => (!late && from < player.un
 export const lessonsDue = (player, n) => (n === player.unlocked ? LESSONS.filter(lesson => (lesson.late ? lesson.from <= n : lesson.from === n) && !hasMet(player, lesson)) : []);
 export const learn = (player, lessons) => ({ ...player, lessons: [...new Set([...player.lessons, ...lessons.map(({ id }) => id)])] });
 
+// ---- Skipping them ----
+
+export const skip = (player, lesson) => ({ ...learn(player, [lesson]), skippedLesson: true });
+// Those still to come too, until they are turned back on in Settings.
+export const skipAll = player => ({ ...player, skippedLesson: true, settings: { ...player.settings, lessons: false } });
+// Whether levels outline the move their tip is about. Someone who has skipped
+// even one lesson would rather find their own.
+export const pointsOutMoves = ({ skippedLesson, settings }) => settings.hints && settings.lessons && !skippedLesson;
+
 // ---- Playing one ----
 
 export function startLesson({ id, deal = 0, rows, pieces, flow, tide, kinds, goals, limit, moonStart, from }) {

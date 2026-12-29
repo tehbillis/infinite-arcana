@@ -4,7 +4,7 @@ import { mendClock, repairPlayer } from '../economy/player.js';
 
 const KEY = 'infiniteArcana.save', DAMAGED_KEY = 'infiniteArcana.damaged', ATTEMPTS_KEY = 'infiniteArcana.attempts';
 const REPLACED_KEY = 'infiniteArcana.replaced'; // the save a backup code last took the place of
-export const VERSION = 13;
+export const VERSION = 14;
 const MAX_ATTEMPTS = 1000;
 // MIGRATIONS[v] turns a save of version v into version v + 1.
 const MIGRATIONS = {
@@ -19,7 +19,8 @@ const MIGRATIONS = {
   9: player => ({ ...player, charms: { ...player.charms, lives: { day: null, count: 0 } } }),
   10: player => ({ ...player, lives: Math.min(player.lives, 5) }), // there were ten lives before
   11: player => ({ ...player, familiars: { owned: [], chosen: null } }),
-  12: quillsToBrooms,
+  12: player => ({ ...player, skippedLesson: false, settings: { ...player.settings, lessons: true } }),
+  13: quillsToBrooms,
 };
 
 // The Star Quill was taken out of the game. Each one left becomes a Broom.
