@@ -6,6 +6,7 @@ const TOTALS = {
   collect: goal => goal.count,
   seals: (goal, board) => sum(board.seals),
   familiars: (goal, board) => board.pieces.filter(piece => piece?.familiar).length,
+  ghosts: (goal, board) => board.blockers.filter(blocker => blocker?.type === 'ghost').length,
 };
 
 export function openGoals(goals, board) {

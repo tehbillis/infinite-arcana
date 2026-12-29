@@ -8,6 +8,9 @@ const inRows = (board, at, reach) => openCells(board).filter(i => Math.abs(rowOf
 const inCols = (board, at, reach) => openCells(board).filter(i => Math.abs(colOf(board, i) - colOf(board, at)) <= reach);
 const inBoth = (board, at, reach) => [...new Set([...inRows(board, at, reach), ...inCols(board, at, reach)])];
 
+// What a wide blocker blasts when it bursts: every row and column it stood in.
+export const crossOf = (board, cells) => [...new Set(cells.flatMap(at => inBoth(board, at, 0)))];
+
 function around(board, at, reach) {
   const cells = [];
   for (let dr = -reach; dr <= reach; dr++) {

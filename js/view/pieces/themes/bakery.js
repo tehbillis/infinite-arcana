@@ -629,6 +629,61 @@ function seal(ctx, layers) {
   spaced(pts, 28).forEach(([x, y], i) => { const r = i % 2 ? 3.3 : 4.6; disc(ctx, x, y, r + 0.7, t.deep); pearl(ctx, x, y, r, t); });
 }
 
+// A cake pot of green icing. A sugar star goes on each time it is fed.
+function pot(ctx, layers) {
+  const fed = 4 - layers;
+  const body = trace('M-39 -12 C-51 10 -45 41 -16 42 L16 42 C45 41 51 10 39 -12 L-39 -12'), rim = trace('M-45 -13 C-45 -24 45 -24 45 -13 C45 -2 -45 -2 -45 -13'), feet = [[-27, 42], [27, 42]].map(([x, y]) => ring(x, y, 6));
+  const froth = [[-26, -22, 8], [26, -22, 8], [0, -26, 11], [-13, -33, 9], [15, -34, 9], [1, -42, 7]].slice(0, 2 * fed), balls = froth.map(([x, y, r]) => ring(x, y, r));
+  bake(ctx, join(body, rim, ...feet, ...balls));
+  feet.forEach(foot => flood(ctx, foot, PURPLE, 46, 0.6));
+  flood(ctx, body, PURPLE, 44, 1.2);
+  froth.forEach(([x, y, r]) => pearl(ctx, x, y, r, GREEN));
+  raised(ctx, rim, GREEN, 32, 0.8);
+  raised(ctx, trace('M-40 -12 C-30 -6 30 -6 40 -12 C41 -2 35 2 31 -1 C28 8 18 7 16 0 C13 -3 8 -2 7 2 C4 10 -6 9 -7 1 C-9 -3 -14 -2 -16 2 C-19 9 -28 7 -30 -1 C-35 2 -41 -2 -40 -12'), GREEN, 26, 0.7);
+  [[-30, 17], [-10.5, 26], [10.5, 26], [30, 17]].forEach(([x, y], i) => (i < fed ? iceStar(ctx, x, y, 9, LEMON, 0, 0.9) : pearl(ctx, x, y, 3.4, COCOA)));
+  shine(ctx, trace('M-41 4 C-43 14 -39 25 -33 32'), 3, 0.75);
+}
+
+// A chocolate gate with bars of candy cane, and a lemon moon to lock it.
+function gate(ctx) {
+  const wall = trace('M-44 45 L-44 -14 C-44 -36 -26 -47 0 -47 C26 -47 44 -36 44 -14 L44 45 L-44 45'), inner = trace('M-33 42 L-33 -12 C-33 -28 -19 -36 0 -36 C19 -36 33 -28 33 -12 L33 42 L-33 42'), opening = path(inner);
+  bake(ctx, path(wall));
+  flood(ctx, wall, COCOA, 46, 1);
+  ctx.fillStyle = '#1c0a1a'; ctx.fill(opening);
+  within(ctx, opening, () => {
+    for (const x of [-22, -7.4, 7.4, 22]) {
+      pipe(ctx, [[x, -40], [x, 48]], 7, WHITE);
+      ctx.save(); ctx.beginPath(); ctx.rect(x - 3.2, -40, 6.4, 90); ctx.clip();
+      ctx.strokeStyle = RED.base; ctx.lineWidth = 4;
+      for (let y = -46; y < 52; y += 11) { ctx.beginPath(); ctx.moveTo(x - 5, y + 5); ctx.lineTo(x + 5, y - 3); ctx.stroke(); }
+      ctx.restore();
+    }
+  });
+  pipe(ctx, inner, 3.6, WHITE, true);
+  const lock = ring(0, 6, 18);
+  bake(ctx, path(lock));
+  raised(ctx, lock, PURPLE, 24, 0.8);
+  raised(ctx, move(trace('M6 -11 C-3 -13 -12 -8 -12 1 C-12 10 -3 15 6 12 C0 9 -3 5 -3 0 C-3 -5 0 -9 6 -11'), 0, 6), LEMON, 14, 0.6);
+  iceStar(ctx, 7, 6, 4.6, LEMON, 0, 0.8);
+  [[-38, 38], [38, 38], [-38, 14], [38, 14], [-38, -10], [38, -10], [0, -41.5]].forEach(([x, y]) => pearl(ctx, x, y, 2.6));
+}
+
+// A meringue ghost, dipped in sprinkles.
+function ghost(ctx) {
+  const sheet = trace('M0 -46 C20 -46 33 -30 34 -8 C35 10 40 22 37 38 C35 46 27 46 22 38 C18 46 8 48 4 39 C2 36 -2 36 -4 39 C-8 48 -18 46 -22 38 C-27 46 -35 46 -37 38 C-40 22 -35 10 -34 -8 C-33 -30 -20 -46 0 -46'), t = { ...WHITE, base: '#fdf6ff', dark: '#d9cdf0', deep: '#7a68a8' };
+  bake(ctx, path(sheet));
+  flood(ctx, sheet, t, 46, 1.1);
+  for (const s of [-1, 1]) raised(ctx, trace(`M${s * 25} 10 C${s * 32} 4 ${s * 42} 8 ${s * 41} 16 C${s * 40} 24 ${s * 30} 23 ${s * 25} 18`), t, 20, 0.6);
+  shine(ctx, trace('M-24 -14 C-23 -28 -14 -36 -5 -38'), 3.4);
+  for (const x of [-12, 12]) {
+    egg(ctx, x, -6, 7.6, 10, 0, CHOCOLATE);
+    disc(ctx, x - 2.5, -10, 3, '#fff'); disc(ctx, x + 2.6, -1.8, 1.5, 'rgba(255, 255, 255, 0.85)');
+    egg(ctx, x * 1.85, 7, 5.2, 3.4, 0, 'rgba(255, 120, 165, 0.65)');
+  }
+  egg(ctx, 0, 10.5, 4.6, 5.6, 0, CHOCOLATE); egg(ctx, 0, 13, 2.8, 2.4, 0, '#ff86a8');
+  [[-27, 30, 0.6, PINK], [-14, 33, -0.5, BLUE], [2, 29, 0.9, LEMON], [14, 34, 0.3, GREEN], [27, 29, -0.7, PURPLE], [-6, 24, -1, ORANGE], [18, 24, 1.2, PINK], [-20, 23, 0.1, LEMON]].forEach(([x, y, a, c]) => sprinkle(ctx, x, y, a, c, 0.9));
+}
+
 // A gingerbread lantern with a window of boiled sugar.
 const SUGAR = { moon: LEMON, crystal: BLUE, potion: GREEN, mushroom: RED, candle: ORANGE, eye: PURPLE };
 function lantern(ctx, layers, kind = 'crystal') {
@@ -757,5 +812,5 @@ const baked = { moon, crystal, potion, mushroom, candle, eye, cat, owl, cometRow
 
 export default {
   id: 'bakery', name: 'Witch’s bakery', blurb: 'Biscuits, sweets and little cakes under thick, glossy icing, finished with piping and sugar pearls.',
-  art: { ...Object.fromEntries(Object.entries(baked).map(([name, paint]) => [name, larger(paint)])), thorns, shell, nightshade, lantern, seal },
+  art: { ...Object.fromEntries(Object.entries(baked).map(([name, paint]) => [name, larger(paint)])), thorns, shell, nightshade, lantern, ghost, gate, pot, seal },
 };

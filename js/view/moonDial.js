@@ -24,11 +24,11 @@ export function createMoonDial(root) {
   const lit = root.querySelector('.lit'), title = root.querySelector('.dial-title');
   const pips = [...root.querySelectorAll('.dial-pips i')];
 
-  // `moves` made so far.
-  return function show(moves) {
+  // `moves` made so far. tidal: whether the Full Moon turns the tide.
+  return function show(moves, tidal) {
     const phase = moonPhase(moves), full = isFullMoon(moves);
     lit.setAttribute('d', litPath(phase / (MOON.cycle - 1)));
-    title.textContent = full ? 'Full Moon!' : `Full Moon in ${movesToFullMoon(moves)}`;
+    title.textContent = full ? 'Full Moon!' : `${tidal ? 'Tide turns' : 'Full Moon'} in ${movesToFullMoon(moves)}`;
     pips.forEach((pip, i) => pip.classList.toggle('on', i <= phase));
     root.classList.toggle('is-full', full);
   };

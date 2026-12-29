@@ -22,6 +22,7 @@ const BLAST_LOOKS = {
   bomb: { ring: 2 },
   prism: { sparkleEach: true },
   raven: { ring: 1.4 },
+  pot: { beams: [[true, 2], [false, 2]], ring: 3, wide: true },
   'comet+comet': { beams: [[true, 1], [false, 1]] },
   'bomb+comet': { beams: [[true, 3], [false, 3]] },
   'bomb+bomb': { ring: 3.6 },
@@ -35,6 +36,7 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
   const { tween } = timeline;
   let speed = 1, skipping = false;
   let landing = []; // falls in progress, waited for before the next step
+  let flow = null; // as it is while the events play, which changes when the tide turns
 
   const glide = (actor, x, y, duration, curve = ease.inOut) => {
     const fromX = actor.x, fromY = actor.y;
@@ -62,7 +64,8 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
   }
 
   // Travel through a list of cells, gathering speed the whole way. A new piece
-  // starts `outside` cells before its lane, and fades in as it enters.
+  // starts `outside` cells before its lane, and fades in as it enters. A piece
+  // sinks into one mirror and swells out of the other, with no way in between.
   async function fall(actor, path, board, outside = 0) {
     const stops = [[actor.x, actor.y], ...path.map(i => [colOf(board, i), rowOf(board, i)])];
     if (prefersLessMotion()) {
@@ -70,15 +73,21 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
       await tween({ duration: FEEL.fade, update(t) { actor.alpha = t; } });
       return;
     }
-    const legs = stops.slice(1).map(([x, y], n) => Math.hypot(x - stops[n][0], y - stops[n][1]));
+    const pairs = flow.mirrors, enters = path.map(i => pairs.some(({ into }) => into === i)); // at the end of each leg
+    const legs = stops.slice(1).map(([x, y], n) => (enters[n - 1] ? 0 : Math.hypot(x - stops[n][0], y - stops[n][1])));
     const distance = legs.reduce((sum, leg) => sum + leg, 0);
     await tween({ duration: Math.sqrt((2 * distance) / FEEL.gravity) * 1000 / speed, ease: ease.in, update(t) {
       let gone = t * distance, leg = 0;
-      if (outside) actor.alpha = Math.max(0, Math.min(1, gone - outside + 1));
+      const shown = outside ? Math.max(0, Math.min(1, gone - outside + 1)) : 1;
+      if (outside) actor.alpha = shown;
       while (leg < legs.length - 1 && gone > legs[leg]) gone -= legs[leg++];
       const along = legs[leg] ? Math.min(1, gone / legs[leg]) : 1;
       actor.x = stops[leg][0] + (stops[leg + 1][0] - stops[leg][0]) * along;
       actor.y = stops[leg][1] + (stops[leg + 1][1] - stops[leg][1]) * along;
+      if (!enters.includes(true)) return;
+      const fromGlass = Math.min(1, enters[leg] ? legs[leg] - gone : 1, enters[leg - 1] ? 0 : 1, enters[leg - 2] ? gone : 1); // in cells
+      actor.alpha = shown * fromGlass;
+      actor.scale = 0.35 + 0.65 * fromGlass;
     } });
     squash(actor);
   }
@@ -90,8 +99,8 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
   }
 
   function showBlast(lookup, { index, effect, cells }) {
-    const [x, y] = view.centreOf(index), { cols, rows } = view.size();
-    const colour = view.colourOf(lookup.get(index)), look = BLAST_LOOKS[effect];
+    const look = BLAST_LOOKS[effect], { cols, rows } = view.size(), [x, y] = view.centreOf(index).map(at => at + (look.wide ? 0.5 : 0));
+    const colour = look.wide ? view.brewColour : view.colourOf(lookup.get(index));
     for (const [across, width] of look.beams || []) effects.beam(x, y, colour, { across, width, length: Math.max(cols, rows) });
     if (look.ring) effects.ring(x, y, colour, look.ring);
     if (look.sparkleEach) cells.forEach(cell => effects.ring(...view.centreOf(cell), view.colourOf(lookup.get(cell)), 0.9));
@@ -119,10 +128,28 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
     sound.crack();
   }
 
-  function breakBlocker(index, type, layers, kind) {
+  // A pot takes what it is given with a gulp. When it is full, its burst comes next.
+  function feedPot([first, ...rest], layers) {
+    const [x, y] = view.centreOf(first).map(at => at + 0.5);
+    for (const cell of [first, ...rest]) view.setBlocker(cell, layers ? { ...view.blockerAt(cell), layers } : null);
+    effects.burst(x, y - 0.6, view.brewColour, PARTICLES.perPieceMax);
+    if (!layers) return;
+    effects.ring(x, y, view.brewColour, 1.3);
+    sound.feed(layers);
+    if (prefersLessMotion()) return;
+    tween({ duration: FEEL.gulp, update(t) {
+      const shown = view.blockerAt(first);
+      if (shown?.type === 'pot') view.setBlocker(first, { ...shown, swell: t < 1 ? Math.sin(t * Math.PI) * 0.12 : 0 });
+    } });
+  }
+
+  function breakBlocker({ index, type, layers, kind, cells }) {
+    if (cells) return feedPot(cells, layers);
     view.setBlocker(index, layers ? { type, layers } : null);
-    effects.burst(...view.centreOf(index), kind ? view.colourOf({ kind }) : view.dustColour, PARTICLES.perPieceMax);
-    sound.crumble();
+    const isGhost = type === 'ghost';
+    effects.burst(...view.centreOf(index), kind || isGhost ? view.colourOf({ kind }) : view.dustColour, PARTICLES.perPieceMax);
+    if (isGhost) effects.ring(...view.centreOf(index), view.colourOf(null), 1.1);
+    sound[isGhost ? 'caught' : 'crumble']();
   }
 
   async function clearCell(cell, delay, step) {
@@ -201,7 +228,8 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
 
       sound.clear(step, cells.length);
       haptics.buzz(8 + Math.min(step, 6) * 3);
-      praise(step, cells);
+      if (blasts[0]?.effect === 'pot') effects.say('It bubbles over!', ...view.centreOf(blasts[0].index).map(at => at + 0.5));
+      else praise(step, cells);
       const shows = blasts.map((blast, n) => {
         const actor = view.actor(byIndex.get(blast.index)?.id);
         const swell = actor && tween({
@@ -213,7 +241,7 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
       const after = index => (cellTimes.get(index) ?? 0) / speed;
       const breaks = [
         ...event.seals.map(({ index, layers }) => tween({ delay: after(index), duration: 0, update: () => breakSeal(index, layers) })),
-        ...event.blockers.map(({ index, type, layers, kind }) => tween({ delay: after(index), duration: 0, update: () => breakBlocker(index, type, layers, kind) })),
+        ...event.blockers.map(blocker => tween({ delay: Math.min(...(blocker.cells || [blocker.index]).map(after)), duration: 0, update: () => breakBlocker(blocker) })),
       ];
       await Promise.all([...shows.flat(), ...breaks, ...cells.map(cell => clearCell(cell, after(cell.index), step))]);
     },
@@ -236,18 +264,18 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
     spawned({ pieces }, board) {
       const { after } = board;
       landing.push(...pieces.map(({ piece, entrance, height, path }) => {
-        const [dc, dr] = HEADINGS[after.flow.headings[entrance]];
+        const [dc, dr] = HEADINGS[flow.headings[entrance]];
         const actor = view.put(piece, colOf(after, entrance) - dc * height, rowOf(after, entrance) - dr * height);
         actor.alpha = 0;
         return fall(actor, path, after, height);
       }));
     },
 
-    async wentHome({ familiars }, board) {
+    async wentHome({ familiars }) {
       sound.home();
       haptics.buzz(40);
       await Promise.all(familiars.map(({ index, piece }) => {
-        const actor = view.actor(piece.id), { x, y } = actor, [dc, dr] = HEADINGS[board.after.flow.headings[index]];
+        const actor = view.actor(piece.id), { x, y } = actor, [dc, dr] = HEADINGS[flow.headings[index]];
         effects.ring(...view.centreOf(index), view.colourOf(null), 1.6);
         effects.burst(...view.centreOf(index), view.colourOf(null), PARTICLES.perPieceMax);
         return tween({ duration: FEEL.goHome, ease: ease.in, update(t) {
@@ -267,6 +295,34 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
       effects.ring(...view.centreOf(to), view.dustColour, 0.8);
     },
 
+    async drifted({ moves }, board) {
+      const { after } = board, still = prefersLessMotion();
+      sound.drift();
+      await Promise.all(moves.map(async ({ from, to, id }) => {
+        const ghost = view.liftBlocker(from), actor = view.actor(id);
+        await Promise.all([[ghost, to], [actor, from]].map(([mover, cell]) => glide(mover, colOf(after, cell), rowOf(after, cell), still ? 0 : FEEL.drift)));
+        view.putDown(ghost, to);
+      }));
+    },
+
+    async opened({ cells }) {
+      const { cols, rows } = view.size(), centres = cells.map(view.centreOf), middle = [0, 1].map(axis => centres.reduce((sum, at) => sum + at[axis], 0) / cells.length);
+      sound.gates();
+      haptics.buzz(40);
+      effects.say('The gates open!', cols / 2, rows / 2);
+      effects.ring(...middle, view.colourOf(null), 3.6);
+      await Promise.all(cells.map(async (index, n) => {
+        await timeline.wait(prefersLessMotion() ? 0 : n * 30);
+        const gate = view.liftBlocker(index), { y } = gate;
+        effects.burst(...view.centreOf(index), view.colourOf(null), PARTICLES.perPiece);
+        await tween({ duration: FEEL.gates, ease: ease.in, update(t) {
+          if (!prefersLessMotion()) gate.y = y - t * 0.7;
+          gate.alpha = 1 - t;
+        } });
+        view.letGo(gate);
+      }));
+    },
+
     async won() {
       sound.win();
       haptics.buzz(80);
@@ -281,6 +337,15 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
       effects.say('Full Moon!', cols / 2, rows / 2);
       effects.ring(cols / 2, rows / 2, view.colourOf(null), 3.6);
       await timeline.wait(FEEL.transform);
+    },
+
+    async tideTurned(event, board) {
+      ({ flow } = board.after);
+      view.setFlow(flow);
+      sound.tide();
+      haptics.buzz(60);
+      effects.say('The tide turns!', view.size().cols / 2, view.size().rows / 2);
+      await tween({ duration: FEEL.tide, update(t) { if (!prefersLessMotion()) view.setWave(t < 1 ? t : null); } });
     },
 
     async shuffled({ pieces }, board) {
@@ -321,6 +386,7 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
     // `before` and `after` are the states either side of these events.
     async run(events, before, after) {
       const board = { before, after, shownIds: () => shown(before, events) };
+      ({ flow } = before);
       speed = 1;
       skipping = false;
       try {

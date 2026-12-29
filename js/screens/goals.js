@@ -6,6 +6,7 @@ const plural = (one, many = `${one}s`) => count => (count === 1 ? one : many);
 const GOALS = {
   collect: { icon: ({ kind }) => ({ kind }), verb: 'Gather', things: ({ kind }) => plural(kind) },
   seals: { icon: () => ({ seal: 1 }), verb: 'Break', things: () => plural('wax seal') },
+  ghosts: { icon: () => ({ blocker: 'ghost' }), verb: 'Catch', things: () => plural('ghost') },
   familiars: { icon: () => ({ familiar: 'cat' }), verb: 'Guide', things: () => plural('familiar'), where: ({ flow }) => (isFlowing(flow) ? ' to the lit doorways' : ' to the bottom') },
 };
 

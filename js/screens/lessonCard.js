@@ -19,6 +19,7 @@ const WORDS = {
   stardust: () => el('span', { class: 'ls-star' }, icon('stardust')),
   moves: () => el('span', { class: 'ls-moves' }, el('b', {}, '7'), 'moves'),
   down: () => el('span', { class: 'ls-arrow' }, '↓'),
+  up: () => el('span', { class: 'ls-arrow' }, '↑'),
   streak: size => el('span', { style: { width: `${size * 1.2}px` } }, streakCharm(null, 3)),
   moonDial: size => painted('span', 'ls-moon', uniq(`<svg viewBox="0 0 64 64" width="${size}" height="${size}">${moon(32, 32, 30, 1)}</svg>`)),
 };

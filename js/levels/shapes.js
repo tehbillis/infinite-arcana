@@ -49,5 +49,23 @@ export const FLOWING = [
   ['>>>>>>>v', '>>>>>>vv', '......vv', '>>>>>.vv', '^>>>>.vv', '^^....vv', '^^....vv', '^^<<<<<v', '^<<<<<<<'], // whirlpool
 ];
 
+// Boards with mirrors. What runs into a capital letter comes out of the same
+// small one. Lanes with new pieces coming in start outside the shape, as above.
+export const LOOKING_GLASS = [
+  // One pair
+  ['vvvvvvvx', ...Array(6).fill('vvvvvvvv'), 'Xvvvvvvv'], // from corner to corner
+  // Two
+  ['vvvvvvxy', ...Array(6).fill('vvvvvvvv'), 'XYvvvvvv'], // side to side
+  ['vvvvvvvv', 'vvvvvvvv', 'vvvXYvvv', 'vvv..vvv', 'vvvyxvvv', 'vvvvvvvv', 'vvvvvvvv', 'vvvvvvvv'], // keyhole
+  ['vvvxy^YX', 'vvvvv^^^', 'vvvvv^^^', 'vvvvv^^^', 'vvv..^^^', 'vvv..^^^', 'vv>>>^^^', 'v>>>>>^^', '>>>>>>>^'], // maze
+  // Three
+  ['vvvv.xyz', ...Array(6).fill('vvvv.vvv'), 'XYZv.vvv'], // two rooms
+  ['x>>>>>>v', 'y>>>>>vv', 'z>>>>vvv', '.....vvv', '>>>X.vvv', '>>>Y.vvv', '>>>Z.vvv', '>>>>.vvv'], // cloister
+  // Four
+  ['vvvvvvvv', 'vvvvvvvv', 'vvvvvvvv', 'XY.vv.ZW', 'zw.vv.xy', 'vvvvvvvv', 'vvvvvvvv', 'vvvvvvvv'], // changing places
+  ['>>>>>>>X', 'x>>>>>>>', '>>>>>>>Y', 'y>>>>>>>', '>>>>>>>Z', 'z>>>>>>>', '>>>>>>>W', 'w>>>>>>>'], // lines of a book
+  [...Array(7).fill('vvvv^^^^'), 'XYZWwzyx'], // fountain
+];
+
 const FLIPPED = { '<': '>', '>': '<' };
 export const mirrored = shape => shape.map(row => [...row].reverse().map(mark => FLIPPED[mark] || mark).join(''));

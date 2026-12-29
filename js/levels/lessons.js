@@ -11,6 +11,7 @@
 //   { text }             any move; the last step lasts until the lesson is over
 // deal: which of the board's many deals to use: one where the move shown does
 // only what it says (tests/unit/shownMoves.test.js).
+// tide: whether it turns at a Full Moon.
 // late: it came to the game after some had passed its level, who still get it.
 // A lesson is over when its goals are met, when its blockers are gone (clear:
 // true), or otherwise when every step is done.
@@ -19,7 +20,7 @@ import { isFree } from '../core/blockers.js';
 import { createGame } from '../core/play.js';
 import { legalMoves, suggestMove } from '../core/moves.js';
 import { opensAt } from './introductions.js';
-import { kindsUpTo, parseLayout } from './layout.js';
+import { kindsUpTo, parseLayout, tidal } from './layout.js';
 
 const collect = (kind, count) => ({ type: 'collect', kind, count });
 const PLAIN = Array(6).fill('######');
@@ -176,6 +177,37 @@ export const LESSONS = [
     limit: 6, rows: PLAIN,
     steps: [{ text: 'Tap the Quill below, then the glowing piece.', power: 'quill', at: [2, 3] }, { text: 'There’s your Comet. Swap it to set it off.', use: true }],
   },
+  {
+    id: 'ghost', deal: 125, late: true, title: 'Wandering ghosts', cheer: 'Boo to you too!', picture: [{ blocker: 'ghost' }, ...three('potion')],
+    text: 'Ghosts drift one cell after every move. Match right beside one to catch it, before it wanders off. A blast catches them too.',
+    limit: 24, clear: true, rows: ['######', '####G#', '######', '###G##', '######', '######'], pieces: at('potion', [0, 3], [1, 3], [2, 4]),
+    steps: [{ text: 'Make this match right beside the ghost.', move: [[2, 4], [2, 3]] }, { text: 'Caught! Follow the other one, and match right beside it.' }],
+  },
+  {
+    id: 'gate', deal: 2, late: true, title: 'Moon gates', cheer: 'Open sesame!', picture: [{ blocker: 'gate' }, '>', 'moonDial'],
+    text: 'Moon gates shut off part of the board, and no match or blast will break them. At the Full Moon they all swing open, for good.',
+    limit: 12, moonStart: 5, clear: true, rows: ['######', '######', '######', '######', '#DDDD#', '#DDDD#'], pieces: at('potion', [0, 2], [1, 2], [2, 3]),
+    steps: [{ text: 'Make this match, and watch the moon dial turn.', move: [[2, 3], [2, 2]] }, { text: 'One more move brings the Full Moon.' }],
+  },
+  {
+    id: 'mirrors', deal: 9, late: true, title: 'Mirror pairs', cheer: 'Through the looking glass!', picture: [{ familiar: 'cat' }, { mirror: 'into' }, '>', { mirror: 'out' }, { familiar: 'cat' }],
+    text: 'Mirrors come in pairs. Whatever runs into one comes out of its twin, so a match on one side of the board can move pieces on the other.',
+    limit: 20, goals: [{ type: 'familiars' }],
+    rows: ['#####x', '######', '######', '######', 'F#####', 'X#####'], pieces: at('moon', [5, 3], [5, 4], [4, 5]),
+    steps: [{ text: 'Make this match, and keep an eye on the cat.', move: [[4, 5], [5, 5]] }, { text: 'Out it came! Clear the pieces ahead of the cat to bring it to the lit doorway.' }],
+  },
+  {
+    id: 'pot', deal: 9, late: true, title: 'The bubbling pot', cheer: 'What a splash!', picture: [...three('potion'), { blocker: 'pot' }, '>', { special: 'bomb' }],
+    text: 'A pot takes up four cells, and it’s hungry. Every match beside it feeds it once. The fourth fills it, and it bursts along its rows and columns.',
+    limit: 24, clear: true, rows: ['######', '######', '##PP##', '##PP##', '######', '######'], pieces: at('potion', [1, 1], [1, 2], [0, 3]),
+    steps: [{ text: 'Make this match right beside the pot.', move: [[0, 3], [1, 3]] }, { text: 'One star lit! Keep matching beside the pot until all four are.' }],
+  },
+  {
+    id: 'tide', late: true, title: 'The turning tide', cheer: 'The tide has turned!', picture: ['down', 'moon', 'moonDial', 'moon', 'up'],
+    text: 'On some boards the moon pulls the tide. At each Full Moon it turns, and every piece flows the other way until the next.',
+    limit: 12, moonStart: 5, rows: PLAIN, tide: true,
+    steps: [{ text: 'Make a match. New pieces fall in from above, for now.' }, { text: 'One more move brings the Full Moon, and the tide turns with it.' }, { text: 'Now pieces rise! Make a match and watch them come in from below.' }],
+  },
 ].map(lesson => ({ goals: [], clear: false, kinds: 4, from: lesson.from || opensAt(lesson.id), ...lesson }));
 
 export const isTutorial = lesson => lesson.from === 1;
@@ -199,9 +231,10 @@ export const pointsOutMoves = ({ skippedLesson, settings }) => settings.hints &&
 
 // ---- Playing one ----
 
-export function startLesson({ id, deal = 0, rows, pieces, flow, kinds, goals, limit, moonStart, from }) {
+export function startLesson({ id, deal = 0, rows, pieces, flow, tide, kinds, goals, limit, moonStart, from }) {
+  const layout = parseLayout(rows, pieces, flow);
   return createGame({
-    layout: parseLayout(rows, pieces, flow), kinds: kindsUpTo(kinds), goals, moveLimit: limit, moonDial: moonStart !== undefined, moonStart, squares: from >= opensAt('raven'),
+    layout: tide ? tidal(layout) : layout, kinds: kindsUpTo(kinds), goals, moveLimit: limit, moonDial: moonStart !== undefined, moonStart, squares: from >= opensAt('raven'),
     boardSeed: hash(`lesson ${id} ${deal}`), fallSeed: hash(`lesson falls ${id} ${deal}`),
   });
 }

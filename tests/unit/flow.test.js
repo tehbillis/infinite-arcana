@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { KINDS } from '../../js/config.js';
 import { cellAt, colOf, openCells, rowOf } from '../../js/core/board.js';
-import { HEADINGS, turnsIn } from '../../js/core/flow.js';
+import { HEADINGS, isFlowing, turnsIn } from '../../js/core/flow.js';
 import { findGroups } from '../../js/core/matching.js';
 import { legalMoves } from '../../js/core/moves.js';
 import { createGame, play } from '../../js/core/play.js';
 import { createRng } from '../../js/core/rng.js';
 import { parseLayout } from '../../js/levels/layout.js';
-import { FLOWING, mirrored } from '../../js/levels/shapes.js';
+import { FLOWING, LOOKING_GLASS, SHAPES, mirrored } from '../../js/levels/shapes.js';
 import { draw, ofType } from './helpers.js';
 
 const swap = (state, a, b) => play(state, { type: 'swap', a, b });
@@ -59,7 +59,42 @@ test('lanes that meet head on both end there', () => {
   assert.deepEqual(draw(['cpua'], { arrows: ['>><<'] }).flow.lanes, [[0, 1], [3, 2]]);
 });
 
-const BOTH_WAYS = FLOWING.flatMap(shape => [shape, mirrored(shape)]);
+// The left lane runs into the mirror at its foot and on down the right one.
+const MIRRORS = ['cp.x', 'uauc', 'pcpm', 'aeua', 'Xpcm'];
+
+test('what runs into one mirror comes out of the other', () => {
+  const { flow } = draw(MIRRORS);
+  assert.deepEqual(flow.lanes, [[0, 4, 8, 12, 7, 11, 15, 19], [1, 5, 9, 13, 17], [6, 10, 14, 18]]);
+  assert.deepEqual(flow.mirrors, [{ into: 16, out: 3, from: 12, to: 7 }]);
+  assert.equal(turnsIn(flow), 0, 'it is no corner');
+  assert.ok(isFlowing(flow), 'though everything falls');
+});
+
+test('clearing below one mirror brings pieces through the pair, with both on their path', () => {
+  const { events } = play(draw(MIRRORS), { type: 'athame', at: 19 });
+  const [{ falls }] = ofType(events, 'fell'), [{ pieces }] = ofType(events, 'spawned');
+  assert.deepEqual(falls.map(f => [f.from, ...f.path]), [[15, 19], [11, 15], [7, 11], [12, 16, 3, 7], [8, 12], [4, 8], [0, 4]]);
+  assert.deepEqual(pieces.map(p => [p.entrance, ...p.path]), [[0, 0]], 'new ones come in only where the first lane starts');
+});
+
+test('a familiar goes through the mirrors and home at the end of the second lane', () => {
+  const goals = [{ type: 'familiars', left: 1 }], options = { familiars: [12], goals };
+  let state = draw(MIRRORS, options);
+  for (let hit = 0; hit < 4; hit++) {
+    assert.equal(state.status, 'playing');
+    state = play(state, { type: 'athame', at: 19 }).state;
+  }
+  assert.equal(state.status, 'won');
+});
+
+test('a mirror needs its twin, and one lane each to take from and give to', () => {
+  assert.throws(() => parseLayout(['v', 'X']), /on its own/);
+  assert.throws(() => parseLayout(['vx', 'Xv', '^.']), /Bad flow/, 'two lanes run into one');
+  assert.throws(() => parseLayout(['vx', 'X.']), /Bad flow/, 'the other leads nowhere');
+  assert.throws(() => parseLayout(['x', 'v', 'X']), /circle/, 'it feeds itself');
+});
+
+const BOTH_WAYS = [...FLOWING, ...LOOKING_GLASS].flatMap(shape => [shape, mirrored(shape)]);
 
 test('every flowing shape brings pieces in from outside it and reaches every cell', () => {
   for (const shape of BOTH_WAYS) {
@@ -78,6 +113,11 @@ test('the flowing shapes run from no turns to several, and none is there twice',
   for (const count of [0, 1, 2, 3, 4]) assert.ok(turns.includes(count), `${count} turns`);
   const names = FLOWING.map(shape => shape.join('/'));
   assert.equal(new Set(names).size, names.length);
+});
+
+test('the boards with mirrors have one pair to four, and use each mirror once', () => {
+  const counts = LOOKING_GLASS.map(shape => parseLayout(shape).flow.mirrors.length);
+  assert.deepEqual([...new Set(counts)], [1, 2, 3, 4], 'fewest first');
 });
 
 test('hundreds of random moves leave every flowing board sound', () => {
@@ -103,11 +143,27 @@ test('hundreds of random moves leave every flowing board sound', () => {
 });
 
 globalThis.matchMedia ||= () => ({ matches: false }); // lanes.js asks about motion
-const { BEAM, beamsOf } = await import('../../js/view/lanes.js');
+const { BEAM, beamsOf, stretches } = await import('../../js/view/lanes.js');
 
 test('moonbeams come in waves, with quiet between them on every shape', () => {
   for (const shape of BOTH_WAYS) {
     const wave = Math.max(...beamsOf(parseLayout(shape)).map(beam => beam.wait)) + BEAM.sweep;
     assert.ok(wave < BEAM.every * 0.75, `${Math.round(wave)} ms of ${BEAM.every} on ${shape.join('/')}`);
+  }
+});
+
+test('a lane is drawn in one ribbon only where its cells touch, never across a gap or a mirror', () => {
+  assert.deepEqual(stretches(draw(['cpu', 'm.a', 'cpu']), [1, 7]), [[1], [7]]);
+  for (const layout of [...SHAPES, ...FLOWING, ...LOOKING_GLASS].map(shape => parseLayout(shape))) {
+    for (const lane of layout.flow.lanes) {
+      const ribbons = stretches(layout, lane);
+      assert.deepEqual(ribbons.flat(), lane, 'every cell once, in order');
+      for (const ribbon of ribbons) {
+        for (const [at, i] of ribbon.slice(1).entries()) {
+          const before = ribbon[at];
+          assert.equal(Math.abs(colOf(layout, i) - colOf(layout, before)) + Math.abs(rowOf(layout, i) - rowOf(layout, before)), 1);
+        }
+      }
+    }
   }
 });
