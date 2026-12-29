@@ -592,6 +592,70 @@ function nightshade(ctx) {
   dot(ctx, 0, 0, 4.4, '#7a4310'); dot(ctx, 0, 0, 3.4, glow(ctx, -1, -1, 4, '#fffbe0', '#ffd257'));
 }
 
+// A great iron pot of green brew. A star lights on it each time it is fed.
+function pot(ctx, layers) {
+  const fed = 4 - layers, body = 'M-41 -14C-52 12 -42 40 0 40S52 12 41 -14Z', rim = 'M-46 -17A46 10.5 0 1 1 46 -17A46 10.5 0 1 1 -46 -17Z', brew = 'M-39 -18A39 6.6 0 1 1 39 -18A39 6.6 0 1 1 -39 -18Z';
+  const feet = 'M-31 29L-35 45Q-31 49 -26 46L-16 36ZM31 29L35 45Q31 49 26 46L16 36Z';
+  dot(ctx, 0, -20, 34, glow(ctx, 0, -20, 34, `rgba(120, 255, 170, ${0.3 + fed * 0.16})`, 'rgba(60, 220, 140, 0)'));
+  mount(ctx, feet, body, rim);
+  plate(ctx, feet, PURPLE, undefined, { depth: 3 });
+  plate(ctx, body, PURPLE, () => {
+    cut(ctx, 'rgba(31, 7, 72, 0.7)', 1.6, [45, -4, 47, 22, 17, 38], [41, 4, 40, 22, 16, 34]);
+    cut(ctx, 'rgba(236, 216, 255, 0.85)', 2.6, [-41, -4, -43, 14, -31, 28]);
+  }, { depth: 7 });
+  plate(ctx, rim, GILT, undefined, { depth: 1.6, r: 34 });
+  stroke(ctx, brew, GREEN.ink, 2.4); shape(ctx, brew, GREEN.base);
+  within(ctx, new Path2D(brew), () => shape(ctx, 'M-46 -15Q-10 -22 46 -16V0H-46Z', GREEN.light));
+  for (const [x, y, r] of [[-14, -21, 5.6], [16, -20, 4.6], [2, -27, 7.4], [-25, -26, 5], [26, -29, 6], [-9, -38, 5.4], [13, -41, 4.4]].slice(0, 1 + fed * 2)) {
+    dot(ctx, x, y, r + 1.2, GREEN.ink); dot(ctx, x, y, r, glow(ctx, x - r * 0.3, y - r * 0.4, r * 1.3, '#ffffff', GREEN.light, GREEN.base));
+  }
+  STARS.forEach(([x, y], i) => {
+    dot(ctx, x, y, 8.6, PURPLE.ink); dot(ctx, x, y, 7.4, i < fed ? glow(ctx, x, y, 7.4, '#fffbe0', '#f7b830') : '#2c0f63');
+    spark(ctx, x, y, 7, i < fed ? '#ffffff' : '#6a3fb4');
+  });
+}
+const STARS = [[-28, 9], [-10, 17], [10, 17], [28, 9]];
+
+// A shut gate of night and gilt, with the moon for a lock.
+function gate(ctx) {
+  const arch = 'M-44 47V-14C-44 -36 -26 -47 0 -47S44 -36 44 -14V47Z', inner = 'M-34 44V-12C-34 -28 -20 -37 0 -37S34 -28 34 -12V44Z';
+  mount(ctx, arch);
+  plate(ctx, arch, STONE, () => cut(ctx, 'rgba(32, 32, 74, 0.6)', 1.6, ...mirrored([[44, 24, 39, 25, 33, 24], [44, 2, 39, 2, 33, 0], [41, -22, 36, -18, 31, -17], [27, -39, 24, -34, 22, -29], [9, -47, 8, -42, 7, -36]])), { depth: 4 });
+  plate(ctx, inner, NIGHT, () => dot(ctx, 0, -4, 40, glow(ctx, 0, -4, 38, 'rgba(150, 130, 255, 0.55)', 'rgba(90, 80, 200, 0)')), { depth: 3, shine: 0.25 });
+  within(ctx, new Path2D(inner), () => {
+    for (const x of [-25, -12.5, 0, 12.5, 25]) { stroke(ctx, `M${x} -44V48`, '#2c1505', 6); stroke(ctx, `M${x} -44V48`, foil(ctx), 3.4); }
+    for (const y of [-19, 30]) { stroke(ctx, `M-40 ${y}H40`, '#2c1505', 6); stroke(ctx, `M-40 ${y}H40`, foil(ctx), 3.4); }
+  });
+  dot(ctx, 0, 6, 20.6, '#2c1505'); dot(ctx, 0, 6, 18.8, foil(ctx, 20)); dot(ctx, 0, 6, 15.4, NIGHT.ink);
+  dot(ctx, 0, 6, 14.4, glow(ctx, -3, 2, 18, '#5a57b8', '#2b2a72', '#141542'));
+  at(ctx, -0.6, 6, -0.5, () => shape(ctx, crescent(10.4), '#ffe07a'));
+  spark(ctx, 6, 5, 4, '#fff6cf');
+}
+
+// A little lost ghost, a moon on its brow.
+const SPIRIT = { light: '#ffffff', base: '#e9e6ff', dark: '#a7a2e2', ink: '#231b57' };
+function ghost(ctx) {
+  const sheet = 'M-34 42V-7C-34 -31 -19 -46 0 -46S34 -31 34 -7V42L22.6 33L11.4 45L0 34L-11.4 45L-22.6 33Z', arm = 'M31 6C39 3 46 8 45 15C44 22 36 23 30 20Z';
+  dot(ctx, 0, 2, 49, glow(ctx, 0, 0, 49, 'rgba(190, 180, 255, 0.55)', 'rgba(150, 140, 240, 0.28)', 'rgba(150, 140, 240, 0)'));
+  const arms = paint => { for (const s of [-1, 1]) at(ctx, 0, 0, 0, paint, s, 1); };
+  arms(() => stroke(ctx, arm, foil(ctx), 7.6));
+  mount(ctx, sheet);
+  arms(() => plate(ctx, arm, SPIRIT, undefined, { depth: 2 }));
+  plate(ctx, sheet, SPIRIT, () => {
+    const fold = 'rgba(70, 58, 150, 0.55)';
+    cut(ctx, fold, 1.8, ...mirrored([[11.4, 45, 13, 34, 10, 24], [22.6, 34, 24, 27, 22, 20], [29, 40, 30, 32, 29, 26, 0.8]]), [0, 35, 0.6, 30, 0, 25]);
+    cut(ctx, 'rgba(255, 255, 255, 0.9)', 1.6, [-28, -8, -27, -28, -12, -38], [-24, -4, -23, -18, -17, -25, 0.8]);
+    for (const s of [-1, 1]) dot(ctx, s * 21, 9, 6.4, glow(ctx, s * 21, 9, 6.4, 'rgba(255, 120, 170, 0.75)', 'rgba(255, 120, 170, 0)'));
+  }, { depth: 6 });
+  for (const s of [-1, 1]) at(ctx, s * 11.6, -5, 0, () => {
+    shape(ctx, 'M0 -10.4C5.6 -10.4 8 -5 8 0S5.6 10.4 0 10.4S-8 5 -8 0S-5.6 -10.4 0 -10.4Z', '#1a1243');
+    dot(ctx, -2.4, -4.2, 3.2, '#ffffff'); dot(ctx, 2.8, 4, 1.6, '#cfc6ff');
+  });
+  shape(ctx, 'M0 9.4C3.6 9.4 5 12 5 14.6S3.4 20 0 20S-5 17.4 -5 14.6S-3.6 9.4 0 9.4Z', '#1a1243');
+  shape(ctx, 'M0 15.4C2 15.4 3 16.8 2.8 18Q0 20.4 -2.8 18C-3 16.8 -2 15.4 0 15.4Z', '#ff86a8');
+  at(ctx, 0, -29, -0.4, () => { stroke(ctx, crescent(6.4), '#43230a', 3.4); shape(ctx, crescent(6.4), '#ffd866'); });
+}
+
 // A round-cornered square walked at an even pace: the point at t (0 to 1), and which way is out.
 // The piece it wants hangs in the glass.
 const WANTED = { moon, crystal, potion, mushroom, candle, eye };
@@ -746,6 +810,6 @@ export default {
   art: {
     moon, crystal, potion, mushroom, candle, eye, cat, owl,
     cometRow: ctx => comet(ctx, 0), cometCol: ctx => comet(ctx, Math.PI / 2), bomb, prism, raven,
-    thorns, shell, tombstone, nightshade, lantern, seal, athame, broom, cauldron, moonCharm, wands, quill,
+    thorns, shell, tombstone, nightshade, lantern, ghost, gate, pot, seal, athame, broom, cauldron, moonCharm, wands, quill,
   },
 };

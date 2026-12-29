@@ -38,7 +38,7 @@ test('no blocker appears before it is introduced, and each first comes alone', (
     }
     types.forEach(type => met.add(type));
   }
-  assert.deepEqual([...met].sort(), ['lantern', 'nightshade', 'shell', 'thorns', 'tombstone']);
+  assert.deepEqual([...met].sort(), ['gate', 'ghost', 'lantern', 'nightshade', 'pot', 'shell', 'thorns', 'tombstone']);
 });
 
 test('boards flow from their lesson on, turn more corners later, and always at a Full Moon', () => {
@@ -53,6 +53,30 @@ test('boards flow from their lesson on, turn more corners later, and always at a
     most[turns] = (most[turns] || 0) + 1;
   }
   for (const turns of GENERATOR.turnsFrom.keys()) assert.ok(most[turns], `some level turns ${turns} corners`);
+});
+
+test('mirrors come with their lesson, one pair at first and more later', () => {
+  const lesson = opensAt('mirrors'), pairs = n => level(n).layout.flow.mirrors.length, seen = new Set();
+  for (let n = 1; n <= LAST_BAKED; n++) {
+    const count = pairs(n);
+    if (n < lesson) assert.equal(count, 0, `level ${n}`);
+    if (count) assert.ok(n >= GENERATOR.mirrorsFrom[count], `${count} pairs on level ${n}`);
+    seen.add(count);
+  }
+  assert.equal(pairs(lesson), 1);
+  assert.deepEqual([...seen].sort(), [...GENERATOR.mirrorsFrom.keys()]);
+});
+
+test('the tide comes with its lesson, never with familiars or mirrors, and leaves both ends of a lane clear', () => {
+  const lesson = opensAt('tide'), tidal = Array.from({ length: LAST_BAKED }, (_, i) => i + 1).filter(n => level(n).layout.ebb);
+  assert.equal(tidal[0], lesson);
+  assert.ok(tidal.length > 15, `${tidal.length} levels`);
+  for (const n of tidal) {
+    const { layout: { flow, ebb, familiars, blockers } } = level(n);
+    assert.deepEqual([flow.mirrors.length, familiars.length], [0, 0], `level ${n}`);
+    for (const lane of flow.lanes) assert.ok(!blockers[lane[0]], `level ${n}: a way in is blocked`);
+    for (const lane of ebb.lanes) assert.ok(!blockers[lane[0]] || blockers[lane[0]] === 'gate', `level ${n}: a way in is blocked once the tide turns`); // gates are open by then
+  }
 });
 
 test('a level is the same every time, with new falls on each attempt', () => {

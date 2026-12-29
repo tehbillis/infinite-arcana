@@ -10,9 +10,9 @@
 // made: new specials to leave behind
 import { SCORE } from '../config.js';
 import { besides } from './board.js';
-import { BLOCKERS, answersTo } from './blockers.js';
+import { BLOCKERS, answersTo, canBreak, wholeOf } from './blockers.js';
 import { progressGoals } from './goals.js';
-import { SPECIALS } from './specials.js';
+import { SPECIALS, crossOf } from './specials.js';
 import { bestTargets } from './worth.js';
 
 export const clearingOf = parts => ({ hits: [], matched: [], blasts: [], made: [], spent: new Set(), ...parts });
@@ -57,22 +57,26 @@ export function clearPieces(turn, { hits, matched, made, blasts: opening, spent 
   state.score += points;
   events.push({ type: 'cleared', step, cells, blasts, blockers, seals, points });
   if (made.length) events.push({ type: 'made', pieces: made });
-  countTowardsGoals(turn, cells, seals);
+  countTowardsGoals(turn, cells, seals, blockers);
 }
 
 function breaksFromBeside(board, i) {
   const blocker = board.blockers[i];
-  return !!blocker && !BLOCKERS[blocker.type].matches;
+  return canBreak(blocker) && !BLOCKERS[blocker.type].matches;
 }
 
-// Each blocker loses at most one layer a step.
-function wearBlockers(turn, cells) {
-  const { state } = turn;
-  return cells.map(index => {
+// Each blocker loses at most one layer a step, however many of its cells were hit.
+function wearBlockers(turn, struck) {
+  const { state } = turn, worn = new Set();
+  return struck.flatMap(index => {
+    if (worn.has(index)) return [];
+    const cells = wholeOf(state, index);
+    cells.forEach(cell => worn.add(cell));
     const { type, layers, kind } = state.blockers[index];
-    state.blockers[index] = layers > 1 ? { type, layers: layers - 1 } : null;
+    for (const cell of cells) state.blockers[cell] = layers > 1 ? { ...state.blockers[cell], layers: layers - 1 } : null;
     if (BLOCKERS[type].spreads) turn.cutBack = true;
-    return { index, type, layers: layers - 1, ...(kind && { kind }) };
+    if (BLOCKERS[type].bursts && layers === 1) turn.bursting.push({ index: cells[0], effect: type, cells: crossOf(state, cells), flights: [] });
+    return [{ index, type, layers: layers - 1, ...(kind && { kind }), ...(cells.length > 1 && { cells }) }];
   });
 }
 
@@ -80,8 +84,9 @@ function breakSeals(state, cells) {
   return cells.filter(({ index }) => state.seals[index]).map(({ index }) => ({ index, layers: --state.seals[index] }));
 }
 
-function countTowardsGoals(turn, cells, seals) {
+function countTowardsGoals(turn, cells, seals, blockers) {
   const kinds = new Set(cells.map(c => c.kind).filter(Boolean));
   for (const kind of kinds) progressGoals(turn, 'collect', kind, cells.filter(c => c.kind === kind).map(c => c.index));
   progressGoals(turn, 'seals', null, seals.map(s => s.index));
+  progressGoals(turn, 'ghosts', null, blockers.filter(b => b.type === 'ghost').map(b => b.index));
 }

@@ -2,7 +2,7 @@
 // blocker, where nothing can run, they slide in from the lane beside.
 import { openCells } from './board.js';
 import { isFree } from './blockers.js';
-import { isCorner } from './flow.js';
+import { isCorner, mirrorsTo } from './flow.js';
 
 const isEmpty = (board, i) => !board.pieces[i] && !board.blockers[i];
 
@@ -11,7 +11,7 @@ export function refill(turn, newPiece) {
   const journeys = new Map(); // by piece id: { id, piece, from, entrance, height, path }
   const entered = new Map(); // how many new pieces have come in at each entrance
 
-  // `path` lists where a piece goes, with every corner on the way.
+  // `path` lists where a piece goes, with every corner and mirror on the way.
   const move = (piece, from, path) => {
     if (!journeys.has(piece.id)) journeys.set(piece.id, { id: piece.id, piece, from, path: [] });
     journeys.get(piece.id).path.push(...path);
@@ -20,7 +20,15 @@ export function refill(turn, newPiece) {
   };
 
   function runLane(lane) {
-    const wayTo = (start, end) => [...lane.slice(start + 1, end).filter(i => isCorner(flow, i)), lane[end]];
+    const wayTo = (start, end) => {
+      const way = [];
+      for (let at = start + 1; at <= end; at++) {
+        const pair = mirrorsTo(flow, lane[at]);
+        if (pair) way.push(pair.into, pair.out);
+        if (at < end && isCorner(flow, lane[at])) way.push(lane[at]);
+      }
+      return [...way, lane[end]];
+    };
     let free = []; // empty places ahead, furthest first
     for (let at = lane.length - 1; at >= 0; at--) {
       const i = lane[at];

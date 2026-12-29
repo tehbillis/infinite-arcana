@@ -43,6 +43,8 @@ export const HINT_VALUE = {
   collects: 1, // for each piece a goal still wants
   breaksSeal: 2,
   strikesBlocker: 1.5,
+  bursts: 6, // a pot with one more match
+  catchesGhost: 2.5, // on top of striking a blocker
   freesFamiliar: 2, // for each piece cleared from in front of one
 };
 
@@ -58,8 +60,12 @@ export const FEEL = {
   appear: 240,
   transform: 320,
   shuffle: 520,
+  tide: 1100, // the wave that runs down every lane as the tide turns
   goHome: 420,
   creep: 220,
+  drift: 300,
+  gulp: 320,
+  gates: 480, // for one to rise out of the way
   beforeFinale: 500,
   finaleSpeed: 1.6,
   skipSpeed: 40,
@@ -76,7 +82,7 @@ export const FEEL = {
   cascadeSpeedup: 0.07, // each cascade step plays this much faster
   cascadeSpeedMax: 1.6,
   queuedSpeed: 1.6, // hurry the settling when the player has already made their next move
-  shake: { cometRow: 4, cometCol: 4, broom: 4, bomb: 7, prism: 8, raven: 0, pair: 12 }, // pixels
+  shake: { cometRow: 4, cometCol: 4, broom: 4, bomb: 7, prism: 8, raven: 0, pot: 12, pair: 12 }, // pixels
   shakeMax: 14,
   shakeFade: 260,
   hintIdle: 15000, // without a touch before a move is hinted at, and again after that
@@ -126,13 +132,19 @@ export const GENERATOR = {
   twoGoals: 0.4, // share of ordinary levels with two goals; Full Moons always have two
   flowing: [0.2, 0.6], // share of boards that flow, from a chapter's first level to its ninth; Full Moons always do
   turnsFrom: [25, 25, 60, 100, 100], // the level from which lanes may turn this many corners: none, one, two...
+  shareOf: { mirrors: 0.2, tide: 0.2 }, // the levels with each of these, once met
+  mirrorsFrom: [91, 91, 93, 104, 111], // the level from which a board may have this many pairs: none, one, two...
   smallBoard: 42, // cells: below this, four kinds are lively enough
   sixKindsFrom: 45,
   sixKinds: 0.2,
   plainLevels: 0.2, // levels with no blockers, for breathing room
   twoBlockersFrom: 50,
   twoBlockers: 0.4,
-  blockers: { tombstone: [4, 9], thorns: [4, 10], shell: [3, 8], nightshade: [2, 4], lantern: [3, 7] },
+  blockers: { tombstone: [4, 9], thorns: [4, 10], shell: [3, 8], nightshade: [2, 4], lantern: [3, 7], ghost: [2, 4], gate: [6, 12], pot: [1, 2] },
+  twoPots: 0.5, // share of boards with room for two pots that have both
+  gateDepth: [2, 3], // cells shut at the end of each gated lane
+  gateLanes: 6, // cells: a lane shorter than this keeps its end open
+  ghosts: [4, 6], // when catching them is the goal
   seals: [10, 22],
   doubleSeals: 0.4, // share of seals with two layers, late on
   sealsAlong: [0.2, 1], // how far along a lane

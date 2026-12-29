@@ -80,7 +80,7 @@ export function createHud({ onBack, sound }) {
     },
     setMoon(state) {
       dial.style.visibility = state.moonDial ? 'visible' : 'hidden';
-      showDial(state.moon);
+      showDial(state.moon, !!state.ebb);
       return state.moonDial && isFullMoon(state.moon);
     },
     addScore: value => setScore(points + value),

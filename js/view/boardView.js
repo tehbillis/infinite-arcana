@@ -2,9 +2,10 @@
 // animations move about; it knows nothing of the rules.
 import { cellAt, colOf, rowOf } from '../core/board.js';
 import { isFlowing } from '../core/flow.js';
-import { beamsOf, drawBeams, paintDoors, paintLanes } from './lanes.js';
+import { beamsOf, drawBeams, drawWave, paintDoors, paintLanes } from './lanes.js';
 import { createSprites } from './sprites.js';
 import { layoutBoard } from './layout.js';
+import { paintMirrors } from './mirrors.js';
 
 const FRAME_GILT = ['#ffe7a0', '#d2a64a', '#a8762a', '#d2a64a', '#8a5a1e'];
 const TOUCH_REACH = 0.62; // how far from a piece's centre still counts as touching it
@@ -16,7 +17,11 @@ export function createBoardView(canvas, theme, effects) {
   let cursor = null; // keyboard cursor: { index, picked }
   let selected = null, full = false, highlights = [];
   let beams = [], appeared = 0; // only a flowing board has beams, and they start when it appears
+  let wave = null; // how far the turn of the tide has run, from 0 to 1
   let blockers = [], seals = []; // as shown, which can lag behind the rules
+  let roaming = []; // blockers out of their cells: { blocker, x, y, alpha }
+
+  const showsFlow = () => isFlowing(board.flow) || !!board.ebb;
 
   function resize() {
     const { width, height } = canvas.getBoundingClientRect();
@@ -38,7 +43,8 @@ export function createBoardView(canvas, theme, effects) {
     g.scale(ratio, ratio);
     g.translate(layout.x, layout.y);
     const { cell } = layout;
-    const eachCell = draw => board.open.forEach((open, i) => open && draw(colOf(board, i) * cell, rowOf(board, i) * cell, i));
+    const glass = board.flow.mirrors.flatMap(({ into, out }) => [into, out]); // framed with the cells
+    const eachCell = draw => board.open.forEach((open, i) => (open || glass.includes(i)) && draw(colOf(board, i) * cell, rowOf(board, i) * cell, i));
     // A gilt frame round the whole shape: cells outlined ever thinner, then
     // filled over.
     g.lineJoin = 'round';
@@ -51,8 +57,9 @@ export function createBoardView(canvas, theme, effects) {
     }
     g.fillStyle = theme.cellGap;
     eachCell((x, y) => g.fillRect(x, y, cell, cell));
-    if (isFlowing(board.flow)) {
+    if (showsFlow()) {
       paintLanes(g, board, cell, theme);
+      paintMirrors(g, board, cell, theme);
       if (board.goals.some(goal => goal.type === 'familiars')) paintDoors(g, board, cell, theme);
     } else eachCell((x, y, i) => {
       g.fillStyle = (colOf(board, i) + rowOf(board, i)) % 2 ? theme.cellDark : theme.cellLight;
@@ -86,8 +93,10 @@ export function createBoardView(canvas, theme, effects) {
     const resized = !board || board.open !== state.open;
     blockers = state.blockers.slice();
     seals = state.seals.slice();
+    roaming = [];
     board = state;
-    beams = isFlowing(state.flow) ? beamsOf(state) : [];
+    beams = showsFlow() ? beamsOf(state) : [];
+    wave = null;
     actors.clear();
     state.pieces.forEach((piece, i) => piece && put(piece, colOf(state, i), rowOf(state, i)));
     if (resized) {
@@ -113,6 +122,16 @@ export function createBoardView(canvas, theme, effects) {
   function drawInCells(list, spriteOf) {
     const { cell } = layout;
     list.forEach((item, i) => item && ctx.drawImage(spriteOf(item), colOf(board, i) * cell, rowOf(board, i) * cell, cell, cell));
+  }
+
+  // A wide blocker is drawn once, over all four of its cells.
+  function drawBlockers() {
+    const { cell } = layout;
+    blockers.forEach((blocker, i) => {
+      if (!blocker || blocker.corner) return;
+      const width = blocker.corner === 0 ? cell * 2 : cell, swell = blocker.swell || 0;
+      ctx.drawImage(sprites.blocker(blocker), colOf(board, i) * cell - swell * width / 2, rowOf(board, i) * cell - swell * width, width * (1 + swell), width * (1 + swell));
+    });
   }
 
   function drawHalo(cell) {
@@ -145,10 +164,16 @@ export function createBoardView(canvas, theme, effects) {
     ctx.scale(ratio, ratio);
     ctx.translate(layout.x, layout.y);
     drawInCells(seals, sprites.seal);
-    drawBeams(ctx, beams, layout.cell, theme, performance.now() - appeared);
+    if (wave === null) drawBeams(ctx, beams, layout.cell, theme, performance.now() - appeared);
+    else drawWave(ctx, board, layout.cell, theme, wave);
     for (const index of highlights) outlineCell(index, theme.moonlight, 2);
     for (const actor of actors.values()) if (!actor.held) drawActor(actor);
-    drawInCells(blockers, sprites.blocker);
+    drawBlockers();
+    for (const { blocker, x, y, alpha } of roaming) {
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(sprites.blocker(blocker), x * layout.cell, y * layout.cell, layout.cell, layout.cell);
+    }
+    ctx.globalAlpha = 1;
     for (const actor of actors.values()) if (actor.held) drawActor(actor);
     if (cursor) outlineCell(cursor.index, cursor.picked ? '#fff' : theme.moonlight, cursor.picked ? 5 : 2);
     effects.draw(ctx, layout.cell, board.cols, sprites, theme);
@@ -167,8 +192,10 @@ export function createBoardView(canvas, theme, effects) {
     actor: id => actors.get(id),
     remove: id => actors.delete(id),
     colourOf: piece => (piece?.kind ? theme.pieces[piece.kind] : theme.moonlight),
+    mirrorColour: n => theme.mirrors[n],
     sealColour: theme.seal,
     dustColour: '#a99fc6',
+    brewColour: theme.pieces.potion,
     centreOf: index => [colOf(board, index) + 0.5, rowOf(board, index) + 0.5],
     size: () => ({ cols: board.cols, rows: board.rows }),
 
@@ -196,10 +223,32 @@ export function createBoardView(canvas, theme, effects) {
     cellNear: (x, y) => cellAt(board, Math.floor(x), Math.floor(y)),
 
     setBlocker(index, blocker) { blockers[index] = blocker; },
+    blockerAt: index => blockers[index],
+    // Takes a blocker out of its cell, to be moved about until it is put down in another.
+    liftBlocker(index) {
+      const lifted = { blocker: blockers[index], x: colOf(board, index), y: rowOf(board, index), alpha: 1 };
+      blockers[index] = null;
+      roaming.push(lifted);
+      return lifted;
+    },
+    letGo(lifted) { roaming = roaming.filter(other => other !== lifted); },
+    putDown(lifted, index) {
+      this.letGo(lifted);
+      blockers[index] = lifted.blocker;
+    },
     setSeal(index, layers) { seals[index] = layers; },
     setHighlights(cells) { highlights = cells; },
     setSelected(id) { selected = id; },
     setCursor(next) { cursor = next; },
     setFullMoon(on) { full = on; },
+    // From here on the board flows another way, and shows it once the wave is over.
+    setFlow(flow) {
+      board = { ...board, flow };
+      beams = beamsOf(board);
+    },
+    setWave(t) {
+      if (t === null) appeared = performance.now();
+      wave = t;
+    },
   };
 }
