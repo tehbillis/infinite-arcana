@@ -782,24 +782,6 @@ function wands(ctx) {
   iceStar(ctx, 0, 5, 8, LEMON, 0, 0.9);
 }
 
-function quill(ctx) {
-  ctx.save();
-  ctx.rotate(0.62);
-  const vane = trace('M0 -53 C18 -42 22 -14 12 10 L0 30 L-12 10 C-22 -14 -18 -42 0 -53'), nib = trace('M-4.5 28 L4.5 28 L3.5 40 L0 52 L-3.5 40 L-4.5 28');
-  bake(ctx, join(vane, nib));
-  flood(ctx, nib, COCOA, 40, 0.5);
-  flood(ctx, vane, PURPLE, 44, 1);
-  within(ctx, path(vane), () => {
-    for (const y of [-28, -15, -2, 11]) for (const s of [-1, 1]) pipe(ctx, [[0, y + 6], [s * 9, y], [s * 15, y - 8]], 2.6, { ...PURPLE, light: '#f0dcff', base: '#d6a4ff', dark: '#9a48f2' });
-  });
-  pipe(ctx, [[0, -44], [1, 0], [0, 30]], 3.4, WHITE);
-  shine(ctx, [[-10, -34], [-13, -18], [-12, -4]], 2.6, 0.7);
-  pearl(ctx, 0, 29, 4.4, LEMON);
-  ctx.restore();
-  iceStar(ctx, -31, 27, 8, LEMON, 0, 0.9);
-  sprinkle(ctx, 32, 32, 0.5, PINK, 0.9); sprinkle(ctx, -36, 4, -0.6, BLUE, 0.9);
-}
-
 // Drawn a little larger than on the page, up to the edge of its square.
 const FILL = 1.06;
 const larger = paint => (ctx, ...how) => {
@@ -808,7 +790,7 @@ const larger = paint => (ctx, ...how) => {
   paint(ctx, ...how);
   ctx.restore();
 };
-const baked = { moon, crystal, potion, mushroom, candle, eye, cat, owl, cometRow, cometCol, bomb, prism, raven, tombstone, athame, broom, cauldron, moonCharm, wands, quill };
+const baked = { moon, crystal, potion, mushroom, candle, eye, cat, owl, cometRow, cometCol, bomb, prism, raven, tombstone, athame, broom, cauldron, moonCharm, wands };
 
 export default {
   id: 'bakery', name: 'Witch’s bakery', blurb: 'Biscuits, sweets and little cakes under thick, glossy icing, finished with piping and sugar pearls.',

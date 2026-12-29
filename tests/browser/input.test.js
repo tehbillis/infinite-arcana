@@ -78,7 +78,7 @@ test('each powerup works, uses one up, and never uses a move', async () => {
     await assertShows(page, state);
   }
   const player = await savedPlayer(page);
-  assert.deepEqual(player.powerups, { athame: 0, broom: 0, cauldron: 0, moonCharm: 0, wands: 0, quill: 0 });
+  assert.deepEqual(player.powerups, { athame: 0, broom: 0, cauldron: 0, moonCharm: 0, wands: 0 });
   assert.equal(player.current.actions.length, 3);
   assert.deepEqual(errors, []);
   await page.close();

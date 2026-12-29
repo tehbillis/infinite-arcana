@@ -46,7 +46,7 @@ export function createGame({ layout, kinds, boardSeed, fallSeed, goals = [], mov
   };
 }
 
-const ACTIONS = { swap: playSwap, athame: playAthame, broom: playBroom, cauldron: playCauldron, moonCharm: playMoonCharm, wands: playWands, quill: playQuill, moreMoves: playMoreMoves, opening: playOpening };
+const ACTIONS = { swap: playSwap, athame: playAthame, broom: playBroom, cauldron: playCauldron, moonCharm: playMoonCharm, wands: playWands, moreMoves: playMoreMoves, opening: playOpening };
 
 export function play(state, action) {
   const run = ACTIONS[action.type];
@@ -144,16 +144,6 @@ function playWands(state, action) {
     first = matchClearing(turn, findGroups(next));
   }
   cascade(turn, first);
-  return finishTurn(turn, { isMove: false });
-}
-
-// Turns a plain piece into a Comet that flies along its row, or with `down` its column.
-function playQuill(state, action) {
-  const { at, down = false } = action;
-  if (state.status !== 'playing' || !isPlain(state, at)) return reject(state, action);
-  const turn = beginTurn(state);
-  turn.events.push({ type: 'powerup', power: 'quill', at });
-  transform(turn, [at], [down ? 'cometCol' : 'cometRow']);
   return finishTurn(turn, { isMove: false });
 }
 

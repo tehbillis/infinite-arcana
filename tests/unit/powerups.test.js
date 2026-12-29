@@ -1,5 +1,5 @@
-// The powerups that came later: the Moon Charm, the Crossed Wands, the Star
-// Quill, the Broom swept downwards, and the charms a level can open with.
+// The powerups that came later: the Moon Charm, the Crossed Wands, the Broom
+// swept downwards, and the charms a level can open with.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isFullMoon } from '../../js/core/moon.js';
@@ -69,14 +69,6 @@ test('the Wands can swap a familiar to its door, and it goes home', () => {
   assert.equal(state.status, 'won');
 });
 
-test('the Star Quill turns a plain piece into a Comet flying the way asked, and it counts as gathered', () => {
-  const state = draw(BOARD, { goals: [{ type: 'collect', kind: 'potion', left: 3 }] });
-  const across = play(state, { type: 'quill', at: 5 }).state, down = play(state, { type: 'quill', at: 5, down: true }).state;
-  assert.deepEqual([across.pieces[5].special, down.pieces[5].special], ['cometRow', 'cometCol']);
-  assert.deepEqual([across.goals[0].left, across.movesLeft], [2, 50]);
-  assert.equal(play(across, { type: 'quill', at: 5 }).events[0].type, 'rejected', 'not a special');
-});
-
 test('opening charms are placed before the first move, and count towards nothing', () => {
   const state = draw(BOARD, { goals: [{ type: 'collect', kind: 'moon', left: 4 }] }), action = { type: 'opening', gifts: ['comet', 'bomb', 'prism'] };
   const { state: after } = play(state, action), specials = after.pieces.map(p => p.special).filter(Boolean).map(s => s.replace(/Row|Col/, '')).sort();
@@ -98,5 +90,5 @@ test('a player sees the powerups they have met and the next to come', () => {
   const ids = unlocked => shownPowerups({ ...newPlayer('a', { now: 0 }), unlocked }).map(({ id }) => id);
   assert.deepEqual(ids(1), ['athame']);
   assert.deepEqual(ids(17), ['athame', 'broom', 'cauldron']);
-  assert.equal(ids(200).length, 6);
+  assert.equal(ids(200).length, 5);
 });

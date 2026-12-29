@@ -7,7 +7,7 @@ import { artIcon } from '../view/artIcon.js';
 import { el } from '../view/dom.js';
 import { icon } from '../view/icons.js';
 
-const ICON = 36, TILT = 3, FULL_TILT = 0.6; // degrees between one card and the next, and in a hand of five or six
+const ICON = 36, TILT = 3, FULL_TILT = 0.6; // degrees between one card and the next, and in a hand of five
 
 export function createPowerBar({ getPlayer, onEmpty, onReady }) {
   let ready = null, glowing = null;

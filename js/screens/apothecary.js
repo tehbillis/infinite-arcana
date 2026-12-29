@@ -23,7 +23,6 @@ const BREWS = { // what the pot turns while it makes each
   cauldron: ['#7a4fd0', '#5fe0a8'],
   moonCharm: ['#3b459c', '#fff0b4'],
   wands: ['#a2385e', '#ffc4dc'],
-  quill: ['#7a3fd6', '#ffd75e'],
 };
 
 export function openApothecary({ profile, sound }) {

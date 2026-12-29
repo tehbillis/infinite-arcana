@@ -670,14 +670,6 @@ const TOOLS = {
     }
     gem(ctx, 0, 5, 6.4, E.candle);
   },
-  quill: ctx => turned(ctx, 0.62, () => {
-    set(ctx, 'M-4.5 30H4.5L3.6 40L0 52L-3.6 40Z', GOLD, { y: 38, r: 12, w: 2.4, shine: 0 });
-    set(ctx, 'M0 -51C18 -38 21 -12 12 10L0 28L-12 10C-21 -12 -18 -38 0 -51Z', E.eye, { y: -10, r: 36, w: 4.6, shine: 0.6, inlay: () => {
-      fillPath(ctx, 'M0 -54C20 -38 22 -10 12 12L0 30Z', 'rgba(37, 5, 90, 0.28)');
-      wire(ctx, 'M0 -46V28M0 -26L11 -35M0 -26L-11 -35M0 -10L14 -20M0 -10L-14 -20M0 6L13 -4M0 6L-13 -4', 1.8);
-    } });
-    gem(ctx, 0, 28, 5, E.moon);
-  }),
 };
 
 export default {
