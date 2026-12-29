@@ -58,7 +58,7 @@ export function duelPlace(ctx) {
   return [
     ...newsOf(news, ctx),
     el('section', { class: 'du-card' },
-      rival ? [facing(me, rival, rival.mutual ? 'mutual duel' : 'versus'), tug(me.weekly, rival.value), el('p', { class: 'du-says', role: 'status' }, standing(rival.name, me.weekly, rival.value))]
+      rival ? [facing(me, rival, rival.mutual && rival.picked ? 'mutual duel' : 'versus'), tug(me.weekly, rival.value), el('p', { class: 'du-says', role: 'status' }, standing(rival.name, me.weekly, rival.value))]
       : el('p', { class: 'du-says' }, me.weekly ? `Your best this week is ${count(me.weekly)}.` : 'One board, the same for everybody. Whose score will be best?'),
       playButton, triesLine(player),
       duel?.offer && el('p', { class: 'du-offer' }, el('span', {}, `${duel.offer.name} has played: ${count(duel.offer.value)}`), button('Duel them instead', () => pick(duel.offer), { class: 'rc-small' })),

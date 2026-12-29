@@ -18,7 +18,7 @@ const ROUTES = {
   charms: () => ({ charms: [], sent: [] }),
   duel(body) {
     if (body.rival) rival = { id: body.rival, picked: true };
-    return { rival: { ...scored(rival.id), friend: rival.id < 5, mutual: rival.picked && rival.id === 3, picked: rival.picked }, offer: PEOPLE[rival.id][4] ? null : { ...scored(3), friend: true, mutual: false },
+    return { rival: { ...scored(rival.id), friend: rival.id < 5, mutual: rival.id === 3, picked: rival.picked }, offer: PEOPLE[rival.id][4] ? null : { ...scored(3), friend: true, mutual: false },
       challengers: [scored(3), scored(4)], others: 3, friends: [scored(2), scored(3)], last: null, ...extra };
   },
 };
@@ -84,6 +84,17 @@ test('dueling back makes it mutual, and a stranger can be chosen instead', async
   await page.waitForSelector('.du-says >> text=Nettle is 12,200 ahead.');
   assert.deepEqual(picks(), [3, 8]);
   assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('a suggested rival who picked the player is not mutual until picked back', async () => {
+  rival = { id: 3, picked: false };
+  const { page } = await openIt();
+  await page.click('.sh-race');
+  await page.click('.vl-way >> text=Duel');
+  assert.equal(await page.locator('.du-mid').innerText(), 'versus');
+  await page.click('[aria-label="Duel <i>Rook</i> back"]');
+  await page.waitForSelector('.du-mid >> text=mutual duel');
   await page.close();
 });
 
