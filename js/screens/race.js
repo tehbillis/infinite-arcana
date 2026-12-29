@@ -3,6 +3,7 @@
 import { BREW, RACE } from '../config.js';
 import { gatheredThisWeek } from '../economy/brew.js';
 import { sendCharm } from '../economy/charms.js';
+import { familiar } from '../economy/familiars.js';
 import { changeRacer, cleanName, joinRace, leaveRace, raceAsked, thisWeek, untilNextWeek } from '../economy/race.js';
 import { fitReward } from '../economy/wallet.js';
 import { readClock } from '../services/clock.js';
@@ -11,7 +12,7 @@ import { icon } from '../view/icons.js';
 import { charmSender, charmsBox } from './charms.js';
 import { brewOf, brewPrize } from './brew.js';
 import { circleList } from './circles.js';
-import { EMBLEMS, boardRows, emblemIcon } from './raceBoard.js';
+import { FREE_EMBLEMS, boardRows, emblemIcon } from './raceBoard.js';
 import { rewardChips } from './rewards.js';
 import { openSheet } from './sheet.js';
 
@@ -78,7 +79,7 @@ export function openRace(app, first = 'stars') {
   function showCard() {
     const { racer, gifted } = profile.player.race, now = racer || { name: '', emblem: 'cat', global: true };
     const name = el('input', { type: 'text', id: 'raceName', maxlength: RACE.name, value: now.name, autocomplete: 'off', spellcheck: 'false', placeholder: 'A name for the race' });
-    const emblems = Object.keys(EMBLEMS).map(id => el('label', { class: 'rc-emblem' }, el('input', { type: 'radio', name: 'emblem', value: id, checked: id === now.emblem, 'aria-label': id }), emblemIcon(id, 44)));
+    const emblems = [...profile.player.familiars.owned, ...FREE_EMBLEMS].map(id => el('label', { class: 'rc-emblem' }, el('input', { type: 'radio', name: 'emblem', value: id, checked: id === now.emblem, 'aria-label': familiar(id)?.name || id }), emblemIcon(id, 44)));
     const global = el('input', { type: 'checkbox', checked: now.global });
     const read = () => ({ name: cleanName(name.value, RACE.name), emblem: sheet.content.querySelector('[name=emblem]:checked').value, global: global.checked });
     const save = () => {
@@ -104,6 +105,7 @@ export function openRace(app, first = 'stars') {
       !racer && !gifted && el('div', { class: 'rc-gift' }, el('span', {}, 'A gift for joining'), rewardChips(fitReward(profile.player, RACE.gift))),
       el('label', { class: 'rc-field' }, 'Your race name', name),
       el('div', { class: 'rc-emblems', role: 'radiogroup', 'aria-label': 'Your emblem' }, emblems),
+      racer && el('p', { class: 'muted small' }, 'Every familiar you buy can be your emblem too.'),
       el('label', { class: 'toggle' }, 'Show me to everyone', global),
       el('p', { class: 'muted small' }, 'Other players see this name, your emblem, level and stars. Choose a nickname, not your full name. With the switch off, only your circles see you. They also see how many pieces you gather. Leaving the race deletes it all.'),
       racer && button('Leave the race', confirmLeave, { class: 'button rc-quiet' }),

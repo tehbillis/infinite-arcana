@@ -4,6 +4,7 @@ import { LIVES, START_GIFT } from '../config.js';
 import { newBrew } from './brew.js';
 import { newCharms } from './charms.js';
 import { earlier } from './days.js';
+import { newFamiliars } from './familiars.js';
 import { newForge } from './forge.js';
 import { POWERUPS } from './powerups.js';
 import { newRace } from './race.js';
@@ -36,6 +37,7 @@ export function newPlayer(id, { now }) {
     brew: newBrew(), // the Shared Cauldron (brew.js)
     themes: newThemes(), // which looks are theirs (themes.js)
     charms: newCharms(), // sent by friends (charms.js)
+    familiars: newFamiliars(), // which are theirs, and the one shown (familiars.js)
     // Add new fields here, at the end, or a sound save from before them is taken for a damaged one.
   };
 }
@@ -71,6 +73,7 @@ const CHECKS = {
   forge: v => isObject(v) && Array.isArray(v.kept) && v.kept.every(code => typeof code === 'string') && isObject(v.scores) && Object.values(v.scores).every(s => isObject(s) && isCount(s.stars) && isCount(s.score)),
   charms: v => isObject(v) && Array.isArray(v.taken) && isObject(v.lives) && isDayOrNone(v.lives.day) && isCount(v.lives.count),
   brew: v => isObject(v) && Object.values(v).every(part => isObject(part) && isCount(part.gathered) && isCount(part.taken)),
+  familiars: v => isObject(v) && Array.isArray(v.owned) && (v.chosen === null || v.owned.includes(v.chosen)),
   settings: v => isObject(v) && ['sound', 'music', 'haptics', 'hints'].every(k => typeof v[k] === 'boolean'),
 };
 
