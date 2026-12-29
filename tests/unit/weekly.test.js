@@ -27,8 +27,8 @@ test('every week can be played to its last move, and ends there with a score', (
   }
 });
 
-test('it opens on a Full Moon with special pieces, and only ones already met', () => {
-  for (const id of ['moonDial', 'bomb', 'prism', 'raven']) assert.ok(opensAt(id) <= RACE.from, id);
+test('it opens on a Full Moon with special pieces, and only ones met before the game suggests it', () => {
+  for (const id of ['moonDial', 'bomb', 'prism', 'raven']) assert.ok(opensAt(id) <= RACE.introduceAt, id);
   for (const week of weeks) {
     const { moon, pieces, blockers } = startWeekly(week);
     assert.ok(isFullMoon(moon));

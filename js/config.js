@@ -190,7 +190,7 @@ export const REWARD = {
 
 // The Star Race, and playing with others.
 export const RACE = {
-  from: 16, // the level that opens it
+  introduceAt: 16, // the level at which the game suggests it; it is open from the start
   gift: { stardust: 100, powerups: { broom: 1 } }, // for joining, once
   name: 16, // letters in a name
   circleName: 24,

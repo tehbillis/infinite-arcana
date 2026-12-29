@@ -46,7 +46,7 @@ test('a save from before the Weekly Moon keeps its racer and its stars', () => {
 });
 
 test('joining brings its gift once, however often a player leaves and comes back', () => {
-  const start = { ...newPlayer('me', { now: 0 }), unlocked: RACE.from };
+  const start = { ...newPlayer('me', { now: 0 }), unlocked: RACE.introduceAt };
   const first = joinRace(start, racer);
   assert.deepEqual(first.given, { ...RACE.gift, lives: 0 });
   assert.equal(first.player.stardust, start.stardust + RACE.gift.stardust);

@@ -1,6 +1,7 @@
 // Starts the game and moves between its three screens.
 import { FORGE, PROTECT_FROM } from './config.js';
 import { keepForged } from './economy/forge.js';
+import { keepInvite } from './economy/race.js';
 import { beginLevel, isUnderway } from './economy/journey.js';
 import { canPlay } from './economy/lives.js';
 import { ownsTheme, themeToWear } from './economy/themes.js';
@@ -19,6 +20,7 @@ import { createPlayScreen } from './screens/play.js';
 import { practiceBoard } from './screens/practice.js';
 import { applySettings } from './screens/settings.js';
 import { openSheet, sheetIsOpen } from './screens/sheet.js';
+import { openRace } from './screens/race.js';
 import { createStarMap } from './screens/starMap.js';
 import { offerTheme } from './screens/themes.js';
 import { weeklyMoon } from './screens/weekly.js';
@@ -29,7 +31,7 @@ import { createLevelMaker } from './services/levelMaker.js';
 import { keepForOffline } from './services/offline.js';
 import { createPlayData } from './services/playData.js';
 import { createRacing } from './services/racing.js';
-import { takeChallenge } from './services/share.js';
+import { takeChallenge, takeInvite } from './services/share.js';
 import { openStorage, protectProgress } from './services/storage.js';
 import { watchForUpdates } from './services/updates.js';
 import { paints } from './view/art/cardArt.js';
@@ -58,7 +60,7 @@ const home = createHome(app), playScreen = createPlayScreen(app), starMap = crea
 document.body.append(painted('div', 'paints', paints + charmPaints), createSky(), home.root, starMap.root, playScreen.root);
 applySettings(app, profile.player.settings);
 
-let challenge = null; // from a friend's link, until there is a moment to show it
+let challenge = null, invited = false; // from a friend's link, until there is a moment to show it
 
 // A level has ended, and with it the try of a theme. Takes it off, and returns
 // its id if there is one to offer. The level itself was drawn in it to the last.
@@ -76,6 +78,7 @@ function goHome() {
   levelMaker.prepare(profile.player.unlocked);
   if (tried) offerTheme(app, tried);
   else if (challenge) meetChallenge();
+  else if (invited) meetInvite();
   else if (playData.mustTell()) tellAboutPlayData(app);
 }
 
@@ -86,6 +89,7 @@ function openMap() {
 
 async function playLevel(n) {
   profile.refresh();
+  if (isUnderway(profile.player)) return resume(); // left beneath a friend's invitation
   const tried = endedTry();
   if (tried) return offerTheme(app, tried, () => playLevel(n));
   if (!canPlay(profile.player, n)) {
@@ -159,15 +163,31 @@ function meetChallenge() {
   if (isForged(met.code)) profile.update(player => keepForged(player, met.code));
   openSheet({ title: 'A challenge from a friend', body: [el('p', {}, `It is waiting for you in the Moon Forge, which opens at level ${FORGE.from}. Win your first ${FORGE.challengesFrom - 1} levels and their link will work at once.`)], actions: [{ label: 'Lovely', primary: true }] });
 }
-function lookForChallenge() {
+// Into a friend's group: over a level in play if need be, which waits beneath.
+function meetInvite() {
+  invited = false;
+  if (app.racing.hasServer()) openRace(app);
+}
+function takeLinks() {
   challenge = takeChallenge() || challenge;
-  if (challenge && !home.root.hidden && !sheetIsOpen()) meetChallenge();
+  const code = takeInvite();
+  if (!code) return;
+  invited = true;
+  profile.update(player => keepInvite(player, code));
+}
+function lookForLinks() {
+  takeLinks();
+  if (sheetIsOpen()) return;
+  if (invited) meetInvite();
+  else if (challenge && !home.root.hidden) meetChallenge();
 }
 
 // Pick up a level left part way. If the rules have changed since and it can't
 // be replayed, let it go without costing a life.
 function resume() {
   if (!isUnderway(profile.player)) return goHome();
+  home.hide();
+  starMap.hide();
   try {
     playScreen.open(campaignLevel(app));
     levelMaker.prepare(profile.player.current.n + 1);
@@ -186,10 +206,11 @@ document.addEventListener('visibilitychange', () => {
 addEventListener('storage', () => profile.refresh()); // another open copy has saved
 document.addEventListener('click', event => event.target.closest('button') && app.sound.click());
 
-addEventListener('hashchange', lookForChallenge);
+addEventListener('hashchange', lookForLinks);
 
-challenge = takeChallenge();
+takeLinks();
 resume();
+if (invited && !sheetIsOpen()) meetInvite();
 keepForOffline();
 // Shown on the menus only (css/home.css). Every file is asked for afresh on the way back in.
 watchForUpdates(() => document.body.append(button('✨ New version ready: tap to update', app.restart, { class: 'button primary update-notice' })));

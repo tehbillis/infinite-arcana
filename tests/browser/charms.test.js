@@ -97,22 +97,21 @@ test('a powerup sent leaves the sender’s stock, once a day to each friend', as
   await page.close();
 });
 
-test('without friends it leads to a circle, and then to inviting someone', async () => {
+test('without friends it leads to a group, and then to inviting someone', async () => {
   circles = [];
   const { page, errors } = await openIt();
   await page.evaluate(() => { navigator.share = async data => { window.shared = JSON.stringify(data); }; });
   await page.click('.sh-race');
-  await page.click('text=Send a charm to a friend');
-  assert.match(await page.locator('.race').innerText(), /people in your circles/);
-  assert.equal(await page.locator('.ch-pick').count(), 0, 'nothing to choose with nobody to send it to');
+  await page.waitForSelector('text=Your fire is lit');
+  assert.equal(await page.locator('text=Send a charm').count(), 0, 'with nobody to send it to');
   await shot(page, 'charms-no-circle');
-  await page.fill('[aria-label="Name for a new circle"]', 'Night Owls');
+  await page.fill('[aria-label="Name for a new group"]', 'Night Owls');
   await page.click('.rc-new button:has-text("Start")');
-  await page.waitForSelector('text=Nobody has joined you yet');
+  await page.waitForSelector('h3 >> text=Night Owls');
   await shot(page, 'charms-no-friends');
-  await page.click('text=Invite to Night Owls');
+  await page.click('.vl-empty');
   await page.waitForFunction(() => window.shared);
-  assert.match(await page.evaluate(() => window.shared), /ABC234/);
+  assert.match(await page.evaluate(() => window.shared), /#join=ABC234/);
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -143,7 +142,7 @@ for (const [width, height] of [[320, 568], [390, 844], [1280, 720]]) {
     waiting = [{ id: 11, what: 'cauldron', name: 'Wolfeschlegelst', emblem: 'owl' }];
     const { page } = await openIt({ lives: 4 }, { width, height });
     const cut = () => page.evaluate(() => [...document.querySelectorAll('dialog *')]
-      .filter(node => node.checkVisibility() && !node.closest('svg') && (node.getBoundingClientRect().right > innerWidth + 0.5 || node.getBoundingClientRect().left < -0.5)).map(node => node.className || node.tagName));
+      .filter(node => node.checkVisibility() && !node.closest('svg, .vl-place:not(.vl-group), .vl-pot') && !node.matches('.vl-pot, .valley *:has(.vl-pot)') && (node.getBoundingClientRect().right > innerWidth + 0.5 || node.getBoundingClientRect().left < -0.5)).map(node => node.className || node.tagName));
     await page.click('.sh-race');
     await page.waitForSelector('.ch-box');
     assert.deepEqual(await cut(), []);

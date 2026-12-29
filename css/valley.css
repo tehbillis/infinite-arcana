@@ -1,0 +1,73 @@
+/* The valley (js/screens/valley.js, circles.js, duel.js): three places side by side. */
+
+.race.in-valley { height: min(calc(100dvh - 24px), 860px); }
+.race.in-valley > h2 { margin-bottom: 0; }
+.in-valley .sheet-body { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 0 0 6px; }
+.in-valley .sheet-body > .rc-said { flex: none; margin: 6px 14px 0; }
+.vl-ways { flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px; padding: 0 14px 8px; }
+.vl-way { min-height: 44px; padding: 0 10px; border: 0; border-bottom: 3px solid var(--rule); background: none; color: var(--muted); font: 400 20px/1.1 var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.vl-way[aria-pressed=true] { border-color: var(--foil); color: var(--foil); }
+.valley { flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.valley::-webkit-scrollbar { display: none; }
+.valley:focus-visible { outline: 3px solid var(--moonlight); outline-offset: -3px; }
+.vl-place { flex: 0 0 100%; min-width: 0; padding: 0 14px 10px; overflow-y: auto; scroll-snap-align: start; scroll-snap-stop: always; }
+.vl-place > p { text-align: center; }
+.vl-head { margin: 18px 0 6px; font: 400 24px/1.1 var(--display); color: var(--foil); text-align: center; overflow-wrap: anywhere; }
+.vl-note { margin: 8px 0; text-align: center; text-wrap: balance; }
+.vl-link { display: block; min-height: 44px; margin: 4px auto 0; padding: 0 12px; border: 0; background: none; color: var(--moonlight); font: 800 16px/1.2 var(--body); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.vl-groups { display: flex; gap: 4px; margin: 0 0 8px; padding: 4px; border-radius: 22px; background: var(--jet); overflow-x: auto; }
+.vl-groups .rc-tab { flex: 1 0 auto; max-width: 70%; padding: 0 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vl-more summary { min-height: 44px; line-height: 44px; color: var(--muted); text-align: center; cursor: pointer; }
+
+/* The clearing */
+.vl-glade { position: relative; height: clamp(360px, 58dvh, 500px); margin: 0 -14px; overflow: hidden; background: linear-gradient(var(--sky-top), var(--sky-low)); }
+.vl-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vl-trees { fill: #130a38; } .vl-hill { fill: #17304a; } .vl-ground { fill: #12233c; }
+.vl-glade button { position: absolute; transform: translate(-50%, -50%); padding: 0; border: 0; background: none; color: #fff; font: 800 14px/1.2 var(--body); cursor: pointer; }
+.vl-glade button:focus-visible { outline: 3px solid var(--moonlight); outline-offset: 3px; border-radius: 12px; }
+.vl-pot { left: 50%; top: 45%; width: 124px; }
+.vl-pot::before { content: ''; position: absolute; inset: -20px -70px -44px; background: radial-gradient(closest-side, rgb(255 154 74 / 0.42), transparent); }
+.vl-pot span { position: relative; display: block; }
+.vl-seat canvas, .vl-seat img { display: block; margin: 0 auto; }
+.vl-tag { position: relative; display: inline-flex; align-items: center; gap: 4px; max-width: min(124px, 29vw); margin-top: -4px; padding: 3px 9px; border-radius: 99px; background: rgb(11 7 36 / 0.88); white-space: nowrap; }
+.vl-tag b { overflow: hidden; text-overflow: ellipsis; }
+.vl-tag .icon { flex: none; width: 13px; height: 13px; } .vl-tag .icon path { fill: var(--gold2); stroke: var(--gold2); }
+.vl-seat.you .vl-tag { background: var(--gold2); color: var(--gold5); } .vl-seat.you .vl-tag path { fill: var(--gold5); stroke: var(--gold5); }
+.vl-crowned { position: absolute; left: 50%; top: -16px; width: 34px; margin-left: -17px; }
+.vl-crown { display: block; fill: var(--gold2); stroke: var(--gold4); stroke-width: 1.5; }
+.vl-empty > span:first-child { display: grid; place-items: center; width: 56px; height: 56px; margin: 6px auto; border: 3px dashed var(--violet1); border-radius: 50%; font-size: 30px; }
+
+/* Everyone */
+.vl-podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; padding-top: 20px; }
+.vl-step { position: relative; min-width: 0; padding: 0; border: 0; background: none; color: #fff; font: 800 15px/1.25 var(--body); cursor: pointer; }
+.vl-step canvas, .vl-step img { display: block; margin: 0 auto; }
+.vl-step > span:last-child { display: grid; align-content: center; min-height: 50px; padding: 4px; border-top: 5px solid #c98d56; border-radius: 10px 10px 0 0; background: linear-gradient(#7a4a2c, #4a2716); }
+.vl-step.s1 > span:last-child { min-height: 78px; } .vl-step.s2 > span:last-child { min-height: 60px; }
+.vl-step b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--gold1); }
+
+/* Duels */
+.du-card { padding: 14px 14px 6px; border-radius: 18px; background: linear-gradient(120deg, #2c56b8, #1c2470); text-align: center; }
+.du-card .primary { width: 100%; }
+.du-vs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 6px; text-align: center; }
+.du-vs canvas, .du-vs img { display: block; max-width: 100%; margin: 0 auto; }
+.du-vs div:last-child canvas, .du-vs div:last-child img { transform: scaleX(-1); }
+.du-vs b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff; }
+.du-vs strong { display: block; font: 900 24px/1.1 var(--body); font-variant-numeric: tabular-nums; color: var(--moonlight); }
+.du-mid { align-self: center; max-width: 76px; font: 400 23px/1 var(--display); color: var(--gold1); }
+.du-tug { height: 13px; margin: 12px 0 4px; border-radius: 9px; overflow: hidden; background: #6fa8ff; } .du-tug i { display: block; height: 100%; background: var(--gold2); }
+.sheet .du-says { margin: 8px 0 12px; font-size: 17px; font-weight: 800; color: #fff; }
+.sheet .du-tries { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 12px 0 4px; color: #fff; }
+.du-tries span { display: inline-flex; gap: 5px; } .du-tries i { width: 13px; height: 13px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--gold1); } .du-tries .on { background: var(--gold2); }
+.sheet .du-offer, .sheet .du-news { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; padding: 8px 12px; border-radius: 12px; background: var(--violet4); color: #fff; text-align: left; }
+.sheet .du-news { margin-bottom: 12px; background: linear-gradient(135deg, var(--ivory), var(--ivory2)); color: var(--ink); } .du-news p { margin: 0; }
+.du-offer .rc-small { padding: 0 12px; }
+.du-chasing { margin-top: 14px; padding: 10px 12px; border-radius: 14px; background: var(--card2); }
+.du-chasing h3 { margin: 0 0 6px; font: 400 22px/1.1 var(--display); color: var(--gold1); }
+.du-both { color: var(--gold1); font-weight: 800; }
+.du-table { width: 100%; margin: 12px 0; border-collapse: collapse; text-align: center; font-variant-numeric: tabular-nums; }
+.du-table td { width: 32%; padding: 8px 2px; font-size: 19px; font-weight: 900; } .du-table th { font-size: 15px; font-weight: 700; color: var(--text); }
+.du-table .more { color: var(--gold2); }
+.card .wk-left { margin: 6px 0 0; font-size: 15px; font-weight: 800; text-wrap: balance; }
+.race .sheet-body > .icon { width: 16px; }
+.race .sheet-body p .icon { width: 16px; height: 16px; vertical-align: -3px; }
+@media (max-width: 359px) { .vl-way { padding: 0 6px; font-size: 17px; } }

@@ -36,11 +36,12 @@ const openIt = (gathered, over = {}, options = {}) => openGame({
 });
 const [first, second] = BREW.marks;
 
-test('a waiting prize lights the way in, opens on the cauldron, and is given once', async () => {
+test('a waiting prize lights the way in, opens by the fire, and is given once', async () => {
   circles = [coven(person(7, 'Moth', 'cat', 3000), person(2, '<i>Hazel</i>', 'owl', second.at - 3000, 4100))];
   const { page, errors } = await openIt(3000);
   await page.click('.sh-race.waiting');
   await page.waitForSelector('.bw-prize');
+  await page.click('.vl-pot');
   assert.match(await page.locator('.bw-view').innerText(), new RegExp(`${second.at.toLocaleString()}[^]*third prize[^]*Last week: 4,100`));
   assert.deepEqual(await page.locator('.bw-people li').allInnerTexts().then(all => all.map(text => text.split(/\s*\n\s*/).join('|'))), ['<i>Hazel</i>|9,000', 'Moth|3,000']);
   assert.equal(await page.locator('.bw-marks li.on').count(), 2);
@@ -50,9 +51,8 @@ test('a waiting prize lights the way in, opens on the cauldron, and is given onc
   const paid = await savedPlayer(page);
   assert.deepEqual([paid.stardust - before.stardust, paid.powerups.athame - before.powerups.athame], [first.prize.stardust + second.prize.stardust, 1]);
   assert.equal(paid.brew[week()].taken, 2);
-  await page.click('text=Weekly Moon');
-  await page.click('.rc-contests >> text=Cauldron');
-  await page.waitForSelector('.bw-view');
+  await page.click('.sheet-actions >> text=Back');
+  await page.waitForSelector('.vl-pot');
   assert.equal(await page.locator('.bw-prize').count(), 0);
   await page.click('.sheet-actions >> text=Close');
   await page.waitForSelector('.sh-race:not(.waiting)');
@@ -66,7 +66,6 @@ test('someone who has not done their part is told how much is left', async () =>
   await page.waitForTimeout(400);
   assert.deepEqual(calls.filter(({ route }) => route === 'circles'), [], 'the server is not asked before there can be a prize');
   await page.click('.sh-race:not(.waiting)');
-  await page.click('.rc-contests >> text=Cauldron');
   await page.waitForSelector(`text=Gather ${BREW.share - 100} more yourself`);
   assert.equal(await page.locator('.bw-prize').count(), 0);
   assert.deepEqual(errors, []);
@@ -95,6 +94,7 @@ for (const [width, height] of [[360, 640], [390, 844], [1280, 720]]) {
     circles = [coven(person(7, 'Moth', 'cat', 300000), person(2, 'Wolfeschlegelst', 'owl', 123456, 400000))];
     const { page } = await openIt(300000, {}, { width, height });
     await page.click('.sh-race.waiting');
+    await page.click('.vl-pot');
     await page.waitForSelector('.bw-view');
     const cut = await page.evaluate(() => [...document.querySelectorAll('dialog *')].filter(node => node.checkVisibility() && !node.closest('svg, [aria-hidden=true]') && !node.matches('input'))
       .filter(node => node.getBoundingClientRect().right > innerWidth + 0.5 || node.scrollWidth > node.clientWidth + 1 && getComputedStyle(node).display !== 'inline').map(node => node.className || node.tagName));

@@ -29,7 +29,8 @@ export const newRace = () => ({
 
 const withRace = (player, changes) => ({ ...player, race: { ...player.race, ...changes } });
 
-export const raceIsOpen = player => player.unlocked >= RACE.from;
+// Whether to tell someone about Multiplayer who hasn't found it by themselves.
+export const raceToSuggest = ({ unlocked, race }) => unlocked >= RACE.introduceAt && !race.asked;
 export const thisWeek = ({ race }, now) => (race.week === weekOf(now) ? { stars: race.stars, wins: race.wins, weekly: race.weekly || 0 } : { stars: 0, wins: 0, weekly: 0 });
 
 export function countWin(player, newStars, { now }) {
@@ -40,6 +41,9 @@ export function recordWeekly(player, score, { now }) {
   const week = thisWeek(player, now);
   return withRace(player, { ...week, week: weekOf(now), weekly: Math.max(week.weekly, score) });
 }
+
+// The code from a friend's link, until they are in the group.
+export const keepInvite = (player, invite) => withRace(player, { invite });
 
 export const raceAsked = player => withRace(player, { asked: true });
 

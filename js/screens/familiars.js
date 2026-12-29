@@ -53,7 +53,7 @@ export function openFamiliars({ profile, sound }) {
         !theirs && (short > 0 ? button([price(cost.toLocaleString()), el('small', {}, `${short.toLocaleString()} short`)], null, { disabled: true, 'aria-label': `${name}: ${cost} stardust, ${short} short` })
         : sure(['Buy for ', price(cost.toLocaleString())], 'Buy it?', buy, { class: 'button primary', 'aria-label': `Buy ${name} for ${cost} stardust` })),
         theirs && el('div', { class: 'fm-uses' }, choice('Victory screen', player.familiars.chosen === id, () => change(now => chooseFamiliar(now, id), 'familiar')),
-          racer && id && choice('Multiplayer emblem', racer.emblem === id, () => change(now => changeRacer(now, { emblem: id }), 'emblem'))),
+          racer && id && choice('Multiplayer picture', racer.emblem === id, () => change(now => changeRacer(now, { emblem: id }), 'emblem'))),
       ].filter(Boolean));
     }
     describe();

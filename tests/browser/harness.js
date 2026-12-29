@@ -35,8 +35,8 @@ export function aPlayer(over = {}) {
 }
 
 // player: progress to start from. Omit it for someone new.
-// prepare: what to do with the page before the game opens on it.
-export async function openGame({ width = 390, height = 780, player = null, prepare = null, asksAboutData = false, ...context } = {}) {
+// prepare: what to do with the page before the game opens on it. hash: the end of a friend's link.
+export async function openGame({ width = 390, height = 780, player = null, prepare = null, hash = '', asksAboutData = false, ...context } = {}) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, serviceWorkers: 'block', ...context });
   const errors = [];
   page.on('pageerror', error => errors.push(String(error)));
@@ -48,7 +48,7 @@ export async function openGame({ width = 390, height = 780, player = null, prepa
     await page.addInitScript(save => localStorage.getItem('infiniteArcana.save') || localStorage.setItem('infiniteArcana.save', save), JSON.stringify({ version: VERSION, player }));
   }
   await prepare?.(page);
-  await page.goto(`http://127.0.0.1:${server.address().port}/`);
+  await page.goto(`http://127.0.0.1:${server.address().port}/${hash}`);
   await page.waitForSelector('main:not([hidden])');
   return { page, errors };
 }

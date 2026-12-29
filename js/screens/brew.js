@@ -1,4 +1,4 @@
-// The Shared Cauldron, on the Multiplayer screen: what each circle has
+// The Shared Cauldron, on the Multiplayer screen: what each group has
 // gathered together, its marks, and taking the prizes.
 import { BREW } from '../config.js';
 import { fullness, marksReached, partLeft, prizeWaiting, takePrize, totalOf } from '../economy/brew.js';
@@ -13,9 +13,15 @@ const count = n => n.toLocaleString();
 const ladder = reached => el('ol', { class: 'bw-marks' }, BREW.marks.map(({ at, prize }, i) =>
   el('li', { class: i < reached ? 'on' : '' }, el('b', {}, count(at)), rewardMarks(prize), el('small', {}, i < reached ? 'Reached' : ''))));
 
-// One circle's cauldron, and what each of its people has put in. There are no
+// A group's cauldron on a page of its own.
+export function brewPage(app, circle) {
+  return [el('h3', { class: 'vl-head' }, circle.name), ...brewOf(circle), brewPrize(app),
+    el('p', { class: 'small' }, `Every piece you gather in a level goes into the cauldron of each group you are in. At each mark there is a prize for everyone who gathered ${BREW.share} or more.`)].filter(Boolean);
+}
+
+// One group's cauldron, and what each of its people has put in. There are no
 // places here: it is filled together.
-export function brewOf({ members }) {
+function brewOf({ members }) {
   const total = totalOf(members, 'now'), before = totalOf(members, 'last'), reached = marksReached(total), next = BREW.marks[reached];
   const people = [...members].sort((a, b) => (b.now.gathered || 0) - (a.now.gathered || 0));
   return [
