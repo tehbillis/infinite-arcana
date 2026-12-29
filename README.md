@@ -167,6 +167,7 @@ To move your progress, or keep a copy of it, use Settings → *Back up or move y
 - **Play data, if you agree.** The published game can send how levels go under a random number, with no name. It asks first, and turning it off in Settings deletes what was sent.
 - **The tarot deck.** Each chapter’s Full Moon paints one of the 22 Major Arcana to keep, seen from the Daily Fortune.
 - **Four looks for the pieces.** Tarot foil is free; the other three are bought with stardust, after a try for one level.
+- **Familiars.** Fifty to buy with stardust, from a silver wolf to a hatchling dragon, each drawn in all four looks. The one chosen celebrates every victory, and any of them can be a player's emblem in Multiplayer.
 - **Multiplayer: the Shared Cauldron.** Every piece gathered in a level goes into the cauldron of each circle a player is in. It fills together from Monday to Sunday, with a prize at each of four marks for everyone who gathered at least 500 of the pieces.
 - **Multiplayer: the Weekly Moon.** One board a week, the same pieces and the same falls for everybody, played for the best score in 25 moves. It costs no life and can be tried as often as you like.
 - **Multiplayer: charms.** Send each friend one a day: a life, which is free, or a powerup from your own stock. Friends are the people in your circles, and up to five lives a day can be taken from them.
@@ -211,6 +212,7 @@ The upload logs in with three repository secrets, `FTP_SERVER`, `FTP_USERNAME` a
 | `js/view/lanes.js` | The lanes, moonbeams and doorways of a flowing board |
 | `js/view/pieces/` | All the art on the board. Each file in `themes/` draws every piece in one look, and the player picks one in Settings. Reached only through `js/view/pieceArt.js` |
 | `js/view/art/` | Drawings for the other screens, as SVG: tarot cards, the shelf, the cauldron, constellations. `js/view/card.js` lays the board's pieces over a card |
+| `js/view/familiars/` | The familiars, as SVG. Each is drawn once, and `kit.js` makes it of the theme's own materials |
 | `js/view/charms/` | The winning streak and the Astral Reward, drawn for each theme |
 | `js/view/` (the rest) | Input, particles and beams, tweens, the dial, icons, building HTML |
 | `js/screens/` | One file each: home, Star Map, the card that opens a level, play (a level or a lesson), victory, losing, How to Play, choosing the pieces, Apothecary, fortune, Moon Tasks, lives, settings, backing up progress |

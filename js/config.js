@@ -270,6 +270,8 @@ export const PRICES = {
 export const MORE_MOVES = 5;
 // Special pieces to start a level with (js/economy/openings.js).
 export const OPENING_PRICES = { comet: 40, bomb: 60, prism: 120 };
+// By rarity (js/economy/familiars.js).
+export const FAMILIAR_PRICES = { friend: 600, rare: 1500, legend: 4000 };
 // By theme (js/view/pieces/themes/). One that isn't here is free.
 export const THEME_PRICES = { friends: 2500, gilded: 5000, bakery: 7500 };
 

@@ -98,6 +98,42 @@ test('a lesson takes only the swap it shows, and comes again if it is left', asy
   await page.close();
 });
 
+test('a lesson keeps every other piece still, and the ones it shows go back when moved the wrong way', async () => {
+  const { page, errors } = await openGame({ player: aPlayer({ unlocked: 5, lessons: others(['seals']) }), reducedMotion: 'reduce' });
+  const lesson = LESSONS.find(({ id }) => id === 'seals'), state = startLesson(lesson), shown = moveFor(stepAt(lesson, 0), state);
+  await page.click('#playNext');
+  await begin(page);
+  await settled(page, 0);
+  const cell = (await centreOf(page, state, 1))[0] - (await centreOf(page, state, 0))[0];
+  const look = async i => { const [x, y] = await centreOf(page, state, i); return (await page.screenshot({ clip: { x: x - cell / 2 + 4, y: y - cell / 2 + 4, width: cell - 8, height: cell - 8 } })).toString('base64'); };
+  const drag = async (i, dx, dy) => { const [x, y] = await centreOf(page, state, i); await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx * cell, y + dy * cell, { steps: 3 }); await page.waitForTimeout(80); };
+  const away = [shown.b - shown.a, shown.a - shown.b].includes(1) ? [0, 1] : [1, 0]; // across the way it should go
+  const resting = async (i, picture, late = Date.now() + 4000) => { // the hint moves the shown piece now and then
+    while (await look(i) !== picture) {
+      if (Date.now() > late) return false;
+      await page.waitForTimeout(100);
+    }
+    return true;
+  };
+  const atFirst = { 0: await look(0), [shown.a]: await look(shown.a) };
+  for (const [i, dx, dy] of [[0, 1, 0], [0, 0, 1], [shown.a, ...away]]) {
+    const before = atFirst[i];
+    assert.ok(await resting(i, before));
+    await drag(i, dx * 0.2, dy * 0.2);
+    if (i !== shown.a) assert.equal(await look(i), before, 'it is not picked up'); // the shown one lifts, but stays
+    await page.mouse.up();
+    if (i === shown.a) await page.mouse.click(...await centreOf(page, state, i)); // let go without moving, it is selected: this puts it down
+    await drag(i, dx * 0.8, dy * 0.8);
+    await page.mouse.up();
+    assert.ok(await resting(i, before), `piece ${i} is back where it was`);
+  }
+  assert.equal(await page.locator('#board').getAttribute('data-moves'), '0');
+  await swipe(page, state, shown);
+  await settled(page, 1);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
 test('running out of moves in a lesson starts it again, and How to Play is where it came from', async () => {
   const { page, errors } = await openGame({ player: aPlayer({ unlocked: 12 }) });
   await page.click('[aria-label=Settings]');

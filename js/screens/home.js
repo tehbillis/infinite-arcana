@@ -16,6 +16,7 @@ import { prefersLessMotion } from '../view/motion.js';
 import { wornTheme } from '../view/pieceArt.js';
 import { playOrb, rosette } from '../view/playOrb.js';
 import { openApothecary } from './apothecary.js';
+import { companion, openFamiliars } from './familiars.js';
 import { openForge } from './forge.js';
 import { openFortune } from './fortune.js';
 import { countdown, openLives } from './lives.js';
@@ -31,7 +32,8 @@ export function createHome(app) {
   const lives = el('span', {}), livesNext = el('small', {}), dust = el('span', { id: 'dust' });
   const play = el('button', { type: 'button', class: 'play-btn', id: 'playNext', onclick: start });
   const cloth = createMoonCloth(app), luck = createLuckRow(app);
-  let starting = false, playShown = '', raceShown = 'nothing yet', prizeWaits = false;
+  const familiars = el('button', { class: 'round fm-door', type: 'button', id: 'familiars', 'aria-label': 'Familiars', onclick: () => openFamiliars(app) });
+  let starting = false, playShown = '', companyShown = '', raceShown = 'nothing yet', prizeWaits = false;
 
   const curio = (name, art, open) => {
     const thing = painted('span', 'sh-obj', art);
@@ -58,6 +60,7 @@ export function createHome(app) {
     el('div', { class: 'top-bar' },
       el('button', { class: 'pill', type: 'button', id: 'lives', 'aria-label': 'Lives', onclick: () => openLives(app) }, icon('life'), lives, livesNext),
       el('button', { class: 'pill', type: 'button', 'aria-label': 'Stardust', onclick: () => openApothecary(app) }, icon('stardust'), dust),
+      familiars,
       el('button', { class: 'round', type: 'button', 'aria-label': 'Settings', onclick: () => openSettings(app) }, icon('gear'))),
     el('div', { class: 'title' }, el('h1', {}, 'Infinite Arcana')),
     play, luck.root, cloth.root, shelf);
@@ -91,6 +94,13 @@ export function createHome(app) {
     map.thing.innerHTML = globe(sign.toLowerCase());
   }
 
+  function showCompany(player) {
+    const now = `${player.familiars.chosen} ${wornTheme()}`;
+    if (now === companyShown) return;
+    companyShown = now;
+    familiars.replaceChildren(companion(player));
+  }
+
   // The pieces spiral into the moon and the ball fills with light, then the level opens.
   function start() {
     if (starting) return;
@@ -115,6 +125,7 @@ export function createHome(app) {
     dust.textContent = player.stardust.toLocaleString();
     showLives(player, time);
     showPlay(player, time);
+    showCompany(player);
     luck.show();
     cloth.show();
     if (forgeIsOpen(player) && !forge.node.isConnected) shop.node.after(forge.node);

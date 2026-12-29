@@ -9,7 +9,15 @@
 // one, out of reach of the web. Runs on PHP 7.4 and later.
 declare(strict_types=1);
 
-const EMBLEMS = ['crystal', 'mushroom', 'potion', 'moon', 'prism', 'comet', 'cat', 'owl'];
+const EMBLEMS = [
+  'crystal', 'mushroom', 'potion', 'moon', 'prism', 'comet', 'cat', 'owl',
+  // Familiars (js/economy/familiars.js).
+  'silver', 'midnight', 'winter', 'red', 'arctic', 'fennec', 'kitsune', 'stag', 'moonStag', 'fawn',
+  'moose', 'ram', 'goat', 'highland', 'bear', 'badger', 'raccoon', 'redPanda', 'otter', 'hedgehog',
+  'squirrel', 'hare', 'mouse', 'panther', 'lynx', 'tiger', 'lion', 'snow', 'ginger', 'snowy',
+  'raven', 'falcon', 'peacock', 'swan', 'robin', 'bat', 'moth', 'spider', 'toad', 'snake',
+  'salamander', 'tortoise', 'axolotl', 'octopus', 'snail', 'dragon', 'unicorn', 'phoenix', 'jackalope', 'cerberus',
+];
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0, O, 1 or I to mix up
 const BOARD_SIZE = 50;
 const MAX_CIRCLES = 10;
