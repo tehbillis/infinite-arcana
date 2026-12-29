@@ -29,6 +29,7 @@ const CHARM_DAYS = 14; // how long one waits to be taken
 const BATCH = ['attempts' => 50, 'counts' => 200, 'errors' => 20];
 const VIEWS = ['play_log', 'level_summary', 'stardust_sources', 'feature_use', 'player_summary', 'error_summary'];
 const PAGE = 5000;
+const WEEKLY = "(SELECT value FROM scores WHERE racer_id = r.id AND period = ? AND what = 'weekly')"; // r's best on the week's one board
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -63,7 +64,7 @@ function answer(string $route, array $in): void {
   global $config;
   switch ($route) {
     case 'ping':
-      foreach (['racers', 'scores', 'circles', 'players', 'attempts', 'charms'] as $table) run("SELECT 1 FROM $table LIMIT 1");
+      foreach (['racers', 'scores', 'circles', 'players', 'attempts', 'charms', 'rivals'] as $table) run("SELECT 1 FROM $table LIMIT 1");
       reply(['game' => 'Infinite Arcana', 'version' => 1, 'week' => gmdate('o-\WW')]);
 
     // ---- Play data ----
@@ -130,7 +131,7 @@ function answer(string $route, array $in): void {
       $me = racer($in);
       $what = $in['what'] ?? '';
       if (!is_string($what) || !isset(SCORES[$what])) fail(400, 'bad_score');
-      reply(board($me, period($in['period'] ?? null), $what));
+      reply(board($me, period($in['period'] ?? null), $what, isset($in['last']) ? period($in['last']) : ''));
 
     case 'leave': // every row about this racer goes, with the circles they own
       run('DELETE FROM racers WHERE id = ?', [racer($in)['id']]);
@@ -207,6 +208,17 @@ function answer(string $route, array $in): void {
       run('UPDATE charms SET taken = 1 WHERE id = ? AND to_id = ?', [whole($in, 'charm', 4294967295), $me['id']]);
       reply(charms($me));
 
+    case 'duel': // whom this racer is up against this week; `rival` picks someone
+      $me = racer($in);
+      $period = period($in['period'] ?? null);
+      if (isset($in['rival'])) {
+        $rival = whole($in, 'rival', 4294967295);
+        if (!rival($me, $rival, $period)) fail(404, 'no_rival');
+        set_rival($me, $period, $rival, 1);
+      }
+      $skip = array_slice(array_values(array_filter(is_array($in['skip'] ?? null) ? $in['skip'] : [], 'is_int')), 0, 100);
+      reply(duel($me, $period, isset($in['last']) ? period($in['last']) : '', $skip));
+
     default:
       fail(404, 'no_route');
   }
@@ -254,13 +266,14 @@ function save_error(array $e): int {
 
 // ---------- Boards and circles ----------
 
-function board(array $me, string $period, string $what): array {
+function board(array $me, string $period, string $what, string $last): array {
   $from = 'FROM scores s JOIN racers r ON r.id = s.racer_id WHERE s.period = ? AND s.what = ? AND s.value > 0 AND r.on_global = 1 AND r.hidden = 0';
   $top = run("SELECT r.id, r.name, r.emblem, r.level, s.value $from ORDER BY s.value DESC, s.updated_at, r.id LIMIT " . BOARD_SIZE, [$period, $what])->fetchAll();
   $mine = (int) run('SELECT value FROM scores WHERE racer_id = ? AND period = ? AND what = ?', [$me['id'], $period, $what])->fetchColumn();
+  $won = winners(array_column($top, 'id'), $last);
   $listed = $mine > 0 && $me['on_global'] && !$me['hidden'];
   return [
-    'top' => array_map(fn($r) => person($r, $me) + ['value' => (int) $r['value']], $top),
+    'top' => array_map(fn($r) => person($r, $me) + ['value' => (int) $r['value'], 'won' => in_array((int) $r['id'], $won, true)], $top),
     'you' => ['value' => $mine, 'rank' => $listed ? 1 + (int) run("SELECT COUNT(*) $from AND s.value > ?", [$period, $what, $mine])->fetchColumn() : null],
     'racers' => (int) run('SELECT COUNT(DISTINCT racer_id) FROM scores WHERE period = ?', [$period])->fetchColumn(),
   ];
@@ -276,6 +289,7 @@ function circles(array $me, string $period, string $last): array {
     }
     $numbers = run('SELECT s.racer_id, s.period, s.what, s.value FROM scores s JOIN circle_members m ON m.racer_id = s.racer_id WHERE m.circle_id = ? AND m.removed = 0 AND s.period IN (?, ?)', [$c['id'], $period, $last]);
     foreach ($numbers as $n) $people[$n['racer_id']][$n['period'] === $period ? 'now' : 'last'][$n['what']] = (int) $n['value'];
+    foreach (winners(array_keys($people), $last) as $id) $people[$id]['won'] = true;
     foreach ($people as &$p) foreach (['now', 'last'] as $when) $p[$when] = (object) $p[$when];
     return ['id' => (int) $c['id'], 'name' => $c['name'], 'code' => $c['code'], 'owner' => (int) $c['owner_id'] === $me['id'], 'members' => array_values($people)];
   }, $all);
@@ -290,6 +304,93 @@ function charms(array $me): array {
   $waiting = run('SELECT c.id, c.what, r.name, r.emblem FROM charms c JOIN racers r ON r.id = c.from_id WHERE c.to_id = ? AND c.taken = 0 AND c.day > UTC_DATE() - INTERVAL ' . CHARM_DAYS . ' DAY ORDER BY c.id LIMIT 50', [$me['id']])->fetchAll();
   $sent = run('SELECT to_id FROM charms WHERE from_id = ? AND day = UTC_DATE()', [$me['id']])->fetchAll(PDO::FETCH_COLUMN);
   return ['charms' => array_map(fn($c) => ['id' => (int) $c['id']] + $c, $waiting), 'sent' => array_map('intval', $sent)];
+}
+
+// ---------- Duels on the week's one board ----------
+
+function weekly(int $id, string $period): int {
+  return (int) run("SELECT value FROM scores WHERE racer_id = ? AND period = ? AND what = 'weekly'", [$id, $period])->fetchColumn();
+}
+
+function set_rival(array $me, string $period, int $rival, int $picked): void {
+  run('INSERT INTO rivals (racer_id, period, rival_id, picked) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE rival_id = VALUES(rival_id), picked = VALUES(picked)', [$me['id'], $period, $rival, $picked]);
+}
+
+// Someone this racer may be up against: a friend, or anyone on the public boards.
+function rival(array $me, int $id, string $period): ?array {
+  $r = $id === $me['id'] ? null : run('SELECT * FROM racers WHERE id = ? AND hidden = 0', [$id])->fetch();
+  if (!$r) return null;
+  $friend = share_circle($me['id'], $id);
+  if (!$friend && !$r['on_global']) return null;
+  // Only between friends is it told that they picked each other.
+  $mutual = $friend && run('SELECT 1 FROM rivals WHERE racer_id = ? AND period = ? AND rival_id = ? AND picked = 1', [$id, $period, $me['id']])->fetchColumn();
+  return person($r, $me) + ['friend' => $friend, 'value' => weekly($id, $period), 'mutual' => (bool) $mutual];
+}
+
+// Friends who have played the week's board, best first.
+function friends_scores(array $me, string $period): array {
+  return run("SELECT r.id, r.name, r.emblem, r.level, s.value FROM scores s JOIN racers r ON r.id = s.racer_id
+    WHERE s.period = ? AND s.what = 'weekly' AND s.value > 0 AND r.hidden = 0 AND r.id <> ? AND r.id IN
+      (SELECT b.racer_id FROM circle_members a JOIN circle_members b ON b.circle_id = a.circle_id WHERE a.racer_id = ? AND a.removed = 0 AND b.removed = 0)
+    ORDER BY s.value DESC, s.updated_at, r.id LIMIT 300", [$period, $me['id'], $me['id']])->fetchAll();
+}
+
+// The friend whose score is nearest. If none has played, whoever is just above
+// on the public board, or the best there if nobody is.
+function suggest(array $me, string $period, string $last, array $skip): ?int {
+  $at = weekly($me['id'], $period) ?: ($last ? weekly($me['id'], $last) : 0);
+  $best = null;
+  foreach (friends_scores($me, $period) as $f) {
+    if (in_array((int) $f['id'], $skip, true)) continue;
+    $gap = abs($f['value'] - $at);
+    if ($best === null || $gap < $best[1]) $best = [(int) $f['id'], $gap];
+  }
+  if ($best) return $best[0];
+  $not = array_merge([$me['id']], $skip);
+  $from = "SELECT r.id FROM scores s JOIN racers r ON r.id = s.racer_id WHERE s.period = ? AND s.what = 'weekly' AND s.value > 0 AND r.on_global = 1 AND r.hidden = 0 AND r.id NOT IN (" . marks($not) . ')';
+  $id = run("$from AND s.value > ? ORDER BY s.value, s.updated_at, r.id LIMIT 1", array_merge([$period], $not, [$at]))->fetchColumn()
+    ?: run("$from ORDER BY s.value DESC, s.updated_at, r.id LIMIT 1", array_merge([$period], $not))->fetchColumn();
+  return $id ? (int) $id : null;
+}
+
+function duel(array $me, string $period, string $last, array $skip): array {
+  $row = run('SELECT rival_id, picked FROM rivals WHERE racer_id = ? AND period = ?', [$me['id'], $period])->fetch();
+  $rival = $row && !in_array((int) $row['rival_id'], $skip, true) ? rival($me, (int) $row['rival_id'], $period) : null;
+  $picked = $rival && $row['picked'];
+  if (!$rival && $id = suggest($me, $period, $last, $skip)) {
+    set_rival($me, $period, $id, 0);
+    $rival = rival($me, $id, $period);
+  }
+  // Someone who hasn't played is no contest yet, so another is offered.
+  $other = $rival && !$rival['value'] ? suggest($me, $period, $last, array_merge($skip, [$rival['id']])) : null;
+  $chasing = run('SELECT r.id, r.name, r.emblem, r.level, ' . WEEKLY . ' AS value FROM rivals v JOIN racers r ON r.id = v.racer_id
+    WHERE v.rival_id = ? AND v.period = ? AND v.picked = 1 AND r.hidden = 0 ORDER BY v.updated_at, r.id LIMIT 500', [$period, $me['id'], $period])->fetchAll();
+  $scored = fn($r) => person($r, $me) + ['value' => (int) $r['value']];
+  $friends = array_values(array_filter($chasing, fn($r) => share_circle($me['id'], (int) $r['id'])));
+  $before = $last ? run('SELECT rival_id FROM rivals WHERE racer_id = ? AND period = ?', [$me['id'], $last])->fetchColumn() : 0;
+  $was = $before ? rival($me, (int) $before, $last) : null;
+  $mine = $was ? weekly($me['id'], $last) : 0;
+  return [
+    'rival' => $rival ? $rival + ['picked' => (bool) $picked] : null,
+    'offer' => $other ? rival($me, $other, $period) : null,
+    'challengers' => array_map($scored, $friends), // friends by name; strangers only as a number
+    'others' => count($chasing) - count($friends),
+    'friends' => array_map($scored, friends_scores($me, $period)),
+    'last' => $was && $was['value'] && $mine ? $was + ['mine' => $mine] : null,
+  ];
+}
+
+// Which of these racers beat their rival in that week.
+function winners(array $ids, string $period): array {
+  if (!$ids || !$period) return [];
+  return array_map('intval', run("SELECT v.racer_id FROM rivals v
+    JOIN scores a ON a.racer_id = v.racer_id AND a.period = v.period AND a.what = 'weekly'
+    JOIN scores b ON b.racer_id = v.rival_id AND b.period = v.period AND b.what = 'weekly'
+    WHERE v.period = ? AND b.value > 0 AND a.value > b.value AND v.racer_id IN (" . marks($ids) . ')', array_merge([$period], array_values($ids)))->fetchAll(PDO::FETCH_COLUMN));
+}
+
+function marks(array $list): string {
+  return implode(', ', array_fill(0, count($list), '?'));
 }
 
 function person(array $r, array $me): array {
@@ -354,6 +455,7 @@ function limit(string $what, int $most, int $seconds): void {
 function tidy(): void {
   run('DELETE FROM scores WHERE updated_at < NOW() - INTERVAL 120 DAY');
   run('DELETE FROM charms WHERE day < UTC_DATE() - INTERVAL 30 DAY');
+  run('DELETE FROM rivals WHERE updated_at < NOW() - INTERVAL 60 DAY');
   run('DELETE FROM rate_limits WHERE window_start < UNIX_TIMESTAMP() - 86400');
   run('DELETE FROM errors WHERE day < UTC_DATE() - INTERVAL 180 DAY');
 }

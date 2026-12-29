@@ -197,6 +197,8 @@ export const RACE = {
   timeout: 8000, // ms to wait for the server
   lookEvery: 3 * MINUTE, // between looks at the circles, from the home screen and the Star Map
   sendAfter: 2500, // ms after a change to send it, so a win goes in one
+  seats: 6, // round a group's fire; everyone else is in the list below it
+  challengers: 3, // shown by name; the rest are a number
   inviteAfter: 900, // ms on the home screen before the invitation
 };
 
@@ -207,6 +209,7 @@ export const CHARMS = {
 
 // The Weekly Moon: one board a week, the same for everybody, played for score.
 export const WEEKLY = {
+  tries: 3, // a week that count; after them it is for fun
   moves: 25,
   kinds: 5,
   openings: [['bomb', 'bomb', 'comet'], ['prism', 'comet'], ['raven', 'raven', 'bomb'], ['comet', 'comet', 'bomb'], ['prism', 'raven']], // what the board starts with: one of these
