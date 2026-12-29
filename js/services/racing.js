@@ -33,6 +33,12 @@ export function createRacing(profile, playId = () => null) {
     }
   }
 
+  // A server from before the player's familiar shows a cat in its place, rather than refusing.
+  const withEmblem = (post, card) => post(card).catch(error => {
+    if (error.code !== 'bad_emblem') throw error;
+    return post({ ...card, emblem: 'cat' });
+  });
+
   async function send() {
     if (!racer() || !hasServer()) return;
     const { player } = profile, { now } = readClock(), { name, emblem, global } = racer();
@@ -42,7 +48,7 @@ export function createRacing(profile, playId = () => null) {
     };
     const text = JSON.stringify([racer().id, card]);
     if (text === sent) return;
-    await asRacer('send', card);
+    await withEmblem(body => asRacer('send', body), card);
     sent = text;
   }
 
@@ -109,7 +115,7 @@ export function createRacing(profile, playId = () => null) {
       if (racer() && hasServer() && hasShare && !seenLately()) await circles().catch(() => {});
       return !!prizeWaiting(profile.player, totals(), readClock());
     },
-    join: ({ name, emblem, global }) => ask('join', { name, emblem, global }),
+    join: ({ name, emblem, global }) => withEmblem(card => ask('join', card), { name, emblem, global }),
     leave: () => asRacer('leave'),
     // what: 'stars' or 'weekly'.
     async everyone(what) {

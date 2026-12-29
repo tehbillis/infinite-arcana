@@ -2,6 +2,7 @@
 // score counts up and every reward is listed. A tap brings it all in at once.
 import { SCORE } from '../config.js';
 import { cardOfLevel } from '../economy/deck.js';
+import { familiarToShow } from '../economy/familiars.js';
 import { claimTask, describeTasks } from '../economy/tasks.js';
 import { chapterOf, isFullMoonLevel, signOf } from '../levels/chapters.js';
 import { goldStar, hollowStar } from '../view/art/cardArt.js';
@@ -90,7 +91,7 @@ export function showWin({ profile, sound, haptics }, { n, state, lines, reward, 
   const complete = lines.some(line => line.id === 'fullMoon') && el('p', { class: 'v-best v-wait' }, `✦ ${sign} is complete! ✦`);
   const title = moon ? 'Full Moon conquered!' : 'Victory!';
 
-  const picture = roomPicture(moon ? 'indigo' : 'amber', [{ familiar: moon ? 'owl' : 'cat' }], { wide: WIDE, size: 28, y: 70, fullMoon: moon });
+  const picture = roomPicture(moon ? 'indigo' : 'amber', [{ familiar: familiarToShow(profile.player, moon) }], { wide: WIDE, size: 28, y: 70, fullMoon: moon });
   picture.removeAttribute('aria-hidden');
   picture.append(el('div', { class: 'v-stars', role: 'img', 'aria-label': `${state.stars} of ${STARS} stars` }, stars));
   const body = el('div', { class: 'victory card' },
