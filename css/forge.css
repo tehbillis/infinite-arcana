@@ -37,7 +37,7 @@
 
 .fg-rack { display: grid; gap: 4px; text-align: left; }
 .fg-rack > b { font: 400 18px/1 var(--display); color: var(--foil); }
-.fg-rack > div { display: flex; gap: 5px; }
+.fg-rack > div { display: flex; flex-wrap: wrap; gap: 5px; }
 .fg-vial { flex: 1 1 auto; display: grid; place-items: center; min-width: 40px; min-height: 44px; padding: 2px 7px; border: 0; border-radius: 10px; background: var(--card2); box-shadow: inset 0 0 0 1.5px var(--rule); color: var(--text); font: 800 14px/1.1 var(--body); cursor: pointer; }
 .fg-vial[aria-pressed=true] { background: linear-gradient(var(--gold1), var(--gold2) 50%, var(--gold3)); box-shadow: none; color: var(--gold5); }
 .fg-vial.picture[aria-pressed=true] { background: var(--violet3); box-shadow: inset 0 0 0 3px var(--foil); }

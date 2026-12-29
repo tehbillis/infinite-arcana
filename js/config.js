@@ -233,6 +233,8 @@ export const FORGE = {
   strength: [0.1, 0.4, 0.75, 1], // how much of everything the board holds, from its least to its most
   twoGoalsFrom: 2, // the difficulty from which there is always a second goal
   turns: [0, 1, 2, 4], // the most corners a flowing board's lanes may turn
+  mirrors: [1, 1, 2, 4], // the most pairs of mirrors
+  tries: 12, // at a board with room for everything asked for
   blockers: [1, 1, 2, 3], // the most kinds of blocker, when left to chance
   games: 60, // the bot plays to set the moves
   moves: [8, 36], // the fewest and most it may allow

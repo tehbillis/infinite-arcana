@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { FORGE, LIVES, PAY } from '../../js/config.js';
 import { createRng } from '../../js/core/rng.js';
 import { bestForged, keepForged, letForgedGo, loseForged, winForged } from '../../js/economy/forge.js';
 import { newPlayer } from '../../js/economy/player.js';
-import { BLOCKERS, COLOURS, GOALS, adviceFor, decide, forgedLevel, fromCode, isFair, newAim, newBoard, tidyCode, toCode, tuneForged } from '../../js/levels/forge.js';
+import { BLOCKERS, COLOURS, GOALS, WAYS, adviceFor, decide, forgedLevel, fromCode, goTogether, isFair, newAim, newBoard, tidyCode, toCode, tuneForged } from '../../js/levels/forge.js';
 import { startLevel } from '../../js/levels/startLevel.js';
 
-const SURPRISE = { flowing: null, goal: null, colours: null, blockers: null }, everything = () => true, time = { now: 1e12, today: '2027-01-10' };
+const SURPRISE = { way: null, goal: null, colours: null, blockers: null }, everything = () => true, time = { now: 1e12, today: '2027-01-10' };
 const random = createRng(11).next;
 const wishFor = (difficulty, over = {}, has = everything) => ({ ...decide({ difficulty, ...SURPRISE, ...over }, has, random), board: newBoard(random), aim: newAim(random) });
 const wishes = Array.from({ length: 400 }, (_, i) => wishFor(i % 4));
@@ -15,7 +16,7 @@ const wishes = Array.from({ length: 400 }, (_, i) => wishFor(i % 4));
 test('a code holds everything that was asked for, and gives it back', () => {
   for (const wish of wishes) assert.deepEqual(fromCode(toCode(wish)), wish);
   for (const difficulty of [0, 3]) for (const goal of GOALS) for (const colours of COLOURS) for (const blockers of [[], BLOCKERS]) {
-    const wish = { difficulty, flowing: true, goal, colours, blockers, board: 32767, aim: 1023 };
+    const wish = { difficulty, way: 'flowing', goal, colours, blockers, board: 32767, aim: 1023 };
     assert.deepEqual(fromCode(toCode(wish)), wish);
   }
 });
@@ -34,13 +35,14 @@ test('codes can be typed loosely, but nearly every slip is caught', () => {
 
 test('surprises hold only what the player has met, and choices are kept to', () => {
   for (let i = 0; i < 100; i++) {
-    const { flowing, blockers } = wishFor(3, {}, id => id === 'tombstone');
-    assert.equal(flowing, false);
+    const { way, goal, blockers } = wishFor(3, {}, id => id === 'tombstone');
+    assert.equal(way, 'falling');
+    assert.notEqual(goal, 'ghosts');
     assert.ok(blockers.every(type => type === 'tombstone'));
   }
-  const asked = { flowing: true, goal: 'seals', colours: 4, blockers: ['shell'] };
+  const asked = { way: 'flowing', goal: 'seals', colours: 4, blockers: ['shell'] };
   const wish = wishFor(0, asked);
-  assert.deepEqual({ flowing: wish.flowing, goal: wish.goal, colours: wish.colours, blockers: wish.blockers }, asked);
+  assert.deepEqual({ way: wish.way, goal: wish.goal, colours: wish.colours, blockers: wish.blockers }, asked);
 });
 
 test('every level that can be asked for deals a board with what it promises', () => {
@@ -49,7 +51,7 @@ test('every level that can be asked for deals a board with what it promises', ()
     assert.ok(state.goals.every(goal => goal.left > 0), code);
     assert.equal(state.goals[0].type, wish.goal, code);
     for (const type of wish.blockers) assert.ok(state.blockers.some(blocker => blocker?.type === type), `${code}: ${type}`);
-    assert.ok(state.blockers.every(blocker => !blocker || wish.blockers.includes(blocker.type)), code);
+    assert.ok(state.blockers.every(blocker => !blocker || wish.blockers.includes(blocker.type) || wish.goal === 'ghosts' && blocker.type === 'ghost'), code);
   }
 });
 
@@ -62,7 +64,7 @@ test('a new goal leaves the board and its blockers as they were', () => {
 
 test('the bot sets the same fair moves for everybody, harder as asked', () => {
   const wins = [0, 3].map(difficulty => {
-    const code = toCode({ difficulty, flowing: false, goal: 'collect', colours: 5, blockers: ['tombstone'], board: 77, aim: 5 }), tuning = tuneForged(code);
+    const code = toCode({ difficulty, way: 'falling', goal: 'collect', colours: 5, blockers: ['tombstone'], board: 77, aim: 5 }), tuning = tuneForged(code);
     assert.deepEqual(tuneForged(code), tuning);
     assert.ok(isFair(tuning) && tuning.limit >= FORGE.moves[0] && tuning.limit <= FORGE.moves[1] && tuning.stars[0] <= tuning.stars[1]);
     return tuning.wins;
@@ -71,7 +73,7 @@ test('the bot sets the same fair moves for everybody, harder as asked', () => {
 });
 
 test('something new on a friend’s level is explained', () => {
-  const code = toCode({ ...wishFor(1), flowing: false, blockers: ['nightshade'] });
+  const code = toCode({ ...wishFor(1), way: 'falling', blockers: ['nightshade'] });
   assert.match(adviceFor(code, id => id !== 'nightshade'), /creeps/);
   assert.equal(adviceFor(code, everything), '');
 });
@@ -95,4 +97,28 @@ test('the shelf and the scores stop growing, letting the oldest go', () => {
   assert.equal(player.forge.kept.length, FORGE.kept);
   assert.equal(player.forge.kept[0], `C${FORGE.scores + 4}`);
   assert.equal(letForgedGo(player, player.forge.kept[0]).forge.kept.length, FORGE.kept - 1);
+});
+
+test('a code from before the later obstacles is still the same level', () => {
+  const same = { QJERKRZG: '72cb32e714e3', MLYP3SC5: '8aae4fd285ff', CEXWP4E4: '8f716b082067' };
+  for (const [code, was] of Object.entries(same)) assert.equal(createHash('sha256').update(JSON.stringify(forgedLevel(code, { limit: 20 }))).digest('hex').slice(0, 12), was, code);
+});
+
+test('a code grows a letter only for what came later, and is never taken before its last letter', () => {
+  const early = ['falling', 'flowing'], first = BLOCKERS.slice(0, 4);
+  for (const wish of wishes) {
+    const code = toCode(wish), isShort = early.includes(wish.way) && wish.goal !== 'ghosts' && wish.blockers.every(type => first.includes(type));
+    assert.equal(code.length, isShort ? 8 : 9, code);
+    if (!isShort) assert.equal(fromCode(code.slice(0, 8)), null, code);
+  }
+});
+
+test('every way of travelling goes with every goal and every blocker, but for familiars and the tide', () => {
+  for (const way of WAYS) for (const goal of GOALS.filter(one => goTogether(way, one))) for (const blockers of [...BLOCKERS.map(type => [type]), BLOCKERS]) for (const difficulty of [0, 3]) for (let i = 0; i < 4; i++) {
+    const code = toCode({ difficulty, way, goal, colours: 5, blockers, board: newBoard(random), aim: newAim(random) }), state = startLevel(forgedLevel(code, { limit: 20 }), 1);
+    for (const type of blockers) assert.ok(state.blockers.some(blocker => blocker?.type === type), `${code}: ${way} ${goal} ${type} of ${blockers}`);
+    assert.ok(state.goals.every(goal_ => goal_.left > 0), code);
+    assert.equal(state.flow.mirrors.length > 0, way === 'mirrors', code);
+  }
+  assert.equal(fromCode(toCode({ ...wishes[0], way: 'tide', goal: 'familiars' })), null);
 });
