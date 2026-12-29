@@ -82,20 +82,20 @@ test('every familiar is drawn in every theme, and the shop fits a small phone', 
   }
 });
 
-test('a familiar is an emblem in Multiplayer, even while the server does not know it yet', async () => {
+test('a familiar is a picture in Multiplayer, even while the server does not know it yet', async () => {
   const racer = { id: 7, key: 'a'.repeat(48), name: 'Moth', emblem: 'cat', global: true };
   const { page, errors } = await openGame({ player: aPlayer({ unlocked: 16, familiars: { owned: ['silver'], chosen: null }, race: { ...newRace(), racer, asked: true, gifted: true } }), prepare: page => page.addInitScript(url => { window.ARCANA_SERVER = url; }, address) });
   await page.click('#familiars');
   await page.click('[data-familiar=silver]');
-  await page.click('text=Multiplayer emblem');
+  await page.click('text=Multiplayer picture');
   assert.equal((await savedPlayer(page)).race.racer.emblem, 'silver');
   await page.click('dialog.fm-one >> text=Done');
   await page.click('dialog.familiars >> text=Done');
   calls.length = 0;
   await page.click('.sh-race');
-  await page.waitForSelector('text=My race card');
-  await page.waitForSelector('text=Start a circle');
-  await page.click('text=My race card');
+  await page.waitForSelector('text=My card');
+  await page.waitForSelector('text=Start a group');
+  await page.click('text=My card');
   assert.equal(await page.locator('[name=emblem]:checked').getAttribute('value'), 'silver');
   assert.equal(await page.locator('[name=emblem]').count(), 9);
   assert.ok(calls.some(({ route, body }) => route === 'send' && body.emblem === 'cat'), 'their stars still go up');

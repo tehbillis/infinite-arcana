@@ -1,4 +1,5 @@
-/* Multiplayer (js/screens/race.js, circles.js) and the Weekly Moon (js/screens/weekly.js). */
+/* Multiplayer's sheet, cards and rows (js/screens/race.js, raceBoard.js), and the
+   Weekly Moon (js/screens/weekly.js). The valley is in css/valley.css. */
 
 .race .sheet-body { min-height: min(56dvh, 420px); text-align: left; }
 .race .sheet-body > p { text-align: center; }
@@ -27,33 +28,21 @@
 .rc-emblem:has(:checked) { background: var(--violet3); box-shadow: 0 0 0 3px var(--foil); }
 .rc-emblem:has(:focus-visible) { outline: 3px solid var(--moonlight); outline-offset: 4px; }
 
-.rc-week { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 12px; background: linear-gradient(var(--violet3), var(--violet4)); }
-.rc-week b, .rc-week small { display: block; }
-.rc-week small { color: var(--moonlight); opacity: 0.85; }
-.rc-mine { display: inline-flex; align-items: center; gap: 6px; color: var(--moonlight); }
-.rc-mine b { font: 400 40px/1 var(--display); }
-.rc-mine .icon { width: 30px; height: 30px; }
-.rc-mine .icon path, .rc-stars .icon path { fill: var(--gold2); stroke: var(--gold2); }
-
-.rc-contests { display: grid; grid-template-columns: auto auto auto; margin: 0 0 12px; border-bottom: 2px solid var(--rule); }
-.rc-contests .rc-tab { margin-bottom: -2px; border-bottom: 4px solid transparent; border-radius: 0; padding: 0 2px; font: 400 clamp(17px, 4.9vw, 22px)/1 var(--display); }
-.rc-contests .rc-tab[aria-pressed=true] { border-color: var(--foil); background: none; color: var(--foil); }
-.rc-mine .icon-cauldron path { fill: none; stroke-width: 2; }
-.rc-play { display: grid; gap: 8px; margin-top: 10px; text-align: center; }
-.rc-play p { margin: 0; }
 .rc-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 12px 0; padding: 4px; border-radius: 99px; background: var(--jet); }
 .rc-tab { min-height: 44px; border: 0; border-radius: 99px; background: none; color: var(--muted); font: 900 16px/1 var(--body); cursor: pointer; }
 .rc-tab[aria-pressed=true] { background: linear-gradient(var(--gold1), var(--gold2) 50%, var(--gold3)); color: var(--gold5); }
 
 .rc-board { display: grid; gap: 5px; margin: 8px 0; padding: 0; list-style: none; }
-.rc-row { display: grid; grid-template-columns: 30px 36px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 48px; padding: 4px 12px 4px 6px; border-radius: 10px; background: var(--card2); }
+.rc-stars .icon path { fill: var(--gold2); stroke: var(--gold2); }
+.rc-row { width: 100%; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; display: grid; grid-template-columns: 30px 40px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 48px; padding: 4px 12px 4px 6px; border-radius: 10px; background: var(--card2); }
 .rc-rank { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-weight: 900; color: var(--muted); }
 .rc-row.top1 .rc-rank { background: var(--gold2); color: var(--gold5); }
 .rc-row.top2 .rc-rank { background: #d5d9ea; color: #2a2c45; }
 .rc-row.top3 .rc-rank { background: #d08a55; color: #35170a; }
 .rc-row.you { background: var(--violet3); box-shadow: 0 0 0 2px var(--foil); }
 .rc-who b, .rc-who small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rc-who small { color: var(--muted); } .rc-row.you small { color: var(--moonlight); }
+.rc-who small { color: var(--muted); } .rc-who .friend { color: var(--gold1); }
+.rc-won .icon { width: 15px; height: 15px; margin-left: 5px; vertical-align: -2px; } .rc-won path { fill: var(--gold2); stroke: var(--gold2); } .rc-row.you small { color: var(--moonlight); }
 .rc-stars { display: inline-flex; align-items: center; gap: 4px; font: 900 19px/1 var(--body); color: var(--moonlight); }
 .rc-stars .icon { width: 18px; height: 18px; }
 

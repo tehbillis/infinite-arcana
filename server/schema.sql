@@ -72,6 +72,20 @@ CREATE TABLE IF NOT EXISTS charms (
   CONSTRAINT charms_to FOREIGN KEY (to_id) REFERENCES racers (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Whom each racer is up against on the week's one board. The choice is theirs
+-- alone, and changes nobody else's. picked: 0 while it is only a suggestion.
+CREATE TABLE IF NOT EXISTS rivals (
+  racer_id INT UNSIGNED NOT NULL,
+  period CHAR(10) NOT NULL,
+  rival_id INT UNSIGNED NOT NULL,
+  picked TINYINT(1) NOT NULL DEFAULT 0,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (racer_id, period),
+  KEY chased (rival_id, period, picked),
+  CONSTRAINT rivals_racer FOREIGN KEY (racer_id) REFERENCES racers (id) ON DELETE CASCADE,
+  CONSTRAINT rivals_rival FOREIGN KEY (rival_id) REFERENCES racers (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Calls counted by address, hashed so no address can be read back.
 CREATE TABLE IF NOT EXISTS rate_limits (
   bucket CHAR(64) NOT NULL,

@@ -190,13 +190,15 @@ export const REWARD = {
 
 // The Star Race, and playing with others.
 export const RACE = {
-  from: 16, // the level that opens it
+  introduceAt: 16, // the level at which the game suggests it; it is open from the start
   gift: { stardust: 100, powerups: { broom: 1 } }, // for joining, once
   name: 16, // letters in a name
   circleName: 24,
   timeout: 8000, // ms to wait for the server
   lookEvery: 3 * MINUTE, // between looks at the circles, from the home screen and the Star Map
   sendAfter: 2500, // ms after a change to send it, so a win goes in one
+  seats: 6, // round a group's fire; everyone else is in the list below it
+  challengers: 3, // shown by name; the rest are a number
   inviteAfter: 900, // ms on the home screen before the invitation
 };
 
