@@ -44,6 +44,25 @@ test('a match the Wands make clears, but no Full Moon blesses it', () => {
   assert.deepEqual(ofType(events, 'made'), []);
 });
 
+test('a special piece the Wands move does not go off, so it can be set up beside another', () => {
+  for (const special of ['bomb', 'cometRow', 'raven', 'prism']) {
+    for (const [a, b] of [[3, 4], [4, 3]]) { // whichever of the two was swiped
+      const { state, events } = play(draw(ROWS, { specials: { 3: special } }), { type: 'wands', a, b });
+      assert.equal(state.pieces[4].special, special);
+      assert.deepEqual(ofType(events, 'cleared'), []);
+    }
+  }
+  const { state, events } = play(draw(ROWS, { specials: { 12: 'bomb' } }), { type: 'wands', a: 17, b: 12 });
+  assert.deepEqual(clearedCells(firstClear(events)), [10, 11, 12], 'the other piece can still make a match');
+  assert.equal(state.pieces[17].special, 'bomb');
+});
+
+test('two special pieces the Wands swap still combine', () => {
+  const { state, events } = play(draw(ROWS, { specials: { 3: 'bomb', 4: 'prism' } }), { type: 'wands', a: 3, b: 4 });
+  assert.ok(ofType(events, 'cleared').length);
+  assert.equal(state.movesLeft, 50, 'and it costs no move');
+});
+
 test('the Wands can swap a familiar to its door, and it goes home', () => {
   const { state, events } = play(draw(BOARD, { familiars: [9], goals: [{ type: 'familiars', left: 1 }] }), { type: 'wands', a: 9, b: 13 });
   assert.equal(ofType(events, 'wentHome').length, 1);

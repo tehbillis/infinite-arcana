@@ -124,14 +124,16 @@ function playMoonCharm(state, action) {
   return finishTurn(turn, { isMove: false });
 }
 
-// Swaps any two neighbours, match or no match. The moon takes no notice.
+// Swaps any two neighbours, match or no match. The moon takes no notice. A
+// special piece only moves, to be set off later; two of them still combine.
 function playWands(state, action) {
   const { a, b } = action, able = state.status === 'playing' && [a, b].every(i => isFree(state, i)) && areNeighbours(state, a, b);
   if (!able || (isPlain(state, a) && isPlain(state, b) && state.pieces[a].kind === state.pieces[b].kind)) return reject(state, action);
   const turn = beginTurn(state), next = turn.state;
   next.pieces = swapped(state.pieces, a, b);
   turn.events.push({ type: 'powerup', power: 'wands' }, { type: 'swapped', a, b });
-  let first = isSpecialSwap(next, a, b) ? specialSwap(turn, a, b, false) : matchClearing(turn, groupsMade(next, [b, a]), { moved: [b, a] });
+  const both = next.pieces[a].special && next.pieces[b].special;
+  let first = both ? specialSwap(turn, a, b, false) : matchClearing(turn, groupsMade(next, [b, a]), { moved: [b, a] });
   if (!first && familiarsHome(next).length) { // one was swapped right to its door
     dropAndWelcome(turn);
     first = matchClearing(turn, findGroups(next));
