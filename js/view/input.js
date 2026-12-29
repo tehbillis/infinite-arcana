@@ -7,7 +7,7 @@ import { areNeighbours, cellAt, colOf, rowOf } from '../core/board.js';
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const PICK = ['Enter', ' '];
 
-export function attachInput(canvas, view, { getState, canSwap, onSwap, onPick, isPicking, isAiming, onTouch, announce }) {
+export function attachInput(canvas, view, { getState, canSwap, onSwap, onStuck, onPick, isPicking, isAiming, onTouch, announce }) {
   let drag = null; // { pointer, actor, x, y }
   let aim = null; // { pointer, cell, x, y }: a powerup being swiped along a row or down a column
   let selected = null;
@@ -37,6 +37,12 @@ export function attachInput(canvas, view, { getState, canSwap, onSwap, onPick, i
     const other = view.pieceNear(actor.x + 0.5 + sx, actor.y + 0.5 + sy);
     return other === actor ? null : other;
   }
+
+  // A lesson may want nothing of a piece: then it can't be picked up at all.
+  const canMove = actor => Object.values(ARROWS).some(([dx, dy]) => {
+    const other = towards(actor, dx, dy);
+    return other && canSwap(actor.id, other.id);
+  });
 
   function swipe(dx, dy) {
     const { actor } = drag, other = towards(actor, dx, dy);
@@ -73,6 +79,10 @@ export function attachInput(canvas, view, { getState, canSwap, onSwap, onPick, i
     }
     const actor = view.pieceNear(x, y);
     if (!actor) return select(null);
+    if (!canMove(actor)) {
+      select(null);
+      return onStuck();
+    }
     canvas.setPointerCapture(event.pointerId);
     actor.held = true;
     drag = { pointer: event.pointerId, actor, x, y };

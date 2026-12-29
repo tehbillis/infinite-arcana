@@ -53,6 +53,7 @@ export function createPlayScreen(app) {
   const input = attachInput(canvas, view, {
     getState: () => state,
     canSwap,
+    onStuck: () => hint(),
     onSwap: (idA, idB) => request(() => swapOf(idA, idB)),
     onPick: (at, down) => request(() => powerAt(at, down)),
     isPicking: () => powers.ready() !== null && !isReady('pair'), // a pair is swapped by hand
