@@ -41,7 +41,7 @@ export function campaignLevel(app, gifts = []) {
   const opened = Date.now();
 
   function keepAttempt(end) {
-    const { current, levels, streak } = profile.player, powerups = current.actions.filter(a => a.type !== 'swap' && a.type !== 'moreMoves').length;
+    const { current, levels, streak } = profile.player, powerups = current.actions.filter(a => !['swap', 'setOff', 'moreMoves'].includes(a.type)).length;
     const done = end.goals.reduce((sum, goal) => sum + (goal.total - goal.left) / goal.total, 0) / end.goals.length;
     playData.attempt({
       level: n, attempt, ended: { won: 'won', lost: 'lost' }[end.status] || 'quit', replay: !!levels[n], stars: end.stars || 0, score: end.score,

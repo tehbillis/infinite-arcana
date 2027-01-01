@@ -51,6 +51,7 @@ export const HINT_VALUE = {
 export const INPUT = {
   swipe: 0.42, // how far a finger travels before it counts as a swipe
   dragFollow: 0.34, // how far a held piece follows the finger
+  doubleTap: 400, // ms between two taps that set a special piece off
 };
 
 export const FEEL = {
