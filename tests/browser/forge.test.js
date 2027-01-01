@@ -114,7 +114,7 @@ for (const [width, height] of [[360, 640], [390, 844], [1280, 720]]) {
       .filter(node => node.getBoundingClientRect().right > innerWidth + 0.5 || node.getBoundingClientRect().left < 0 || node.scrollWidth > node.clientWidth + 1 && getComputedStyle(node).display !== 'inline').map(node => node.id || node.className || node.tagName), root);
     await page.waitForTimeout(1200);
     if (await page.locator('dialog').count()) await page.click('dialog >> text=Not now');
-    assert.equal(await page.locator('.shelf .curio').count(), 5);
+    assert.equal(await page.locator('.shelf .curio, .rv-half').count(), 6);
     assert.deepEqual(await cut('#home'), []);
     await page.click('.sh-forge');
     await weighed(page);

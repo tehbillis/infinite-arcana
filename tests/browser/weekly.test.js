@@ -28,6 +28,7 @@ async function openMoon({ weekly, isUsed, ...options } = {}) {
     });
   } });
   await game.page.click('.rv-duel');
+  await game.page.waitForSelector('.du-card');
   return game;
 }
 const start = page => page.click('.du-card .primary');

@@ -73,6 +73,7 @@ test('news of the duel lights the way in once, and it opens on the duel', async 
 test('dueling back makes it mutual, and a stranger can be chosen instead', async () => {
   const { page, errors } = await openIt();
   await page.click('.rv-duel');
+  await page.waitForSelector('.du-card');
   await page.click('[aria-label="Duel <i>Rook</i> back"]');
   await page.waitForSelector('.du-both >> text=Mutual duel');
   assert.match(await duel(page).innerText(), /mutual duel[^]*<i>Rook<\/i> is 650 ahead/);
@@ -90,6 +91,7 @@ test('a suggested rival who picked the player is not mutual until picked back', 
   rival = { id: 3, picked: false };
   const { page } = await openIt();
   await page.click('.rv-duel');
+  await page.waitForSelector('.du-card');
   assert.equal(await page.locator('.du-mid').innerText(), 'versus');
   await page.click('[aria-label="Duel <i>Rook</i> back"]');
   await page.waitForSelector('.du-mid >> text=mutual duel');
@@ -100,6 +102,7 @@ test('someone who hasn’t played is no contest yet, so another is offered', asy
   rival = { id: 4, picked: true };
   const { page, errors } = await openIt();
   await page.click('.rv-duel');
+  await page.waitForSelector('.du-card');
   assert.match(await duel(page).innerText(), /Bramble hasn’t played yet/);
   await page.click('text=Duel them instead');
   await page.waitForSelector('text=<i>Rook</i> is 650 ahead');
@@ -133,6 +136,7 @@ test('anyone can be compared with, and hidden until they are wanted back', async
 test('the arrow keys walk through the valley', async () => {
   const { page } = await openIt();
   await page.click('.rv-duel');
+  await page.waitForSelector('.du-card');
   await page.waitForSelector('.vl-seat');
   await page.locator('.valley').focus();
   for (const [key, place] of [['ArrowRight', 'The Coven'], ['ArrowRight', 'Everyone'], ['ArrowLeft', 'The Coven'], ['ArrowLeft', 'Duel']]) {
