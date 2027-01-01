@@ -1,9 +1,13 @@
 // A familiar as a small picture, in any theme.
+import cryptids from './cryptids.js';
+import deep from './deep.js';
 import fur from './fur.js';
+import garden from './garden.js';
 import { paint } from './kit.js';
 import wild from './wild.js';
 
-export const PAINTERS = { ...fur, ...wild };
+// New ones go last: a familiar's place picks its gem in Gilded enamel.
+export const PAINTERS = { ...fur, ...wild, ...garden, ...cryptids, ...deep };
 const IDS = Object.keys(PAINTERS);
 const drawn = new Map(); // what has been painted, by theme and familiar
 
