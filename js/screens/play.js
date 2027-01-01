@@ -7,6 +7,7 @@
 //                    lesson, scoring: true where only the score counts;
 //                    noPowers: true where there are no powerups
 //   start            the state to begin from; gift: a powerup to point out
+//   company          the player's familiars, to stand in for the cat and the owl
 //   player()         whose powerups are in the bar
 //   card(state, act) for openingCard.js; act(action) plays one as the card goes
 //   tip(state)       { text, move: { a, b }, press, target, wantsPower }, all
@@ -20,6 +21,7 @@ import { canSetOff, suggestMove } from '../core/moves.js';
 import { play } from '../core/play.js';
 import { powerup } from '../economy/powerups.js';
 import { createBoardView } from '../view/boardView.js';
+import { keepCompany } from '../view/company.js';
 import { el } from '../view/dom.js';
 import { createEffects } from '../view/effects.js';
 import { attachInput } from '../view/input.js';
@@ -73,6 +75,7 @@ export function createPlayScreen(app) {
 
   function open(next) {
     session = next;
+    keepCompany(session.company || []);
     restart();
     if (state.status === 'lost') lose();
     else card.show(session.card(state, action => request(() => action)));

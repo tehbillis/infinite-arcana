@@ -3,6 +3,7 @@
 // made while the board is moving still means the two pieces the player saw.
 import { INPUT } from '../config.js';
 import { areNeighbours, cellAt, colOf, rowOf } from '../core/board.js';
+import { nameOf } from './company.js';
 
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const PICK = ['Enter', ' '];
@@ -137,9 +138,9 @@ export function attachInput(canvas, view, { getState, canSwap, canSetOff, onSwap
   // ---- Keyboard ----
   const describe = index => {
     const { pieces, blockers, seals } = getState();
-    const { kind, special, familiar } = pieces[index] || {};
+    const { kind, special, familiar } = pieces[index] || {}, animal = familiar && nameOf(pieces[index]);
     const names = { cometRow: 'comet across', cometCol: 'comet down', bomb: 'moon bomb', prism: 'prism', raven: 'raven' };
-    const name = [kind, names[special], familiar, blockers[index]?.kind, blockers[index]?.type, seals[index] && 'on a wax seal'].filter(Boolean).join(', ');
+    const name = [kind, names[special], animal, blockers[index]?.kind, blockers[index]?.type, seals[index] && 'on a wax seal'].filter(Boolean).join(', ');
     return `${name}, row ${rowOf(getState(), index) + 1}, column ${colOf(getState(), index) + 1}`;
   };
 

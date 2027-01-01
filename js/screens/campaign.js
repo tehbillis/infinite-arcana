@@ -2,6 +2,7 @@
 // earned, and winning, losing and leaving are settled with the player's progress.
 import { FEEL } from '../config.js';
 import { RULES, play } from '../core/play.js';
+import { companyFor } from '../economy/company.js';
 import { endLevel, isUnderway, recordAction, winLevel } from '../economy/journey.js';
 import { costsLife } from '../economy/lives.js';
 import { isOpen } from '../economy/powerups.js';
@@ -61,6 +62,7 @@ export function campaignLevel(app, gifts = []) {
 
   return {
     name: `Level ${n}`,
+    company: companyFor(profile.player, n),
     start: actions.reduce(replay, startLevel(def, attempt, luck)),
     gift: gifts[0]?.id,
     player: () => profile.player,
