@@ -160,7 +160,7 @@ export const CALIBRATION = {
   // From this level the bot sets move limits with a full winning streak's gift,
   // as players nearly always have one: without it they won 99 tries in 100.
   // Earlier levels keep the limits that people have already played them with.
-  giftsFrom: 301,
+  giftsFrom: 161,
   giftWorth: 0.2, // the most that starting without the gift may take off a level's win rate
   shortest: 12, // move limits
   longest: 30,

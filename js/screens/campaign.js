@@ -7,7 +7,7 @@ import { costsLife } from '../economy/lives.js';
 import { isOpen } from '../economy/powerups.js';
 import { buyMoreMoves } from '../economy/shop.js';
 import { pointsOutMoves } from '../levels/lessons.js';
-import { level } from '../levels/levels.js';
+import { editionOf, level } from '../levels/levels.js';
 import { startLevel } from '../levels/startLevel.js';
 import { offerPowerup } from './apothecary.js';
 import { goalCount } from './goals.js';
@@ -33,8 +33,9 @@ function reminder({ status, movesLeft, goals }) {
 // The level the player's progress says is in play, wherever it had got to.
 // See play.js for what a session is.
 export function campaignLevel(app, gifts = []) {
-  const { profile, storage, playData } = app, { n, attempt, actions, rules, tuning, luck } = profile.player.current;
+  const { profile, storage, playData } = app, { n, attempt, actions, rules, edition = 0, tuning, luck } = profile.player.current;
   if (rules !== RULES) throw new Error('This level was saved under older rules');
+  if (edition !== editionOf(n)) throw new Error('This level has been worked out again since it was saved');
   const def = level(n, tuning);
 
   const opened = Date.now();
