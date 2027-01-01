@@ -21,7 +21,7 @@ const tops = (page, selector) => page.locator(selector).evaluateAll(nodes => nod
 
 test('home shows the streak and the Astral Reward, level with each other, and says what they do', async () => {
   const { page, errors } = await openGame({ player: onStreak(lucky, { reward: { stars: 9, opened: 0 } }) });
-  assert.match(await page.locator('#streak').textContent(), /2 wins in a row.*2 special pieces/);
+  assert.match(await page.locator('#streak').textContent(), /2-win streak.*2 special pieces/);
   assert.match(await page.locator('#reward').textContent(), /Astral Reward.*9\/15/);
   const [one, two] = await tops(page, '.luck-tile strong');
   assert.equal(one, two);

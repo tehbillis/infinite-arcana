@@ -27,8 +27,7 @@ async function openMoon({ weekly, isUsed, ...options } = {}) {
       return route.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { ok: true, ...REPLIES[what] } });
     });
   } });
-  await game.page.click('.sh-race');
-  await game.page.click('.vl-way >> text=Duel');
+  await game.page.click('.rv-duel');
   return game;
 }
 const start = page => page.click('.du-card .primary');

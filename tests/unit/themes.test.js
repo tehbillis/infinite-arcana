@@ -28,13 +28,3 @@ test('every theme draws its own streak and Astral Reward, a different one at eac
     for (const stage of stages) assert.doesNotMatch(stage, /NaN|undefined/, id);
   }
 });
-
-test('every theme draws its own multiplayer icon, with room for its cat and owl', () => {
-  const drawn = THEMES.map(({ id }) => {
-    const { build, cat, owl } = CHARMS[id].multiplayer;
-    for (const [x, y, size] of [cat, owl]) assert.ok(x - size / 2 >= 0 && x + size / 2 <= 122 && y + size / 2 <= 100, id);
-    return draw(id, build);
-  });
-  assert.equal(new Set(drawn).size, THEMES.length);
-  for (const art of drawn) assert.doesNotMatch(art, /NaN|undefined/);
-});

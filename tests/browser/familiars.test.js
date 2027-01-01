@@ -92,7 +92,7 @@ test('a familiar is a picture in Multiplayer, even while the server does not kno
   await page.click('dialog.fm-one >> text=Done');
   await page.click('dialog.familiars >> text=Done');
   calls.length = 0;
-  await page.click('.sh-race');
+  await page.click('.rv-rank');
   await page.waitForSelector('text=My card');
   await page.waitForSelector('text=Start a group');
   await page.click('text=My card');

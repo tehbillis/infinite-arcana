@@ -81,7 +81,7 @@ export function createLuckRow(app) {
       shown = now;
       const luck = luckFor(player, unlocked);
       root.replaceChildren(
-        tile('streak', openStreak, streakCharm(theme, streak), streak ? inARow(streak) : 'No streak', el('small', {}, luck ? inShort(luck) : 'Win to start one')),
+        tile('streak', openStreak, streakCharm(theme, streak), streak ? `${streak}-win streak` : 'No streak', el('small', {}, luck ? inShort(luck) : 'Win to start one')),
         tile('reward', openReward, rewardCharm(theme, stars / REWARD.stars), 'Astral Reward', bar(stars).node));
     },
   };

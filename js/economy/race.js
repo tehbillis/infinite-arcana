@@ -42,6 +42,13 @@ export function recordWeekly(player, score, { now }) {
   return withRace(player, { ...week, week: weekOf(now), weekly: Math.max(week.weekly, score) });
 }
 
+// A place among a group's members by this week's stars. Those who share a number
+// share a place. rank is null until the player has a star of their own.
+export function standsIn(members, mine) {
+  const ahead = members.filter(({ you, now }) => !you && (now?.stars || 0) > mine).length;
+  return { rank: mine ? ahead + 1 : null, of: members.length };
+}
+
 // The code from a friend's link, until they are in the group.
 export const keepInvite = (player, invite) => withRace(player, { invite });
 
