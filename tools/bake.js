@@ -3,8 +3,8 @@
 // js/levels/baked.js. Run it after changing the rules, the bot, the generator
 // or the difficulty.
 //   npm run bake -- [last level] [first level]
-// All of them take about 40 minutes. With a first level, those before it stay as
-// they are.
+// All of them take about 75 minutes. With a first level, those before it stay as
+// they are, and those after the last level always do.
 import { writeFile } from 'node:fs/promises';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -17,11 +17,11 @@ import { HANDMADE } from '../js/levels/handmade.js';
 const FILE = fileURLToPath(new URL('../js/levels/baked.js', import.meta.url));
 const PER_LINE = 5;
 
-if (isMainThread) await bake(Number(process.argv[2] || 1500), Number(process.argv[3] || HANDMADE.length + 1));
+if (isMainThread) await bake(Number(process.argv[2] || 3000), Number(process.argv[3] || HANDMADE.length + 1));
 else parentPort.on('message', n => parentPort.postMessage({ n, tuning: calibrate(n, CALIBRATION.bakedGames) }));
 
 async function bake(last, from) {
-  const first = HANDMADE.length + 1, rows = BAKED.slice(0, from - first).map(row => `[${row.join(', ')}]`);
+  const first = HANDMADE.length + 1, rows = BAKED.map(row => `[${row.join(', ')}]`);
   if (rows.length < from - first) throw new Error(`Nothing is baked just before level ${from}`);
   let next = from;
   const work = () => new Promise((resolve, reject) => {
