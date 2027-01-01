@@ -80,11 +80,11 @@ test('the race invites a player once, and joining brings the gift and sends thei
   await page.close();
 });
 
-test('saying not now is remembered, and the race waits on the shelf', async () => {
+test('saying not now is remembered, and the way in is still there', async () => {
   const { page } = await openIt({ race: racing({ racer: null, asked: false }) });
   await page.click('dialog[open] >> text=Not now');
   await page.reload();
-  await page.waitForSelector('.sh-race');
+  await page.waitForSelector('.rv-rank');
   await page.waitForTimeout(1300);
   assert.equal(await page.locator('dialog[open]').count(), 0);
   assert.deepEqual(calls, [], 'and nothing is sent about someone who has not joined');
@@ -93,7 +93,7 @@ test('saying not now is remembered, and the race waits on the shelf', async () =
 
 test('everyone’s board ranks ties together, and shows names as plain text', async () => {
   const { page, errors } = await openIt({ race: racing() });
-  await page.click('.sh-race');
+  await page.click('.rv-rank');
   await page.click('.vl-way >> text=Everyone');
   await page.waitForSelector('.vl-everyone .rc-row');
   const rows = await page.locator('.vl-everyone .rc-row').evaluateAll(all => all.map(row => row.innerText.split(/\s*\n\s*/).join('|')));
@@ -108,7 +108,7 @@ test('everyone’s board ranks ties together, and shows names as plain text', as
 
 test('a circle is made, ranked, and deleted only when sure', async () => {
   const { page, errors } = await openIt({ race: racing() });
-  await page.click('.sh-race');
+  await page.click('.rv-rank');
   await page.waitForSelector('text=Join a friend’s group');
   await page.click('.rc-new button >> text=Join');
   await page.waitForSelector('text=No group has that code');
@@ -130,7 +130,7 @@ test('a circle is made, ranked, and deleted only when sure', async () => {
 test('leaving takes the player off, and the game plays on when the race can’t be reached', async () => {
   const { page, errors } = await openIt({ race: racing() });
   down = true;
-  await page.click('.sh-race');
+  await page.click('.rv-rank');
   await page.waitForSelector('text=The valley can’t be reached just now');
   down = false;
   await page.click('text=My card');
@@ -147,21 +147,21 @@ test('leaving takes the player off, and the game plays on when the race can’t 
 test('Multiplayer is there from the start without pushing itself, and never without its server', async () => {
   const early = await openIt({ unlocked: 1 }), local = await openGame({ player: aPlayer({ unlocked: 40 }) });
   await early.page.waitForTimeout(1200);
-  assert.deepEqual([await early.page.locator('.sh-race').count(), await early.page.locator('dialog[open]').count()], [1, 0]);
-  assert.equal(await local.page.locator('.sh-race, dialog[open]').count(), 0);
+  assert.deepEqual([await early.page.locator('.rv-rank').count(), await early.page.locator('dialog[open]').count()], [1, 0]);
+  assert.equal(await local.page.locator('.rivals > *, dialog[open]').count(), 0);
   await early.page.close();
   await local.page.close();
 });
 
 for (const [width, height] of [[360, 640], [390, 844], [1280, 720]]) {
   test(`the race fits at ${width} x ${height}`, async () => {
+    ROUTES.circle_make({ name: 'The Midnight Coven Club' });
     const { page } = await openIt({ race: racing() }, { width, height });
-    const cut = () => page.evaluate(() => [...document.querySelectorAll('#home *, dialog *')].filter(node => node.checkVisibility() && !node.closest('svg, [aria-hidden=true]') && !node.matches('.play-btn, .orb-stage, input'))
+    const cut = () => page.evaluate(() => [...document.querySelectorAll('#home *, dialog *')].filter(node => node.checkVisibility() && !node.closest('svg, [aria-hidden=true]') && !node.matches('.play-btn, .orb-stage, .rv-rank small, input')) // a long group name ends in dots
       .filter(node => !node.closest('.vl-place:not(.vl-group), .vl-scene') && !node.matches('.valley, .vl-pot, .vl-glade') && !node.closest('.vl-tag, .vl-way'))
       .filter(node => node.getBoundingClientRect().right > innerWidth + 0.5 || node.getBoundingClientRect().left < 0 || node.scrollWidth > node.clientWidth + 1 && getComputedStyle(node).display !== 'inline').map(node => node.className || node.tagName));
     assert.deepEqual(await cut(), []);
-    ROUTES.circle_make({ name: 'The Midnight Coven Club' });
-    await page.click('.sh-race');
+    await page.click('.rv-rank');
     await page.waitForSelector('.rc-circle');
     await page.waitForTimeout(400);
     assert.deepEqual(await cut(), []);
@@ -171,17 +171,3 @@ for (const [width, height] of [[360, 640], [390, 844], [1280, 720]]) {
     await page.close();
   });
 }
-
-test('the way in shows the cat and owl of the theme in use, and changes with it', async () => {
-  const { page, errors } = await openIt({ race: racing(), themes: { owned: ['bakery'], tried: [], trying: null } });
-  const pictures = () => page.locator('.sh-race image').evaluateAll(all => all.map(image => image.getAttribute('href')));
-  const seen = new Set(await pictures());
-  await page.click('[aria-label=Settings]');
-  await page.click('text=Choose your pieces');
-  await page.click('.theme:has-text("bakery")');
-  await page.click('text=Done');
-  for (const picture of await pictures()) seen.add(picture);
-  assert.equal(seen.size, 4);
-  assert.deepEqual(errors, []);
-  await page.close();
-});

@@ -21,6 +21,9 @@ export function isLegalSwap(board, a, b) {
   return matchesAt(after, a) || matchesAt(after, b);
 }
 
+// Whether the piece here can go off where it stands, without being swapped.
+export const canSetOff = (board, i) => !!board.pieces[i]?.special && isFree(board, i);
+
 function neighbourPairs(board) {
   const pairs = [];
   for (let i = 0; i < board.pieces.length; i++) {

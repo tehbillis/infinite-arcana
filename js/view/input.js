@@ -1,16 +1,18 @@
-// Turns touches, clicks and keys on the board into swaps of two pieces. Pieces
-// are named by id, so a swap made while the board is moving still means the
-// two pieces the player saw.
+// Turns touches, clicks and keys on the board into swaps of two pieces, and
+// special pieces set off where they stand. Pieces are named by id, so a swap
+// made while the board is moving still means the two pieces the player saw.
 import { INPUT } from '../config.js';
 import { areNeighbours, cellAt, colOf, rowOf } from '../core/board.js';
+import { nameOf } from './company.js';
 
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const PICK = ['Enter', ' '];
 
-export function attachInput(canvas, view, { getState, canSwap, onSwap, onStuck, onPick, isPicking, isAiming, onTouch, announce }) {
+export function attachInput(canvas, view, { getState, canSwap, canSetOff, onSwap, onSetOff, onStuck, onPick, isPicking, isAiming, onTouch, announce }) {
   let drag = null; // { pointer, actor, x, y }
   let aim = null; // { pointer, cell, x, y }: a powerup being swiped along a row or down a column
   let selected = null;
+  let tapped = { actor: null, time: 0 }; // the last tap
   let cursor = null;
 
   const select = id => {
@@ -54,8 +56,13 @@ export function attachInput(canvas, view, { getState, canSwap, onSwap, onStuck, 
     onSwap(actor.id, other.id);
   }
 
-  function tap(actor) {
-    const other = selected !== null && view.actor(selected);
+  function tap(actor, time) {
+    const again = tapped.actor === actor && time - tapped.time <= INPUT.doubleTap, other = selected !== null && view.actor(selected);
+    tapped = { actor: again ? null : actor, time };
+    if (again && canSetOff(actor.id)) {
+      select(null);
+      return onSetOff(actor.id);
+    }
     if (other === actor) return select(null);
     if (other && lookNextTo(other, actor)) {
       select(null);
@@ -79,7 +86,7 @@ export function attachInput(canvas, view, { getState, canSwap, onSwap, onStuck, 
     }
     const actor = view.pieceNear(x, y);
     if (!actor) return select(null);
-    if (!canMove(actor)) {
+    if (!canMove(actor) && !canSetOff(actor.id)) {
       select(null);
       return onStuck();
     }
@@ -120,7 +127,7 @@ export function attachInput(canvas, view, { getState, canSwap, onSwap, onStuck, 
     if (event.pointerId !== drag?.pointer) return;
     const { actor } = drag;
     letGo();
-    tap(actor);
+    tap(actor, event.timeStamp);
   });
 
   canvas.addEventListener('pointercancel', event => {
@@ -131,9 +138,9 @@ export function attachInput(canvas, view, { getState, canSwap, onSwap, onStuck, 
   // ---- Keyboard ----
   const describe = index => {
     const { pieces, blockers, seals } = getState();
-    const { kind, special, familiar } = pieces[index] || {};
+    const { kind, special, familiar } = pieces[index] || {}, animal = familiar && nameOf(pieces[index]);
     const names = { cometRow: 'comet across', cometCol: 'comet down', bomb: 'moon bomb', prism: 'prism', raven: 'raven' };
-    const name = [kind, names[special], familiar, blockers[index]?.kind, blockers[index]?.type, seals[index] && 'on a wax seal'].filter(Boolean).join(', ');
+    const name = [kind, names[special], animal, blockers[index]?.kind, blockers[index]?.type, seals[index] && 'on a wax seal'].filter(Boolean).join(', ');
     return `${name}, row ${rowOf(getState(), index) + 1}, column ${colOf(getState(), index) + 1}`;
   };
 
@@ -158,6 +165,11 @@ export function attachInput(canvas, view, { getState, canSwap, onSwap, onStuck, 
   }
 
   canvas.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && cursor?.picked) {
+      event.preventDefault();
+      showCursor({ ...cursor, picked: false });
+      return announce('Put down');
+    }
     const arrow = ARROWS[event.key], pick = PICK.includes(event.key);
     if (!arrow && !pick) return;
     event.preventDefault();
@@ -169,8 +181,13 @@ export function attachInput(canvas, view, { getState, canSwap, onSwap, onStuck, 
     }
     if (pick && isPicking()) return onPick(cursor.index, isAiming() && event.shiftKey);
     if (pick) {
+      const piece = state.pieces[cursor.index], goesOff = !!piece && canSetOff(piece.id);
+      if (cursor.picked && goesOff) {
+        showCursor({ ...cursor, picked: false });
+        return onSetOff(piece.id);
+      }
       showCursor({ ...cursor, picked: !cursor.picked });
-      return announce(cursor.picked ? `Picked up ${describe(cursor.index)}` : 'Put down');
+      return announce(cursor.picked ? `Picked up ${describe(cursor.index)}${goesOff ? '. Enter again sets it off' : ''}` : 'Put down');
     }
     const to = cellTowards(cursor.index, arrow);
     if (cursor.picked && areNeighbours(state, cursor.index, to) && state.pieces[cursor.index] && state.pieces[to]) onSwap(state.pieces[cursor.index].id, state.pieces[to].id);
@@ -184,6 +201,7 @@ export function attachInput(canvas, view, { getState, canSwap, onSwap, onStuck, 
     isHolding: () => drag !== null || aim !== null,
     reset() {
       drag = aim = null;
+      tapped = { actor: null, time: 0 };
       select(null);
       hideCursor();
     },

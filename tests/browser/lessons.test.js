@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { legalMoves, suggestMove } from '../../js/core/moves.js';
 import { play } from '../../js/core/play.js';
-import { LESSONS, TUTORIAL, isLearnt, moveFor, startLesson, stepAt, targetOf } from '../../js/levels/lessons.js';
+import { LESSONS, TUTORIAL, isLearnt, moveFor, pressFor, startLesson, stepAt, targetOf } from '../../js/levels/lessons.js';
 import { level } from '../../js/levels/levels.js';
 import { startLevel } from '../../js/levels/startLevel.js';
-import { aPlayer, assertShows, begin, centreOf, closeBrowser, isOutlined, openBrowser, openGame, savedPlayer, settled, skipLesson, swipe } from './harness.js';
+import { aPlayer, assertShows, begin, centreOf, closeBrowser, isOutlined, openBrowser, openGame, savedPlayer, settled, skipLesson, swipe, tapTwice } from './harness.js';
 
 test.before(openBrowser);
 test.after(closeBrowser);
@@ -22,7 +22,11 @@ async function follow(page, lesson) {
     const step = stepAt(lesson, done);
     await settled(page, state.moves);
     assert.equal(await page.locator('#tip').textContent(), step.text);
-    if (step.power) {
+    if (step.tap) {
+      const at = pressFor(step, state);
+      await tapTwice(page, state, at);
+      state = play(state, { type: 'setOff', at }).state;
+    } else if (step.power) {
       const how = step.move ? moveFor(step, state) : { at: targetOf(step, state) ?? 0 };
       await page.click(`[data-power=${step.power}]`);
       if (step.move) await swipe(page, state, how);
@@ -49,7 +53,7 @@ test('a new player is taught the basics, one board at a time, and then plays lev
   await page.close();
 });
 
-for (const id of ['raven', 'athame', 'broom', 'cauldron', 'flow', 'mirrors', 'tide']) {
+for (const id of ['doubleTap', 'raven', 'athame', 'broom', 'cauldron', 'flow', 'mirrors', 'tide']) {
   test(`the lesson on ${id} comes before its level, and uses up nothing of the player's`, async () => {
     const lesson = LESSONS.find(one => one.id === id), { page, errors } = await openGame({ player: aPlayer({ unlocked: lesson.from, lessons: others([id]) }) });
     const { lives, stardust, powerups } = await savedPlayer(page);

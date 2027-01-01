@@ -122,7 +122,7 @@ test('without a connection the link is kept, and works the next time', async () 
   assert.equal((await savedPlayer(page)).race.invite, 'ABC234');
   await page.click('.sheet-actions >> text=Close');
   down = false;
-  await page.click('.sh-race');
+  await page.click('.rv-rank');
   await atTheFire(page);
   assert.equal((await savedPlayer(page)).race.invite, null);
   await page.close();

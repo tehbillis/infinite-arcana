@@ -3,25 +3,26 @@
 .charm-box { display: block; }
 .charm { display: block; width: 100%; overflow: visible; }
 
-/* ---- On the home screen: a row under Play ---- */
-.luck-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 3px 16px; }
-/* Room for it is made above, so that the shelf still shows. */
-.home:has(> .luck-row:not([hidden])) > .play-btn { margin-bottom: 4px; }
-.home:has(> .luck-row:not([hidden])) .orb-stage { width: min(100%, 430px, max(36dvh, 100dvh - 575px), 44dvh); }
+/* ---- On the home screen: a row above Play ---- */
+.luck-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: auto; }
 .luck-row[hidden] { display: none; }
 .luck-tile {
-  display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 9px; padding: 7px 11px 7px 8px; text-align: left; color: var(--moonlight); font: inherit; cursor: pointer;
+  display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 8px; padding: 6px 10px 6px 7px; text-align: left; color: var(--moonlight); font: inherit; cursor: pointer;
   border: 3px solid var(--outline); border-radius: 16px; background: radial-gradient(90% 100% at 25% 45%, var(--violet2), var(--violet4)); box-shadow: inset 0 0 0 2.5px var(--gold2), 0 5px 0 var(--outline);
 }
 .luck-tile:active { transform: translateY(3px); box-shadow: inset 0 0 0 2.5px var(--gold2), 0 2px 0 var(--outline); }
-/* The names start level, whatever is written under them. */
-.luck-words { display: grid; grid-template-rows: 38px 32px; align-items: center; }
-.luck-words strong { font: 400 18px/1.05 var(--display); color: var(--gold1); }
-.luck-words small { font: 800 13px/1.2 var(--body); }
+/* The names start level, however many lines they take. */
+.luck-words { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; align-self: stretch; gap: 2px; }
+.luck-words strong { font: 400 17px/1 var(--display); color: var(--gold1); }
+.luck-words small { font: 800 12.5px/1.2 var(--body); text-wrap: balance; }
 @media (max-width: 380px) {
-  .luck-row { gap: 8px; margin-inline: 0; }
-  .luck-tile { grid-template-columns: 58px minmax(0, 1fr); gap: 7px; padding-inline: 6px 8px; }
-  .luck-words strong { font-size: 17px; }
+  .luck-row { gap: 8px; }
+  .luck-tile { grid-template-columns: 40px minmax(0, 1fr); gap: 6px; padding-inline: 5px 7px; }
+  .luck-words strong { font-size: 15px; }
+  .luck-words small { font-size: 11.5px; }
+}
+@media (max-width: 340px) {
+  .luck-words strong { font-size: 13.5px; }
 }
 .mc-bar i { transition: width 0.5s; }
 

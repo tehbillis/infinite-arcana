@@ -1,11 +1,13 @@
 /* The home screen: the Play button (css/playButton.css), the Moon Tasks
    (css/moonTasks.css) and a shelf of curios, from Infinite Bubble. */
 
-.home { overflow-y: auto; gap: 14px; padding-left: 14px; padding-right: 14px; }
+.home { overflow-y: auto; gap: 11px; padding-left: 14px; padding-right: 14px; }
 .home > * { flex: none; }
 /* On a tall screen the spare height is shared out between them. */
-.home > .play-btn { margin-top: auto; margin-bottom: 26px; }
-.home > .mc-cloth { margin-top: auto; margin-bottom: 10px; }
+/* Play has clear space all round it. */
+.home > .play-btn { margin-top: auto; margin-bottom: auto; padding: 20px 0 30px; }
+.home > .mc-cloth { margin-top: auto; margin-bottom: 4px; }
+.home > .rivals { margin-top: auto; margin-bottom: 4px; }
 .home > .shelf { margin-top: auto; margin-bottom: auto; }
 .top-bar { display: flex; gap: 9px; align-items: center; }
 .top-bar .round { flex: none; }
@@ -31,7 +33,7 @@
 
 .title { text-align: center; }
 .title h1 {
-  font-size: clamp(38px, 11.6vw, 58px);
+  font-size: clamp(34px, 10.4vw, 54px);
   line-height: 1;
   background: linear-gradient(color-mix(in srgb, var(--foil) 40%, #fff), var(--foil) 55%, color-mix(in srgb, var(--foil) 70%, #7a3c00));
   -webkit-background-clip: text;
@@ -51,11 +53,10 @@
 .sh-fortune .sh-obj { --h: 70px; --sw: 40px; }
 .sh-shop .sh-obj { --h: 68px; --sw: 54px; }
 .sh-forge .sh-obj { --h: 71px; --sw: 30px; }
-.sh-race .sh-obj { --h: 62px; --sw: 62px; }
 /* The light behind the card while it waits. */
 .sh-obj::before { content: ""; position: absolute; left: 50%; top: 2px; width: 86px; height: 86px; margin-left: -43px; border-radius: 50%; opacity: 0;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--seal) 70%, var(--foil)), color-mix(in srgb, var(--seal) 30%, transparent) 55%, transparent); }
-:is(.sh-fortune, .sh-race).waiting .sh-obj::before { opacity: 0.55; animation: shGlow 3.2s ease-in-out infinite; }
+.sh-fortune.waiting .sh-obj::before { opacity: 0.55; animation: shGlow 3.2s ease-in-out infinite; }
 @keyframes shGlow { 50% { opacity: 0.85; } }
 /* The shelf: its top, then its front edge with the plate set in it. One
    piece per tile, so the three of a row join into one board. */
@@ -68,22 +69,17 @@
 .sh-shelf::after { content: none; position: absolute; top: 100%; width: 9px; height: 11px; background: linear-gradient(135deg, var(--foil2) 50%, transparent 51%); filter: drop-shadow(0 1px 0 var(--jet)); }
 .shelf .curio:nth-child(3n+1) .sh-shelf::after { content: ""; left: 8px; }
 .shelf .curio:nth-child(3n) .sh-shelf::after { content: ""; right: 8px; transform: scaleX(-1); }
-/* Four or five things on it, once Multiplayer and the Moon Forge are open. */
+/* Four things on it, once the Moon Forge is open. */
 .shelf.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.shelf.five { grid-template-columns: repeat(5, minmax(0, 1fr)); padding-inline: 0; }
-.shelf:is(.four, .five) .sh-obj::before { width: 72px; height: 72px; margin-left: -36px; }
-.shelf:is(.four, .five) .sh-long { display: none; }
-.shelf:is(.four, .five) .sh-name { font-size: clamp(12px, 15cqw, 15.5px); }
-.shelf:is(.four, .five) .curio .sh-shelf { border-radius: 0; }
-.shelf:is(.four, .five) .curio .sh-shelf::after { content: none; }
-.shelf:is(.four, .five) .curio:first-child .sh-shelf { border-radius: 3px 0 0 3px; }
-.shelf:is(.four, .five) .curio:last-child .sh-shelf { border-radius: 0 3px 3px 0; }
-.shelf:is(.four, .five) .curio:first-child .sh-shelf::after { content: ""; left: 8px; right: auto; transform: none; }
-.shelf:is(.four, .five) .curio:last-child .sh-shelf::after { content: ""; left: auto; right: 8px; transform: scaleX(-1); }
-.shelf.five .sh-name { font-size: clamp(10.5px, 16cqw, 15.5px); letter-spacing: 0; }
-.shelf.five .sh-plate { max-width: 100%; padding-inline: 2px; }
-.shelf.five .sh-obj > svg { max-width: 100%; }
-.shelf.five .sh-obj::before { width: 56px; height: 56px; margin-left: -28px; }
+.shelf.four .sh-obj::before { width: 72px; height: 72px; margin-left: -36px; }
+.shelf.four .sh-long { display: none; }
+.shelf.four .sh-name { font-size: clamp(12px, 15cqw, 15.5px); }
+.shelf.four .curio .sh-shelf { border-radius: 0; }
+.shelf.four .curio .sh-shelf::after { content: none; }
+.shelf.four .curio:first-child .sh-shelf { border-radius: 3px 0 0 3px; }
+.shelf.four .curio:last-child .sh-shelf { border-radius: 0 3px 3px 0; }
+.shelf.four .curio:first-child .sh-shelf::after { content: ""; left: 8px; right: auto; transform: none; }
+.shelf.four .curio:last-child .sh-shelf::after { content: ""; left: auto; right: 8px; transform: scaleX(-1); }
 .sh-plate { margin-top: 4px; padding: 1px 4px 2px; max-width: calc(100% - 4px); background: var(--jet); box-shadow: 0 -1px 0 var(--foil2), 0 1px 0 var(--foil2); transition: translate 0.12s, box-shadow 0.12s; }
 .sh-name { display: block; font: 400 clamp(11px, 12.9cqw, 15.5px)/1.15 var(--display); color: var(--foil); letter-spacing: 0.02em; white-space: nowrap; text-shadow: 0 1px 0 var(--jet); }
 .shelf .curio:active .sh-obj { translate: 0 2px; }

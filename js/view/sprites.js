@@ -1,8 +1,10 @@
 // Pieces and glows painted once to small canvases, then stamped every frame.
 import { SPECIALS } from '../core/specials.js';
+import { portraitOf } from './company.js';
 import { drawBlocker, drawPiece, drawRaven, drawSeal } from './pieceArt.js';
 
 const PIECE_FILL = 0.9; // how much of a cell a piece takes up
+const FAMILIAR_FILL = 1; // a bought one, which is painted with room round it
 const BLOCKER_FILL = 0.98;
 const GLOW_SIZE = 32;
 export const WING_BEAT = [1, 0.45, -0.2, -0.7]; // how high a raven's wings are in each picture, down and then back up
@@ -24,7 +26,11 @@ export function createSprites(cell) {
     return stamps.get(key);
   };
   const sprites = {
-    piece: piece => stamp(`${piece.kind}|${piece.special}|${piece.familiar}`, PIECE_FILL, (ctx, size) => drawPiece(ctx, piece, size)),
+    piece(piece) {
+      const portrait = piece.familiar && portraitOf(piece);
+      if (portrait) return stamp(portrait.src, FAMILIAR_FILL, (ctx, size) => ctx.drawImage(portrait, -size / 2, -size / 2, size, size));
+      return stamp(`${piece.kind}|${piece.special}|${piece.familiar}`, PIECE_FILL, (ctx, size) => drawPiece(ctx, piece, size));
+    },
     blocker: blocker => stamp(`${blocker.type}|${blocker.layers}|${blocker.kind}`, BLOCKER_FILL, (ctx, size) => drawBlocker(ctx, blocker, size), blocker.corner === undefined ? 1 : 2),
     raven: beat => stamp(`raven|${beat}`, PIECE_FILL, (ctx, size) => drawRaven(ctx, WING_BEAT[beat], size)),
     seal: layers => stamp(`seal|${layers}`, 1, (ctx, size) => drawSeal(ctx, layers, size)),

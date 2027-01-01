@@ -65,7 +65,7 @@ const shot = async (page, name) => {
 test('charms light the way in, and each is taken once', async () => {
   waiting = [{ id: 11, what: 'broom', name: '<i>Hazel</i>', emblem: 'owl' }, { id: 12, what: 'life', name: 'Rook', emblem: 'moon' }];
   const { page, errors } = await openIt();
-  await page.click('.sh-race.waiting');
+  await page.click('.rv-rank.waiting');
   await page.waitForSelector('.ch-box');
   assert.match(await page.locator('.ch-box').innerText(), /<i>Hazel<\/i>\s+sent you a Broom[^]*Rook\s+sent you a life[^]*lives are full/);
   assert.ok(await page.locator('.ch-box li:has-text("Rook") button').isDisabled());
@@ -80,7 +80,7 @@ test('charms light the way in, and each is taken once', async () => {
 
 test('a powerup sent leaves the sender’s stock, once a day to each friend', async () => {
   const { page, errors } = await openIt();
-  await page.click('.sh-race');
+  await page.click('.rv-rank');
   await page.click('text=Send a charm to a friend');
   assert.deepEqual(await page.locator('.ch-pick b').allTextContents(), ['Life', 'Broom', 'Cauldron']);
   await page.click('.ch-pick:has-text("Broom")');
@@ -101,7 +101,7 @@ test('without friends it leads to a group, and then to inviting someone', async 
   circles = [];
   const { page, errors } = await openIt();
   await page.evaluate(() => { navigator.share = async data => { window.shared = JSON.stringify(data); }; });
-  await page.click('.sh-race');
+  await page.click('.rv-rank');
   await page.waitForSelector('text=Your fire is lit');
   assert.equal(await page.locator('text=Send a charm').count(), 0, 'with nobody to send it to');
   await shot(page, 'charms-no-circle');
@@ -126,7 +126,7 @@ test('a life over the day’s limit waits, and the box says until when', async (
     localStorage.setItem('infiniteArcana.save', JSON.stringify(save));
   }, [today, CHARMS.livesADay - 1]);
   await page.reload();
-  await page.click('.sh-race');
+  await page.click('.rv-rank');
   await page.click('.ch-box li:has-text("Hazel") button');
   await page.waitForSelector('text=You can take more tomorrow');
   assert.ok(await page.locator('.ch-box li:has-text("Rook") button').isDisabled());
@@ -143,7 +143,7 @@ for (const [width, height] of [[320, 568], [390, 844], [1280, 720]]) {
     const { page } = await openIt({ lives: 4 }, { width, height });
     const cut = () => page.evaluate(() => [...document.querySelectorAll('dialog *')]
       .filter(node => node.checkVisibility() && !node.closest('svg, .vl-place:not(.vl-group), .vl-pot') && !node.matches('.vl-pot, .valley *:has(.vl-pot)') && (node.getBoundingClientRect().right > innerWidth + 0.5 || node.getBoundingClientRect().left < -0.5)).map(node => node.className || node.tagName));
-    await page.click('.sh-race');
+    await page.click('.rv-rank');
     await page.waitForSelector('.ch-box');
     assert.deepEqual(await cut(), []);
     await shot(page, `charmbox-${width}`);

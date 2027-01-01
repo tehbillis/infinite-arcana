@@ -5,7 +5,8 @@
 // picture: a row of pieces, with '>' for "becomes". text: what the card says.
 // rows, flow, pieces: the board (layout.js). steps: what to do, one at a time:
 //   { text, move }       only this swap, [from, to] as [col, row]
-//   { text, use: true }  swap a special piece with anything
+//   { text, use: true }  swap a special piece with anything, or tap it twice
+//   { text, tap }        tap this special piece twice, at [col, row]
 //   { text, power, at }  use a powerup, on that cell if one is given, or with
 //                        `move` on that pair
 //   { text }             any move; the last step lasts until the lesson is over
@@ -66,6 +67,12 @@ export const LESSONS = [
     text: 'Every move turns the moon dial. Under a Full Moon, even a match of three leaves a Comet.',
     limit: 8, moonStart: 6, rows: PLAIN,
     steps: [{ text: 'The moon is nearly full. Make any match to turn it.' }, { text: 'Full Moon! Match any three and see what they leave.' }, { text: 'A Comet, from only three. Set it off!', use: true }],
+  },
+  {
+    id: 'doubleTap', late: true, title: 'Two quick taps', cheer: 'Quick fingers!', picture: [{ special: 'bomb' }, { special: 'cometRow' }, { special: 'prism' }],
+    text: 'No need to swap a special piece to set it off. Tap it twice and it goes off right where it is. A Prism takes whatever there is most of.',
+    limit: 6, rows: PLAIN, pieces: [{ at: [2, 2], special: 'bomb' }, { at: [4, 4], special: 'prism' }],
+    steps: [{ text: 'Tap the Moon Bomb twice, quickly.', tap: [2, 2] }, { text: 'Now the Prism. Two quick taps!', tap: [4, 4] }],
   },
   {
     id: 'seals', deal: 3, title: 'Wax seals', cheer: 'Unsealed!', picture: ['gold', '>', 'seal', '>', 'stardust'],
@@ -252,6 +259,9 @@ export function moveFor(step, state) {
   return (step.use && legalMoves(state).find(move => usesSpecial(state, move))) || suggestMove(state);
 }
 
+// The special piece to tap twice for a step, or null.
+export const pressFor = (step, state) => (step.tap ? cellIn(state, step.tap) : null);
+
 export const targetOf = (step, state) => (step.at ? cellIn(state, step.at) : null);
 
 function isThatSwap(step, state, action) {
@@ -267,6 +277,8 @@ export function suits(step, state, action) {
     const sameRow = step.at && !action.down && Math.floor(action.at / state.cols) === step.at[1];
     return !step.at || (step.power === 'broom' ? sameRow : action.at === targetOf(step, state));
   }
+  if (step.tap) return action.type === 'setOff' && action.at === pressFor(step, state);
+  if (action.type === 'setOff') return !step.move;
   if (action.type !== 'swap') return false;
   if (step.move) return isThatSwap(step, state, action);
   return !step.use || !hasSpecial(state) || usesSpecial(state, action);

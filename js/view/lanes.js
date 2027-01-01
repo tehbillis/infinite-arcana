@@ -1,5 +1,6 @@
 // Shows which way a flowing board flows: each lane is one unbroken ribbon, with
 // moonbeams sweeping round where it turns or goes through mirrors, and doorways lit where familiars go home.
+import { IDLE } from '../config.js';
 import { colOf, rowOf } from '../core/board.js';
 import { HEADINGS, isCorner, mirrorsTo } from '../core/flow.js';
 import { prefersLessMotion } from './motion.js';
@@ -11,7 +12,7 @@ const SPILL = 0.7; // how far a beam reaches before and after its corner, in cel
 // the pieces: a beam takes `sweep` ms, sets off `lane` ms after the one in the
 // lane before and `along` ms later for each cell further on, and comes again
 // after `every` ms.
-export const BEAM = { sweep: 4800, every: 18000, lane: 180, along: 260, tail: 1.5, soft: 0.35, peak: 0.6 };
+export const BEAM = { sweep: 4800, every: IDLE.every, lane: 180, along: 260, tail: 1.5, soft: 0.35, peak: 0.6 };
 const STOPS = 8; // colour stops across each part of a beam
 const DOOR = { depth: 0.55, sill: 5 }; // how far the light reaches into the cell, and the sill's pixels
 

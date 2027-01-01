@@ -2,6 +2,7 @@
 // earned, and winning, losing and leaving are settled with the player's progress.
 import { FEEL } from '../config.js';
 import { RULES, play } from '../core/play.js';
+import { companyFor } from '../economy/company.js';
 import { endLevel, isUnderway, recordAction, winLevel } from '../economy/journey.js';
 import { costsLife } from '../economy/lives.js';
 import { isOpen } from '../economy/powerups.js';
@@ -41,7 +42,7 @@ export function campaignLevel(app, gifts = []) {
   const opened = Date.now();
 
   function keepAttempt(end) {
-    const { current, levels, streak } = profile.player, powerups = current.actions.filter(a => a.type !== 'swap' && a.type !== 'moreMoves').length;
+    const { current, levels, streak } = profile.player, powerups = current.actions.filter(a => !['swap', 'setOff', 'moreMoves'].includes(a.type)).length;
     const done = end.goals.reduce((sum, goal) => sum + (goal.total - goal.left) / goal.total, 0) / end.goals.length;
     playData.attempt({
       level: n, attempt, ended: { won: 'won', lost: 'lost' }[end.status] || 'quit', replay: !!levels[n], stars: end.stars || 0, score: end.score,
@@ -61,6 +62,7 @@ export function campaignLevel(app, gifts = []) {
 
   return {
     name: `Level ${n}`,
+    company: companyFor(profile.player, n),
     start: actions.reduce(replay, startLevel(def, attempt, luck)),
     gift: gifts[0]?.id,
     player: () => profile.player,

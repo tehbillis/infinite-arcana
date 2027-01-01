@@ -27,9 +27,4 @@ function reward(g, f, open) {
 }
 
 // Behind the cat and the owl, who are laid on top.
-const multiplayer = {
-  build: g => g.part('M8 92Q12 60 60 60T112 92Z', 'violet').star(60, 24, 18),
-  cat: [32, 58, 60], owl: [88, 58, 60],
-};
-
-export default { streak, reward, multiplayer };
+export default { streak, reward };

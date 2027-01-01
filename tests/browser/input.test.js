@@ -2,8 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isLegalSwap, legalMoves, suggestMove } from '../../js/core/moves.js';
 import { areNeighbours } from '../../js/core/board.js';
-import { play } from '../../js/core/play.js';
-import { begin, aPlayer, after, assertShows, centreOf, closeBrowser, openBrowser, openGame, savedPlayer, settled, startLevelFromHome, swipe } from './harness.js';
+import { INPUT } from '../../js/config.js';
+import { RULES, play } from '../../js/core/play.js';
+import { editionOf, level } from '../../js/levels/levels.js';
+import { startLevel } from '../../js/levels/startLevel.js';
+import { begin, aPlayer, after, assertShows, centreOf, closeBrowser, openBrowser, openGame, savedPlayer, settled, startLevelFromHome, swipe, tapTwice } from './harness.js';
 
 test.before(openBrowser);
 test.after(closeBrowser);
@@ -21,6 +24,53 @@ test('tapping one piece and then its neighbour swaps them', async () => {
   await page.touchscreen.tap(...await centreOf(page, state, move.b));
   await settled(page, 1);
   await assertShows(page, after(state, move));
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+// Level 13 after one move, with a Comet, a Moon Bomb and a Prism on the board.
+function withSpecials() {
+  const luck = { pieces: ['comet', 'bomb', 'prism'] }, start = startLevel(level(13), 1, luck), swap = { type: 'swap', ...legalMoves(start).find(({ a, b }) => !start.pieces[a].special && !start.pieces[b].special) };
+  const state = play(start, swap).state, at = state.pieces.findIndex(piece => piece?.special === 'bomb');
+  return { state, at, player: aPlayer({ unlocked: 14, gifted: ['athame', 'broom'], current: { n: 13, attempt: 1, actions: [swap], bought: 0, rules: RULES, edition: editionOf(13), luck } }) };
+}
+
+test('two quick taps set a special piece off for one move, and two slow ones do not', async () => {
+  const { state, at, player } = withSpecials(), { page, errors } = await openGame({ player });
+  await settled(page, 1);
+  await tapTwice(page, state, at, INPUT.doubleTap + 200);
+  await page.waitForTimeout(300);
+  await settled(page, 1);
+  await assertShows(page, state);
+  await page.waitForTimeout(INPUT.doubleTap);
+  await tapTwice(page, state, at);
+  await settled(page, 2);
+  const next = play(state, { type: 'setOff', at }).state;
+  await assertShows(page, next);
+  assert.deepEqual((await savedPlayer(page)).current.actions.at(-1), { type: 'setOff', at });
+  await page.reload();
+  await settled(page, 2);
+  await assertShows(page, next);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('by keyboard, Enter twice sets a special piece off and Escape puts it down', async () => {
+  const { state, at, player } = withSpecials(), { page, errors } = await openGame({ player });
+  await settled(page, 1);
+  await page.focus('#board');
+  await page.keyboard.press('ArrowRight');
+  for (let row = 0; row < Math.floor(at / state.cols); row++) await page.keyboard.press('ArrowDown');
+  const here = async () => page.locator('#play [aria-live]').last().textContent();
+  for (let n = 0; n < state.cols && !/moon bomb/.test(await here()); n++) await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
+  await settled(page, 1);
+  await page.keyboard.press('Enter');
+  assert.match(await here(), /Enter again sets it off/);
+  await page.keyboard.press('Enter');
+  await settled(page, 2);
+  await assertShows(page, play(state, { type: 'setOff', at }).state);
   assert.deepEqual(errors, []);
   await page.close();
 });

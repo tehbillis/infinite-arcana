@@ -132,6 +132,15 @@ export async function swipe(page, state, { a, b }) {
   await page.mouse.up();
 }
 
+// between: ms from one tap to the next.
+export async function tapTwice(page, state, index, between = 0) {
+  await begin(page);
+  const at = await centreOf(page, state, index);
+  await page.mouse.click(...at);
+  if (between) await page.waitForTimeout(between);
+  await page.mouse.click(...at);
+}
+
 export const settled = (page, moves) => page.waitForSelector(`#board[data-settled=true][data-moves="${moves}"]`, { timeout: 15000 });
 
 export async function assertShows(page, state) {

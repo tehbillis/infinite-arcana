@@ -2,7 +2,7 @@
 // time. Nothing is saved, paid for or lost, and running out of moves only
 // starts it again.
 import { FEEL } from '../config.js';
-import { isLearnt, moveFor, startLesson, stepAt, suits, targetOf } from '../levels/lessons.js';
+import { isLearnt, moveFor, pressFor, startLesson, stepAt, suits, targetOf } from '../levels/lessons.js';
 import { lessonCard } from './lessonCard.js';
 
 // kicker: the line above the title. skip: { label, run }. onDone, onLeave: what
@@ -20,7 +20,7 @@ export function practiceBoard(lesson, { kicker, skip, onDone, onLeave }) {
     card: () => lessonCard(lesson, { kicker, skip }),
     tip(state) {
       const step = stepAt(lesson, done);
-      return { text: step.text, move: step.move || step.use ? moveFor(step, state) : null, target: targetOf(step, state), wantsPower: step.power };
+      return { text: step.text, move: step.move || step.use ? moveFor(step, state) : null, press: pressFor(step, state), target: targetOf(step, state), wantsPower: step.power };
     },
     allows: (action, state) => suits(stepAt(lesson, done), state, action),
     isOver: state => isLearnt(lesson, state, done),

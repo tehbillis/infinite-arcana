@@ -2,6 +2,7 @@
 // the campaign, so nobody's powerups or streak come into it: only the level, the
 // moves the bot thought fair, and a life if it is lost.
 import { FEEL, PAY } from '../config.js';
+import { companyFor } from '../economy/company.js';
 import { bestForged, isKept, keepForged, loseForged, winForged } from '../economy/forge.js';
 import { DIFFICULTIES, adviceFor, forgedLevel, nameOf } from '../levels/forge.js';
 import { opensAt } from '../levels/introductions.js';
@@ -37,6 +38,7 @@ export function forgedSession(app, { code, tuning, beat = 0 }) {
 
   return {
     name: DIFFICULTIES[difficulty],
+    company: companyFor(profile.player, profile.player.unlocked),
     noPowers: true,
     start,
     player: () => ({ unlocked: 0, gifted: [], powerups: {} }),
