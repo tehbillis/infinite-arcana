@@ -96,6 +96,13 @@ export function paint(build, how, which) {
       tops.push(outline + stroke(d, mix(hue[1]), core) + (lit ? `<g transform="translate(-${w * 0.14} -${w * 0.16})">${stroke(d, theme === 'bakery' ? '#fff' : mix(hue[0]), core * (theme === 'bakery' ? 0.26 : 0.36), theme === 'bakery' ? 0.7 : 0.85)}</g>` : ''));
     },
     add(...svg) { tops.push(...svg); },
+    // Parts drawn together, then moved or turned as one.
+    group(t, draw) {
+      const from = tops.length, were = rims.splice(0, 2, '', '');
+      draw();
+      tops.push(wrap(tops.splice(from).join(''), t));
+      rims.splice(0, 2, ...rims.map((rim, i) => were[i] + wrap(rim, t)));
+    },
     eyes(x, y, size, [glow, iris] = ['#ffe88a', '#f0a020'], { slit = 0, both: two = true, ring = ink } = {}) {
       const r = size * { tarot: 1, friends: 1.13, gilded: 1.05, bakery: 1.04 }[theme], cut = theme === 'gilded' && !slit ? r * 0.44 : slit * (theme === 'friends' ? 1.7 : 1);
       for (const s of two ? [-1, 1] : [1]) {
