@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LIVES, MORE_MOVES, PRICES } from '../../js/config.js';
+import { suggestMove } from '../../js/core/moves.js';
 import { goalCount, goalText } from '../../js/screens/goals.js';
-import { aPlayer, closeBrowser, endingWith, openBrowser, openGame, savedPlayer, settled, swipe, worstMove } from './harness.js';
+import { aPlayer, almostOver, closeBrowser, endingWith, openBrowser, openGame, savedPlayer, settled, swipe, worstMove } from './harness.js';
 
 test.before(openBrowser);
 test.after(closeBrowser);
@@ -56,6 +57,14 @@ test('leaving part way asks first; with no lives left the game rests', async () 
   await page.click('[data-level="13"]');
   assert.match(await page.locator('dialog').textContent(), /Rest a moment/);
   assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('a level worked out again since it was saved is let go without costing a life or the streak', async () => {
+  const { page } = await openAt({ current: { ...almostOver(200, suggestMove).current, edition: undefined } }, { unlocked: 200, streak: 5 });
+  await page.waitForSelector('#home:not([hidden])', { timeout: 5000 });
+  const player = await savedPlayer(page);
+  assert.deepEqual([player.current, player.lives, player.streak], [null, LIVES.max, 5]);
   await page.close();
 });
 
