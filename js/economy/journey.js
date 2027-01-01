@@ -4,6 +4,7 @@
 import { PAY } from '../config.js';
 import { RULES } from '../core/play.js';
 import { isFullMoonLevel } from '../levels/chapters.js';
+import { editionOf } from '../levels/levels.js';
 import { stir } from './brew.js';
 import { costsLife, loseLife } from './lives.js';
 import { payOpening } from './openings.js';
@@ -24,7 +25,7 @@ export function beginLevel(player, n, tuning = null) {
     player: {
       ...paid,
       gifted: [...player.gifted, ...gifts.map(p => p.id)],
-      current: { n, attempt: (player.attempts[n] || 0) + 1, actions: [], bought: 0, rules: RULES, tuning, luck: luckFor(player, n) },
+      current: { n, attempt: (player.attempts[n] || 0) + 1, actions: [], bought: 0, rules: RULES, edition: editionOf(n), tuning, luck: luckFor(player, n) },
     },
     gifts,
   };

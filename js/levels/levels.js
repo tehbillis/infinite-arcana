@@ -1,5 +1,5 @@
 // level(n): everything about level n, always the same for everyone. The first
-// ten are made by hand, the next few hundred were worked out ahead of time
+// ten are made by hand, the next few thousand were worked out ahead of time
 // (baked.js), and any after that are worked out when needed, which is slow:
 // the game asks for those in the background (services/levelMaker.js).
 import { MOON } from '../config.js';
@@ -24,6 +24,12 @@ function bakedTuning(n) {
 
 export const FIRST_GENERATED = HANDMADE.length + 1;
 export const isReady = n => n < FIRST_GENERATED || !!bakedTuning(n);
+
+// Baked levels worked out again while people were playing them: [first, last].
+const REWORKED = [[161, 300]];
+// Goes up each time level n is worked out again. A level left part way under an
+// earlier edition can't be picked up: its board or its moves may have changed.
+export const editionOf = n => REWORKED.filter(([first, last]) => n >= first && n <= last).length;
 
 // tuning: from calibrate(n), when it has been worked out elsewhere.
 export function level(n, tuning = null) {

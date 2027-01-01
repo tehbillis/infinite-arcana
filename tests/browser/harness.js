@@ -10,7 +10,7 @@ import { newPlayer } from '../../js/economy/player.js';
 import { VERSION } from '../../js/services/storage.js';
 import { readClock } from '../../js/services/clock.js';
 import { LESSONS } from '../../js/levels/lessons.js';
-import { level } from '../../js/levels/levels.js';
+import { editionOf, level } from '../../js/levels/levels.js';
 import { startLevel } from '../../js/levels/startLevel.js';
 
 const BLOCKED = 'Service Worker registration blocked'; // by us, to keep each test's page its own
@@ -66,7 +66,7 @@ export function almostOver(n, choose, attempt = 1, luck = null) {
   const actions = [];
   for (;;) {
     const action = isSwap(choose(state)), next = play(state, action).state;
-    if (next.status !== 'playing') return { state, last: action, ending: next, current: { n, attempt, actions, bought: 0, rules: RULES, luck } };
+    if (next.status !== 'playing') return { state, last: action, ending: next, current: { n, attempt, actions, bought: 0, rules: RULES, edition: editionOf(n), luck } };
     actions.push(action);
     state = next;
   }

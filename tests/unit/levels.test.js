@@ -13,7 +13,7 @@ import { opensAt } from '../../js/levels/introductions.js';
 import { FIRST_GENERATED, isReady, level } from '../../js/levels/levels.js';
 import { startLevel } from '../../js/levels/startLevel.js';
 
-const LAST_BAKED = 1500;
+const LAST_BAKED = 3000;
 const blockersOf = state => [...new Set(state.blockers.filter(Boolean).map(b => b.type))];
 
 test('every generated level can be started, asks for something, and offers a move', () => {
@@ -101,7 +101,7 @@ test('levels get harder up to level 150, where two thirds of all tries still ear
 
 // Fails when the rules, bot or generator have changed and the levels were not baked again.
 test('the baked levels still win, and earn three stars, about as often as they should', () => {
-  const sample = [11, 20, 37, 58, 90, 125, 160, 199, 240, 281], games = 60;
+  const sample = [11, 20, 37, 58, 74, 90, 108, 125, 143, 160], games = 60;
   const gaps = sample.map(n => {
     const ends = Array.from({ length: games }, (_, i) => playLevel(level(n), 5000 + i)), share = test => ends.filter(test).length / games;
     return [share(end => end.status === 'won') - targetWinRate(n), share(end => end.stars === 3) - targetThreeStars(n)];
@@ -113,7 +113,7 @@ test('the baked levels still win, and earn three stars, about as often as they s
 });
 
 test('later levels win as often as they should with a streak’s gift, and are no wall without it', () => {
-  const sample = [301, 420, 540, 666, 787, 905, 1024, 1150, 1277, 1390, 1500], games = 50, won = { gift: 0, none: 0 }, target = sample.reduce((sum, n) => sum + targetWinRate(n), 0) / sample.length;
+  const sample = [161, 199, 240, 281, 420, 666, 905, 1150, 1390, 1650, 1900, 2160, 2430, 2710, 3000], games = 50, won = { gift: 0, none: 0 }, target = sample.reduce((sum, n) => sum + targetWinRate(n), 0) / sample.length;
   for (const n of sample) {
     const luck = luckFor({ streak: 3, unlocked: n, levels: {} }, n);
     const share = gift => Array.from({ length: games }, (_, i) => playLevel(level(n), 5000 + i, undefined, gift)).filter(end => end.status === 'won').length / games;
@@ -128,8 +128,8 @@ test('later levels win as often as they should with a streak’s gift, and are n
 
 test('a level past the baked ones is worked out the same way each time', () => {
   assert.ok(isReady(LAST_BAKED) && !isReady(LAST_BAKED + 1));
-  const tuning = calibrate(1777, 20);
-  assert.deepEqual(calibrate(1777, 20), tuning);
+  const tuning = calibrate(3777, 20);
+  assert.deepEqual(calibrate(3777, 20), tuning);
   assert.ok(tuning.limit >= CALIBRATION.shortest && tuning.limit <= CALIBRATION.longest);
-  assert.equal(level(1777, tuning).moveLimit, tuning.limit);
+  assert.equal(level(3777, tuning).moveLimit, tuning.limit);
 });
