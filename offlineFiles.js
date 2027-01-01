@@ -170,6 +170,8 @@ self.GAME_FILES = [
   'js/view/flight.js',
   'js/view/fly.js',
   'js/view/icons.js',
+  'js/view/idle.js',
+  'js/view/idleTime.js',
   'js/view/input.js',
   'js/view/lanes.js',
   'js/view/layout.js',

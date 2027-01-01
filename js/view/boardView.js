@@ -2,10 +2,13 @@
 // animations move about; it knows nothing of the rules.
 import { cellAt, colOf, rowOf } from '../core/board.js';
 import { isFlowing } from '../core/flow.js';
+import { drawMoment } from './idle.js';
+import { momentAt } from './idleTime.js';
 import { beamsOf, drawBeams, drawWave, paintDoors, paintLanes } from './lanes.js';
 import { createSprites } from './sprites.js';
 import { layoutBoard } from './layout.js';
 import { paintMirrors } from './mirrors.js';
+import { prefersLessMotion } from './motion.js';
 
 const FRAME_GILT = ['#ffe7a0', '#d2a64a', '#a8762a', '#d2a64a', '#8a5a1e'];
 const TOUCH_REACH = 0.62; // how far from a piece's centre still counts as touching it
@@ -83,7 +86,7 @@ export function createBoardView(canvas, theme, effects) {
   }
 
   const put = (piece, x, y) => {
-    const actor = { id: piece.id, piece, x, y, dx: 0, dy: 0, scale: 1, sx: 1, sy: 1, turn: 0, alpha: 1, held: false };
+    const actor = { id: piece.id, piece, x, y, dx: 0, dy: 0, scale: 1, sx: 1, sy: 1, turn: 0, alpha: 1, held: false, since: performance.now() };
     actors.set(piece.id, actor);
     return actor;
   };
@@ -106,7 +109,7 @@ export function createBoardView(canvas, theme, effects) {
   }
 
   function drawActor(actor) {
-    const { cell } = layout, sprite = sprites.piece(actor.piece);
+    const { cell } = layout, { special } = actor.piece, sprite = sprites.piece(actor.piece);
     const lift = actor.held ? 1.12 : 1;
     if (actor.alpha <= 0) return;
     ctx.save();
@@ -115,7 +118,9 @@ export function createBoardView(canvas, theme, effects) {
     if (actor.turn) ctx.rotate(actor.turn);
     ctx.scale(actor.scale * actor.sx * lift, actor.scale * actor.sy * lift);
     if (actor.id === selected || actor.held) drawHalo(cell);
-    ctx.drawImage(sprite, -cell / 2, -cell / 2, cell, cell);
+    const moment = special && !actor.held && !prefersLessMotion() ? momentAt(performance.now() - actor.since, actor.id) : null;
+    if (moment === null) ctx.drawImage(sprite, -cell / 2, -cell / 2, cell, cell);
+    else drawMoment(ctx, cell, special, moment, { sprite, sprites, theme });
     ctx.restore();
   }
 
