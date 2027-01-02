@@ -1,7 +1,7 @@
-// The tarot deck: every chapter's Full Moon, the first time it is beaten,
-// paints one card to keep. What is painted is read from the levels won, so
-// there is nothing more to save.
-import { CHAPTER_LENGTH, chapterOf, isFullMoonLevel } from '../levels/chapters.js';
+// The Major Arcana, and how much of a player's first tarot deck is painted:
+// a card for each chapter's Full Moon, read from the levels won, so there is
+// nothing more to save. The decks that come after it are in decks.js.
+import { CHAPTER_LENGTH } from '../levels/chapters.js';
 
 // In the order they are painted, which is the order of the Major Arcana.
 export const DECK = [
@@ -31,7 +31,5 @@ export const DECK = [
 
 export const cardNamed = name => DECK.find(card => card.name === name);
 export const levelOfCard = i => (i + 1) * CHAPTER_LENGTH;
-// The card that beating level n paints, if any.
-export const cardOfLevel = n => (isFullMoonLevel(n) && DECK[chapterOf(n)]) || null;
 export const isPainted = ({ levels }, i) => (levels[levelOfCard(i)]?.stars || 0) > 0;
 export const countPainted = player => DECK.filter((_, i) => isPainted(player, i)).length;
