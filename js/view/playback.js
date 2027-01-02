@@ -2,7 +2,7 @@
 // how things look and when, never what happens.
 import { FEEL, FINALE, PARTICLES, PRAISE } from '../config.js';
 import { colOf, rowOf } from '../core/board.js';
-import { HEADINGS } from '../core/flow.js';
+import { HEADINGS, headingInto } from '../core/flow.js';
 import { blastTimes, flightTime } from './blastTimes.js';
 import { ease } from './timeline.js';
 import { prefersLessMotion } from './motion.js';
@@ -261,10 +261,16 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
       landing.push(...falls.map(({ id, path }) => fall(view.actor(id), path, board.after)));
     },
 
+    // Those that come in past a wall appear from behind it, by moonlight.
     spawned({ pieces }, board) {
-      const { after } = board;
+      const { after } = board, walls = new Map(pieces.filter(({ past }) => past !== null).map(({ past, entrance }) => [past, entrance]));
+      if (walls.size) sound.slipPast();
+      for (const [wall, entrance] of walls) {
+        effects.gleam(...view.centreOf(wall), view.colourOf(null), 1.1);
+        effects.burst(...view.centreOf(entrance), view.colourOf(null), PARTICLES.perPiece);
+      }
       landing.push(...pieces.map(({ piece, entrance, height, path }) => {
-        const [dc, dr] = HEADINGS[flow.headings[entrance]];
+        const [dc, dr] = HEADINGS[headingInto(flow, entrance)];
         const actor = view.put(piece, colOf(after, entrance) - dc * height, rowOf(after, entrance) - dr * height);
         actor.alpha = 0;
         return fall(actor, path, after, height);

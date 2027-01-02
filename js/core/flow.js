@@ -105,12 +105,15 @@ export const canTurn = board => board.flow.lanes.every(lane => {
 
 // The same lanes, each run from its end back to its start.
 export function turnedFlow({ cols, rows, open, flow }) {
-  const headings = flow.headings.map((heading, i) => OPPOSITE[flow.feeds[i] >= 0 && !mirrorsTo(flow, i) ? flow.headings[flow.feeds[i]] : heading]);
+  const headings = flow.headings.map((_, i) => OPPOSITE[headingInto(flow, i)]);
   return chartFlow({ cols, rows, open, headings, mirrors: flow.mirrors.map(({ into, out }) => ({ into: out, out: into })) });
 }
 
 // The pair a piece comes through to reach a cell, if there is one.
 export const mirrorsTo = ({ mirrors }, i) => mirrors.find(({ to }) => to === i);
+
+// The heading a piece has as it comes into a cell.
+export const headingInto = (flow, i) => flow.headings[flow.feeds[i] >= 0 && !mirrorsTo(flow, i) ? flow.feeds[i] : i];
 
 // Whether a piece changes direction in a cell.
 export const isCorner = (flow, i) => flow.feeds[i] >= 0 && flow.headings[flow.feeds[i]] !== flow.headings[i] && !mirrorsTo(flow, i);
