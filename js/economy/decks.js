@@ -16,6 +16,20 @@ export const DECKS = [
   { id: 'cryptids', name: 'The Cryptid Deck', sample: 15, stock: '#1d3324' },
   { id: 'stars', name: 'Written in the Stars', sample: 8, stock: '#0b1238' },
   { id: 'herbs', name: 'The Herbarium', sample: 13, stock: '#f3e6c4' },
+  { id: 'nouveau', name: 'La Belle Époque', sample: 3, stock: '#f7ebd2' },
+  { id: 'road', name: 'The Long Road', sample: 1, stock: '#f1e5c1' },
+  { id: 'wave', name: 'The Floating World', sample: 14, stock: '#f4e8cd' },
+  { id: 'glass', name: 'Cathedral Glass', sample: 17, stock: '#524b67' },
+  { id: 'marigold', name: 'Marigold Night', sample: 20, stock: '#ee3f91' },
+  { id: 'papercut', name: 'Paper Moon', sample: 16, stock: '#1b3c53' },
+  { id: 'deep', name: 'The Drowned Deck', sample: 9, stock: '#14484b' },
+  { id: 'margins', name: 'The Monk’s Margins', sample: 7, stock: '#f1e6c9' },
+  { id: 'gilded', name: 'The Gilded Age', sample: 16, stock: '#14101b' },
+  { id: 'clock', name: 'The Clockmaker', sample: 4, stock: '#f2db92' },
+  { id: 'delft', name: 'Blue Delft', sample: 21, stock: '#cad3de' },
+  { id: 'sampler', name: 'The Sampler', sample: 6, stock: '#f0e8d6' },
+  { id: 'neon', name: 'Neon Nights', sample: 12, stock: '#0f2033' },
+  { id: 'pixel', name: 'Sixteen Bits', sample: 0, stock: '#3b2f7a' },
 ];
 export const deckNamed = id => DECKS.find(deck => deck.id === id) || DECKS[0]; // one that is no longer there gives way to the first
 
