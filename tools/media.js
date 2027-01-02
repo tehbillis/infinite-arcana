@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 /* global document, window -- used inside the page */
 // Makes the README's pictures from the game itself, in .github/media:
-//   npm run media                    all of them (a few minutes)
-//   npm run media -- lessons bomb    or some: clip, lessons, screens, icons, and any names
+//   npm run media                    all of them (about ten minutes)
+//   npm run media -- lessons bomb    or some: clips, lessons, screens, icons, and any names
+// Who and what is in the still pictures is in mediaScenes.js.
 // Needs ffmpeg with libaom-av1 and libwebp.
 //
 // Clips are filmed a frame at a time on a clock that only moves when told to,
 // so they are smooth however long each picture takes. The moves are the ones
-// the game itself would suggest.
+// the game itself would suggest. On the practice boards a pale dot is the finger.
 import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -16,20 +17,25 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { play } from '../js/core/play.js';
 import { suggestMove } from '../js/core/moves.js';
-import { describeTasks, withTodaysTasks } from '../js/economy/tasks.js';
-import { LESSONS, isLearnt, moveFor, startLesson, stepAt } from '../js/levels/lessons.js';
+import { LESSONS, isLearnt, moveFor, pressFor, startLesson, stepAt, targetOf } from '../js/levels/lessons.js';
 import { level } from '../js/levels/levels.js';
 import { startLevel } from '../js/levels/startLevel.js';
-import { readClock } from '../js/services/clock.js';
 import { THEMES } from '../js/view/pieceArt.js';
-import { aPlayer, begin, closeBrowser, endingWith, openBrowser, openGame, settled, swipe } from '../tests/browser/harness.js';
+import { aPlayer, begin, centreOf, closeBrowser, openBrowser, openGame, settled, swipe } from '../tests/browser/harness.js';
+import { SCREENS, busyDay, withNeighbours } from './mediaScenes.js';
 
 const run = promisify(execFile);
 const MEDIA = fileURLToPath(new URL('../.github/media/', import.meta.url));
 const PHONE = { width: 390, height: 844 };
 const FPS = 30;
-const CLIP = { n: 45, attempt: 212, crf: 30 }; // two pairings, two ravens, and many moves to spare
-const FILMED = ['match', 'comet', 'bomb', 'prism', 'pairings', 'moonDial', 'seals', 'familiars', 'tombstone', 'raven', 'thorns', 'flow', 'shell', 'nightshade', 'lantern', 'ghost', 'gate', 'mirrors', 'pot', 'tide'];
+// Levels, from the start: how many moves of each, if not all, and whether its card is seen first.
+const CLIPS = {
+  gameplay: { n: 45, attempt: 212, wide: 640, crf: 30 }, // two pairings, two ravens, and many moves to spare
+  later: { n: 1370, attempt: 11, wide: 480, crf: 33, turns: 7, card: true }, // mirrors, ghosts, moon gates and familiars
+};
+const WALLED = { n: 308, turns: 3 }; // the second move brings new pieces in past a wall
+const FILMED = ['match', 'comet', 'bomb', 'prism', 'moonDial', 'doubleTap', 'seals', 'pairings', 'familiars', 'tombstone', 'raven', 'thorns', 'flow', 'shell', 'nightshade', 'lantern', 'ghost', 'gate', 'mirrors', 'pot', 'tide', // obstacles and the like
+  'athame', 'broom', 'cauldron', 'moonCharm', 'wands']; // powerups
 const MOST_ACTIONS = 4;
 const ICONS = {
   moon: { kind: 'moon' }, crystal: { kind: 'crystal' }, potion: { kind: 'potion' }, mushroom: { kind: 'mushroom' }, eye: { kind: 'eye' }, candle: { kind: 'candle' },
@@ -66,7 +72,7 @@ async function camera(page, folder, clip) {
   };
   const hold = async seconds => { for (let i = 0; i < seconds * FPS; i++) await shoot(); };
   const until = async (selector, limit = 12) => { for (let i = 0; i < limit * FPS && !(await page.locator(selector).count()); i++) await shoot(); };
-  return { hold, until };
+  return { shoot, hold, until };
 }
 
 async function film(name, { page, clip, wide, crf, act }) {
@@ -80,43 +86,124 @@ async function film(name, { page, clip, wide, crf, act }) {
 
 const inPlay = moves => `#board[data-settled=true][data-moves="${moves}"]`;
 
-// A whole level, from the first move to the victory screen.
-async function filmClip() {
-  const { n, attempt, crf } = CLIP;
-  const { page } = await openGame({ ...PHONE, player: aPlayer({ unlocked: n, attempts: { [n]: attempt - 1 }, gifted: ['athame', 'broom', 'cauldron'] }), prepare: page => page.clock.install() });
+// A finger on the glass: touching, moving and lifting, a frame at a time.
+function finger(page, { shoot }) {
+  const draw = (at, size, strength) => page.evaluate(([[x, y], across, opacity]) => {
+    const dot = document.querySelector('#finger') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'finger' }));
+    Object.assign(dot.style, { position: 'fixed', zIndex: 99, pointerEvents: 'none', borderRadius: '50%', background: 'rgb(255 255 255 / 0.55)', boxShadow: '0 0 0 3px #fff, 0 0 0 5px rgb(20 8 50 / 0.7), 0 4px 14px rgb(0 0 0 / 0.6)',
+      width: `${across}px`, height: `${across}px`, left: `${x - across / 2}px`, top: `${y - across / 2}px`, opacity });
+  }, [at, size, strength]);
+  const show = async (at, size, strength) => {
+    await draw(at, size, strength);
+    await shoot();
+  };
+  const press = async (at, steps) => { for (const t of steps) await show(at, 66 - 26 * t, t); };
+  const arrive = at => press(at, [0.3, 0.6, 0.85, 1, 1]), lift = at => press(at, [0.7, 0.35, 0]);
+  return {
+    async tap(at, times = 1) {
+      for (let i = 1; i <= times; i++) {
+        await arrive(at);
+        if (i === times) for (let click = 0; click < times; click++) await page.mouse.click(...at); // together, as filming is slower than a finger
+        await lift(at);
+      }
+    },
+    async drag(from, to) {
+      await arrive(from);
+      await page.mouse.move(...from);
+      await page.mouse.down();
+      for (let i = 1; i <= 5; i++) {
+        const at = from.map((start, axis) => start + (to[axis] - start) * i / 5);
+        await page.mouse.move(...at);
+        await show(at, 40, 1);
+      }
+      await page.mouse.up();
+      await lift(to);
+    },
+  };
+}
+
+// A level played by the swaps the game would suggest, up to the victory screen
+// or for so many turns.
+async function playThrough(page, { hold, until }, { n, attempt = 1, turns = Infinity }) {
+  let state = startLevel(level(n), attempt);
+  await hold(0.8);
+  while (state.status === 'playing' && state.moves < turns) {
+    const move = suggestMove(state);
+    await swipe(page, state, move);
+    ({ state } = play(state, { type: 'swap', ...move }));
+    await until(state.status === 'playing' ? inPlay(state.moves) : 'dialog.win');
+    await hold(state.status === 'playing' ? 0.25 : 4.5);
+  }
+}
+
+const filmed = ({ n, attempt = 1 }, over = {}) => openGame({ ...PHONE, player: busyDay(n, { attempts: { [n]: attempt - 1 }, streak: 0, ...over }), prepare: page => page.clock.install() });
+
+async function filmClip(name) {
+  const clip = CLIPS[name], { page } = await filmed(clip);
   await page.click('#playNext');
   await settled(page, 0);
-  await begin(page);
-  await film('gameplay', { page, crf, wide: 640, async act({ hold, until }) {
-    let state = startLevel(level(n), attempt);
-    await hold(0.8);
-    while (state.status === 'playing') {
-      const move = suggestMove(state);
-      await swipe(page, state, move);
-      ({ state } = play(state, { type: 'swap', ...move }));
-      await until(state.status === 'playing' ? inPlay(state.moves) : 'dialog.win');
-      await hold(state.status === 'playing' ? 0.25 : 4.5);
+  if (!clip.card) await begin(page);
+  await film(name, { page, crf: clip.crf, wide: clip.wide, async act(shots) {
+    if (clip.card) {
+      await shots.hold(2.2);
+      await page.locator('.sc-begin').click();
+      await shots.hold(0.6);
     }
+    await playThrough(page, shots, clip);
+    if (clip.turns) await shots.hold(0.8);
   } });
 }
 
-// A lesson's board, as it is played.
-async function filmLesson(id) {
-  const lesson = LESSONS.find(one => one.id === id), others = LESSONS.filter(one => one !== lesson).map(one => one.id);
-  const { page } = await openGame({ width: 390, height: 780, player: aPlayer({ unlocked: lesson.from, lessons: others }), prepare: page => page.clock.install() });
+// The board alone. It sits in the middle of its canvas.
+async function aroundBoard(page, { cols, rows }) {
+  const { x, y, width, height } = await page.locator('#board').boundingBox(), tall = Math.min(height, width * rows / cols);
+  return { x, y: y + (height - tall) / 2, width, height: tall };
+}
+
+async function filmWalled() {
+  const { page } = await filmed(WALLED);
   await page.click('#playNext');
   await settled(page, 0);
   await begin(page);
-  const { x, y, width, height } = await page.locator('#board').boundingBox(), clip = { x, y: y + (height - width) / 2, width, height: width }; // the board sits in the middle
-  await film(`lessons/${id}`, { page, crf: 30, wide: 400, clip, async act({ hold, until }) {
+  await film('walled', { page, crf: 33, wide: 400, clip: await aroundBoard(page, startLevel(level(WALLED.n), 1)), async act(shots) {
+    await playThrough(page, shots, WALLED);
+    await shots.hold(0.6);
+  } });
+}
+
+// A lesson, as it is played. One on a powerup shows its words and its card too.
+async function filmLesson(id) {
+  const lesson = LESSONS.find(one => one.id === id), others = LESSONS.filter(one => one !== lesson).map(one => one.id), power = lesson.steps.some(step => step.power);
+  const { page } = await openGame({ width: 390, height: power ? 640 : 780, player: aPlayer({ unlocked: lesson.from, lessons: others }), prepare: page => page.clock.install() });
+  await page.click('#playNext');
+  await settled(page, 0);
+  await begin(page);
+  const top = power && (await page.locator('#board').boundingBox()).y, clip = power ? { x: 0, y: top, width: 390, height: 640 - top } : await aroundBoard(page, { cols: 1, rows: 1 });
+  await film(`lessons/${id}`, { page, crf: 32, wide: 400, clip, async act(shots) {
+    const { hold, until } = shots, { tap, drag } = finger(page, shots), cell = (state, i) => centreOf(page, state, i);
     let state = startLesson(lesson), done = 0;
     await hold(0.9);
     while (done < MOST_ACTIONS && state.status === 'playing' && !isLearnt(lesson, state, done)) {
-      const move = moveFor(stepAt(lesson, done), state);
-      await swipe(page, state, move);
-      ({ state } = play(state, { type: 'swap', ...move }));
+      const step = stepAt(lesson, done), pressed = pressFor(step, state), swap = pressed === null && moveFor(step, state);
+      let action;
+      if (step.power) {
+        const card = await page.locator(`[data-power=${step.power}]`).boundingBox();
+        await tap([card.x + card.width / 2, card.y + 40]);
+        await hold(0.4);
+      }
+      if (pressed !== null) {
+        action = { type: 'setOff', at: pressed };
+        await tap(await cell(state, pressed), 2);
+      } else if (swap) {
+        action = { type: step.power || 'swap', ...swap };
+        await drag(await cell(state, swap.a), await cell(state, swap.b));
+      } else {
+        action = { type: step.power, at: targetOf(step, state) ?? 14 }; // any cell will do: one in the middle
+        await tap(await cell(state, action.at));
+      }
+      ({ state } = play(state, action));
       done++;
-      await until(inPlay(state.moves), 5);
+      await until(inPlay(state.moves), state.status !== 'won' ? 5 : power ? 1.2 : 2); // not the whole finale
       await hold(0.35);
     }
     await hold(0.5);
@@ -125,41 +212,14 @@ async function filmLesson(id) {
 
 // ---- Still pictures ----
 
-function busyDay() {
-  const levels = Object.fromEntries(Array.from({ length: 56 }, (_, i) => [i + 1, { stars: i % 5 === 3 ? 2 : 3, score: 4000 }]));
-  const player = withTodaysTasks(aPlayer({ unlocked: 57, levels, stardust: 340, lives: 4, streak: 3, reward: { stars: 9, opened: 1 }, gifted: ['athame', 'broom', 'cauldron'], powerups: { athame: 3, broom: 2, cauldron: 1 } }), readClock());
-  const goals = describeTasks(player).map(({ goal }) => goal);
-  player.tasks.list.forEach((task, i) => Object.assign(task, [{ progress: Math.ceil(goals[0] * 0.6) }, { progress: goals[1] }, { progress: goals[2], claimed: true }][i]));
-  return player;
-}
-
-const won = () => endingWith(28, 'won');
-const SCREENS = {
-  home: [() => busyDay(), async () => {}],
-  card: [() => busyDay(), page => page.click('#playNext')],
-  map: [() => busyDay(), page => page.click('.sh-map')],
-  shop: [() => busyDay(), page => page.click('.sh-shop')],
-  fortune: [() => busyDay(), async page => {
-    await page.click('.sh-fortune');
-    await page.waitForTimeout(1200);
-    await page.click('.fo-card >> nth=1');
-    await page.waitForTimeout(1500);
-  }],
-  victory: [() => ({ ...busyDay(), unlocked: 29, current: won().current }), async page => {
-    const game = won();
-    await settled(page, game.state.moves);
-    await swipe(page, game.state, game.last);
-    await page.waitForSelector('dialog.win', { timeout: 15000 });
-    await page.waitForTimeout(3500);
-  }],
-};
-
 async function takeScreen(name) {
-  const [player, act] = SCREENS[name], { page } = await openGame({ ...PHONE, player: player() }), png = path.join(tmpdir(), `arcana-${name}.png`);
+  const [player, act, size = PHONE] = SCREENS[name], { page, errors } = await openGame({ ...size, player: player(), prepare: withNeighbours }), png = path.join(tmpdir(), `arcana-${name}.png`);
   await act(page);
   await page.waitForTimeout(2200);
+  await page.waitForFunction(() => [...document.querySelectorAll('img')].every(img => !img.checkVisibility() || img.complete && img.naturalWidth > 0));
   await page.screenshot({ path: png });
   await page.close();
+  if (errors.length) console.warn(name, errors);
   await still(png, `${MEDIA}${name}.webp`, '-vf', 'scale=600:-1:flags=lanczos');
   await rm(png);
   console.log(`${name}.webp`);
@@ -206,7 +266,7 @@ await mkdir(`${MEDIA}lessons`, { recursive: true });
 await mkdir(`${MEDIA}icons`, { recursive: true });
 await openBrowser();
 await inTurn([
-  ...(wants('clip') ? [filmClip] : []),
+  ...(wants('clips') ? chosen([...Object.keys(CLIPS), 'walled']).map(name => () => (name === 'walled' ? filmWalled() : filmClip(name))) : []),
   ...(wants('screens') ? chosen([...Object.keys(SCREENS), 'themes']).map(name => () => (name === 'themes' ? takeThemes() : takeScreen(name))) : []),
   ...(wants('icons') ? [() => paintIcons(chosen(Object.keys(ICONS)))] : []),
   ...(wants('lessons') ? chosen(FILMED).map(id => () => filmLesson(id)) : []),
