@@ -183,7 +183,8 @@ export const CALIBRATION = {
 };
 
 // Later levels last longer: more goals, more to do for each, and the moves for
-// it. They grow one step at level 500 and another every 100 levels, up to 1,500.
+// it, and they pay more to match. They grow one step at level 500 and another
+// every 100 levels, up to 1,500.
 // People use about two thirds of their moves, at 3.7 seconds each: some 50
 // seconds a level before this begins, and a minute and a half at the end of it.
 export const LONGER = {
@@ -198,6 +199,7 @@ export const LONGER = {
   extraGoal: 0.75, // share of levels with one goal more
   mostGoals: 3,
   doubleSeals: 0.7,
+  pay: 2, // times as much stardust for winning it, its new stars and its Full Moon
 };
 
 // ---- Lives, stardust and rewards ----

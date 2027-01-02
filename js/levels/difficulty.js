@@ -27,5 +27,8 @@ export function stretch(n) {
 // The shortest and longest move limit for level n.
 export const movesRange = n => ['shortest', 'longest'].map(end => Math.round(between([CALIBRATION[end], LONGER[end]], stretch(n))));
 
+// Times as much stardust as the early levels pay.
+export const payScale = n => between([1, LONGER.pay], stretch(n));
+
 // The share of all tries that should earn three stars.
 export const targetThreeStars = n => targetWinRate(n) * (1 - starMisses(n)[1]);
