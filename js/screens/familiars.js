@@ -1,6 +1,6 @@
 // Familiars, a stall in the Market: every one in the player's own theme.
 // Tapping one opens it, to buy, or to choose where it is shown.
-import { FAMILIARS, FAMILIAR_GROUPS, buyFamiliar, chooseFamiliar, familiar, familiarToShow, ownsFamiliar } from '../economy/familiars.js';
+import { FAMILIARS, FAMILIAR_GROUPS, buyFamiliar, chooseFamiliar, familiar, ownsFamiliar } from '../economy/familiars.js';
 import { changeRacer } from '../economy/race.js';
 import { artIcon } from '../view/artIcon.js';
 import { roomPicture } from '../view/card.js';
@@ -64,6 +64,3 @@ export function familiarStall({ profile, sound }) {
   show();
   return body;
 }
-
-// The way in from home: whoever is with the player.
-export const companion = player => artIcon({ familiar: familiarToShow(player) }, 40);

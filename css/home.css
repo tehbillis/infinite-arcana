@@ -11,7 +11,7 @@
 .home > .shelf { margin-top: auto; margin-bottom: auto; }
 .top-bar { display: flex; gap: 9px; align-items: center; }
 .top-bar .round { flex: none; }
-.top-bar .fm-door { margin-left: auto; padding: 0; overflow: hidden; }
+.top-bar .round { margin-left: auto; }
 @media (max-width: 400px) { .top-bar { gap: 6px; } .top-bar .pill { gap: 5px; padding: 0 8px; font-size: 16px; } }
 .pill {
   display: flex;
@@ -43,7 +43,7 @@
 }
 
 /* ---- The shelf of curios ---- */
-.shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 0; padding: 0 2px 14px; }
+.shelf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 0; padding: 0 2px 14px; }
 .shelf .curio { position: relative; display: grid; grid-template-rows: 72px auto; justify-items: center; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; container-type: inline-size; -webkit-tap-highlight-color: transparent; }
 /* The thing, standing on the board, its shadow under it. */
 .sh-obj { position: relative; width: 100%; height: 72px; display: grid; place-items: end center; transition: translate 0.12s; }
@@ -53,35 +53,31 @@
 .sh-fortune .sh-obj { --h: 70px; --sw: 40px; }
 .sh-shop .sh-obj { --h: 68px; --sw: 54px; }
 .sh-forge .sh-obj { --h: 71px; --sw: 30px; }
+.sh-decks .sh-obj { --h: 66px; --sw: 50px; }
 /* The light behind the card while it waits. */
 .sh-obj::before { content: ""; position: absolute; left: 50%; top: 2px; width: 86px; height: 86px; margin-left: -43px; border-radius: 50%; opacity: 0;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--seal) 70%, var(--foil)), color-mix(in srgb, var(--seal) 30%, transparent) 55%, transparent); }
-.sh-fortune.waiting .sh-obj::before { opacity: 0.55; animation: shGlow 3.2s ease-in-out infinite; }
+:is(.sh-fortune, .sh-decks).waiting .sh-obj::before { opacity: 0.55; animation: shGlow 3.2s ease-in-out infinite; }
 @keyframes shGlow { 50% { opacity: 0.85; } }
 /* The shelf: its top, then its front edge with the plate set in it. One
-   piece per tile, so the three of a row join into one board. */
+   piece per tile, so that they join into one board. */
 .sh-shelf { position: relative; width: 100%; height: 25px; display: grid; place-items: center; z-index: 2;
   background: linear-gradient(180deg, color-mix(in srgb, var(--foil2) 70%, var(--aBodyL)) 0 4px, var(--foil) 4px 5.5px, var(--aBody) 5.5px calc(100% - 2px), var(--aBodyD) calc(100% - 2px));
   box-shadow: 0 4px 0 var(--jet); }
-.shelf .curio:nth-child(3n+1) .sh-shelf { border-radius: 3px 0 0 3px; }
-.shelf .curio:nth-child(3n) .sh-shelf { border-radius: 0 3px 3px 0; }
-/* Its corbels, under the two ends of each shelf. */
-.sh-shelf::after { content: none; position: absolute; top: 100%; width: 9px; height: 11px; background: linear-gradient(135deg, var(--foil2) 50%, transparent 51%); filter: drop-shadow(0 1px 0 var(--jet)); }
-.shelf .curio:nth-child(3n+1) .sh-shelf::after { content: ""; left: 8px; }
-.shelf .curio:nth-child(3n) .sh-shelf::after { content: ""; right: 8px; transform: scaleX(-1); }
-/* Four things on it, once the Moon Forge is open. */
-.shelf.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.shelf.four .sh-obj::before { width: 72px; height: 72px; margin-left: -36px; }
-.shelf.four .sh-long { display: none; }
-.shelf.four .sh-name { font-size: clamp(12px, 15cqw, 15.5px); }
-.shelf.four .curio .sh-shelf { border-radius: 0; }
-.shelf.four .curio .sh-shelf::after { content: none; }
-.shelf.four .curio:first-child .sh-shelf { border-radius: 3px 0 0 3px; }
-.shelf.four .curio:last-child .sh-shelf { border-radius: 0 3px 3px 0; }
-.shelf.four .curio:first-child .sh-shelf::after { content: ""; left: 8px; right: auto; transform: none; }
-.shelf.four .curio:last-child .sh-shelf::after { content: ""; left: auto; right: 8px; transform: scaleX(-1); }
+.shelf .curio:first-child .sh-shelf { border-radius: 3px 0 0 3px; }
+.shelf .curio:last-child .sh-shelf { border-radius: 0 3px 3px 0; }
+/* Its corbels, under the two ends. */
+.shelf .curio:is(:first-child, :last-child) .sh-shelf::after { content: ""; position: absolute; top: 100%; width: 9px; height: 11px; background: linear-gradient(135deg, var(--foil2) 50%, transparent 51%); filter: drop-shadow(0 1px 0 var(--jet)); }
+.shelf .curio:first-child .sh-shelf::after { left: 8px; }
+.shelf .curio:last-child .sh-shelf::after { right: 8px; transform: scaleX(-1); }
+/* Short names while it holds more things than a narrow phone has room for, and five once the Moon Forge is open. */
+.sh-long { display: none; }
+.shelf.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.shelf .sh-obj::before { width: 72px; height: 72px; margin-left: -36px; }
+.shelf.five .sh-obj > svg { max-width: 100%; }
+@media (min-width: 560px) { .sh-long { display: inline; } }
 .sh-plate { margin-top: 4px; padding: 1px 4px 2px; max-width: calc(100% - 4px); background: var(--jet); box-shadow: 0 -1px 0 var(--foil2), 0 1px 0 var(--foil2); transition: translate 0.12s, box-shadow 0.12s; }
-.sh-name { display: block; font: 400 clamp(11px, 12.9cqw, 15.5px)/1.15 var(--display); color: var(--foil); letter-spacing: 0.02em; white-space: nowrap; text-shadow: 0 1px 0 var(--jet); }
+.sh-name { display: block; font: 400 clamp(12.4px, 15cqw, 15.5px)/1.15 var(--display); color: var(--foil); letter-spacing: 0.02em; white-space: nowrap; text-shadow: 0 1px 0 var(--jet); }
 .shelf .curio:active .sh-obj { translate: 0 2px; }
 .shelf .curio:active .sh-plate { translate: 0 1px; box-shadow: 0 -1px 0 var(--foil), 0 1px 0 var(--foil), inset 0 0 0 1px var(--foil2); }
 .shelf .curio:focus-visible { outline: none; }

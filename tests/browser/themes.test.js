@@ -15,8 +15,8 @@ test('a theme goes on at once, everywhere, and is kept', async () => {
   const orb = await picture(page, '.orb-piece canvas');
   const seen = new Set([orb]);
   for (const { id, name } of THEMES.slice(1)) {
-    await page.click('[aria-label=Settings]');
-    await page.click('text=Choose your pieces');
+    await page.click('.sh-shop');
+    await page.click('[data-sign=themes]');
     await page.click(`[aria-label="Put on ${name}"]`);
     await page.click('.market [aria-label=Back]');
     seen.add(await picture(page, '.orb-piece canvas'));
@@ -26,8 +26,8 @@ test('a theme goes on at once, everywhere, and is kept', async () => {
   await page.reload();
   await page.waitForSelector('main:not([hidden])');
   assert.ok(seen.has(await picture(page, '.orb-piece canvas')) && await picture(page, '.orb-piece canvas') !== orb);
-  await page.click('[aria-label=Settings]');
-  await page.click('text=Choose your pieces');
+  await page.click('.sh-shop');
+  await page.click('[data-sign=themes]');
   assert.equal(await page.locator('.th-card.on').getAttribute('data-theme'), THEMES.at(-1).id);
   const shown = await Promise.all(THEMES.map(({ id }) => picture(page, `[data-theme=${id}] canvas`)));
   assert.equal(new Set(shown).size, THEMES.length, 'each card shows its own pieces');
@@ -50,8 +50,8 @@ test('the board wears the chosen theme', async () => {
 });
 
 const openThemes = async page => {
-  await page.click('[aria-label=Settings]');
-  await page.click('text=Choose your pieces');
+  await page.click('.sh-shop');
+  await page.click('[data-sign=themes]');
 };
 const cost = THEME_PRICES.friends;
 
