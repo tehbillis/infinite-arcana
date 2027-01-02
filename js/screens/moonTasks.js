@@ -1,16 +1,18 @@
 // Moon Tasks: three tarot cards on the home screen, each picturing what its task
 // asks for, over a bar that fills. Claimed, the card turns over; with all three
-// claimed they gather into The Moon, which gives the bonus.
+// claimed they gather into The Moon, which gives the bonus. Each tarot deck has
+// its own cards for them.
 import { bonusWaiting, claimBonus, claimTask, describeTasks } from '../economy/tasks.js';
 import { goldStar } from '../view/art/cardArt.js';
 import { artIcon } from '../view/artIcon.js';
-import { arcanaPicture, backPicture, roomPicture } from '../view/card.js';
+import { fillCard, moonCard, roomPicture, tarotBack } from '../view/card.js';
+import { usedDeck } from '../view/deckArt.js';
 import { el, painted } from '../view/dom.js';
 import { prefersLessMotion } from '../view/motion.js';
 import { wornTheme } from '../view/pieceArt.js';
 import { price, rewardChips } from './rewards.js';
 
-const BONUS_CARD = 'The Moon', WIDE = 110; // CSS pixels
+const WIDE = 110; // CSS pixels
 // The room each task's card is painted as, and what stands in it.
 const PICTURES = {
   crystals: ['blue', { kind: 'crystal' }], potions: ['green', { kind: 'potion' }], moons: ['indigo', { kind: 'moon' }], mushrooms: ['crimson', { kind: 'mushroom' }],
@@ -33,15 +35,16 @@ export const taskIcon = ({ id }, size) => (PICTURES[id][1] ? artIcon(PICTURES[id
 export function createMoonCloth({ profile, sound }) {
   const columns = el('div', { class: 'mc-cols' }), note = el('div', { class: 'mc-sub', 'aria-live': 'polite' });
   const cloth = el('section', { class: 'mc-cloth', 'aria-label': 'Moon Tasks' }, el('h2', { class: 'mc-title' }, 'Moon Tasks'), columns, note);
-  let day = null, cards = [];
+  let day = null, deck = null, cards = [];
 
   function build() {
     day = profile.player.tasks.day;
+    deck = usedDeck();
     cloth.classList.remove('blessed');
     cards = describeTasks(profile.player).map(task => {
-      const front = el('div', { class: 'mc-front card' }), end = el('div', { class: 'mc-end' });
+      const front = el('div', { class: 'mc-front card' }), back = tarotBack('mc-back'), end = el('div', { class: 'mc-end' });
       const root = el('div', { class: 'mc-col' },
-        el('div', { class: 'mc-card' }, el('div', { class: 'mc-turn' }, front, el('div', { class: 'mc-back card' }, backPicture()))),
+        el('div', { class: 'mc-card' }, el('div', { class: 'mc-turn' }, front, back)),
         el('p', { class: 'mc-words' }, task.text), end);
       return { root, front, end, shown: '' };
     });
@@ -50,13 +53,14 @@ export function createMoonCloth({ profile, sound }) {
 
   // Changes only the cards that differ, so one can turn over while others rest.
   function show() {
-    if (day !== profile.player.tasks.day) build();
+    if (day !== profile.player.tasks.day || deck !== usedDeck()) build();
     describeTasks(profile.player).forEach((task, i) => {
       const card = cards[i], state = stateOf(task), now = `${state} ${task.progress} ${wornTheme()}`;
       if (card.shown === now) return;
       card.shown = now;
       card.root.className = `mc-col ${state}`;
-      card.front.replaceChildren(taskPicture(task), bar(task));
+      fillCard(card.front, `task-${task.id}`, () => [taskPicture(task)]);
+      card.front.append(bar(task));
       card.end.replaceChildren(task.claimed ? el('span', { class: 'mc-done' }, 'Claimed')
         : task.done ? el('button', { type: 'button', class: 'mc-claim', 'aria-label': `Claim ${task.pays} stardust for: ${task.text}`, onclick: () => claim(task) }, 'Claim', price(task.pays))
         : price(task.pays));
@@ -77,7 +81,7 @@ export function createMoonCloth({ profile, sound }) {
     cloth.classList.add('blessed');
     const { given } = profile.update(claimBonus, 'tasks'), pace = prefersLessMotion() ? 0 : 1, middle = cards[1];
     setTimeout(() => {
-      middle.front.replaceChildren(arcanaPicture(BONUS_CARD, WIDE), el('b', { class: 'card-name' }, BONUS_CARD));
+      fillCard(middle.front, 'task-bonus', () => moonCard(WIDE));
       middle.root.classList.add('up');
       sound.fullMoon();
     }, 1500 * pace);

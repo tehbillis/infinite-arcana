@@ -1,7 +1,7 @@
 // The victory screen: a tarot card where the level's stars land one by one, the
 // score counts up and every reward is listed. A tap brings it all in at once.
 import { SCORE } from '../config.js';
-import { cardOfLevel } from '../economy/deck.js';
+import { mustChooseDeck } from '../economy/decks.js';
 import { familiarToShow } from '../economy/familiars.js';
 import { claimTask, describeTasks } from '../economy/tasks.js';
 import { chapterOf, isFullMoonLevel, signOf } from '../levels/chapters.js';
@@ -10,7 +10,8 @@ import { artIcon } from '../view/artIcon.js';
 import { roomPicture } from '../view/card.js';
 import { button, el, painted } from '../view/dom.js';
 import { prefersLessMotion } from '../view/motion.js';
-import { newCard } from './deck.js';
+import { newCard, waitingCard } from './deck.js';
+import { openDecks } from './decks.js';
 import { luckWon } from './luck.js';
 import { taskIcon } from './moonTasks.js';
 import { price } from './rewards.js';
@@ -57,7 +58,8 @@ function countUp(node, value) {
 const row = (picture, title, end, className = '') => el('div', { class: `v-row v-wait ${className}` }, el('span', { class: 'v-icon' }, picture), el('span', { class: 'v-title' }, title), el('span', { class: 'v-end' }, end));
 const starSocket = () => el('span', { class: 'v-star', 'aria-hidden': 'true' }, painted('span', '', hollowStar), painted('span', 'v-gold', goldStar));
 
-export function showWin({ profile, sound, haptics }, { n, state, lines, reward, newBest }, { onNext, onReplay, onHome }) {
+export function showWin(app, { n, state, lines, reward, card, newBest }, { onNext, onReplay, onHome }) {
+  const { profile, sound, haptics } = app;
   const sign = signOf(chapterOf(n)), moon = isFullMoonLevel(n), sequence = createSequence();
   const stars = Array.from({ length: STARS }, starSocket), score = el('span', { id: 'finalScore' }, '0');
   const purse = el('p', { class: 'v-purse v-wait' });
@@ -79,9 +81,14 @@ export function showWin({ profile, sound, haptics }, { n, state, lines, reward, 
   }
   const tasks = describeTasks(profile.player), going = tasks.filter(task => !task.done);
   const luck = reward && luckWon(profile.player, { reward, isNew: lines.some(line => line.id === 'level') });
-  const card = lines.some(line => line.id === 'fullMoon') && cardOfLevel(n);
+  // A tarot card with no deck to go in waits here until one is chosen.
+  const waiting = mustChooseDeck(profile.player) && waitingCard(() => openDecks(app, { choosing: true, onChosen(chosen) {
+    const row = newCard(chosen, profile.player);
+    row.classList.remove('v-wait');
+    waiting.replaceWith(row);
+  } }));
   const rows = [
-    card && newCard(card, profile.player),
+    waiting || (card && newCard(card, profile.player)),
     ...lines.map(({ id, label, stardust }) => row(ICONS[id](), label, price(`+${stardust}`))),
     ...tasks.filter(task => task.done && !task.claimed).map(taskRow),
     luck && luck.node,

@@ -35,6 +35,7 @@ import { takeChallenge, takeInvite } from './services/share.js';
 import { openStorage, protectProgress } from './services/storage.js';
 import { watchForUpdates } from './services/updates.js';
 import { paints } from './view/art/cardArt.js';
+import { useDeckArt } from './view/deckArt.js';
 import { charmPaints } from './view/charms/kit.js';
 import { button, el, painted } from './view/dom.js';
 import { themeOf, useTheme, wornTheme } from './view/pieceArt.js';
@@ -55,6 +56,7 @@ const levelMaker = createLevelMaker(), playData = createPlayData(profile, device
 const app = { storage, profile, sound: createSound(), haptics: createHaptics(), racing: createRacing(profile, playData.id), playData, levelMaker, playLevel, goHome, openMap, practise, playWeekly, playForged, restart: () => location.reload() };
 
 useTheme(themeToWear(profile.player));
+useDeckArt(profile.player.decks.shown);
 await document.fonts.load('20px "IM Fell English SC"').catch(() => {}); // the fallback font will do
 const home = createHome(app), playScreen = createPlayScreen(app), starMap = createStarMap(app);
 document.body.append(painted('div', 'paints', paints + charmPaints), createSky(), home.root, starMap.root, playScreen.root);

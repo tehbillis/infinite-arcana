@@ -16,6 +16,7 @@
 .mc-front, .mc-back { position: absolute; inset: 0; gap: 6px; padding: 6px; border-radius: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: var(--card-edge), 0 5px 0 3px var(--plum); }
 .mc-back { transform: rotateY(180deg); }
 .mc-front .card-pic, .mc-back .card-pic { border-radius: 7px; }
+.mc-front.whole .mc-bar { position: absolute; inset: auto 7px 7px; }
 .mc-front .card-name { font-size: 17px; padding-bottom: 2px; }
 .mc-star { left: 50%; top: 50%; width: 72%; }
 .mc-bar { position: relative; flex: none; height: 20px; overflow: hidden; border-radius: 99px; background: var(--ink); box-shadow: 0 0 0 2px var(--plum); }
