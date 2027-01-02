@@ -28,11 +28,12 @@ function roman(n) {
 const newTag = (thing, n) => n >= opensAt(thing) && n < opensAt(thing) + NEW_FOR && el('em', {}, 'new');
 
 // What is different about this board: how it flows, and how many of each
-// blocker it holds. Anything met lately is marked as new.
-function badges({ blockers, flow, ebb }, n) {
+// blocker it holds, but for ghosts that are a goal already. Anything met lately
+// is marked as new.
+function badges({ blockers, flow, ebb, goals }, n) {
   const held = Object.entries(BLOCKER_WORDS).flatMap(([type, [one, many]]) => {
     const count = blockers.filter(blocker => blocker?.type === type && !blocker.corner).length; // a wide one by its first cell
-    if (!count) return [];
+    if (!count || type === 'ghost' && goals.some(goal => goal.type === 'ghosts')) return [];
     return el('li', {}, artIcon({ blocker: type }, BADGE_ICON), `${count} ${count === 1 ? one : many}`, newTag(type, n));
   });
   if (ebb) return [el('li', { class: 'flows' }, 'The tide turns at each Full Moon', newTag('tide', n)), ...held];

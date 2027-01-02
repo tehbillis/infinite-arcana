@@ -24,9 +24,9 @@ const FULLEST = Array.from({ length: 280 }, (_, i) => ({ n: i + 21, ...level(i +
   .map(({ n, layout }) => ({ n, kinds: new Set(layout.blockers.filter(Boolean)).size }))
   .reduce((best, one) => (one.kinds > best.kinds ? one : best)).n;
 
-// The later level with three goals that has the most kinds of blocker, and one with two.
-const LATER = Array.from({ length: 400 }, (_, i) => ({ n: i + 1500, ...level(i + 1500) }));
-const withGoals = count => LATER.filter(({ goals }) => goals.length === count)
+// The later level with this many goals, the longest of them to read, that has the most kinds of blocker.
+const LATER = Array.from({ length: 1000 }, (_, i) => ({ n: i + 1500, ...level(i + 1500) }));
+const withGoals = count => LATER.filter(({ layout, goals }) => goals.length === count && isFlowing(layout.flow) && goals.some(({ type }) => type === 'familiars'))
   .map(({ n, layout }) => ({ n, kinds: new Set(layout.blockers.filter(Boolean)).size }))
   .reduce((best, one) => (one.kinds > best.kinds ? one : best)).n;
 
