@@ -126,7 +126,7 @@ To move your progress, or keep a copy of it, use Settings → *Back up or move y
 - **Moving.** Swipe a piece, or tap it and then its neighbour. With a keyboard, arrows move, Enter picks up, and an arrow swaps.
 - **Specials.** Four in a line leave a **Comet**, which clears a line. An L or a T of five leaves a **Moon Bomb**, which bursts everything around it. Five in a line leave a **Prism**, which clears every piece of one kind. Four in a square leave a **Raven**, which clears what is beside it and flies to whatever helps most. Swap one with any neighbour to set it off, or swap two together for something bigger. Settings → *How to play* pictures what each one and every pairing clears.
 - **The moon dial.** Every move turns it, and every eighth move is a **Full Moon**, when even a match of three leaves a Comet.
-- **Goals.** Gather pieces, break wax seals, guide familiars home, catch ghosts, or two of these at once, before the moves run out. Each move left over earns 200 points and goes off in a finale, so quick wins earn more stars.
+- **Goals.** Gather pieces, break wax seals, guide familiars home, catch ghosts, or two of these at once, before the moves run out. From level 500 there can be three. Each move left over earns 200 points and goes off in a finale, so quick wins earn more stars.
 - **Difficulty.** A bot plays every level hundreds of times to set its moves and its star scores. At the hardest, from level 150 on, about two thirds of tries should earn three stars.
 - **When things arrive.** Each comes with a practice board first. Skip one or all of them, or play any again from Settings → *How to play*.
 
@@ -158,8 +158,9 @@ To move your progress, or keep a copy of it, use Settings → *Back up or move y
   | 111 | <img src=".github/media/icons/pot.webp" height="20" alt=""> Bubbling pots, which burst across the board once four matches have fed them |
   | 131 | <img src=".github/media/icons/moon.webp" height="20" alt=""> The turning tide: at each Full Moon, pieces start to flow the other way |
 
+- **Walled in.** Blockers can shut every way down a board. Once about an eighth of it stands empty behind them, new pieces slip in just past whatever is in the way, in a gleam of moonlight, so there is always something to play. The blockers still have to be cleared.
 - **Lives.** Five of them, and one comes back every five minutes. From level 11, losing a level or leaving it part way uses one. Closing the game doesn't: the level waits for you.
-- **Stardust.** Earned by winning levels and new stars, from Moon Tasks and from the Daily Fortune. It buys powerups, lives and five more moves. There is nothing to buy with real money.
+- **Stardust.** Earned by winning levels and new stars, from Moon Tasks and from the Daily Fortune. From level 500, as levels grow longer, they pay more. It buys powerups, lives and five more moves. There is nothing to buy with real money.
 - **Winning streaks.** From level 11, each new level won in a row brings a gift to the next one: special pieces on the board (a Comet, then a Moon Bomb too, then a Prism too) or a Full Moon that comes 2, 4 or 6 moves sooner. Losing or leaving a level ends the streak. Playing an old level again neither adds to it nor ends it.
 - **Astral Reward.** Every new star goes in, and 15 open it for stardust and a powerup. Every third one is a Grand Reward, with a life too.
 - **The Moon Forge.** From level 18, make a level to order: how hard, how the pieces travel (falling, flowing, through mirrors or with the tide), the goal, the colours and the blockers, with anything left to the dice. The board and the goal can be rolled again on their own. The bot plays each one to set fair moves and says how many in ten would win. A code of eight letters is the whole level, so it can be kept on a shelf or sent to a friend as a link with a score to beat. It costs a life only if lost, and pays once.
@@ -186,7 +187,7 @@ npx playwright install chromium   # once
 npm run check                     # lint, unit tests, then the game in a phone-sized browser
 npm run sim -- 11 60              # the bot plays levels 11-60: wins and stars against their targets
 npm run economy                   # stardust earned and spent over 30 days
-npm run bake                      # work out levels 11-3000 again (about 75 minutes)
+npm run bake                      # work out levels 11-3000 again (about an hour and three quarters)
 npm run cascades                  # how lively boards are with 4, 5 and 6 kinds
 npm run offline                   # list the game's files again, after adding or removing one
 npm run release                   # stamp a release, so that open games notice it

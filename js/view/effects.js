@@ -5,12 +5,12 @@ import { drawFlight } from './flight.js';
 import { prefersLessMotion } from './motion.js';
 
 const PARTICLE_GRAVITY = 9, PARTICLE_DRAG = 0.985;
-const RING_LIFE = 380, BEAM_LIFE = 340, WORDS_LIFE = 1100;
+const RING_LIFE = 380, BEAM_LIFE = 340, WORDS_LIFE = 1100, GLEAM_LIFE = 900;
 
 export function createEffects() {
   const particles = Array.from({ length: PARTICLES.max }, () => ({ life: 0 }));
   let nextParticle = 0;
-  let rings = [], beams = [], words = [], flights = [];
+  let rings = [], beams = [], words = [], flights = [], gleams = [];
   let shake = 0;
 
   const fade = (list, dt) => list.filter(item => (item.age += dt) < item.life);
@@ -33,6 +33,8 @@ export function createEffects() {
     },
     ring(x, y, colour, reach) { rings.push({ x, y, colour, reach, age: 0, life: RING_LIFE }); },
     beam(x, y, colour, { across, length, width = 1 }) { beams.push({ x, y, colour, across, length, width, age: 0, life: BEAM_LIFE }); },
+    // A soft light that swells and dies away.
+    gleam(x, y, colour, reach) { gleams.push({ x, y, colour, reach, age: 0, life: GLEAM_LIFE }); },
     // A raven from one place to another. carries: the special it takes along.
     fly(from, to, life, carries) { flights.push({ from, to, carries, age: 0, life }); },
     endFlights() { flights = []; },
@@ -54,6 +56,7 @@ export function createEffects() {
       }
       rings = fade(rings, dt);
       beams = fade(beams, dt);
+      gleams = fade(gleams, dt);
       words = fade(words, dt);
       flights = fade(flights, dt);
       shake = Math.max(0, shake - (FEEL.shakeMax * dt) / FEEL.shakeFade);
@@ -65,6 +68,7 @@ export function createEffects() {
     draw(ctx, cell, cols, sprites, theme) {
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
+      for (const g of gleams) drawGleam(ctx, cell, g, sprites);
       for (const b of beams) drawBeam(ctx, cell, b);
       for (const r of rings) drawRing(ctx, cell, r);
       for (const p of particles) {
@@ -91,6 +95,12 @@ function drawBeam(ctx, cell, { x, y, colour, across, length, width, age, life })
   ctx.fillStyle = '#fff';
   if (across) ctx.fillRect(left, y * cell - thick / 6, w, thick / 3);
   else ctx.fillRect(x * cell - thick / 6, top, thick / 3, h);
+}
+
+function drawGleam(ctx, cell, { x, y, colour, reach, age, life }, sprites) {
+  const light = Math.sin((age / life) ** 0.6 * Math.PI), size = reach * 2 * cell * (prefersLessMotion() ? 1 : 0.6 + light * 0.4);
+  ctx.globalAlpha = light * 0.45;
+  ctx.drawImage(sprites.glow(colour), x * cell - size / 2, y * cell - size / 2, size, size);
 }
 
 function drawRing(ctx, cell, { x, y, colour, reach, age, life }) {

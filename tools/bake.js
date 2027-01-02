@@ -3,7 +3,7 @@
 // js/levels/baked.js. Run it after changing the rules, the bot, the generator
 // or the difficulty.
 //   npm run bake -- [last level] [first level]
-// All of them take about 75 minutes. With a first level, those before it stay as
+// All of them take about an hour and three quarters. With a first level, those before it stay as
 // they are, and those after the last level always do.
 import { writeFile } from 'node:fs/promises';
 import { availableParallelism } from 'node:os';
