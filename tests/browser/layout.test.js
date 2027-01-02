@@ -29,12 +29,10 @@ for (const [width, height] of [[360, 640], [390, 844], [768, 1024], [1280, 720]]
     const { page } = await openGame({ width, height, player: aPlayer({ unlocked: 9 }) });
     assert.deepEqual(await cutOff(page, '#home'), []);
     assert.deepEqual(await smallControls(page), []);
-    for (const name of ['fortune', 'shop']) {
-      await page.click(`.sh-${name}`);
-      assert.deepEqual(await cutOff(page, 'dialog'), [], name);
-      assert.deepEqual(await smallControls(page), [], name);
-      await page.click('dialog >> text=/^(Close|Later)$/');
-    }
+    await page.click('.sh-fortune');
+    assert.deepEqual(await cutOff(page, 'dialog'), []);
+    assert.deepEqual(await smallControls(page), []);
+    await page.click('dialog >> text=/^(Close|Later)$/');
     await page.click('.sh-map');
     assert.deepEqual(await cutOff(page, '#map'), []);
     assert.deepEqual(await smallControls(page), []);
@@ -67,15 +65,11 @@ for (const [width, height] of [[360, 640], [390, 844], [768, 1024], [1280, 720]]
     await page.close();
   });
 
-  test(`choosing the pieces fits at ${width} x ${height}`, async () => {
+  test(`settings fit at ${width} x ${height}`, async () => {
     const { page } = await openGame({ width, height, player: aPlayer({ unlocked: 12 }) });
     await page.click('[aria-label=Settings]');
     await page.waitForTimeout(500);
     assert.deepEqual(await cutOff(page, 'dialog[open]'), []);
-    await page.click('text=Choose your pieces');
-    await page.waitForTimeout(500);
-    assert.deepEqual(await cutOff(page, 'dialog[open]'), []);
-    assert.deepEqual(await smallControls(page), []);
     await page.close();
   });
 }

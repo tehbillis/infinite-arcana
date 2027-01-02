@@ -1,7 +1,7 @@
 // The curios on the home shelf: a celestial globe for the Star Map, a card on
-// its stand for the Daily Fortune, the Apothecary's cauldron and the Moon Forge's flask.
+// its stand for the Daily Fortune and the Moon Forge's flask. The Market's house is in toadstool.js.
 // Styled in css/home.css. From Infinite Bubble.
-import { heart, levelStars, pol, r2, rg, s4, sky, uniq } from './draw.js';
+import { levelStars, pol, r2, rg, s4, sky, uniq } from './draw.js';
 import { framedBack } from './cardArt.js';
 
 // Orbs lit as the board's (one pair of gradients in each svg).
@@ -45,26 +45,6 @@ export const globe = sign => svg('0 0 64 76', `${sky('gSky', 6, 54)}<clipPath id
   + `<g clip-path="url(#gClip@)">${mapScene(sign, 11, 9, 42, 42, { r: 4.8 })}<circle cx="32" cy="30" r="22.5" fill="url(#gShade@)"/></g>`
   + '<circle class="mer" cx="32" cy="30" r="24.6"/><path class="hl" d="M16.4 22.6A17 17 0 0 1 26 12.6"/>'
   + '<circle class="m" cx="32" cy="4.6" r="1.7"/><circle class="m" cx="32" cy="55.4" r="1.7"/>');
-
-// An iron cauldron on a fire, its brew the Life Elixir, heart bubbles rising.
-const cauldronInner = (cx = 36, top = 40, { hearts = true, fire = true } = {}) => {
-  const bub = [[-12, 0.2], [-3, 1.1], [7, 0.6], [14, 1.6]].map(([dx, d]) => `<circle class="bp" cx="${cx + dx}" cy="${top + 0.6}" r="${1.6 + Math.abs(dx) % 2}" style="animation-delay:-${d}s"/>`).join('');
-  const hb = (x, y, r, d) => `<g class="hb" style="animation-delay:-${d}s"><circle class="hbg" cx="${x}" cy="${y}" r="${r}"/><path class="g" d="${heart(x, y + 0.4, r * 1.25)}"/><path class="hl" d="M${r2(x - r * 0.62)} ${r2(y - r * 0.2)}A${r2(r * 0.66)} ${r2(r * 0.66)} 0 0 1 ${r2(x - r * 0.1)} ${r2(y - r * 0.66)}"/></g>`;
-  return '<g class="cauldron">'
-    + (fire ? `<ellipse class="glow" cx="${cx}" cy="${top + 32}" rx="26" ry="9" fill="url(#cGlow@)"/>`
-      + `<path class="wood" d="M${cx - 17} ${top + 36}l30 -6 2 3.4 -30 6Z"/><path class="wood" d="M${cx + 17} ${top + 36}l-30 -6 -2 3.4 30 6Z"/>`
-      + [[-8, 11, 'f1'], [0, 15, 'f1'], [8, 10, 'f1'], [-3, 9, 'f2 b'], [4, 8, 'f2'], [0, 5, 'f3']].map(([dx, h, c]) => `<path class="${c} fl" d="${flame(cx + dx, top + 33, h, 3.6)}"/>`).join('') : '')
-    + `<path class="ir" d="M${cx - 16} ${top + 20}l-4 9h3.4l4.6-7ZM${cx + 16} ${top + 20}l4 9h-3.4l-4.6-7Z"/>`
-    + `<path class="ir" d="M${cx - 21} ${top}C${cx - 27} ${top + 9} ${cx - 23} ${top + 25} ${cx} ${top + 25}C${cx + 23} ${top + 25} ${cx + 27} ${top + 9} ${cx + 21} ${top}Z"/>`
-    + `<path class="irl" d="M${cx - 21} ${top + 7}C${cx - 21} ${top + 13} ${cx - 17} ${top + 18} ${cx - 11} ${top + 20.5}"/>`
-    + `<ellipse class="rim" cx="${cx}" cy="${top}" rx="23" ry="5.4"/><ellipse class="brew" cx="${cx}" cy="${top}" rx="19.6" ry="3.6"/>`
-    + `<g clip-path="url(#cBrew@)"><ellipse class="brewl" cx="${cx - 6}" cy="${top - 1}" rx="9" ry="1.4"/>${bub}</g>`
-    + `<path class="riml" d="M${cx - 20} ${top - 2}C${cx - 12} ${top - 5.6} ${cx + 12} ${top - 5.6} ${cx + 20} ${top - 2}"/>`
-    + (hearts ? hb(cx - 11, top - 12, 4.6, 0) + hb(cx + 2, top - 21, 5.4, 1.4) + hb(cx + 13, top - 11, 4.2, 2.6) : '')
-    + '</g>';
-};
-const cauldronDefs = (cx = 36, top = 40) => `<clipPath id="cBrew@"><ellipse cx="${cx}" cy="${top}" rx="19.6" ry="3.6"/></clipPath>` + rg('cGlow', cx, top + 32, 26, 'var(--aF1)', 0.75, [0.45, 0.3]);
-export const cauldron = () => svg('0 0 72 80', cauldronDefs(), cauldronInner());
 
 // A round flask over a burner, the moon brewing in it, for the Moon Forge.
 export const flask = () => svg('0 0 60 80', `${sky('fSky', 25, 59)}<clipPath id="fClip@"><circle cx="30" cy="42" r="16.2"/></clipPath>${rg('fGlow', 30, 69, 16, 'var(--aF1)', 0.7, [0.45, 0.3])}`,

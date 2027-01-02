@@ -61,6 +61,6 @@ export function spellBook(player) {
     met(player, 'pairings') && el('section', { class: 'sp-part' }, el('h3', {}, 'Better together'),
       el('p', {}, 'Swap two that are side by side.'), el('ul', {}, PAIRS.filter(known).map(spell))),
     powers.length > 0 && el('section', { class: 'sp-part' }, el('h3', {}, 'Powerups'),
-      el('p', {}, 'Tap one below the board. They never use up a move. Win more from the Daily Fortune, Moon Tasks and the Astral Reward, or brew them at the Apothecary.'), el('ul', {}, powers.map(one => power(one, player.powerups[one.id])))),
+      el('p', {}, 'Tap one below the board. They never use up a move. Win more from the Daily Fortune, Moon Tasks and the Astral Reward, or brew them at the Market.'), el('ul', {}, powers.map(one => power(one, player.powerups[one.id])))),
   ].filter(Boolean);
 }

@@ -49,6 +49,9 @@ export function createProfile(storage, readClock, onBehind = () => {}) {
       if (saved) player = other;
       return saved;
     },
-    watch(watcher) { watchers.add(watcher); },
+    watch(watcher) { // returns how to stop watching
+      watchers.add(watcher);
+      return () => watchers.delete(watcher);
+    },
   };
 }
