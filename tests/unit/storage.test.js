@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { VERSION, openStorage } from '../../js/services/storage.js';
 import { createProfile } from '../../js/profile.js';
 import { newCharms } from '../../js/economy/charms.js';
+import { newDecks } from '../../js/economy/decks.js';
 import { drawFortune } from '../../js/economy/fortune.js';
 import { newFamiliars } from '../../js/economy/familiars.js';
 import { newForge } from '../../js/economy/forge.js';
@@ -62,8 +63,9 @@ test('a save from before streaks keeps all its progress', () => {
   delete old.charms;
   delete old.familiars;
   delete old.skippedLesson;
+  delete old.decks;
   const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 1, player: old }) });
-  assert.deepEqual(open(store).loadPlayer(time), { ...old, streak: 0, reward: { stars: 0, opened: 0 }, race: newRace(), forge: newForge(), brew: {}, themes: newThemes(), charms: newCharms(), familiars: newFamiliars(), skippedLesson: false });
+  assert.deepEqual(open(store).loadPlayer(time), { ...old, streak: 0, reward: { stars: 0, opened: 0 }, race: newRace(), forge: newForge(), brew: {}, themes: newThemes(), charms: newCharms(), familiars: newFamiliars(), skippedLesson: false, decks: newDecks() });
   assert.equal(store.items['infiniteArcana.damaged'], undefined, 'and is not taken for a damaged one');
 });
 
@@ -76,8 +78,9 @@ test('a save from before the Star Race keeps all its progress', () => {
   delete old.charms;
   delete old.familiars;
   delete old.skippedLesson;
+  delete old.decks;
   const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 2, player: old }) });
-  assert.deepEqual(open(store).loadPlayer(time), { ...old, race: newRace(), forge: newForge(), brew: {}, themes: newThemes(), charms: newCharms(), familiars: newFamiliars(), skippedLesson: false });
+  assert.deepEqual(open(store).loadPlayer(time), { ...old, race: newRace(), forge: newForge(), brew: {}, themes: newThemes(), charms: newCharms(), familiars: newFamiliars(), skippedLesson: false, decks: newDecks() });
   assert.equal(store.items['infiniteArcana.damaged'], undefined);
 });
 
@@ -91,8 +94,9 @@ test('a save from before move hints had a switch keeps its other settings, and h
 test('a save from before lessons had a switch has them on, and keeps everything else', () => {
   const old = { ...newPlayer('mine', time), stardust: 321, unlocked: 40, familiars: { owned: ['fennec'], chosen: 'fennec' }, settings: { sound: true, music: false, haptics: true, hints: false } };
   delete old.skippedLesson;
+  delete old.decks;
   const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 12, player: old }) });
-  assert.deepEqual(open(store).loadPlayer(time), { ...old, settings: { ...old.settings, lessons: true }, skippedLesson: false });
+  assert.deepEqual(open(store).loadPlayer(time), { ...old, settings: { ...old.settings, lessons: true }, skippedLesson: false, decks: newDecks() });
   assert.equal(store.items['infiniteArcana.damaged'], undefined);
 });
 
@@ -104,8 +108,9 @@ test('a save from before the Moon Forge keeps all its progress, its race include
   delete old.charms;
   delete old.familiars;
   delete old.skippedLesson;
+  delete old.decks;
   const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 4, player: old }) });
-  assert.deepEqual(open(store).loadPlayer(time), { ...old, forge: newForge(), brew: {}, themes: newThemes(), charms: newCharms(), familiars: newFamiliars(), skippedLesson: false });
+  assert.deepEqual(open(store).loadPlayer(time), { ...old, forge: newForge(), brew: {}, themes: newThemes(), charms: newCharms(), familiars: newFamiliars(), skippedLesson: false, decks: newDecks() });
   assert.equal(store.items['infiniteArcana.damaged'], undefined);
 });
 
@@ -116,8 +121,9 @@ test('a save from before the Shared Cauldron keeps all its progress', () => {
   delete old.charms;
   delete old.familiars;
   delete old.skippedLesson;
+  delete old.decks;
   const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 5, player: old }) });
-  assert.deepEqual(open(store).loadPlayer(time), { ...old, brew: {}, themes: newThemes(), charms: newCharms(), familiars: newFamiliars(), skippedLesson: false });
+  assert.deepEqual(open(store).loadPlayer(time), { ...old, brew: {}, themes: newThemes(), charms: newCharms(), familiars: newFamiliars(), skippedLesson: false, decks: newDecks() });
   assert.equal(store.items['infiniteArcana.damaged'], undefined);
 });
 
@@ -127,8 +133,9 @@ test('a save from when themes were free keeps the one it wears', () => {
   delete old.charms;
   delete old.familiars;
   delete old.skippedLesson;
+  delete old.decks;
   const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 6, player: old }) });
-  assert.deepEqual(open(store).loadPlayer(time), { ...old, themes: { owned: ['bakery'], tried: [], trying: null }, charms: newCharms(), familiars: newFamiliars(), skippedLesson: false });
+  assert.deepEqual(open(store).loadPlayer(time), { ...old, themes: { owned: ['bakery'], tried: [], trying: null }, charms: newCharms(), familiars: newFamiliars(), skippedLesson: false, decks: newDecks() });
   assert.equal(store.items['infiniteArcana.damaged'], undefined);
 });
 
@@ -147,6 +154,15 @@ test('a save from when there was a Star Quill has a Broom for each one left', ()
   const old = { ...now, powerups: { ...powerups, quill: 3 }, gifted: [...now.gifted, 'quill'], lessons: [...now.lessons, 'quill'] };
   const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 13, player: old }) });
   assert.deepEqual(open(store).loadPlayer(time), { ...now, powerups: { ...powerups, broom: 5 } });
+  assert.equal(store.items['infiniteArcana.damaged'], undefined);
+});
+
+test('a save from when there was one tarot deck keeps its progress, and uses that deck', () => {
+  const old = { ...newPlayer('mine', time), stardust: 321, unlocked: 300 };
+  delete old.decks;
+  const store = memory({ 'infiniteArcana.save': JSON.stringify({ version: 14, player: old }) });
+  assert.deepEqual(open(store).loadPlayer(time), { ...old, decks: newDecks() });
+  assert.equal(newDecks().shown, 'witch');
   assert.equal(store.items['infiniteArcana.damaged'], undefined);
 });
 

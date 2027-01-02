@@ -1,19 +1,21 @@
 // Home: the way into the next level, today's Moon Tasks, how the week's duel
 // and race stand, and a shelf of curios that open the rest of the game.
 import { FEEL, LIVES, PAY, RACE } from '../config.js';
+import { mustChooseDeck } from '../economy/decks.js';
 import { forgeIsOpen } from '../economy/forge.js';
 import { fortuneWaiting } from '../economy/fortune.js';
 import { untilNextLife } from '../economy/lives.js';
 import { raceToSuggest } from '../economy/race.js';
 import { CHAPTER_LENGTH, chapterOf, isFullMoonLevel, placeInChapter, signOf } from '../levels/chapters.js';
-import { cardOnStand, flask, globe } from '../view/art/curios.js';
+import { boxOfCards, cardOnStand, flask, globe } from '../view/art/curios.js';
 import { toadstoolHouse } from '../view/art/toadstool.js';
+import { hasPictures, pictureOf, usedDeck } from '../view/deckArt.js';
 import { el, painted } from '../view/dom.js';
 import { icon } from '../view/icons.js';
 import { prefersLessMotion } from '../view/motion.js';
 import { wornTheme } from '../view/pieceArt.js';
 import { playOrb, rosette } from '../view/playOrb.js';
-import { companion } from './familiars.js';
+import { openDecks } from './decks.js';
 import { openForge } from './forge.js';
 import { openFortune } from './fortune.js';
 import { countdown, openLives } from './lives.js';
@@ -31,8 +33,7 @@ export function createHome(app) {
   const lives = el('span', {}), livesNext = el('small', {}), dust = el('span', { id: 'dust' });
   const play = el('button', { type: 'button', class: 'play-btn', id: 'playNext', onclick: start });
   const cloth = createMoonCloth(app), luck = createLuckRow(app), rivals = createRivals(app);
-  const familiars = el('button', { class: 'round fm-door', type: 'button', id: 'familiars', 'aria-label': 'Familiars', onclick: () => openMarket(app, 'familiars') });
-  let starting = false, playShown = '', companyShown = '';
+  let starting = false, playShown = '', deckShown = '';
 
   const curio = (name, art, open) => {
     const thing = painted('span', 'sh-obj', art);
@@ -48,17 +49,16 @@ export function createHome(app) {
     return { node, thing };
   };
   const map = curio({ id: 'map', text: 'Star Map' }, '', app.openMap);
-  const fortune = curio({ id: 'fortune', text: [el('span', { class: 'sh-long' }, 'Daily '), 'Fortune'] }, cardOnStand(), () => openFortune(app));
+  const fortune = curio({ id: 'fortune', text: [el('span', { class: 'sh-long' }, 'Daily '), 'Fortune'] }, '', () => openFortune(app));
   const shop = curio({ id: 'shop', text: 'Market' }, toadstoolHouse(), () => openMarket(app));
-
+  const decks = curio({ id: 'decks', text: [el('span', { class: 'sh-long' }, 'Tarot '), 'Decks'] }, boxOfCards(), () => openDecks(app));
   const forge = curio({ id: 'forge', text: 'Forge' }, flask(), () => openForge(app));
-  const shelf = el('nav', { class: 'shelf', 'aria-label': 'More' }, map.node, fortune.node, shop.node);
+  const shelf = el('nav', { class: 'shelf', 'aria-label': 'More' }, map.node, fortune.node, shop.node, decks.node);
 
   root.append(
     el('div', { class: 'top-bar' },
       el('button', { class: 'pill', type: 'button', id: 'lives', 'aria-label': 'Lives', onclick: () => openLives(app) }, icon('life'), lives, livesNext),
       el('button', { class: 'pill', type: 'button', 'aria-label': 'Stardust', onclick: () => openMarket(app) }, icon('stardust'), dust),
-      familiars,
       el('button', { class: 'round', type: 'button', 'aria-label': 'Settings', onclick: () => openSettings(app) }, icon('gear'))),
     el('div', { class: 'title' }, el('h1', {}, 'Infinite Arcana')),
     luck.root, play, cloth.root, rivals.root, shelf);
@@ -81,11 +81,12 @@ export function createHome(app) {
     map.thing.innerHTML = globe(sign.toLowerCase());
   }
 
-  function showCompany(player) {
-    const now = `${player.familiars.chosen} ${wornTheme()}`;
-    if (now === companyShown) return;
-    companyShown = now;
-    familiars.replaceChildren(companion(player));
+  // The card on its stand is from the deck in use.
+  function showCard() {
+    const now = usedDeck();
+    if (now === deckShown) return;
+    deckShown = now;
+    fortune.thing.innerHTML = cardOnStand(hasPictures(now) && pictureOf(now, 'back'));
   }
 
   // The pieces spiral into the moon and the ball fills with light, then the level opens.
@@ -112,13 +113,14 @@ export function createHome(app) {
     dust.textContent = player.stardust.toLocaleString();
     showLives(player, time);
     showPlay(player, time);
-    showCompany(player);
+    showCard();
     luck.show();
     cloth.show();
     if (forgeIsOpen(player) && !forge.node.isConnected) shop.node.after(forge.node);
     rivals.show();
     suggestRace(player);
-    shelf.classList.toggle('four', shelf.children.length === 4);
+    shelf.classList.toggle('five', shelf.children.length === 5);
+    decks.node.classList.toggle('waiting', mustChooseDeck(player));
     fortune.node.classList.toggle('waiting', fortuneWaiting(player, time));
   }
 

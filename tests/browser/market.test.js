@@ -9,17 +9,14 @@ test.after(closeBrowser);
 const lit = page => page.locator('.mk-sign[aria-selected=true]').innerText();
 const back = page => page.click('.market [aria-label=Back]');
 
-test('each way in opens the Market at its own sign', async () => {
+test('each way in opens the Market at the Apothecary', async () => {
   const { page, errors } = await openGame({ player: aPlayer({ unlocked: 12 }) });
-  for (const [door, sign] of [['.sh-shop', 'Apothecary'], ['[aria-label=Stardust]', 'Apothecary'], ['#familiars', 'Familiars']]) {
+  for (const [door, sign] of [['.sh-shop', 'Apothecary'], ['[aria-label=Stardust]', 'Apothecary']]) {
     await page.click(door);
     assert.equal(await lit(page), sign, door);
     await back(page);
     await page.waitForSelector('dialog', { state: 'detached' });
   }
-  await page.click('[aria-label=Settings]');
-  await page.click('text=Choose your pieces');
-  assert.equal(await lit(page), 'Themes');
   assert.deepEqual(errors, []);
   await page.close();
 });

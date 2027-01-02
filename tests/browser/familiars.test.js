@@ -30,11 +30,14 @@ test.after(async () => {
 const { price } = familiar('silver');
 const sheetText = page => page.locator('dialog[open]').last().innerText();
 const allDrawn = page => page.waitForFunction(() => [...document.querySelectorAll('img')].every(img => img.complete && img.naturalWidth > 0));
-const door = page => page.locator('#familiars img, #familiars canvas').first();
+async function openFamiliars(page) {
+  await page.click('.sh-shop');
+  await page.click('[data-sign=familiars]');
+}
 
-test('a familiar is bought once sure, and comes to the home screen and the victory', async () => {
+test('a familiar is bought once sure, and comes to the victory', async () => {
   const game = endingWith(12, 'won'), { page, errors } = await openGame({ player: aPlayer({ unlocked: 12, stardust: price + 10 }) });
-  await page.click('#familiars');
+  await openFamiliars(page);
   assert.equal(await page.locator('.fm-tile').count(), FAMILIARS.length + 1);
   await allDrawn(page);
   await page.click('[data-familiar=dragon]');
@@ -49,7 +52,6 @@ test('a familiar is bought once sure, and comes to the home screen and the victo
   await page.click('dialog.fm-one >> text=Done');
   assert.match(await page.locator('[data-familiar=silver]').innerText(), /With you/);
   await page.click('.market [aria-label=Back]');
-  assert.match(await door(page).getAttribute('src'), /^data:image/);
   assert.deepEqual(errors, []);
   await page.close();
 
@@ -63,7 +65,7 @@ test('a familiar is bought once sure, and comes to the home screen and the victo
 
 test('the cat and owl can be asked back', async () => {
   const { page } = await openGame({ player: aPlayer({ unlocked: 12, familiars: { owned: ['silver'], chosen: 'silver' } }) });
-  await page.click('#familiars');
+  await openFamiliars(page);
   await page.click('[data-familiar=home]');
   await page.click('text=Victory screen');
   assert.equal((await savedPlayer(page)).familiars.chosen, null);
@@ -74,7 +76,7 @@ test('every familiar is drawn in every theme, and the shop fits a small phone', 
   for (const { id } of THEMES) {
     const { page, errors } = await openGame({ width: 320, height: 568, player: aPlayer({ unlocked: 12, stardust: 123456, theme: id, themes: { owned: [id], tried: [], trying: null } }) });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector('[aria-label=Settings]').getBoundingClientRect().right <= innerWidth), 'the top of the home screen fits');
-    await page.click('#familiars');
+    await openFamiliars(page);
     await allDrawn(page);
     assert.ok(await page.evaluate(() => { const goods = document.querySelector('.mk-goods'); return goods.scrollWidth <= goods.clientWidth; }), id);
     assert.deepEqual(errors, []);
@@ -85,7 +87,7 @@ test('every familiar is drawn in every theme, and the shop fits a small phone', 
 test('a familiar is a picture in Multiplayer, even while the server does not know it yet', async () => {
   const racer = { id: 7, key: 'a'.repeat(48), name: 'Moth', emblem: 'cat', global: true };
   const { page, errors } = await openGame({ player: aPlayer({ unlocked: 16, familiars: { owned: ['silver'], chosen: null }, race: { ...newRace(), racer, asked: true, gifted: true } }), prepare: page => page.addInitScript(url => { window.ARCANA_SERVER = url; }, address) });
-  await page.click('#familiars');
+  await openFamiliars(page);
   await page.click('[data-familiar=silver]');
   await page.click('text=Multiplayer picture');
   assert.equal((await savedPlayer(page)).race.racer.emblem, 'silver');

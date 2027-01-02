@@ -89,8 +89,8 @@ export function campaignLevel(app, gifts = []) {
       });
     },
 
-    over(state, { lines, reward, newBest }) {
-      showWin(app, { n, state, lines, reward, newBest }, { onNext: () => app.playLevel(n + 1), onReplay: () => app.playLevel(n), onHome: app.goHome });
+    over(state, { lines, reward, card, newBest }) {
+      showWin(app, { n, state, lines, reward, card, newBest }, { onNext: () => app.playLevel(n + 1), onReplay: () => app.playLevel(n), onHome: app.goHome });
     },
 
     // resume(action) carries on with the moves bought.

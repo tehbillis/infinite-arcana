@@ -1,16 +1,15 @@
 // The Daily Fortune: three face-down cards. Pick one, and it rises, turns over
 // and gives its gift.
 import { drawFortune, fortuneRun, fortuneWaiting, todaysCards } from '../economy/fortune.js';
-import { DECK, countPainted } from '../economy/deck.js';
-import { arcanaNumber, arcanaPicture, backPicture } from '../view/card.js';
-import { button, el } from '../view/dom.js';
+import { DECK } from '../economy/deck.js';
+import { tarotBack, tarotFace } from '../view/card.js';
+import { el } from '../view/dom.js';
 import { prefersLessMotion } from '../view/motion.js';
-import { openDeck } from './deck.js';
 import { rewardChips } from './rewards.js';
 import { openSheet } from './sheet.js';
 
 const GIFT_AT = 1300, REST_AT = 2100; // ms after picking, to match css/fortune.css
-const LONG_NAME = 14, WIDEST = 212; // CSS pixels
+const WIDEST = 212; // CSS pixels
 
 function untilMidnight() {
   const now = new Date(), midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
@@ -19,10 +18,10 @@ function untilMidnight() {
 }
 
 function cardNode({ name }, i) {
-  const face = el('span', { class: 'fo-face card' }, el('span', { class: 'card-top' }, arcanaNumber(name)), arcanaPicture(name, WIDEST),
-    el('b', { class: `card-name${name.length > LONG_NAME ? ' long' : ''}` }, name), el('i', { class: 'fo-shine' }));
+  const face = tarotFace('fo-face', DECK.findIndex(card => card.name === name), WIDEST);
+  face.append(el('i', { class: 'fo-shine' }));
   return el('button', { type: 'button', class: `fo-card c${i}`, 'aria-label': `Face-down card ${i + 1}` },
-    el('span', { class: 'fo-lift' }, el('span', { class: 'fo-turn' }, el('span', { class: 'fo-back card' }, backPicture('crimson')), face)));
+    el('span', { class: 'fo-lift' }, el('span', { class: 'fo-turn' }, tarotBack('fo-back', { colour: 'crimson' }), face)));
 }
 
 export function openFortune({ profile, sound, haptics }) {
@@ -32,7 +31,6 @@ export function openFortune({ profile, sound, haptics }) {
   const meaning = el('span', { class: 'fo-meaning' }), gift = el('div', { class: 'fo-result', 'aria-live': 'polite' });
   const spread = el('div', { class: 'fo-spread' }, nodes);
   const root = el('div', { class: 'fortune' }, el('p', { class: 'fo-ask' }, asking, meaning), spread, gift);
-  const deck = button(['Your tarot deck ', el('b', {}, `${countPainted(profile.player)}/${DECK.length}`)], () => openDeck({ profile }), { class: 'button fo-deck' });
   let sheet = null;
 
   function mark(choice) {
@@ -73,5 +71,5 @@ export function openFortune({ profile, sound, haptics }) {
     meaning.textContent = 'The cards have spoken for today.';
     gift.append(el('p', { class: 'big-number' }, untilMidnight()), el('p', { class: 'muted small' }, `until your next reading, day ${run + 1} in a row`));
   }
-  sheet = openSheet({ title: 'Daily Fortune', className: 'bare', body: [root, deck], actions: [{ label: waiting ? 'Later' : 'Close' }] });
+  sheet = openSheet({ title: 'Daily Fortune', className: 'bare', body: [root], actions: [{ label: waiting ? 'Later' : 'Close' }] });
 }

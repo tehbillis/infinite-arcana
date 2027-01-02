@@ -1,6 +1,6 @@
 /* The Market (js/screens/market.js): a toadstool house that fills a phone, with
    its goods in the doorway. Pale cards on dark wood, whatever theme is worn. */
-.sheet.market { width: min(100vw, 430px); height: min(100dvh, 900px); max-height: none; padding: 0; border: 0; border-radius: 0; background: #101a44; text-align: left; overflow: hidden; }
+.sheet.market { inset-block: 0; width: min(100vw, 430px); height: min(100dvh, 900px); max-height: none; padding: 0; border: 0; border-radius: 0; background: #101a44; text-align: left; overflow: hidden; }
 .sheet.market::after { display: none; }
 .market .sheet-actions { display: none; }
 .market > .sheet-body { flex: 1; display: flex; flex-direction: column; padding: var(--safe-top) 0 0; overflow: hidden; }

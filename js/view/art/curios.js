@@ -1,7 +1,7 @@
 // The curios on the home shelf: a celestial globe for the Star Map, a card on
-// its stand for the Daily Fortune and the Moon Forge's flask. The Market's house is in toadstool.js.
+// its stand for the Daily Fortune, a box of them for the Tarot Decks and the Moon Forge's flask. The Market's house is in toadstool.js.
 // Styled in css/home.css. From Infinite Bubble.
-import { levelStars, pol, r2, rg, s4, sky, uniq } from './draw.js';
+import { levelStars, lg, pol, r2, rg, s4, s5, sky, uniq } from './draw.js';
 import { framedBack } from './cardArt.js';
 
 // Orbs lit as the board's (one pair of gradients in each svg).
@@ -55,7 +55,15 @@ export const flask = () => svg('0 0 60 80', `${sky('fSky', 25, 59)}<clipPath id=
   + '<path class="gl" d="M25.5 11V25.6A17 17 0 1 0 34.5 25.6V11Z"/><path class="m" d="M23.9 10.4h12.2v3H23.9Z"/><path class="cork" d="M25.9 10.4l-.6-6h9.4l-.6 6Z"/>'
   + '<path class="hl" d="M18.8 38.6A12 12 0 0 1 26.9 30.4M26.9 14.5v8"/>');
 
-export function cardOnStand() {
-  const card = framedBack('crimson').replace('<svg class="ct-art ', '<svg x="11.5" y="6" width="37" height="59.2" class="m-card ');
+// picture: of the card's back, for a deck that has them.
+export function cardOnStand(picture) {
+  const card = picture ? `<image href="${picture}" x="11.5" y="6" width="37" height="59.2" class="m-card"/>` : framedBack('crimson').replace('<svg class="ct-art ', '<svg x="11.5" y="6" width="37" height="59.2" class="m-card ');
   return svg('0 0 60 80', '', `<path class="md" d="M14 79L28 12h4l14 67h-4.4L30 22 18.4 79Z"/>${card}<path class="m" d="M8.5 64.6h43v3.6h-43Z"/><path class="ln" d="M10 66.4h40"/>`);
 }
+
+// An open box of cards, for the Tarot Decks.
+const BOXED = [[-19, '#1f9a94'], [19, '#c42f4c'], [0, '#5a2fb0']]; // how far each leans, and its back; the last is in front
+const lean = ([turn, back]) => `<g transform="rotate(${turn} 32 58)"><rect x="19.5" y="5" width="25" height="40" rx="3" fill="url(#ctGold)" stroke="#1a0b2e" stroke-width="1.8"/><rect x="22" y="7.5" width="20" height="35" rx="1.6" fill="${back}"/>`
+  + `<path d="${turn ? s4(32, 21, 6) : 'M34.5 14a8 8 0 1 0 4 11.5a6.400 6.400 0 0 1-4-11.5Z'}" fill="#ffe9a6"/></g>`;
+export const boxOfCards = () => svg('0 0 64 66', lg('bWood', 0, 0, 0, 1, [[0, '#a5623a'], [1, '#5f2f1c']]), `<g class="bx-cards">${BOXED.map(lean).join('')}</g><path d="M9 40H55L52 63H12Z" fill="url(#bWood@)" stroke="#1a0b2e" stroke-width="2" stroke-linejoin="round"/>`
+  + `<path d="M8 38H56V44H8Z" fill="url(#ctGold)" stroke="#1a0b2e" stroke-width="1.8" stroke-linejoin="round"/><path d="${s5(32, 53.5, 5.6)}" fill="#ffd257"/>`);

@@ -12,7 +12,7 @@
 .fm-tile:focus-visible { outline: 3px solid var(--moonlight); outline-offset: 2px; }
 .fm-tile b { text-wrap: balance; }
 .fm-art { display: flex; align-items: center; justify-content: center; }
-.fm-art img, .fm-door img { display: block; }
+.fm-art img { display: block; }
 .fm-art canvas + canvas { margin-left: -8px; }
 .fm-tag { color: #7a4308; font-weight: 900; }
 .fm-tile.theirs .fm-tag { color: #17693a; }
