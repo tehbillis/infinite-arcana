@@ -14,11 +14,12 @@ self.addEventListener('install', event => {
   })());
 });
 
-// Files the game no longer has are let go.
+// Files the game no longer has are let go. The tarot decks' pictures are kept
+// as they are met, as there are far too many to take at once.
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(KEPT), current = new Set(self.GAME_FILES.map(file => new URL(file, self.registration.scope).href));
-    await Promise.all((await cache.keys()).filter(({ url }) => !current.has(url)).map(request => cache.delete(request)));
+    await Promise.all((await cache.keys()).filter(({ url }) => !current.has(url) && !url.startsWith(`${self.registration.scope}decks/`)).map(request => cache.delete(request)));
     await self.clients.claim();
   })());
 });

@@ -16,6 +16,7 @@ export async function buildSite(folder) {
   if ((await readdir(out)).length) throw new Error(`${out} isn't empty: give a new folder`);
   const files = (await gameFiles()).map(file => (file === './' ? 'index.html' : file));
   for (const file of [...files, 'sw.js', 'offlineFiles.js']) await cp(path.join(ROOT, file), path.join(out, file));
+  await cp(path.join(ROOT, 'decks'), path.join(out, 'decks'), { recursive: true });
   await cp(path.join(ROOT, 'server/site/.htaccess'), path.join(out, '.htaccess')); // kept out of the root, which GitHub Pages serves
   return out;
 }

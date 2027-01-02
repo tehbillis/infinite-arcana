@@ -13,6 +13,7 @@ RewriteRule (^|/)\.ftp-deploy - [F,L]
 # Types the server may not know by itself.
 AddType application/manifest+json .webmanifest
 AddType font/woff2 .woff2
+AddType image/webp .webp
 
 # Check before reusing a copy (a quick 304 when nothing changed), so a new
 # release reaches phones on their next visit.
