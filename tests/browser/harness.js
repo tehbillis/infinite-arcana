@@ -53,6 +53,13 @@ export async function openGame({ width = 390, height = 780, player = null, prepa
   return { page, errors };
 }
 
+// Opens the game again. A window that has just closed is still taking back its
+// history entry (js/services/back.js), and a reload then would be dropped.
+export async function reopen(page) {
+  await page.waitForFunction(() => document.querySelector('#home[hidden], dialog[open]') || history.state?.back !== 1);
+  await page.reload();
+}
+
 export const savedPlayer = page => page.evaluate(() => JSON.parse(localStorage.getItem('infiniteArcana.save')).player);
 
 const isSwap = move => ({ type: 'swap', ...move });

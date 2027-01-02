@@ -6,7 +6,7 @@ import { INPUT } from '../../js/config.js';
 import { RULES, play } from '../../js/core/play.js';
 import { editionOf, level } from '../../js/levels/levels.js';
 import { startLevel } from '../../js/levels/startLevel.js';
-import { begin, aPlayer, after, assertShows, centreOf, closeBrowser, openBrowser, openGame, savedPlayer, settled, startLevelFromHome, swipe, tapTwice } from './harness.js';
+import { after, aPlayer, assertShows, begin, centreOf, closeBrowser, openBrowser, openGame, reopen, savedPlayer, settled, startLevelFromHome, swipe, tapTwice } from './harness.js';
 
 test.before(openBrowser);
 test.after(closeBrowser);
@@ -48,7 +48,7 @@ test('two quick taps set a special piece off for one move, and two slow ones do 
   const next = play(state, { type: 'setOff', at }).state;
   await assertShows(page, next);
   assert.deepEqual((await savedPlayer(page)).current.actions.at(-1), { type: 'setOff', at });
-  await page.reload();
+  await reopen(page);
   await settled(page, 2);
   await assertShows(page, next);
   assert.deepEqual(errors, []);

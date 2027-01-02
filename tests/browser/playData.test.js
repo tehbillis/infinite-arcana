@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { newRace } from '../../js/economy/race.js';
-import { aPlayer, closeBrowser, endingWith, openBrowser, openGame, savedPlayer, settled, swipe } from './harness.js';
+import { aPlayer, closeBrowser, endingWith, openBrowser, openGame, reopen, savedPlayer, settled, swipe } from './harness.js';
 
 let server, address;
 const calls = [];
@@ -48,7 +48,7 @@ test('nothing is collected before the notice; after it, a win is sent with no na
     save.player.current = current;
     localStorage.setItem('infiniteArcana.save', JSON.stringify(save));
   }, game.current);
-  await page.reload();
+  await reopen(page);
   calls.length = 0;
   await winLevel(page, game);
   const body = await called(page, 'played'), [attempt] = body.attempts;

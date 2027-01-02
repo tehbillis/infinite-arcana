@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DECK } from '../../js/economy/deck.js';
 import { DECKS, FIRST_DECK, newDecks } from '../../js/economy/decks.js';
-import { aPlayer, closeBrowser, endingWith, openBrowser, openGame, savedPlayer, settled, swipe } from './harness.js';
+import { aPlayer, closeBrowser, endingWith, openBrowser, openGame, reopen, savedPlayer, settled, swipe } from './harness.js';
 
 test.before(openBrowser);
 test.after(closeBrowser);
@@ -137,7 +137,7 @@ test('a complete deck is used for every tarot card in the game, and kept', async
   await page.waitForTimeout(300);
   await shot(page, 'home-using');
   assert.deepEqual(await fortune(page, 'fortune-using'), Array(6).fill(second.id));
-  await page.reload();
+  await reopen(page);
   await page.click('#playNext');
   assert.match(await page.locator('.sc-back img').getAttribute('src'), art);
   assert.deepEqual(errors, []);

@@ -4,7 +4,7 @@ import { opensAt } from '../../js/levels/introductions.js';
 import { FEEL, PRICES } from '../../js/config.js';
 import { describeTasks } from '../../js/economy/tasks.js';
 import { powerup } from '../../js/economy/powerups.js';
-import { aPlayer, closeBrowser, openBrowser, openGame, savedPlayer, startLevelFromHome } from './harness.js';
+import { aPlayer, closeBrowser, openBrowser, openGame, reopen, savedPlayer, startLevelFromHome } from './harness.js';
 
 test.before(openBrowser);
 test.after(closeBrowser);
@@ -16,7 +16,7 @@ test('the Daily Fortune is drawn once, and stays drawn after reloading', async (
   await page.click('.fo-card >> nth=1');
   assert.equal(await page.locator('.fo-card.picked').count(), 1);
   const drawn = await savedPlayer(page);
-  await page.reload();
+  await reopen(page);
   await page.click('.sh-fortune');
   assert.equal(await page.locator('.fo-card:enabled').count(), 0);
   assert.equal((await savedPlayer(page)).stardust, drawn.stardust);
@@ -33,7 +33,7 @@ test('finished Moon Tasks pay once, then the bonus', async () => {
     save.player.tasks = done;
     localStorage.setItem('infiniteArcana.save', JSON.stringify(save));
   }, tasks);
-  await page.reload();
+  await reopen(page);
   const pays = [];
   for (let i = 0; i < 3; i++) {
     await page.click('.mc-claim >> nth=0');
@@ -71,7 +71,7 @@ test('settings are kept, and play data can be saved', async () => {
   await page.uncheck('[name=music]');
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('text=Save my play data')]);
   assert.equal(download.suggestedFilename(), 'infinite-arcana-play.json');
-  await page.reload();
+  await reopen(page);
   await page.click('[aria-label=Settings]');
   assert.equal(await page.isChecked('[name=music]'), false);
   assert.deepEqual(errors, []);

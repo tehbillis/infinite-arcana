@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { LIVES, MORE_MOVES, PRICES } from '../../js/config.js';
 import { suggestMove } from '../../js/core/moves.js';
 import { goalCount, goalText } from '../../js/screens/goals.js';
-import { aPlayer, almostOver, closeBrowser, endingWith, openBrowser, openGame, savedPlayer, settled, swipe, worstMove } from './harness.js';
+import { almostOver, aPlayer, closeBrowser, endingWith, openBrowser, openGame, reopen, savedPlayer, settled, swipe, worstMove } from './harness.js';
 
 test.before(openBrowser);
 test.after(closeBrowser);
@@ -22,7 +22,7 @@ test('losing offers more moves, and closing the game does not escape it', async 
   await page.keyboard.press('Escape');
   await page.waitForTimeout(200); // time for a forced close to go through
   await page.waitForSelector('dialog[open]', { timeout: 2000 }); // it must be answered
-  await page.reload();
+  await reopen(page);
   await page.waitForSelector('dialog');
   await page.click(`text=${MORE_MOVES} more moves`);
   await page.waitForFunction(count => document.querySelector('#moves').textContent === String(count), MORE_MOVES);
