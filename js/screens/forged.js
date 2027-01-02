@@ -11,7 +11,7 @@ import { challengeLink, share } from '../services/share.js';
 import { button, el } from '../view/dom.js';
 import { icon } from '../view/icons.js';
 import { openForge } from './forge.js';
-import { goalCount } from './goals.js';
+import { goalsLeft } from './goals.js';
 import { price } from './rewards.js';
 import { openSheet } from './sheet.js';
 import { cardFace } from './startCard.js';
@@ -49,7 +49,7 @@ export function forgedSession(app, { code, tuning, beat = 0 }) {
     tip({ moves, movesLeft, goals, status }) {
       if (!moves) return { text: advice };
       if (status !== 'playing' || movesLeft > FEEL.fewMoves) return {};
-      return { text: `${movesLeft === 1 ? 'Last move' : `${movesLeft} moves left`}. Still to go: ${goals.filter(goal => goal.left).map(goal => goalCount(goal, goal.left)).join(' and ')}.` };
+      return { text: `${movesLeft === 1 ? 'Last move' : `${movesLeft} moves left`}. Still to go: ${goalsLeft(goals)}.` };
     },
     allows: () => true,
     isOver: state => state.status === 'won',
@@ -90,7 +90,7 @@ export function forgedSession(app, { code, tuning, beat = 0 }) {
       sound.lose();
       openSheet({
         title: 'Out of moves', className: 'fg-end', mustChoose: true,
-        body: [el('p', {}, `Still to go: ${goals.filter(goal => goal.left).map(goal => goalCount(goal, goal.left)).join(' and ')}.`), el('p', { class: 'muted' }, `It took a life. You have ${profile.player.lives} left.`)],
+        body: [el('p', {}, `Still to go: ${goalsLeft(goals)}.`), el('p', { class: 'muted' }, `It took a life. You have ${profile.player.lives} left.`)],
         actions: [{ label: 'Try again', primary: true, run: again }, { label: 'Back to the Forge', run: toForge }],
       });
     },

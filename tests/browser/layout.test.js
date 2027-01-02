@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { isFlowing } from '../../js/core/flow.js';
 import { level } from '../../js/levels/levels.js';
-import { aPlayer, closeBrowser, openBrowser, openGame, settled, startLevelFromHome } from './harness.js';
+import { aPlayer, begin, closeBrowser, openBrowser, openGame, settled, startLevelFromHome } from './harness.js';
 
 test.before(openBrowser);
 test.after(closeBrowser);
@@ -23,6 +23,32 @@ const FULLEST = Array.from({ length: 280 }, (_, i) => ({ n: i + 21, ...level(i +
   .filter(({ layout, goals }) => isFlowing(layout.flow) && goals.length > 1 && goals.some(goal => goal.type === 'familiars'))
   .map(({ n, layout }) => ({ n, kinds: new Set(layout.blockers.filter(Boolean)).size }))
   .reduce((best, one) => (one.kinds > best.kinds ? one : best)).n;
+
+// The later level with three goals that has the most kinds of blocker, and one with two.
+const LATER = Array.from({ length: 400 }, (_, i) => ({ n: i + 1500, ...level(i + 1500) }));
+const withGoals = count => LATER.filter(({ goals }) => goals.length === count)
+  .map(({ n, layout }) => ({ n, kinds: new Set(layout.blockers.filter(Boolean)).size }))
+  .reduce((best, one) => (one.kinds > best.kinds ? one : best)).n;
+
+for (const [width, height] of [[320, 568], [360, 640], [390, 844], [1280, 720]]) {
+  for (const count of [2, 3]) {
+    test(`${count} goals fit on the card and above the board at ${width} x ${height}`, async () => {
+      const n = withGoals(count), { page } = await openGame({ width, height, player: aPlayer({ unlocked: n, streak: 12 }) });
+      await page.click('#playNext');
+      await settled(page, 0);
+      await page.waitForTimeout(1300); // dealt and turned over
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/goals-${count}-card-${width}.png` });
+      assert.equal(await page.locator('.sc-goal').count(), count);
+      assert.deepEqual(await cutOff(page, '.sc'), []);
+      await begin(page);
+      await page.waitForTimeout(500);
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/goals-${count}-play-${width}.png` });
+      assert.equal(await page.evaluate(() => innerWidth), width, 'nothing makes the page wider than the screen');
+      assert.deepEqual(await cutOff(page, '#play'), []);
+      await page.close();
+    });
+  }
+}
 
 for (const [width, height] of [[360, 640], [390, 844], [768, 1024], [1280, 720]]) {
   test(`nothing is cut off at ${width} x ${height}`, async () => {

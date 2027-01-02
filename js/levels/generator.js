@@ -1,10 +1,11 @@
 // Builds the board and goals of level n from its number alone. `roll` picks
 // another board when one turns out no good. How many moves it allows is worked
 // out afterwards, by playing it (calibrate.js).
-import { GENERATOR, HARDEST_AT, KINDS } from '../config.js';
+import { GENERATOR, HARDEST_AT, KINDS, LONGER } from '../config.js';
 import { HEADINGS, canTurn, turnsIn } from '../core/flow.js';
 import { createRng, hash } from '../core/rng.js';
 import { isFullMoonLevel, placeInChapter } from './chapters.js';
+import { stretch } from './difficulty.js';
 import { newAt, opensAt } from './introductions.js';
 import { parseLayout, tidal } from './layout.js';
 import { FLOWING, LOOKING_GLASS, SHAPES, mirrored } from './shapes.js';
@@ -50,17 +51,17 @@ export function generateBoard(n, roll) {
   const board = { ...emptyBoard(shape), tide: tide && !mirrors };
   const cells = board.marks.filter(mark => mark === PLAIN).length;
 
-  const plan = planFor(rng, n, fresh, board.tide), hunt = plan.includes('ghosts');
+  const longer = stretch(n), plan = withMore(planFor(rng, n, fresh, board.tide), n, roll, board.tide), hunt = plan.includes('ghosts');
   const kinds = rng.shuffle(KINDS).slice(0, kindCount(rng, n, cells));
   if (plan.includes('familiars')) placeFamiliars(rng, board, grown(GENERATOR.familiars, progress * rng.next()));
   const types = blockersFor(rng, n, fresh).filter(type => !(hunt && type === 'ghost'));
   if (hunt) placeBlocker(rng, board, 'ghost', grown(GENERATOR.ghosts, progress));
   for (const type of types) placeBlocker(rng, board, type, grown(GENERATOR.blockers[type], progress));
-  if (plan.includes('seals')) placeSeals(rng, board, grown(GENERATOR.seals, progress), progress * GENERATOR.doubleSeals);
+  if (plan.includes('seals')) placeSeals(rng, board, Math.round(grown(GENERATOR.seals, progress) * between([1, LONGER.toDo], longer)), between([progress * GENERATOR.doubleSeals, LONGER.doubleSeals], longer));
 
   const count = plan.length > 1 ? GENERATOR.collectEach : GENERATOR.collectAlone;
   let nextKind = 0;
-  const goals = plan.map(type => (type === 'collect' ? { type, kind: kinds[nextKind++], count: within(rng, count) } : { type }));
+  const goals = plan.map(type => (type === 'collect' ? { type, kind: kinds[nextKind++], count: Math.round(within(rng, count) * between([1, LONGER.toDo], longer)) } : { type }));
   return { layout: finished(board, shape), kinds, goals, tips: fresh?.tip ? [{ text: fresh.tip }] : [] };
 }
 
@@ -70,6 +71,14 @@ function planFor(rng, n, fresh, tide) {
   const met = n > opensAt('ghost'), two = isFullMoonLevel(n) || rng.next() < GENERATOR.twoGoals;
   const plans = two ? [...TWO_GOALS, ...(met ? GHOST_PAIRS : [])] : [...ONE_GOAL, ...(met ? GHOST_GOALS : [])];
   return rng.pick(plans.filter(types => !tide || !types.includes('familiars')));
+}
+
+// Later levels may ask for one thing more. This too is drawn from a seed of its own.
+function withMore(plan, n, roll, tide) {
+  const rng = createRng(hash(`more ${n} roll ${roll}`));
+  if (plan.length >= LONGER.mostGoals || rng.next() >= LONGER.extraGoal * stretch(n)) return plan;
+  const others = ['seals', ...(tide ? [] : ['familiars'])].filter(type => !plan.includes(type));
+  return [...plan, rng.pick(['collect', 'collect', ...others])];
 }
 
 export const turnsOf = new Map(FLOWING.map(shape => [shape, turnsIn(parseLayout(shape).flow)]));

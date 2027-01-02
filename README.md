@@ -126,7 +126,7 @@ To move your progress, or keep a copy of it, use Settings → *Back up or move y
 - **Moving.** Swipe a piece, or tap it and then its neighbour. With a keyboard, arrows move, Enter picks up, and an arrow swaps.
 - **Specials.** Four in a line leave a **Comet**, which clears a line. An L or a T of five leaves a **Moon Bomb**, which bursts everything around it. Five in a line leave a **Prism**, which clears every piece of one kind. Four in a square leave a **Raven**, which clears what is beside it and flies to whatever helps most. Swap one with any neighbour to set it off, or swap two together for something bigger. Settings → *How to play* pictures what each one and every pairing clears.
 - **The moon dial.** Every move turns it, and every eighth move is a **Full Moon**, when even a match of three leaves a Comet.
-- **Goals.** Gather pieces, break wax seals, guide familiars home, catch ghosts, or two of these at once, before the moves run out. Each move left over earns 200 points and goes off in a finale, so quick wins earn more stars.
+- **Goals.** Gather pieces, break wax seals, guide familiars home, catch ghosts, or two of these at once, before the moves run out. From level 500 there can be three. Each move left over earns 200 points and goes off in a finale, so quick wins earn more stars.
 - **Difficulty.** A bot plays every level hundreds of times to set its moves and its star scores. At the hardest, from level 150 on, about two thirds of tries should earn three stars.
 - **When things arrive.** Each comes with a practice board first. Skip one or all of them, or play any again from Settings → *How to play*.
 

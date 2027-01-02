@@ -11,7 +11,7 @@ import { pointsOutMoves } from '../levels/lessons.js';
 import { editionOf, level } from '../levels/levels.js';
 import { startLevel } from '../levels/startLevel.js';
 import { offerPowerup } from './apothecary.js';
-import { goalCount } from './goals.js';
+import { goalsLeft } from './goals.js';
 import { luckStrip } from './luck.js';
 import { confirmLeaving, showLoss } from './results.js';
 import { openingCharms } from './openingCharms.js';
@@ -27,7 +27,7 @@ function replay(before, action) {
 // Near the end, say again what is still to do.
 function reminder({ status, movesLeft, goals }) {
   if (status !== 'playing' || movesLeft > FEEL.fewMoves) return '';
-  const toDo = goals.filter(goal => goal.left).map(goal => goalCount(goal, goal.left)).join(' and ');
+  const toDo = goalsLeft(goals);
   return `${movesLeft === 1 ? 'Last move' : `${movesLeft} moves left`}. Still to go: ${toDo}.`;
 }
 

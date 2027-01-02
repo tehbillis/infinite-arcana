@@ -18,6 +18,9 @@
 .sc-goals { display: grid; gap: 2px; margin-top: 4px; }
 .sc-goal { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 900; line-height: 1.15; text-align: left; }
 .sc-goal canvas { flex: none; }
+.sc-goals:has(:nth-child(3)) { gap: 0; }
+.sc-goals:has(:nth-child(3)) .sc-goal { font-size: 16px; }
+.sc-goals:has(:nth-child(3)) .sc-goal canvas { margin: -3px 0; }
 .sc-moves { font-size: 17px; font-weight: 800; }
 .sc-moves strong { font-size: 36px; line-height: 1; vertical-align: -0.1em; color: var(--ink2); }
 .sc-aims { display: flex; justify-content: center; align-items: end; gap: 18px; line-height: 1.15; }

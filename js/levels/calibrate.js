@@ -4,7 +4,7 @@
 import { CALIBRATION, MOON, STREAK } from '../config.js';
 import { luckFor } from '../economy/streak.js';
 import { playLevel } from './bot.js';
-import { starMisses, targetWinRate } from './difficulty.js';
+import { movesRange, starMisses, targetWinRate } from './difficulty.js';
 import { generateBoard } from './generator.js';
 import { opensAt } from './introductions.js';
 
@@ -36,9 +36,9 @@ export const fitLimit = (def, target, games, range = [CALIBRATION.shortest, CALI
 // someone whose streak has just ended meets a wall.
 function fitWithGift(def, target, games) {
   const needed = movesNeeded(def, games, luckFor({ streak: STREAK.moon.length, unlocked: def.n, levels: {} }, def.n));
-  let { limit } = nearest(needed, target, [CALIBRATION.shortest, CALIBRATION.longest]);
+  let { limit } = nearest(needed, target, movesRange(def.n));
   const without = movesNeeded(def, Math.ceil(games * CALIBRATION.starGames));
-  while (limit < CALIBRATION.longest && wonBy(without, limit) < target - CALIBRATION.giftWorth) limit++;
+  while (limit < movesRange(def.n)[1] && wonBy(without, limit) < target - CALIBRATION.giftWorth) limit++;
   const wins = wonBy(needed, limit), short = Math.max(0, target - CALIBRATION.giftWorth - wonBy(without, limit));
   return { limit, wins, miss: Math.abs(wins - target) + short };
 }
@@ -51,10 +51,10 @@ export function fitStars(def, games) {
 // { roll, limit, stars } for level n. The star scores are always set without a
 // gift, which is where real players' scores put them.
 export function calibrate(n, games = CALIBRATION.games) {
-  const target = targetWinRate(n);
+  const target = targetWinRate(n), range = movesRange(n);
   let best = null;
   for (let roll = 0; roll < CALIBRATION.maxRolls; roll++) {
-    const fit = (n < CALIBRATION.giftsFrom ? fitLimit : fitWithGift)(generatedLevel(n, { roll, limit: CALIBRATION.longest, stars: [0, 0] }), target, games);
+    const fit = (n < CALIBRATION.giftsFrom ? fitLimit : fitWithGift)(generatedLevel(n, { roll, limit: range[1], stars: [0, 0] }), target, games);
     if (!best || fit.miss < best.miss) best = { roll, ...fit };
     if (best.miss <= CALIBRATION.closeEnough) break;
   }

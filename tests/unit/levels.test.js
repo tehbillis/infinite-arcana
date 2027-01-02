@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CALIBRATION, GENERATOR } from '../../js/config.js';
+import { CALIBRATION, GENERATOR, LONGER } from '../../js/config.js';
 import { isFlowing, turnsIn } from '../../js/core/flow.js';
 import { legalMoves } from '../../js/core/moves.js';
 import { playLevel } from '../../js/levels/bot.js';
 import { luckFor } from '../../js/economy/streak.js';
 import { calibrate } from '../../js/levels/calibrate.js';
 import { CHAPTER_LENGTH, isFullMoonLevel, levelsIn } from '../../js/levels/chapters.js';
-import { targetThreeStars, targetWinRate } from '../../js/levels/difficulty.js';
+import { movesRange, stretch, targetThreeStars, targetWinRate } from '../../js/levels/difficulty.js';
 import { generateBoard } from '../../js/levels/generator.js';
 import { opensAt } from '../../js/levels/introductions.js';
 import { FIRST_GENERATED, isReady, level } from '../../js/levels/levels.js';
@@ -99,6 +99,37 @@ test('levels get harder up to level 150, where two thirds of all tries still ear
   assert.equal(mean(500), mean(15));
 });
 
+test('levels last longer from level 500, by a step every hundred levels, until level 1,500', () => {
+  assert.deepEqual([1, 300, 499].map(stretch), [0, 0, 0]);
+  assert.deepEqual(movesRange(499), [CALIBRATION.shortest, CALIBRATION.longest]);
+  for (let n = 500; n <= 1500; n += 100) {
+    assert.ok(stretch(n) > stretch(n - 1), `a step at level ${n}`);
+    if (n < 1500) assert.equal(stretch(n + 99), stretch(n));
+  }
+  assert.deepEqual([1500, 1600, 9000].map(stretch), [1, 1, 1]);
+  assert.deepEqual(movesRange(1500), [LONGER.shortest, LONGER.longest]);
+});
+
+test('longer levels have more goals, never the same one twice, and allow more moves', () => {
+  const span = (from, to) => {
+    const levels = Array.from({ length: to - from }, (_, i) => level(from + i)), mean = of => levels.reduce((sum, def) => sum + of(def), 0) / levels.length;
+    return { goals: mean(({ goals }) => goals.length), moves: mean(({ moveLimit }) => moveLimit) };
+  };
+  const spans = [[300, 500], [500, 800], [800, 1100], [1100, 1400], [1500, 2000]].map(([from, to]) => span(from, to));
+  for (const [i, { goals, moves }] of spans.entries()) {
+    if (!i) continue;
+    assert.ok(goals > spans[i - 1].goals, `goals: ${spans.map(one => one.goals)}`);
+    assert.ok(moves > spans[i - 1].moves, `moves: ${spans.map(one => one.moves)}: run npm run bake`);
+  }
+  assert.ok(Math.abs(spans.at(-1).moves - 33) < 3, `${spans.at(-1).moves} moves at the longest: run npm run bake`);
+  for (let n = 500; n <= LAST_BAKED; n++) {
+    const { goals, moveLimit } = level(n), [shortest, longest] = movesRange(n);
+    assert.equal(new Set(goals.map(({ type, kind }) => kind || type)).size, goals.length, `level ${n} asks for two of the same`);
+    assert.ok(goals.length <= LONGER.mostGoals);
+    assert.ok(moveLimit >= shortest && moveLimit <= longest, `level ${n} allows ${moveLimit}: run npm run bake`);
+  }
+});
+
 // Fails when the rules, bot or generator have changed and the levels were not baked again.
 test('the baked levels still win, and earn three stars, about as often as they should', () => {
   const sample = [11, 20, 37, 58, 74, 90, 108, 125, 143, 160], games = 60;
@@ -128,8 +159,8 @@ test('later levels win as often as they should with a streak’s gift, and are n
 
 test('a level past the baked ones is worked out the same way each time', () => {
   assert.ok(isReady(LAST_BAKED) && !isReady(LAST_BAKED + 1));
-  const tuning = calibrate(3777, 20);
+  const tuning = calibrate(3777, 20), [shortest, longest] = movesRange(3777);
   assert.deepEqual(calibrate(3777, 20), tuning);
-  assert.ok(tuning.limit >= CALIBRATION.shortest && tuning.limit <= CALIBRATION.longest);
+  assert.ok(tuning.limit >= shortest && tuning.limit <= longest);
   assert.equal(level(3777, tuning).moveLimit, tuning.limit);
 });
