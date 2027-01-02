@@ -4,6 +4,7 @@
 import { PAY } from '../config.js';
 import { RULES } from '../core/play.js';
 import { isFullMoonLevel } from '../levels/chapters.js';
+import { payScale } from '../levels/difficulty.js';
 import { editionOf } from '../levels/levels.js';
 import { stir } from './brew.js';
 import { winCard } from './decks.js';
@@ -53,10 +54,11 @@ export function winLevel(player, { stars, score }, time) {
   const { today } = time;
   const { n } = player.current, before = player.levels[n], lines = [];
   const add = (id, label, stardust) => stardust && lines.push({ id, label, stardust });
-  if (!before) add('level', `Level ${n} complete`, PAY.firstWin);
+  const scaled = stardust => Math.round(stardust * payScale(n));
+  if (!before) add('level', `Level ${n} complete`, scaled(PAY.firstWin));
   const newStars = Math.max(0, stars - (before?.stars || 0));
-  add('stars', 'New stars', newStars * PAY.star);
-  if (!before && isFullMoonLevel(n)) add('fullMoon', 'Full Moon conquered', PAY.fullMoon);
+  add('stars', 'New stars', scaled(newStars * PAY.star));
+  if (!before && isFullMoonLevel(n)) add('fullMoon', 'Full Moon conquered', scaled(PAY.fullMoon));
   const newDay = player.firstWinDay === null || player.firstWinDay < today;
   if (newDay) add('firstOfDay', 'First win of the day', PAY.firstWinOfDay);
 

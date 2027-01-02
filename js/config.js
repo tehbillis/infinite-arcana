@@ -5,6 +5,7 @@ export const KINDS = ['moon', 'crystal', 'potion', 'mushroom', 'candle', 'eye'];
 export const BOARD = {
   minMatch: 3,
   maxDeals: 500, // tries at dealing or shuffling a playable board before giving up
+  mostSealed: 0.12, // the share of a board that blockers can shut off and leave empty before new pieces come in past them
 };
 
 export const MOON = {
@@ -179,6 +180,26 @@ export const CALIBRATION = {
   closeEnough: 0.03, // to the target win rate; otherwise roll again
   maxRolls: 10,
   starGames: 0.5, // share of the games, played again for the star scores
+};
+
+// Later levels last longer: more goals, more to do for each, and the moves for
+// it, and they pay more to match. They grow one step at level 500 and another
+// every 100 levels, up to 1,500.
+// People use about two thirds of their moves, at 3.7 seconds each: some 50
+// seconds a level before this begins, and a minute and a half at the end of it.
+export const LONGER = {
+  from: 500,
+  every: 100,
+  until: 1500,
+  firstStep: 0.2, // of the whole way. The rest is shared out evenly
+  // What the last step reaches:
+  shortest: 24, // move limits, in place of CALIBRATION's
+  longest: 45,
+  toDo: 2, // times as many pieces to collect and seals to break
+  extraGoal: 0.75, // share of levels with one goal more
+  mostGoals: 3,
+  doubleSeals: 0.7,
+  pay: 2, // times as much stardust for winning it, its new stars and its Full Moon
 };
 
 // ---- Lives, stardust and rewards ----

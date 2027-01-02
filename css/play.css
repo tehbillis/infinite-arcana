@@ -16,6 +16,14 @@
 .goal small { display: block; font-size: 12px; line-height: 1.1; color: var(--muted); }
 .goal-count { display: block; min-width: 28px; font-size: 22px; font-weight: 900; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; }
 .goal.met .goal-count { color: var(--piece-potion); }
+/* Three goals: each count under its picture, and no words. */
+.goals:has(.goal:nth-child(3)) .goal { flex-direction: column; justify-content: center; gap: 1px; min-width: 52px; padding: 4px 6px 3px; text-align: center; }
+.goals:has(.goal:nth-child(3)) .goal small { display: none; }
+.goals:has(.goal:nth-child(3)) .goal-count { font-size: 18px; line-height: 1; }
+@media (max-width: 350px) {
+  .hud-row { gap: 6px; }
+  .goal { gap: 4px; padding: 0 8px 0 5px; }
+}
 .flying { position: fixed; left: 0; top: 0; z-index: 5; pointer-events: none; }
 
 .moves {

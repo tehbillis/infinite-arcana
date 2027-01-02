@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { powerup } from '../../js/economy/powerups.js';
-import { BREW, LIVES, PAY, PRICES, REWARD } from '../../js/config.js';
+import { BREW, LIVES, LONGER, PAY, PRICES, REWARD } from '../../js/config.js';
 import { canPlay, loseLife, regrowLives, untilNextLife } from '../../js/economy/lives.js';
 import { mendClock, newPlayer, repairPlayer } from '../../js/economy/player.js';
 import { pay, spend } from '../../js/economy/wallet.js';
@@ -98,6 +98,18 @@ test('a win pays once, and replays pay only for new stars', () => {
   assert.equal(replay({ stars: 3, score: 5000 }).stardust, PAY.star);
   assert.equal(replay({ stars: 1, score: 5 }).levels[3].stars, 2, 'the best is kept');
   assert.equal(winLevel({ ...first.player, stardust: 0, current: p.current }, { stars: 1, score: 5 }, at(0, '2027-01-11')).player.stardust, PAY.firstWinOfDay);
+});
+
+test('longer levels pay more, in step with how long they last', () => {
+  const time = { now: 1e12, today: '2027-01-10' };
+  const won = n => winLevel({ ...newPlayer('p', time), firstWinDay: time.today, unlocked: n, current: { n, attempt: 1, actions: [], bought: 0 } }, { stars: 3, score: 9000 }, time).lines.reduce((sum, line) => sum + line.stardust, 0);
+  const usual = PAY.firstWin + 3 * PAY.star;
+  assert.deepEqual([won(41), won(499)], [usual, usual]);
+  const steps = [usual, ...Array.from({ length: 11 }, (_, i) => won(501 + 100 * i))];
+  assert.ok(steps[1] > usual, `${steps}`);
+  assert.ok(steps.every((paid, i) => i === 0 || paid >= steps[i - 1]), `${steps}`);
+  assert.deepEqual([steps.at(-1), won(2999)], Array(2).fill(Math.round(PAY.firstWin * LONGER.pay) + Math.round(3 * PAY.star * LONGER.pay)));
+  assert.equal(won(1510) - won(1509), Math.round(PAY.fullMoon * LONGER.pay), 'a Full Moon too');
 });
 
 test('the Daily Fortune grows with days in a row and resets kindly', () => {
