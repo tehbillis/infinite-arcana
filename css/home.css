@@ -73,7 +73,7 @@
 /* Short names while it holds more things than a narrow phone has room for, and five once the Moon Forge is open. */
 .sh-long { display: none; }
 .shelf.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.shelf .sh-obj::before { width: 72px; height: 72px; margin-left: -36px; }
+.shelf .sh-obj::before { --glow: min(72px, 100cqi); width: var(--glow); height: var(--glow); margin-left: calc(var(--glow) / -2); }
 .shelf.five .sh-obj > svg { max-width: 100%; }
 @media (min-width: 560px) { .sh-long { display: inline; } }
 .sh-plate { margin-top: 4px; padding: 1px 4px 2px; max-width: calc(100% - 4px); background: var(--jet); box-shadow: 0 -1px 0 var(--foil2), 0 1px 0 var(--foil2); transition: translate 0.12s, box-shadow 0.12s; }
