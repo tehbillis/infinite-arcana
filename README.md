@@ -158,6 +158,7 @@ To move your progress, or keep a copy of it, use Settings → *Back up or move y
   | 111 | <img src=".github/media/icons/pot.webp" height="20" alt=""> Bubbling pots, which burst across the board once four matches have fed them |
   | 131 | <img src=".github/media/icons/moon.webp" height="20" alt=""> The turning tide: at each Full Moon, pieces start to flow the other way |
 
+- **Walled in.** Blockers can shut every way down a board. Once about an eighth of it stands empty behind them, new pieces slip in just past whatever is in the way, in a gleam of moonlight, so there is always something to play. The blockers still have to be cleared.
 - **Lives.** Five of them, and one comes back every five minutes. From level 11, losing a level or leaving it part way uses one. Closing the game doesn't: the level waits for you.
 - **Stardust.** Earned by winning levels and new stars, from Moon Tasks and from the Daily Fortune. It buys powerups, lives and five more moves. There is nothing to buy with real money.
 - **Winning streaks.** From level 11, each new level won in a row brings a gift to the next one: special pieces on the board (a Comet, then a Moon Bomb too, then a Prism too) or a Full Moon that comes 2, 4 or 6 moves sooner. Losing or leaving a level ends the streak. Playing an old level again neither adds to it nor ends it.

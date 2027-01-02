@@ -5,6 +5,7 @@ export const KINDS = ['moon', 'crystal', 'potion', 'mushroom', 'candle', 'eye'];
 export const BOARD = {
   minMatch: 3,
   maxDeals: 500, // tries at dealing or shuffling a playable board before giving up
+  mostSealed: 0.12, // the share of a board that blockers can shut off and leave empty before new pieces come in past them
 };
 
 export const MOON = {
