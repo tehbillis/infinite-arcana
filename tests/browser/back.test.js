@@ -100,6 +100,27 @@ test('back in a level asks first, and again keeps playing', async () => {
   await page.close();
 });
 
+// Closing a window also takes back its history entry, and the browser drops a
+// reload that meets one: a backup code would be taken and not shown.
+for (const [when, waits] of [['as', false], ['just after', true]]) {
+  test(`the game can start again ${when} a window closes`, async () => {
+    for (let i = 0; i < 5; i++) {
+      const { page } = await openGame({ player: aPlayer({ unlocked: 14 }) });
+      await page.click('[aria-label=Settings]');
+      await page.waitForFunction(() => history.state?.back === 1);
+      await page.evaluate(async late => {
+        const { reload } = await import('/js/services/back.js');
+        window.before = true;
+        [...document.querySelectorAll('dialog .sheet-actions button')].at(-1).click();
+        if (late) await new Promise(done => { queueMicrotask(() => queueMicrotask(done)); });
+        reload();
+      }, waits).catch(() => {}); // the page may go before it can answer
+      await page.waitForFunction(() => !window.before && document.querySelector('#home:not([hidden])'), null, { timeout: 4000 });
+      await page.close();
+    }
+  });
+}
+
 test('back never answers for a lost level', async () => {
   const game = endingWith(12, 'lost'), { page } = await openGame({ player: aPlayer({ unlocked: 14, current: game.current }) });
   await settled(page, game.state.moves);

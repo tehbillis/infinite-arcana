@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readClock } from '../../js/services/clock.js';
 import { newRace, weekOf } from '../../js/economy/race.js';
-import { aPlayer, closeBrowser, openBrowser, openGame, savedPlayer } from './harness.js';
+import { aPlayer, closeBrowser, openBrowser, openGame, reopen, savedPlayer } from './harness.js';
 
 let server, address;
 const calls = [], KEY = 'a'.repeat(48);
@@ -83,7 +83,7 @@ test('the race invites a player once, and joining brings the gift and sends thei
 test('saying not now is remembered, and the way in is still there', async () => {
   const { page } = await openIt({ race: racing({ racer: null, asked: false }) });
   await page.click('dialog[open] >> text=Not now');
-  await page.reload();
+  await reopen(page);
   await page.waitForSelector('.rv-rank');
   await page.waitForTimeout(1300);
   assert.equal(await page.locator('dialog[open]').count(), 0);
