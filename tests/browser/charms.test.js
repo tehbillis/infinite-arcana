@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { CHARMS } from '../../js/config.js';
 import { newRace } from '../../js/economy/race.js';
-import { aPlayer, closeBrowser, openBrowser, openGame, savedPlayer } from './harness.js';
+import { aPlayer, closeBrowser, openBrowser, openGame, reopen, savedPlayer } from './harness.js';
 
 let server, address, waiting, sent, circles;
 const calls = [];
@@ -125,7 +125,7 @@ test('a life over the day’s limit waits, and the box says until when', async (
     save.player.charms.lives = { day, count };
     localStorage.setItem('infiniteArcana.save', JSON.stringify(save));
   }, [today, CHARMS.livesADay - 1]);
-  await page.reload();
+  await reopen(page);
   await page.click('.rv-rank');
   await page.click('.ch-box li:has-text("Hazel") button');
   await page.waitForSelector('text=You can take more tomorrow');

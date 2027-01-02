@@ -3,7 +3,7 @@ import test, { after as afterAll, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { THEMES } from '../../js/view/pieceArt.js';
 import { THEME_PRICES } from '../../js/config.js';
-import { aPlayer, begin, closeBrowser, endingWith, openBrowser, openGame, savedPlayer, settled, swipe } from './harness.js';
+import { aPlayer, begin, closeBrowser, endingWith, openBrowser, openGame, reopen, savedPlayer, settled, swipe } from './harness.js';
 
 before(openBrowser);
 afterAll(closeBrowser);
@@ -23,7 +23,7 @@ test('a theme goes on at once, everywhere, and is kept', async () => {
     assert.equal((await savedPlayer(page)).theme, id);
   }
   assert.equal(seen.size, THEMES.length, 'the home screen wears each one');
-  await page.reload();
+  await reopen(page);
   await page.waitForSelector('main:not([hidden])');
   assert.ok(seen.has(await picture(page, '.orb-piece canvas')) && await picture(page, '.orb-piece canvas') !== orb);
   await page.click('.sh-shop');

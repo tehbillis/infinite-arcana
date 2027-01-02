@@ -6,7 +6,7 @@ import { play } from '../../js/core/play.js';
 import { OPENINGS } from '../../js/economy/openings.js';
 import { level } from '../../js/levels/levels.js';
 import { startLevel } from '../../js/levels/startLevel.js';
-import { aPlayer, assertShows, begin, centreOf, closeBrowser, openBrowser, openGame, savedPlayer, settled, swipe } from './harness.js';
+import { aPlayer, assertShows, begin, centreOf, closeBrowser, openBrowser, openGame, reopen, savedPlayer, settled, swipe } from './harness.js';
 
 test.before(openBrowser);
 test.after(closeBrowser);
@@ -74,7 +74,7 @@ test('charms chosen on the card are paid for when the level begins, and are ther
   const player = await savedPlayer(page), action = { type: 'opening', gifts: ['comet', 'bomb'] };
   assert.ok(prism);
   assert.deepEqual([player.stardust, player.current.actions], [200 - comet.price - bomb.price, [action]]);
-  await page.reload();
+  await reopen(page);
   await page.waitForSelector('main:not([hidden])');
   if (await page.locator('#playNext').isVisible()) await page.click('#playNext');
   await settled(page, 0);

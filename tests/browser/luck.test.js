@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { REWARD } from '../../js/config.js';
 import { luckFor } from '../../js/economy/streak.js';
-import { aPlayer, assertShows, closeBrowser, endingWith, openBrowser, openGame, savedPlayer, settled, swipe, worstMove } from './harness.js';
+import { aPlayer, assertShows, closeBrowser, endingWith, openBrowser, openGame, reopen, savedPlayer, settled, swipe, worstMove } from './harness.js';
 
 test.before(openBrowser);
 test.after(closeBrowser);
@@ -71,7 +71,7 @@ test('a win adds to the streak and opens a full Astral Reward, all saved at once
   assert.equal(streak, reward, 'the names are level');
   await page.waitForSelector('.luck-won >> text=Reward opened!', { timeout: 9000 });
   assert.match(await page.locator('.luck-won').textContent(), new RegExp(`3 wins in a row.*\\+${REWARD.gift.stardust}`));
-  await page.reload();
+  await reopen(page);
   await page.waitForSelector('#home:not([hidden])');
   assert.deepEqual((await savedPlayer(page)).reward, paid.reward, 'closing neither loses nor repeats it');
   assert.deepEqual(errors, []);

@@ -25,7 +25,7 @@ import { createStarMap } from './screens/starMap.js';
 import { offerTheme } from './screens/themes.js';
 import { weeklyMoon } from './screens/weekly.js';
 import { createSound } from './services/audio.js';
-import { watchBack } from './services/back.js';
+import { reload, watchBack } from './services/back.js';
 import { readClock } from './services/clock.js';
 import { createHaptics } from './services/haptics.js';
 import { createLevelMaker } from './services/levelMaker.js';
@@ -51,10 +51,10 @@ const deviceStore = { getItem: key => localStorage.getItem(key), setItem: (key, 
 const storage = openStorage(deviceStore, newId);
 // Another open copy of the game has newer progress than this one, so this one
 // starts again from the save. Out of sight, it waits until it is looked at.
-const catchUp = () => document.hidden || location.reload();
+const catchUp = () => document.hidden || reload();
 const profile = createProfile(storage, readClock, catchUp);
 const levelMaker = createLevelMaker(), playData = createPlayData(profile, deviceStore);
-const app = { storage, profile, sound: createSound(), haptics: createHaptics(), racing: createRacing(profile, playData.id), playData, levelMaker, playLevel, goHome, openMap, practise, playWeekly, playForged, restart: () => location.reload() };
+const app = { storage, profile, sound: createSound(), haptics: createHaptics(), racing: createRacing(profile, playData.id), playData, levelMaker, playLevel, goHome, openMap, practise, playWeekly, playForged, restart: reload };
 
 useTheme(themeToWear(profile.player));
 useDeckArt(profile.player.decks.shown);

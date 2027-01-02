@@ -7,7 +7,7 @@ import { calibrate } from '../../js/levels/calibrate.js';
 import { level } from '../../js/levels/levels.js';
 import { startLevel } from '../../js/levels/startLevel.js';
 import { readClock } from '../../js/services/clock.js';
-import { aPlayer, after, assertShows, closeBrowser, endingWith, openBrowser, openGame, savedPlayer, settled, swipe } from './harness.js';
+import { after, aPlayer, assertShows, closeBrowser, endingWith, openBrowser, openGame, reopen, savedPlayer, settled, swipe } from './harness.js';
 
 test.before(openBrowser);
 test.after(closeBrowser);
@@ -29,7 +29,7 @@ test('a closed game picks up where it was, and the last move wins it', async () 
   assert.equal(await page.locator('.v-star.lit').count(), game.ending.stars);
   assert.equal(await page.locator('.v-spare b').textContent(), `+${(game.ending.movesLeft * SCORE.spareMove).toLocaleString()} points`);
   assert.equal(await page.locator('dialog .v-wait').count(), 0);
-  await page.reload();
+  await reopen(page);
   await page.waitForSelector('#home:not([hidden])');
   assert.equal((await savedPlayer(page)).stardust, paid.stardust, 'closing at the finale neither loses nor repeats the reward');
   assert.deepEqual(errors, []);
@@ -60,7 +60,7 @@ test('a level past the baked ones is worked out in the background, then picked u
   const move = suggestMove(state);
   await swipe(page, state, move);
   await settled(page, 1);
-  await page.reload();
+  await reopen(page);
   await settled(page, 1);
   await assertShows(page, after(state, move));
   assert.deepEqual(errors, []);
