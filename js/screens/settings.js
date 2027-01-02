@@ -4,9 +4,9 @@ import { isInstalled } from '../services/install.js';
 import { openBackup } from './backup.js';
 import { openHowToPlay } from './howToPlay.js';
 import { openInstall } from './install.js';
+import { openMarket } from './market.js';
 import { PLAY_DATA_WORDS } from './playData.js';
 import { openSheet } from './sheet.js';
-import { openThemes } from './themes.js';
 
 const TOGGLES = [['sound', 'Sound'], ['music', 'Music'], ['haptics', 'Vibration'], ['hints', 'Move hints'], ['lessons', 'Lessons']];
 
@@ -40,7 +40,7 @@ export function openSettings(app) {
       racing.hasServer() && el('p', { class: 'muted small' }, `${PLAY_DATA_WORDS} Turning it off also deletes what was sent.`),
       button('Choose your pieces', () => {
         sheet.close();
-        openThemes(app);
+        openMarket(app, 'themes');
       }),
       button('How to play', () => {
         sheet.close();

@@ -6,18 +6,19 @@ import { fortuneWaiting } from '../economy/fortune.js';
 import { untilNextLife } from '../economy/lives.js';
 import { raceToSuggest } from '../economy/race.js';
 import { CHAPTER_LENGTH, chapterOf, isFullMoonLevel, placeInChapter, signOf } from '../levels/chapters.js';
-import { cardOnStand, cauldron, flask, globe } from '../view/art/curios.js';
+import { cardOnStand, flask, globe } from '../view/art/curios.js';
+import { toadstoolHouse } from '../view/art/toadstool.js';
 import { el, painted } from '../view/dom.js';
 import { icon } from '../view/icons.js';
 import { prefersLessMotion } from '../view/motion.js';
 import { wornTheme } from '../view/pieceArt.js';
 import { playOrb, rosette } from '../view/playOrb.js';
-import { openApothecary } from './apothecary.js';
-import { companion, openFamiliars } from './familiars.js';
+import { companion } from './familiars.js';
 import { openForge } from './forge.js';
 import { openFortune } from './fortune.js';
 import { countdown, openLives } from './lives.js';
 import { createLuckRow } from './luck.js';
+import { openMarket } from './market.js';
 import { createMoonCloth } from './moonTasks.js';
 import { openRace } from './race.js';
 import { createRivals } from './rivals.js';
@@ -30,7 +31,7 @@ export function createHome(app) {
   const lives = el('span', {}), livesNext = el('small', {}), dust = el('span', { id: 'dust' });
   const play = el('button', { type: 'button', class: 'play-btn', id: 'playNext', onclick: start });
   const cloth = createMoonCloth(app), luck = createLuckRow(app), rivals = createRivals(app);
-  const familiars = el('button', { class: 'round fm-door', type: 'button', id: 'familiars', 'aria-label': 'Familiars', onclick: () => openFamiliars(app) });
+  const familiars = el('button', { class: 'round fm-door', type: 'button', id: 'familiars', 'aria-label': 'Familiars', onclick: () => openMarket(app, 'familiars') });
   let starting = false, playShown = '', companyShown = '';
 
   const curio = (name, art, open) => {
@@ -48,7 +49,7 @@ export function createHome(app) {
   };
   const map = curio({ id: 'map', text: 'Star Map' }, '', app.openMap);
   const fortune = curio({ id: 'fortune', text: [el('span', { class: 'sh-long' }, 'Daily '), 'Fortune'] }, cardOnStand(), () => openFortune(app));
-  const shop = curio({ id: 'shop', text: 'Apothecary' }, cauldron(), () => openApothecary(app));
+  const shop = curio({ id: 'shop', text: 'Market' }, toadstoolHouse(), () => openMarket(app));
 
   const forge = curio({ id: 'forge', text: 'Forge' }, flask(), () => openForge(app));
   const shelf = el('nav', { class: 'shelf', 'aria-label': 'More' }, map.node, fortune.node, shop.node);
@@ -56,7 +57,7 @@ export function createHome(app) {
   root.append(
     el('div', { class: 'top-bar' },
       el('button', { class: 'pill', type: 'button', id: 'lives', 'aria-label': 'Lives', onclick: () => openLives(app) }, icon('life'), lives, livesNext),
-      el('button', { class: 'pill', type: 'button', 'aria-label': 'Stardust', onclick: () => openApothecary(app) }, icon('stardust'), dust),
+      el('button', { class: 'pill', type: 'button', 'aria-label': 'Stardust', onclick: () => openMarket(app) }, icon('stardust'), dust),
       familiars,
       el('button', { class: 'round', type: 'button', 'aria-label': 'Settings', onclick: () => openSettings(app) }, icon('gear'))),
     el('div', { class: 'title' }, el('h1', {}, 'Infinite Arcana')),

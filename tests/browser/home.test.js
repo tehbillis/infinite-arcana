@@ -9,7 +9,6 @@ import { aPlayer, closeBrowser, openBrowser, openGame, savedPlayer, startLevelFr
 test.before(openBrowser);
 test.after(closeBrowser);
 
-const close = page => page.click('dialog >> text=Close');
 
 test('the Daily Fortune is drawn once, and stays drawn after reloading', async () => {
   const { page, errors } = await openGame({ player: aPlayer({ unlocked: 17 }) });
@@ -53,13 +52,14 @@ test('the Apothecary sells what the player can afford and has met', async () => 
   const { price } = powerup('athame');
   const { page, errors } = await openGame({ player: aPlayer({ unlocked: 10, stardust: price + 5, lives: 4 }) });
   await page.click('.sh-shop');
-  assert.match(await page.locator('.cd-scroll').textContent(), new RegExp(`Level ${opensAt('broom')}`));
+  assert.match(await page.locator('.mk-goods').textContent(), new RegExp(`Level ${opensAt('broom')}`));
   await page.click('[aria-label^="Buy Silver Athame"]');
   assert.ok(await page.locator('[aria-label^="Buy Silver Athame"]').isDisabled());
   assert.ok(PRICES.lives > 5 && await page.locator('[aria-label^="Buy Lives"]').isDisabled());
   const player = await savedPlayer(page);
   assert.deepEqual([player.stardust, player.powerups.athame], [5, 1]);
-  await close(page);
+  assert.match(await page.locator('.mk-purse').textContent(), /^5 /);
+  await page.click('.market [aria-label=Back]');
   assert.equal(await page.locator('#dust').textContent(), '5');
   assert.deepEqual(errors, []);
   await page.close();

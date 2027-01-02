@@ -1,18 +1,22 @@
-/* The familiar shop (js/screens/familiars.js). */
+/* The familiars' stall in the Market (js/screens/familiars.js), and one seen closer. */
 
 .fm-purse { display: flex; align-items: center; justify-content: center; gap: 5px; }
-.fm-group h3 { margin: 16px 0 8px; font: 400 22px/1.1 var(--display); color: var(--foil); text-align: left; }
-.fm-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
-.fm-tile { display: grid; grid-template-rows: 78px 1fr auto; justify-items: center; align-items: center; gap: 4px; padding: 6px 4px 8px; border: 0; border-radius: 12px; background: radial-gradient(80% 60% at 50% 34%, rgb(150 70 220 / 0.4), transparent 75%), var(--cell-dark); box-shadow: 0 0 0 1.5px var(--rule); color: var(--text); font: 800 14px/1.15 var(--body); cursor: pointer; }
-.fm-tile.rare { box-shadow: 0 0 0 1.5px var(--violet1); }
-.fm-tile.legend { box-shadow: 0 0 0 2px var(--foil2); background: radial-gradient(80% 60% at 50% 34%, rgb(230 160 40 / 0.4), transparent 75%), var(--cell-dark); }
-.fm-tile.chosen { box-shadow: 0 0 0 3px var(--foil); }
-.fm-tile:focus-visible { outline: 3px solid var(--moonlight); outline-offset: 4px; }
+.fm-stall { color: #ffe6b8; }
+.fm-stall > p { margin: 0 4px; font-size: 14px; line-height: 1.35; }
+.fm-group h3 { margin: 16px 0 9px; font: 400 23px/1.1 var(--display); }
+.fm-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.fm-tile { display: grid; grid-template-rows: 78px 1fr auto; justify-items: center; align-items: center; gap: 4px; padding: 6px 3px 8px; border: 0; border-radius: 13px; background: #fffaf0; box-shadow: inset 0 0 0 1.5px #d0a878; color: var(--print); font: 800 13px/1.15 var(--body); text-align: center; cursor: pointer; }
+.fm-tile.rare { box-shadow: inset 0 0 0 2.5px #8f5fd0; }
+.fm-tile.legend { background: #ffe9a8; box-shadow: inset 0 0 0 2.5px #e0a83a; }
+.fm-tile.chosen { box-shadow: inset 0 0 0 3.5px #3fb06c; }
+.fm-tile:focus-visible { outline: 3px solid var(--moonlight); outline-offset: 2px; }
 .fm-tile b { text-wrap: balance; }
 .fm-art { display: flex; align-items: center; justify-content: center; }
 .fm-art img, .fm-door img { display: block; }
 .fm-art canvas + canvas { margin-left: -8px; }
-.fm-tag { color: var(--moonlight); font-weight: 900; }
+.fm-tag { color: #7a4308; font-weight: 900; }
+.fm-tile.theirs .fm-tag { color: #17693a; }
+.fm-tag .icon { color: inherit; }
 
 .fm-one .card-pic { height: clamp(150px, 30dvh, 230px); margin: 0 auto 12px; max-width: 300px; }
 .fm-rarity { font-weight: 900; color: var(--moonlight); }

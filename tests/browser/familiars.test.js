@@ -48,7 +48,7 @@ test('a familiar is bought once sure, and comes to the home screen and the victo
   await page.waitForSelector('[aria-pressed=true] >> text=Victory screen');
   await page.click('dialog.fm-one >> text=Done');
   assert.match(await page.locator('[data-familiar=silver]').innerText(), /With you/);
-  await page.click('dialog.familiars >> text=Done');
+  await page.click('.market [aria-label=Back]');
   assert.match(await door(page).getAttribute('src'), /^data:image/);
   assert.deepEqual(errors, []);
   await page.close();
@@ -76,7 +76,7 @@ test('every familiar is drawn in every theme, and the shop fits a small phone', 
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector('[aria-label=Settings]').getBoundingClientRect().right <= innerWidth), 'the top of the home screen fits');
     await page.click('#familiars');
     await allDrawn(page);
-    assert.ok(await page.evaluate(() => { const body = document.querySelector('.familiars .sheet-body'); return body.scrollWidth <= body.clientWidth; }), id);
+    assert.ok(await page.evaluate(() => { const goods = document.querySelector('.mk-goods'); return goods.scrollWidth <= goods.clientWidth; }), id);
     assert.deepEqual(errors, []);
     await page.close();
   }
@@ -90,7 +90,7 @@ test('a familiar is a picture in Multiplayer, even while the server does not kno
   await page.click('text=Multiplayer picture');
   assert.equal((await savedPlayer(page)).race.racer.emblem, 'silver');
   await page.click('dialog.fm-one >> text=Done');
-  await page.click('dialog.familiars >> text=Done');
+  await page.click('.market [aria-label=Back]');
   calls.length = 0;
   await page.click('.rv-rank');
   await page.waitForSelector('text=My card');

@@ -34,14 +34,14 @@ The sister game to [Infinite Bubble](https://github.com/tehbillis/infinite-bubbl
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src=".github/media/home.webp" width="240" alt="The home screen: the pieces drifting in a crystal ball above the Play button, three Moon Tasks as tarot cards, and a shelf with the Star Map, the Daily Fortune and the Apothecary"><br><sub><b>Home.</b> The next level, today's Moon Tasks and a shelf of curios.</sub></td>
+    <td align="center" width="33%"><img src=".github/media/home.webp" width="240" alt="The home screen: the pieces drifting in a crystal ball above the Play button, three Moon Tasks as tarot cards, and a shelf with the Star Map, the Daily Fortune, the Market and the Forge"><br><sub><b>Home.</b> The next level, today's Moon Tasks and a shelf of curios.</sub></td>
     <td align="center" width="33%"><img src=".github/media/card.webp" width="240" alt="The tarot card that opens level 57: the goals to gather 16 moons and guide 2 familiars home in 19 moves, the charms to start with, and the scores for two and three stars"><br><sub><b>A level's card.</b> What to do, and the scores to aim for.</sub></td>
     <td align="center" width="33%"><img src=".github/media/victory.webp" width="240" alt="The victory card: three gold stars over a black cat, the score, the points for moves to spare, and the stardust earned"><br><sub><b>Victory.</b> Moves to spare turn into points.</sub></td>
   </tr>
   <tr>
     <td align="center"><img src=".github/media/map.webp" width="240" alt="The Star Map: each chapter's ten levels strung along its zodiac constellation, with the stars won on each"><br><sub><b>Star Map.</b> Each chapter sits on its constellation.</sub></td>
     <td align="center"><img src=".github/media/fortune.webp" width="240" alt="The Daily Fortune: The Lovers turned face up, a cat and an owl under a heart, with its gift below"><br><sub><b>Daily Fortune.</b> Pick a card, keep its gift.</sub></td>
-    <td align="center"><img src=".github/media/shop.webp" width="240" alt="The Apothecary: a cauldron of Life Elixir ringed by lives, and a scroll of powerups to brew with stardust"><br><sub><b>Apothecary.</b> Brew powerups and refill your lives.</sub></td>
+    <td align="center"><img src=".github/media/shop.webp" width="240" alt="The Market: a toadstool house with three wooden signs under its cap, and powerups to brew in its open door"><br><sub><b>The Market.</b> Powerups and lives, themes, and familiars.</sub></td>
   </tr>
 </table>
 
@@ -95,7 +95,7 @@ The rest arrive one at a time:
 
 ## <img src=".github/media/icons/mushroom.webp" height="28" alt=""> Themes
 
-Settings → *Choose your pieces* repaints every piece, obstacle and powerup, and the pictures on the cards with them. The same board in Tarot foil, Storybook friends, Gilded enamel and Witch's bakery:
+The Market's *Themes* repaint every piece, obstacle and powerup, and the pictures on the cards with them. The same board in Tarot foil, Storybook friends, Gilded enamel and Witch's bakery:
 
 <p align="center"><img src=".github/media/themes.webp" alt="One level in four themes: Tarot foil, Storybook friends, Gilded enamel and Witch's bakery"></p>
 
@@ -213,11 +213,11 @@ The upload logs in with three repository secrets, `FTP_SERVER`, `FTP_USERNAME` a
 | `js/view/boardView.js` | Draws the board on its canvas |
 | `js/view/lanes.js` | The lanes, moonbeams and doorways of a flowing board |
 | `js/view/pieces/` | All the art on the board. Each file in `themes/` draws every piece in one look, and the player picks one in Settings. Reached only through `js/view/pieceArt.js` |
-| `js/view/art/` | Drawings for the other screens, as SVG: tarot cards, the shelf, the cauldron, constellations. `js/view/card.js` lays the board's pieces over a card |
+| `js/view/art/` | Drawings for the other screens, as SVG: tarot cards, the shelf, the Market's toadstool house, the cauldron, constellations. `js/view/card.js` lays the board's pieces over a card |
 | `js/view/familiars/` | The familiars, as SVG. Each is drawn once, and `kit.js` makes it of the theme's own materials |
 | `js/view/charms/` | The winning streak and the Astral Reward, drawn for each theme |
 | `js/view/` (the rest) | Input, particles and beams, tweens, the dial, icons, building HTML |
-| `js/screens/` | One file each: home, Star Map, the card that opens a level, play (a level or a lesson), victory, losing, How to Play, choosing the pieces, Apothecary, fortune, Moon Tasks, lives, settings, backing up progress |
+| `js/screens/` | One file each: home, Star Map, the card that opens a level, play (a level or a lesson), victory, losing, How to Play, the Market and its three stalls (Apothecary, themes, familiars), fortune, Moon Tasks, lives, settings, backing up progress |
 | `js/services/` | Storage, backup codes, clock, synthesised sound, vibration, offline play, noticing a new version, and making later levels in the background |
 | `sw.js` | Keeps the game's files (`offlineFiles.js`) for playing offline |
 | `css/theme.css` | Every colour and font |
