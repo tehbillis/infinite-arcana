@@ -5,6 +5,8 @@ import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gameFiles } from '../../tools/offline.js';
+import { DECKS } from '../../js/economy/decks.js';
+import { PICTURES, pictureOf } from '../../js/view/deckArt.js';
 import { buildSite } from '../../tools/site.js';
 
 async function folder(t) {
@@ -16,7 +18,8 @@ async function folder(t) {
 test('the site holds every file the game asks for, and nothing else', async t => {
   const out = await buildSite(await folder(t));
   const files = (await readdir(out, { recursive: true, withFileTypes: true })).filter(entry => entry.isFile()).map(entry => path.relative(out, path.join(entry.parentPath, entry.name)));
-  const wanted = (await gameFiles()).filter(file => file !== './');
+  const decks = DECKS.slice(1).flatMap(({ id }) => PICTURES.map(what => pictureOf(id, what)));
+  const wanted = [...(await gameFiles()).filter(file => file !== './'), ...decks];
   assert.deepEqual(files.sort(), [...wanted, 'index.html', 'sw.js', 'offlineFiles.js', '.htaccess'].sort());
   assert.deepEqual(files.filter(file => /\.php$|^(server|tests|tools)/.test(file)), []);
 });

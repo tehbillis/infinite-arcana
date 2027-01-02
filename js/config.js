@@ -51,6 +51,7 @@ export const HINT_VALUE = {
 export const INPUT = {
   swipe: 0.42, // how far a finger travels before it counts as a swipe
   dragFollow: 0.34, // how far a held piece follows the finger
+  doubleTap: 400, // ms between two taps that set a special piece off
 };
 
 export const FEEL = {
@@ -97,6 +98,17 @@ export const FEEL = {
   hintWiggle: 900,
   fade: 160, // stands in for falls when motion is reduced
   maxFrame: 50, // longest step one frame may take, so a stall never skips an animation
+};
+
+// What a special piece does now and then while it waits on the board, in ms.
+export const IDLE = {
+  first: 2500, // after it appears
+  spread: 6000, // and up to this much later, so that several take turns
+  every: 18000, // the moonbeams too
+  lasts: 1900,
+  band: 0.3, // half the width of the light crossing a Prism or a Comet, in pieces
+  shine: 0.75,
+  wingBeats: 4,
 };
 
 export const PARTICLES = {

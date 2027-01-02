@@ -2,7 +2,7 @@
    crimson felt. A finished card lifts and glows; claimed, it turns over. All
    three claimed, they gather into The Moon with the bonus gift. */
 .mc-cloth {
-  position: relative; padding: 24px 11px 9px; border: 3px solid var(--outline); border-radius: 18px; text-align: center;
+  position: relative; padding: 21px 11px 7px; border: 3px solid var(--outline); border-radius: 18px; text-align: center;
   background: radial-gradient(80% 80% at 50% 40%, #b0304f, #5c1236); box-shadow: inset 0 0 0 3px var(--gold2), inset 0 0 0 8px #7a1a3f, inset 0 0 0 9px rgb(243 189 75 / 0.55), 0 6px 0 var(--outline);
 }
 .mc-title {
@@ -11,11 +11,12 @@
 }
 .mc-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
 .mc-col { display: flex; flex-direction: column; align-items: center; min-width: 0; transition: transform 0.7s cubic-bezier(.5, 0, .3, 1), opacity 0.5s; }
-.mc-card { position: relative; width: 100%; max-width: 116px; aspect-ratio: 100 / 136; perspective: 700px; transition: transform 0.4s cubic-bezier(.3, 1.4, .5, 1); }
+.mc-card { position: relative; width: 100%; max-width: 94px; aspect-ratio: 100 / 130; perspective: 700px; transition: transform 0.4s cubic-bezier(.3, 1.4, .5, 1); }
 .mc-turn { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.75s cubic-bezier(.4, 0, .2, 1); }
 .mc-front, .mc-back { position: absolute; inset: 0; gap: 6px; padding: 6px; border-radius: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: var(--card-edge), 0 5px 0 3px var(--plum); }
 .mc-back { transform: rotateY(180deg); }
 .mc-front .card-pic, .mc-back .card-pic { border-radius: 7px; }
+.mc-front.whole .mc-bar { position: absolute; inset: auto 7px 7px; }
 .mc-front .card-name { font-size: 17px; padding-bottom: 2px; }
 .mc-star { left: 50%; top: 50%; width: 72%; }
 .mc-bar { position: relative; flex: none; height: 20px; overflow: hidden; border-radius: 99px; background: var(--ink); box-shadow: 0 0 0 2px var(--plum); }
@@ -25,8 +26,8 @@
 .ready .mc-front { box-shadow: inset 0 0 0 2.5px var(--gilt), 0 0 0 3px #ffe08a, 0 0 24px #ffcf5c, 0 8px 0 3px var(--plum); }
 .claimed .mc-turn { transform: rotateY(180deg); }
 
-.mc-words { margin: 11px 0 0; min-height: 2.4em; display: grid; place-items: center; font-size: 13.5px; font-weight: 800; line-height: 1.2; text-wrap: balance; transition: opacity 0.4s; }
-.mc-end { min-height: 34px; display: grid; place-items: center; font-weight: 900; transition: opacity 0.4s; }
+.mc-words { margin: 8px 0 0; min-height: 2.4em; display: grid; place-items: center; font-size: 13.5px; font-weight: 800; line-height: 1.2; text-wrap: balance; transition: opacity 0.4s; }
+.mc-end { min-height: 27px; display: grid; place-items: center; font-weight: 900; transition: opacity 0.4s; }
 .mc-end > * { animation: fade 0.35s backwards; }
 .mc-done { font-size: 14px; font-weight: 900; color: var(--gold1); }
 .mc-done::before { content: '✓ '; }
@@ -35,7 +36,7 @@
 .mc-claim .icon, .card .mc-claim .icon { width: 15px; height: 15px; color: var(--gold4); stroke: none; }
 .mc-claim::after { content: ''; position: absolute; inset: 0; transform: translateX(-120%); background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.6) 50%, transparent 70%); animation: claimShine 1.4s ease-in-out 0.6s 3; }
 @keyframes claimShine { to { transform: translateX(120%); } }
-.mc-sub { margin-top: 2px; font-size: 13px; transition: opacity 0.4s; }
+.mc-sub { margin-top: 0; font-size: 13px; transition: opacity 0.4s; }
 
 .blessed .mc-col:nth-child(1) { transform: translateX(calc(100% + 11px)); opacity: 0; }
 .blessed .mc-col:nth-child(3) { transform: translateX(calc(-100% - 11px)); opacity: 0; }

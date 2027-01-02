@@ -18,7 +18,7 @@ export const groupLink = code => `${location.origin}${location.pathname}#join=${
 export function takeInvite() {
   const [, code] = /^#join=([A-Z0-9]{6})(?![A-Z0-9])/i.exec(location.hash) || [];
   if (!code) return null;
-  history.replaceState(null, '', location.pathname + location.search);
+  history.replaceState(history.state, '', location.pathname + location.search);
   return code.toUpperCase();
 }
 
@@ -30,6 +30,6 @@ export const challengeLink = (code, score) => `${location.origin}${location.path
 export function takeChallenge() {
   const [, code, beat] = /^#forge=([A-Z0-9]{8,9})(?:\.(\d{1,7}))?$/i.exec(location.hash) || [];
   if (!code) return null;
-  history.replaceState(null, '', location.pathname + location.search);
+  history.replaceState(history.state, '', location.pathname + location.search);
   return { code: code.toUpperCase(), beat: Number(beat) || 0 };
 }

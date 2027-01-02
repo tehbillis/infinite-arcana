@@ -1,0 +1,31 @@
+/* Duel and Rank on the home screen (js/screens/rivals.js): one wide button in
+   two halves, crimson for the fight and violet for the race. */
+.rivals {
+  position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden;
+  border: 3px solid var(--outline); border-radius: 18px; box-shadow: 0 6px 0 var(--outline);
+}
+.rivals[hidden] { display: none; }
+/* One gold line runs round both halves. */
+.rivals::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: 15px; box-shadow: inset 0 0 0 3px var(--gold2); pointer-events: none; }
+.rv-half {
+  position: relative; display: grid; grid-template-rows: 22px 42px auto; justify-items: center; align-items: center; gap: 2px; min-width: 0; padding: 7px 10px 8px;
+  border: 0; color: var(--moonlight); font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.rv-duel { background: radial-gradient(90% 100% at 50% 45%, #c23a58, #5c1236); }
+.rv-rank { background: radial-gradient(90% 100% at 50% 45%, var(--violet2), var(--violet4)); box-shadow: inset 3px 0 0 var(--gold2); }
+.rv-half:active { filter: brightness(1.15); }
+.rv-half:active > * { translate: 0 2px; }
+.rv-half:focus-visible { outline: 3px solid #fff; outline-offset: -7px; border-radius: 15px; z-index: 3; }
+.rv-name { font: 400 22px/1 var(--display); color: var(--gold1); text-shadow: 0 2px 0 rgb(0 0 0 / 0.4); }
+.rv-half small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 14px/1.2 var(--body); }
+.rv-picture { display: flex; align-items: center; justify-content: center; gap: 7px; }
+.rv-picture > i { font: 400 17px/1 var(--display); color: var(--gold1); }
+.rv-face { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, #3a1d68, #150a30); box-shadow: 0 0 0 2px var(--gold2); }
+.rv-face > * { width: 35px !important; height: 35px !important; }
+.rv-face > b { display: grid; place-items: center; font: 400 24px/1 var(--display); color: var(--gold1); }
+.rv-place { font: 400 42px/1 var(--display); color: var(--gold1); text-shadow: 0 2px 0 var(--violet4), 0 0 14px rgb(255 226 150 / 0.35); }
+.rv-place sup { margin-left: 1px; font-size: 0.45em; line-height: 0; vertical-align: 0.8em; }
+/* Something new waits behind it. */
+.rv-half.waiting::before { content: ""; position: absolute; top: 11px; right: 12px; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #ffe08a 45%, #f3a12c); box-shadow: 0 0 0 2px var(--outline), 0 0 12px 3px #ffcf5c; animation: shGlow 1.6s ease-in-out infinite; }
+@media (max-width: 350px) { .rv-half { padding-inline: 7px; } .rv-half small { font-size: 12.5px; } }
+@media (prefers-reduced-motion: reduce) { .rv-half.waiting::before { animation: none; } }

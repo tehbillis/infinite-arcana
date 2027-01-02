@@ -96,13 +96,20 @@ export function paint(build, how, which) {
       tops.push(outline + stroke(d, mix(hue[1]), core) + (lit ? `<g transform="translate(-${w * 0.14} -${w * 0.16})">${stroke(d, theme === 'bakery' ? '#fff' : mix(hue[0]), core * (theme === 'bakery' ? 0.26 : 0.36), theme === 'bakery' ? 0.7 : 0.85)}</g>` : ''));
     },
     add(...svg) { tops.push(...svg); },
-    eyes(x, y, size, [glow, iris] = ['#ffe88a', '#f0a020'], { slit = 0, both: two = true, ring = ink } = {}) {
+    // Parts drawn together, then moved or turned as one.
+    group(t, draw) {
+      const from = tops.length, were = rims.splice(0, 2, '', '');
+      draw();
+      tops.push(wrap(tops.splice(from).join(''), t));
+      rims.splice(0, 2, ...rims.map((rim, i) => were[i] + wrap(rim, t)));
+    },
+    eyes(x, y, size, [glow, iris] = ['#ffe88a', '#f0a020'], { slit = 0, bar = false, both: two = true, ring = ink } = {}) { // slit: a cat's pupil. bar: a goat's
       const r = size * { tarot: 1, friends: 1.13, gilded: 1.05, bakery: 1.04 }[theme], cut = theme === 'gilded' && !slit ? r * 0.44 : slit * (theme === 'friends' ? 1.7 : 1);
       for (const s of two ? [-1, 1] : [1]) {
         const g = shade([iris, iris, glow], true);
         if (theme === 'bakery') tops.push(`<path d="${oval(s * x, y + 1.6, r + 1.7)}" fill="#2a0810" opacity=".35"/>`);
-        tops.push(plain(oval(s * x, y, r + 1.5, r + 1.7), ring === ink ? ink : mix(ring)), `<path d="${oval(s * x, y, r, r * 1.05)}" fill="${g}"/>`, plain(oval(s * x, y - 0.3, cut || r * 0.66, r * (cut ? 0.86 : 0.76)), '#0e0818'),
-          plain(oval(s * x - r * 0.34, y - r * 0.42, r * (theme === 'friends' ? 0.37 : 0.32)), '#fff'), plain(oval(s * x + r * 0.32, y + r * 0.42, r * 0.15), '#fff', 0.85));
+        tops.push(plain(oval(s * x, y, r + 1.5, r + 1.7), ring === ink ? ink : mix(ring)), `<path d="${oval(s * x, y, r, r * 1.05)}" fill="${g}"/>`, bar ? plain(`M${s * x - r * 0.72} ${y - r * 0.2}Q${s * x} ${y - r * 0.44} ${s * x + r * 0.72} ${y - r * 0.2}V${y + r * 0.34}Q${s * x} ${y + r * 0.5} ${s * x - r * 0.72} ${y + r * 0.34}Z`, '#0e0818') : plain(oval(s * x, y - 0.3, cut || r * 0.66, r * (cut ? 0.86 : 0.76)), '#0e0818'),
+          plain(oval(s * x - r * (bar ? 0.3 : 0.34), y - r * (bar ? 0.62 : 0.42), r * (bar ? 0.2 : theme === 'friends' ? 0.37 : 0.32)), '#fff'), plain(oval(s * x + r * 0.32, y + r * 0.42, r * 0.15), '#fff', 0.85));
         if (theme === 'friends') { const cx = s * (x + r * 0.95), cy = y + r * 1.32; tops.push(`<ellipse cx="${cx}" cy="${cy}" rx="4.6" ry="3" fill="#ff6f92" opacity=".5" filter="url(#${id}b)"/>`); }
       }
     },

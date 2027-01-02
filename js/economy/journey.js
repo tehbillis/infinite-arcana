@@ -6,6 +6,7 @@ import { RULES } from '../core/play.js';
 import { isFullMoonLevel } from '../levels/chapters.js';
 import { editionOf } from '../levels/levels.js';
 import { stir } from './brew.js';
+import { winCard } from './decks.js';
 import { costsLife, loseLife } from './lives.js';
 import { payOpening } from './openings.js';
 import { openPowerups } from './powerups.js';
@@ -47,6 +48,7 @@ const useAttempt = player => ({ ...endTry(player), attempts: { ...player.attempt
 
 // Pays for a win. Playing a level again pays only for stars it never had.
 // lines: what earned stardust. reward: what became of the Astral Reward.
+// card: the tarot card a Full Moon painted.
 export function winLevel(player, { stars, score }, time) {
   const { today } = time;
   const { n } = player.current, before = player.levels[n], lines = [];
@@ -60,9 +62,10 @@ export function winLevel(player, { stars, score }, time) {
 
   const filled = fillReward(countWin(useAttempt(player), newStars, time), newStars);
   const { player: paid } = pay(filled.player, { stardust: lines.reduce((sum, line) => sum + line.stardust, 0) });
+  const won = before ? { player: paid, card: null } : winCard(paid, n);
   return {
     player: {
-      ...paid,
+      ...won.player,
       streak: streakAfter(player, n, true),
       unlocked: Math.max(player.unlocked, n + 1),
       firstWinDay: newDay ? today : player.firstWinDay,
@@ -70,6 +73,7 @@ export function winLevel(player, { stars, score }, time) {
     },
     lines,
     reward: filled.reward,
+    card: won.card,
     newBest: !!before && score > before.score,
   };
 }

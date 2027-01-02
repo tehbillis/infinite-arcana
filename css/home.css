@@ -1,15 +1,17 @@
 /* The home screen: the Play button (css/playButton.css), the Moon Tasks
    (css/moonTasks.css) and a shelf of curios, from Infinite Bubble. */
 
-.home { overflow-y: auto; gap: 14px; padding-left: 14px; padding-right: 14px; }
+.home { overflow-y: auto; gap: 11px; padding-left: 14px; padding-right: 14px; }
 .home > * { flex: none; }
 /* On a tall screen the spare height is shared out between them. */
-.home > .play-btn { margin-top: auto; margin-bottom: 26px; }
-.home > .mc-cloth { margin-top: auto; margin-bottom: 10px; }
+/* Play has clear space all round it. */
+.home > .play-btn { margin-top: auto; margin-bottom: auto; padding: 20px 0 30px; }
+.home > .mc-cloth { margin-top: auto; margin-bottom: 4px; }
+.home > .rivals { margin-top: auto; margin-bottom: 4px; }
 .home > .shelf { margin-top: auto; margin-bottom: auto; }
 .top-bar { display: flex; gap: 9px; align-items: center; }
 .top-bar .round { flex: none; }
-.top-bar .fm-door { margin-left: auto; padding: 0; overflow: hidden; }
+.top-bar .round { margin-left: auto; }
 @media (max-width: 400px) { .top-bar { gap: 6px; } .top-bar .pill { gap: 5px; padding: 0 8px; font-size: 16px; } }
 .pill {
   display: flex;
@@ -31,7 +33,7 @@
 
 .title { text-align: center; }
 .title h1 {
-  font-size: clamp(38px, 11.6vw, 58px);
+  font-size: clamp(34px, 10.4vw, 54px);
   line-height: 1;
   background: linear-gradient(color-mix(in srgb, var(--foil) 40%, #fff), var(--foil) 55%, color-mix(in srgb, var(--foil) 70%, #7a3c00));
   -webkit-background-clip: text;
@@ -41,7 +43,7 @@
 }
 
 /* ---- The shelf of curios ---- */
-.shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 0; padding: 0 2px 14px; }
+.shelf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 0; padding: 0 2px 14px; }
 .shelf .curio { position: relative; display: grid; grid-template-rows: 72px auto; justify-items: center; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; container-type: inline-size; -webkit-tap-highlight-color: transparent; }
 /* The thing, standing on the board, its shadow under it. */
 .sh-obj { position: relative; width: 100%; height: 72px; display: grid; place-items: end center; transition: translate 0.12s; }
@@ -51,41 +53,31 @@
 .sh-fortune .sh-obj { --h: 70px; --sw: 40px; }
 .sh-shop .sh-obj { --h: 68px; --sw: 54px; }
 .sh-forge .sh-obj { --h: 71px; --sw: 30px; }
-.sh-race .sh-obj { --h: 62px; --sw: 62px; }
+.sh-decks .sh-obj { --h: 66px; --sw: 50px; }
 /* The light behind the card while it waits. */
 .sh-obj::before { content: ""; position: absolute; left: 50%; top: 2px; width: 86px; height: 86px; margin-left: -43px; border-radius: 50%; opacity: 0;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--seal) 70%, var(--foil)), color-mix(in srgb, var(--seal) 30%, transparent) 55%, transparent); }
-:is(.sh-fortune, .sh-race).waiting .sh-obj::before { opacity: 0.55; animation: shGlow 3.2s ease-in-out infinite; }
+:is(.sh-fortune, .sh-decks).waiting .sh-obj::before { opacity: 0.55; animation: shGlow 3.2s ease-in-out infinite; }
 @keyframes shGlow { 50% { opacity: 0.85; } }
 /* The shelf: its top, then its front edge with the plate set in it. One
-   piece per tile, so the three of a row join into one board. */
+   piece per tile, so that they join into one board. */
 .sh-shelf { position: relative; width: 100%; height: 25px; display: grid; place-items: center; z-index: 2;
   background: linear-gradient(180deg, color-mix(in srgb, var(--foil2) 70%, var(--aBodyL)) 0 4px, var(--foil) 4px 5.5px, var(--aBody) 5.5px calc(100% - 2px), var(--aBodyD) calc(100% - 2px));
   box-shadow: 0 4px 0 var(--jet); }
-.shelf .curio:nth-child(3n+1) .sh-shelf { border-radius: 3px 0 0 3px; }
-.shelf .curio:nth-child(3n) .sh-shelf { border-radius: 0 3px 3px 0; }
-/* Its corbels, under the two ends of each shelf. */
-.sh-shelf::after { content: none; position: absolute; top: 100%; width: 9px; height: 11px; background: linear-gradient(135deg, var(--foil2) 50%, transparent 51%); filter: drop-shadow(0 1px 0 var(--jet)); }
-.shelf .curio:nth-child(3n+1) .sh-shelf::after { content: ""; left: 8px; }
-.shelf .curio:nth-child(3n) .sh-shelf::after { content: ""; right: 8px; transform: scaleX(-1); }
-/* Four or five things on it, once Multiplayer and the Moon Forge are open. */
-.shelf.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.shelf.five { grid-template-columns: repeat(5, minmax(0, 1fr)); padding-inline: 0; }
-.shelf:is(.four, .five) .sh-obj::before { width: 72px; height: 72px; margin-left: -36px; }
-.shelf:is(.four, .five) .sh-long { display: none; }
-.shelf:is(.four, .five) .sh-name { font-size: clamp(12px, 15cqw, 15.5px); }
-.shelf:is(.four, .five) .curio .sh-shelf { border-radius: 0; }
-.shelf:is(.four, .five) .curio .sh-shelf::after { content: none; }
-.shelf:is(.four, .five) .curio:first-child .sh-shelf { border-radius: 3px 0 0 3px; }
-.shelf:is(.four, .five) .curio:last-child .sh-shelf { border-radius: 0 3px 3px 0; }
-.shelf:is(.four, .five) .curio:first-child .sh-shelf::after { content: ""; left: 8px; right: auto; transform: none; }
-.shelf:is(.four, .five) .curio:last-child .sh-shelf::after { content: ""; left: auto; right: 8px; transform: scaleX(-1); }
-.shelf.five .sh-name { font-size: clamp(10.5px, 16cqw, 15.5px); letter-spacing: 0; }
-.shelf.five .sh-plate { max-width: 100%; padding-inline: 2px; }
+.shelf .curio:first-child .sh-shelf { border-radius: 3px 0 0 3px; }
+.shelf .curio:last-child .sh-shelf { border-radius: 0 3px 3px 0; }
+/* Its corbels, under the two ends. */
+.shelf .curio:is(:first-child, :last-child) .sh-shelf::after { content: ""; position: absolute; top: 100%; width: 9px; height: 11px; background: linear-gradient(135deg, var(--foil2) 50%, transparent 51%); filter: drop-shadow(0 1px 0 var(--jet)); }
+.shelf .curio:first-child .sh-shelf::after { left: 8px; }
+.shelf .curio:last-child .sh-shelf::after { right: 8px; transform: scaleX(-1); }
+/* Short names while it holds more things than a narrow phone has room for, and five once the Moon Forge is open. */
+.sh-long { display: none; }
+.shelf.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.shelf .sh-obj::before { --glow: min(72px, 100cqi); width: var(--glow); height: var(--glow); margin-left: calc(var(--glow) / -2); }
 .shelf.five .sh-obj > svg { max-width: 100%; }
-.shelf.five .sh-obj::before { width: 56px; height: 56px; margin-left: -28px; }
+@media (min-width: 560px) { .sh-long { display: inline; } }
 .sh-plate { margin-top: 4px; padding: 1px 4px 2px; max-width: calc(100% - 4px); background: var(--jet); box-shadow: 0 -1px 0 var(--foil2), 0 1px 0 var(--foil2); transition: translate 0.12s, box-shadow 0.12s; }
-.sh-name { display: block; font: 400 clamp(11px, 12.9cqw, 15.5px)/1.15 var(--display); color: var(--foil); letter-spacing: 0.02em; white-space: nowrap; text-shadow: 0 1px 0 var(--jet); }
+.sh-name { display: block; font: 400 clamp(12.4px, 15cqw, 15.5px)/1.15 var(--display); color: var(--foil); letter-spacing: 0.02em; white-space: nowrap; text-shadow: 0 1px 0 var(--jet); }
 .shelf .curio:active .sh-obj { translate: 0 2px; }
 .shelf .curio:active .sh-plate { translate: 0 1px; box-shadow: 0 -1px 0 var(--foil), 0 1px 0 var(--foil), inset 0 0 0 1px var(--foil2); }
 .shelf .curio:focus-visible { outline: none; }
@@ -101,11 +93,8 @@
   --aNight: color-mix(in srgb, var(--card) 55%, #000);
   --aLight: color-mix(in srgb, var(--foil) 26%, #fff);
   --aLine: var(--jet);
-  --aIron: color-mix(in srgb, var(--card2) 62%, #000);
-  --aIronL: color-mix(in srgb, var(--card2) 55%, var(--text) 25%);
   --aGlassL: color-mix(in srgb, var(--text) 62%, transparent);
   --aBrew: color-mix(in srgb, var(--seal) 78%, #ff4f6d);
-  --aBrew2: color-mix(in srgb, var(--seal) 50%, #ffc2cf);
   --aWood: color-mix(in srgb, var(--foil) 22%, #4a2e1c);
   --aF1: #ff8a3d; --aF2: #ffc14d; --aF3: #fff3c4;
   --aShadow: rgba(0, 0, 0, 0.42);
@@ -137,16 +126,6 @@
 /* The flask */
 .m-art .gl { fill: color-mix(in srgb, var(--text) 10%, transparent); stroke: var(--aMetal); stroke-width: 1.3; stroke-linejoin: round; }
 .m-art .cork { fill: color-mix(in srgb, var(--aMetalD) 55%, var(--aWood)); stroke: var(--aLine); stroke-width: 0.6; }
-/* The cauldron */
-.m-art .ir { fill: var(--aIron); stroke: var(--aLine); stroke-width: 0.9; stroke-linejoin: round; }
-.m-art .irl { fill: none; stroke: var(--aIronL); stroke-width: 1.4; stroke-linecap: round; opacity: 0.8; }
-.m-art .rim { fill: var(--aMetalD); stroke: var(--aLine); stroke-width: 0.8; }
-.m-art .riml { fill: none; stroke: var(--aMetalL); stroke-width: 0.7; opacity: 0.8; }
-.m-art .brew { fill: var(--aBrew); }
-.m-art .brewl { fill: var(--aBrew2); opacity: 0.6; }
-.m-art .bp { fill: var(--aBrew2); stroke: color-mix(in srgb, var(--aBrew) 60%, #000); stroke-width: 0.4; transform-box: fill-box; transform-origin: 50% 100%; }
-.m-art .hbg { fill: color-mix(in srgb, var(--text) 9%, transparent); stroke: var(--aGlassL); stroke-width: 0.7; }
-
 /* The card on its stand: bright while a fortune waits, dim once it is drawn. */
 .curio:not(.waiting) > .sh-obj .m-card { filter: saturate(0.6) brightness(0.75); }
 
@@ -158,10 +137,6 @@
 @keyframes mTurn { to { rotate: 360deg; } }
 .m-art .tw { transform-box: fill-box; transform-origin: center; animation: mTwinkle 2.6s ease-in-out infinite; }
 @keyframes mTwinkle { 50% { opacity: 0.35; transform: scale(0.6) rotate(45deg); } }
-.m-art .bp { animation: mPop 2.2s ease-in infinite; }
-@keyframes mPop { 0%, 55% { transform: scale(0.4); opacity: 0; } 70% { opacity: 1; } 100% { transform: scale(1.2); opacity: 0; } }
-.m-art .hb { transform-box: fill-box; transform-origin: center; animation: mFloat 4s ease-in-out infinite; }
-@keyframes mFloat { 50% { transform: translateY(-2.5px); } }
 
 /* ---------- The tap: each object's own moment (.tap, about 0.8s) ---------- */
 .tap .m-art .ring { animation: mTurn 0.8s cubic-bezier(.2, .7, .3, 1); }
@@ -169,9 +144,9 @@
 @keyframes mFlare { 40% { transform: scale(1.35); } }
 .tap .m-art .fl { animation: mFlare2 0.25s ease-in-out 3 alternate; }
 @keyframes mFlare2 { to { transform: scale(1.3, 1.6); } }
-.tap .m-art .bp { animation-duration: 0.5s; }
-.tap .m-art .hb { animation: mHeartUp 0.8s ease-out; }
-@keyframes mHeartUp { 50% { transform: translateY(-7px) scale(1.15); } }
+/* The Market's house squashes down, then springs up. */
+.tap.sh-shop .sh-obj > svg { transform-origin: 50% 100%; animation: mSpring 0.7s ease-out; }
+@keyframes mSpring { 20% { transform: scale(1.1, 0.84); } 50% { transform: scale(0.94, 1.14); } 75% { transform: scale(1.03, 0.97); } }
 @media (prefers-reduced-motion: reduce) {
   .shelf *, .shelf *::before, .shelf *::after { animation: none !important; transition: none !important; }
 }

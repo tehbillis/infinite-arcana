@@ -14,7 +14,7 @@ const COMET = { special: 'cometRow' }, BOMB = { special: 'bomb' }, PRISM = { spe
 export const SPELLS = [
   { of: 'cometRow', name: 'Comet', make: 'Match four in a line.', text: 'Clears the whole row or column it points along.', picture: [COMET] },
   { of: 'bomb', name: 'Moon Bomb', make: 'Match five in an L or a T.', text: 'Clears every piece touching it.', picture: [BOMB] },
-  { of: 'prism', name: 'Prism', make: 'Match five in a line.', text: 'Clears every piece of the kind you swap it with.', picture: [PRISM] },
+  { of: 'prism', name: 'Prism', make: 'Match five in a line.', text: 'Clears every piece of the kind you swap it with. Tap it twice, and it takes whatever there is most of.', picture: [PRISM] },
   { of: 'raven', name: 'Raven', make: 'Match four in a square.', text: 'Clears the pieces beside it, then flies to whatever helps you most.', picture: [RAVEN], lesson: 'raven' },
 ];
 export const PAIRS = [
@@ -57,10 +57,10 @@ export function spellBook(player) {
   const powers = openPowerups(player), known = ({ lesson }) => !lesson || met(player, lesson);
   return [
     TUTORIAL.every(lesson => hasMet(player, lesson)) && el('section', { class: 'sp-part' }, el('h3', {}, 'Special pieces'),
-      el('p', {}, 'Swap one with any neighbour to set it off. Matches leave it alone, so you can save it, but a blast that reaches it sets it off too.'), el('ul', {}, SPELLS.filter(known).map(spell))),
+      el('p', {}, 'Swap one with any neighbour to set it off, or tap it twice. Matches leave it alone, so you can save it, but a blast that reaches it sets it off too.'), el('ul', {}, SPELLS.filter(known).map(spell))),
     met(player, 'pairings') && el('section', { class: 'sp-part' }, el('h3', {}, 'Better together'),
       el('p', {}, 'Swap two that are side by side.'), el('ul', {}, PAIRS.filter(known).map(spell))),
     powers.length > 0 && el('section', { class: 'sp-part' }, el('h3', {}, 'Powerups'),
-      el('p', {}, 'Tap one below the board. They never use up a move. Win more from the Daily Fortune, Moon Tasks and the Astral Reward, or brew them at the Apothecary.'), el('ul', {}, powers.map(one => power(one, player.powerups[one.id])))),
+      el('p', {}, 'Tap one below the board. They never use up a move. Win more from the Daily Fortune, Moon Tasks and the Astral Reward, or brew them at the Market.'), el('ul', {}, powers.map(one => power(one, player.powerups[one.id])))),
   ].filter(Boolean);
 }

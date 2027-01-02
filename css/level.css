@@ -5,14 +5,14 @@
    the card itself takes touches; one beside it reaches the board and sends the
    card away. ---- */
 .sc {
-  position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; padding: 8px 18px 20px; pointer-events: none;
+  position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; padding: calc(8px + var(--safe-top)) 18px calc(20px + var(--safe-bottom)); pointer-events: none;
   background: color-mix(in srgb, var(--jet) 58%, transparent); animation: fade 0.3s; transition: background 0.3s, opacity 0.2s;
 }
 .sc-card { position: relative; width: min(100%, 346px); pointer-events: auto; animation: scDeal 0.5s cubic-bezier(.2, .8, .3, 1.1) both; }
 .sc-turn { position: relative; animation: scTurn 0.6s linear 0.4s both; }
 /* A solid card over the face: it shows until the turn reaches the card's edge. */
 .sc-back { --frame: 4px; position: absolute; inset: 0; opacity: 0; pointer-events: none; animation: scBack 0.6s linear 0.4s both; }
-.sc-face { max-height: calc(100dvh - 34px); align-items: center; }
+.sc-face { max-height: calc(var(--room) - 34px); align-items: center; }
 .sc-face > :not(.card-pic) { flex: none; }
 .sc-face > .card-pic { flex: 0 1 226px; min-height: 84px; }
 .sc-goals { display: grid; gap: 2px; margin-top: 4px; }

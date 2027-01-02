@@ -16,7 +16,10 @@ const EMBLEMS = [
   'moose', 'ram', 'goat', 'highland', 'bear', 'badger', 'raccoon', 'redPanda', 'otter', 'hedgehog',
   'squirrel', 'hare', 'mouse', 'panther', 'lynx', 'tiger', 'lion', 'snow', 'ginger', 'snowy',
   'raven', 'falcon', 'peacock', 'swan', 'robin', 'bat', 'moth', 'spider', 'toad', 'snake',
-  'salamander', 'tortoise', 'axolotl', 'octopus', 'snail', 'dragon', 'unicorn', 'phoenix', 'jackalope', 'cerberus',
+  'salamander', 'tortoise', 'axolotl', 'octopus', 'snail', 'slug',
+  'platypus', 'sasquatch', 'yeti', 'mothman', 'jersey', 'hodag', 'chupacabra', 'visitor', 'crawlers', 'squonk',
+  'nessie', 'nessieNap', 'dreamer', 'broth', 'starCaller',
+  'dragon', 'unicorn', 'phoenix', 'jackalope', 'cerberus',
 ];
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0, O, 1 or I to mix up
 const BOARD_SIZE = 50;

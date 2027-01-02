@@ -15,10 +15,10 @@ test('a theme goes on at once, everywhere, and is kept', async () => {
   const orb = await picture(page, '.orb-piece canvas');
   const seen = new Set([orb]);
   for (const { id, name } of THEMES.slice(1)) {
-    await page.click('[aria-label=Settings]');
-    await page.click('text=Choose your pieces');
-    await page.click(`.theme:has-text("${name}")`);
-    await page.click('text=Done');
+    await page.click('.sh-shop');
+    await page.click('[data-sign=themes]');
+    await page.click(`[aria-label="Put on ${name}"]`);
+    await page.click('.market [aria-label=Back]');
     seen.add(await picture(page, '.orb-piece canvas'));
     assert.equal((await savedPlayer(page)).theme, id);
   }
@@ -26,9 +26,11 @@ test('a theme goes on at once, everywhere, and is kept', async () => {
   await page.reload();
   await page.waitForSelector('main:not([hidden])');
   assert.ok(seen.has(await picture(page, '.orb-piece canvas')) && await picture(page, '.orb-piece canvas') !== orb);
-  await page.click('[aria-label=Settings]');
-  await page.click('text=Choose your pieces');
-  assert.equal(await page.locator('[name=theme]:checked').getAttribute('value'), THEMES.at(-1).id);
+  await page.click('.sh-shop');
+  await page.click('[data-sign=themes]');
+  assert.equal(await page.locator('.th-card.on').getAttribute('data-theme'), THEMES.at(-1).id);
+  const shown = await Promise.all(THEMES.map(({ id }) => picture(page, `[data-theme=${id}] canvas`)));
+  assert.equal(new Set(shown).size, THEMES.length, 'each card shows its own pieces');
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -48,8 +50,8 @@ test('the board wears the chosen theme', async () => {
 });
 
 const openThemes = async page => {
-  await page.click('[aria-label=Settings]');
-  await page.click('text=Choose your pieces');
+  await page.click('.sh-shop');
+  await page.click('[data-sign=themes]');
 };
 const cost = THEME_PRICES.friends;
 
@@ -74,12 +76,12 @@ test('themes not bought can be tried once, and buying asks first', async () => {
   const { page, errors } = await openGame({ player: aPlayer({ unlocked: 12, stardust: cost }) });
   const orb = await picture(page, '.orb-piece canvas');
   await openThemes(page);
-  assert.equal(await page.locator('.for-sale .button:disabled').count(), 2, 'the dearer two are out of reach');
+  assert.equal(await page.locator('.th-card .mk-buy:disabled').count(), 2, 'the dearer two are out of reach');
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/themes.png` });
   await page.click('[aria-label="Try Gilded enamel for a level"]');
   assert.equal(await page.locator('[aria-label="Try Gilded enamel for a level"]').count(), 0);
   assert.notEqual(await picture(page, '.orb-piece canvas'), orb);
-  await page.click('.theme:has-text("Tarot foil")');
+  await page.click('[aria-label="Put on Tarot foil"]');
   assert.equal(await picture(page, '.orb-piece canvas'), orb);
   assert.equal(await page.locator('[aria-label="Try Gilded enamel for a level"]').count(), 0, 'one try each');
   await page.click(`[aria-label="Buy Storybook friends for ${cost} stardust"]`);

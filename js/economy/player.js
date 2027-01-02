@@ -4,6 +4,7 @@ import { LIVES, START_GIFT } from '../config.js';
 import { newBrew } from './brew.js';
 import { newCharms } from './charms.js';
 import { earlier } from './days.js';
+import { newDecks } from './decks.js';
 import { newFamiliars } from './familiars.js';
 import { newForge } from './forge.js';
 import { POWERUPS } from './powerups.js';
@@ -39,6 +40,7 @@ export function newPlayer(id, { now }) {
     charms: newCharms(), // sent by friends (charms.js)
     familiars: newFamiliars(), // which are theirs, and the one shown (familiars.js)
     skippedLesson: false, // whether they have ever skipped one (levels/lessons.js)
+    decks: newDecks(), // tarot decks after the first, and the one in use (decks.js)
     // Add new fields here, at the end, or a sound save from before them is taken for a damaged one.
   };
 }
@@ -77,6 +79,7 @@ const CHECKS = {
   familiars: v => isObject(v) && Array.isArray(v.owned) && (v.chosen === null || v.owned.includes(v.chosen)),
   settings: v => isObject(v) && ['sound', 'music', 'haptics', 'hints', 'lessons'].every(k => typeof v[k] === 'boolean'),
   skippedLesson: v => typeof v === 'boolean',
+  decks: v => isObject(v) && isObject(v.painted) && Object.values(v.painted).every(isCount) && isCount(v.waiting) && typeof v.shown === 'string' && (v.working === null || typeof v.working === 'string'),
 };
 
 // Keep every part of a save that makes sense and start the rest afresh, so

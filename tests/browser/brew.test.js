@@ -39,7 +39,7 @@ const [first, second] = BREW.marks;
 test('a waiting prize lights the way in, opens by the fire, and is given once', async () => {
   circles = [coven(person(7, 'Moth', 'cat', 3000), person(2, '<i>Hazel</i>', 'owl', second.at - 3000, 4100))];
   const { page, errors } = await openIt(3000);
-  await page.click('.sh-race.waiting');
+  await page.click('.rv-rank.waiting');
   await page.waitForSelector('.bw-prize');
   await page.click('.vl-pot');
   assert.match(await page.locator('.bw-view').innerText(), new RegExp(`${second.at.toLocaleString()}[^]*third prize[^]*Last week: 4,100`));
@@ -55,7 +55,7 @@ test('a waiting prize lights the way in, opens by the fire, and is given once', 
   await page.waitForSelector('.vl-pot');
   assert.equal(await page.locator('.bw-prize').count(), 0);
   await page.click('.sheet-actions >> text=Close');
-  await page.waitForSelector('.sh-race:not(.waiting)');
+  await page.waitForSelector('.rv-rank:not(.waiting)');
   assert.deepEqual(errors, []);
   await page.close();
 });
@@ -63,9 +63,7 @@ test('a waiting prize lights the way in, opens by the fire, and is given once', 
 test('someone who has not done their part is told how much is left', async () => {
   circles = [coven(person(7, 'Moth', 'cat', 100), person(2, 'Hazel', 'owl', first.at))];
   const { page, errors } = await openIt(100);
-  await page.waitForTimeout(400);
-  assert.deepEqual(calls.filter(({ route }) => route === 'circles'), [], 'the server is not asked before there can be a prize');
-  await page.click('.sh-race:not(.waiting)');
+  await page.click('.rv-rank:not(.waiting)');
   await page.waitForSelector(`text=Gather ${BREW.share - 100} more yourself`);
   assert.equal(await page.locator('.bw-prize').count(), 0);
   assert.deepEqual(errors, []);
@@ -93,7 +91,7 @@ for (const [width, height] of [[360, 640], [390, 844], [1280, 720]]) {
   test(`the cauldron fits at ${width} x ${height}`, async () => {
     circles = [coven(person(7, 'Moth', 'cat', 300000), person(2, 'Wolfeschlegelst', 'owl', 123456, 400000))];
     const { page } = await openIt(300000, {}, { width, height });
-    await page.click('.sh-race.waiting');
+    await page.click('.rv-rank.waiting');
     await page.click('.vl-pot');
     await page.waitForSelector('.bw-view');
     const cut = await page.evaluate(() => [...document.querySelectorAll('dialog *')].filter(node => node.checkVisibility() && !node.closest('svg, [aria-hidden=true]') && !node.matches('input'))

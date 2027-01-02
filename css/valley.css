@@ -1,6 +1,6 @@
 /* The valley (js/screens/valley.js, circles.js, duel.js): three places side by side. */
 
-.race.in-valley { height: min(calc(100dvh - 24px), 860px); }
+.race.in-valley { height: min(calc(var(--room) - 24px), 860px); }
 .race.in-valley > h2 { margin-bottom: 0; }
 .in-valley .sheet-body { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; padding: 0 0 6px; }
 .in-valley .sheet-body > .rc-said { flex: none; margin: 6px 14px 0; }

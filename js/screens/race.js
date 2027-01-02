@@ -103,14 +103,14 @@ export function openRace(app, where = 'group') {
     ]);
     sheet.setActions([
       { label: racer ? 'Save' : 'Join in', primary: true, stays: true, run: save },
-      racer ? { label: 'Back', stays: true, run: () => valley.draw() } : { label: 'Not now' },
+      racer ? { label: 'Back', back: true, stays: true, run: () => valley.draw() } : { label: 'Not now' },
     ]);
   }
 
   function confirmLeave() {
     show([el('p', {}, 'Your name and scores come off every board, and any group you made is deleted. Your levels, stars and stardust stay as they are.')]);
     sheet.setActions([
-      { label: 'Stay', primary: true, stays: true, run: () => valley.draw() },
+      { label: 'Stay', primary: true, back: true, stays: true, run: () => valley.draw() },
       { label: 'Leave', stays: true, run: () => busy(async () => {
         await racing.leave();
         profile.update(leaveRace);
@@ -128,7 +128,7 @@ export function openRace(app, where = 'group') {
     const act = (route, body) => busy(async () => showCharms(await racing.circles(route, body)));
     const sender = charmSender(app, { circles, send, act, say });
     show(sender.nodes);
-    sheet.setActions([{ label: 'Back', primary: true, stays: true, run: () => valley.open() }]);
+    sheet.setActions([{ label: 'Back', primary: true, back: true, stays: true, run: () => valley.open() }]);
   }
 
   // ---- Into the valley ----

@@ -1,6 +1,6 @@
-// The familiar shop: every familiar in the player's own theme. Tapping one
-// opens it, to buy, or to choose where it is shown.
-import { FAMILIARS, FAMILIAR_GROUPS, buyFamiliar, chooseFamiliar, familiar, familiarToShow, ownsFamiliar } from '../economy/familiars.js';
+// Familiars, a stall in the Market: every one in the player's own theme.
+// Tapping one opens it, to buy, or to choose where it is shown.
+import { FAMILIARS, FAMILIAR_GROUPS, buyFamiliar, chooseFamiliar, familiar, ownsFamiliar } from '../economy/familiars.js';
 import { changeRacer } from '../economy/race.js';
 import { artIcon } from '../view/artIcon.js';
 import { roomPicture } from '../view/card.js';
@@ -14,8 +14,8 @@ const HOME = { id: null, name: 'Cat and owl', words: 'Your first friends. The ow
 
 const purse = player => el('p', { class: 'fm-purse' }, 'You have ', price(player.stardust.toLocaleString()));
 
-export function openFamiliars({ profile, sound }) {
-  const body = el('div', {});
+export function familiarStall({ profile, sound }) {
+  const body = el('div', { class: 'fm-stall' });
   const isTheirs = id => id === null || ownsFamiliar(profile.player, id);
 
   function tile({ id, name, rarity = 'friend', price: cost }) {
@@ -28,7 +28,7 @@ export function openFamiliars({ profile, sound }) {
   function show() {
     const { owned } = profile.player.familiars, mine = FAMILIARS.filter(({ id }) => owned.includes(id));
     const group = (name, list) => el('section', { class: 'fm-group' }, el('h3', {}, name), el('div', { class: 'fm-tiles' }, list.map(tile)));
-    body.replaceChildren(purse(profile.player), el('p', { class: 'muted small' }, 'A familiar celebrates your wins with you, and can be your emblem in Multiplayer.'),
+    body.replaceChildren(el('p', {}, 'Familiars celebrate your wins, turn up on boards to be guided home, and can be your emblem in Multiplayer.'),
       group('Yours', [HOME, ...mine]), ...FAMILIAR_GROUPS.map(({ name, familiars }) => group(name, familiars.filter(({ id }) => !owned.includes(id)))).filter(section => section.querySelector('.fm-tile')));
   }
 
@@ -62,8 +62,5 @@ export function openFamiliars({ profile, sound }) {
   }
 
   show();
-  openSheet({ title: 'Familiars', className: 'familiars', body: [body], actions: [{ label: 'Done', primary: true }] });
+  return body;
 }
-
-// The way in from home: whoever is with the player.
-export const companion = player => artIcon({ familiar: familiarToShow(player) }, 40);

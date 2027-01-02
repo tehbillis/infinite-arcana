@@ -11,7 +11,7 @@ import { openGates } from './gates.js';
 import { allGoalsMet, familiarsHome, openGoals, progressGoals } from './goals.js';
 import { findGroups, groupsMade } from './matching.js';
 import { isFullMoon, moonPhase, movesToFullMoon } from './moon.js';
-import { hasLegalMove, isLegalSwap, isSpecialSwap } from './moves.js';
+import { canSetOff, hasLegalMove, isLegalSwap, isSpecialSwap } from './moves.js';
 import { creep } from './nightshade.js';
 import { refill } from './refill.js';
 import { createRng, hash } from './rng.js';
@@ -46,7 +46,7 @@ export function createGame({ layout, kinds, boardSeed, fallSeed, goals = [], mov
   };
 }
 
-const ACTIONS = { swap: playSwap, athame: playAthame, broom: playBroom, cauldron: playCauldron, moonCharm: playMoonCharm, wands: playWands, moreMoves: playMoreMoves, opening: playOpening };
+const ACTIONS = { swap: playSwap, setOff: playSetOff, athame: playAthame, broom: playBroom, cauldron: playCauldron, moonCharm: playMoonCharm, wands: playWands, moreMoves: playMoreMoves, opening: playOpening };
 
 export function play(state, action) {
   const run = ACTIONS[action.type];
@@ -72,22 +72,38 @@ const newPiece = (turn, kind, special = null) => ({ id: turn.state.nextId++, kin
 
 // ---- Actions ----
 
+// Counts a move and turns the moon. Returns whether the move is made under a Full Moon.
+function spendMove({ state, events }) {
+  const blessed = state.moonDial && isFullMoon(state.moon);
+  state.moves++;
+  state.movesLeft--;
+  if (state.moonDial) {
+    state.moon++;
+    events.push({ type: 'moonTurned', phase: moonPhase(state.moon), wasFull: blessed });
+  }
+  return blessed;
+}
+
 function playSwap(state, action) {
   const { a, b } = action;
   if (state.status !== 'playing' || !isLegalSwap(state, a, b)) return reject(state, action);
   const turn = beginTurn(state), next = turn.state;
   next.pieces = swapped(state.pieces, a, b);
-  next.moves++;
-  next.movesLeft--;
   turn.events.push({ type: 'swapped', a, b });
-
-  const blessed = state.moonDial && isFullMoon(state.moon);
-  if (state.moonDial) {
-    next.moon++;
-    turn.events.push({ type: 'moonTurned', phase: moonPhase(next.moon), wasFull: blessed });
-  }
+  const blessed = spendMove(turn);
   const first = isSpecialSwap(next, a, b) ? specialSwap(turn, a, b, blessed) : matchClearing(turn, groupsMade(next, [b, a]), { moved: [b, a], blessed });
   cascade(turn, first);
+  return finishTurn(turn, { isMove: true });
+}
+
+// A special piece goes off where it stands.
+function playSetOff(state, action) {
+  const { at } = action;
+  if (state.status !== 'playing' || !canSetOff(state, at)) return reject(state, action);
+  const turn = beginTurn(state);
+  turn.events.push({ type: 'setOff', at });
+  spendMove(turn);
+  cascade(turn, clearingOf({ hits: hitsOn([at]) }));
   return finishTurn(turn, { isMove: true });
 }
 

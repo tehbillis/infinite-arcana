@@ -5,7 +5,7 @@ import { hiddenPeople } from '../economy/duel.js';
 import { fullest, gatheredThisWeek, prizeWaiting } from '../economy/brew.js';
 import { isUnderway } from '../economy/journey.js';
 import { totalStars } from '../economy/player.js';
-import { lastWeekOf, leaveRace, thisWeek, weekOf } from '../economy/race.js';
+import { lastWeekOf, leaveRace, standsIn, thisWeek, weekOf } from '../economy/race.js';
 import { readClock } from './clock.js';
 import { ask, hasServer } from './together.js';
 
@@ -18,7 +18,8 @@ function friendsIn(circles) {
 // playId(): the number the player's anonymous play data is under, if it is on.
 export function createRacing(profile, playId = () => null) {
   let sent = '', waiting = null, going = null; // going: { text, done }, what is on its way now
-  let seen = null; // the circles when last looked at: { week, at, friends, now, last }, the last two being their fullest cauldrons
+  let seen = null; // the circles when last looked at: { week, at, all, friends, now, last }, the last two being their fullest cauldrons
+  let boardAt = -Infinity, overall = null; // where the player stands among everyone: { rank, of }
   let postAt = -Infinity; // when charms were last asked about, answered or not
   let post = null; // the charms then: { waiting: [{ id, what, name, emblem }], sent: ids sent one today }
   let duelAt = -Infinity, duel = null; // the same, for the week's duel; null from a server without them
@@ -77,7 +78,7 @@ export function createRacing(profile, playId = () => null) {
     await send();
     const { now } = readClock(), week = weekOf(now);
     const { circles: all } = await asRacer(action, { period: week, last: lastWeekOf(now), ...body });
-    seen = { week, at: now, friends: friendsIn(all), ...fullest(all) };
+    seen = { week, at: now, all, friends: friendsIn(all), ...fullest(all) };
     return all;
   }
 
@@ -128,6 +129,25 @@ export function createRacing(profile, playId = () => null) {
       if (racer() && hasServer() && !seenLately()) await circles().catch(() => {});
       return this.friends();
     },
+    // Where the player stands this week by new stars: in their first group if
+    // anyone else is in it, or else among everyone. { group, rank, of }, where
+    // rank is null before their first star, or null if it isn't known.
+    standing() {
+      if (!racer()) return null;
+      const { now } = readClock(), circle = seen?.week === weekOf(now) && seen.all.find(({ members }) => members.length > 1);
+      if (circle) return { group: circle.name, ...standsIn(circle.members, thisWeek(profile.player, now).stars) };
+      return overall && { group: null, ...overall };
+    },
+    async findStanding() {
+      if (racer() && hasServer() && !profile.player.race.invite) {
+        await this.findFriends();
+        if (!this.standing()?.group && readClock().now - boardAt >= RACE.lookEvery) {
+          boardAt = readClock().now;
+          await this.everyone('stars').catch(() => {});
+        }
+      }
+      return this.standing();
+    },
     // Charms between friends. A server from before there were any refuses the
     // question, and then there are none and none can be sent.
     charms: () => (racer() && post) || { waiting: [], sent: [] },
@@ -154,8 +174,9 @@ export function createRacing(profile, playId = () => null) {
     // what: 'stars' or 'weekly'.
     async everyone(what) {
       await send();
-      const { now } = readClock();
-      return asRacer('board', { what, period: weekOf(now), last: lastWeekOf(now) });
+      const { now } = readClock(), board = await asRacer('board', { what, period: weekOf(now), last: lastWeekOf(now) });
+      if (what === 'stars') overall = { rank: board.you?.rank || null, of: board.racers || 0 };
+      return board;
     },
   };
 }

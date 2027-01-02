@@ -19,12 +19,13 @@ import { tellAboutPlayData } from './screens/playData.js';
 import { createPlayScreen } from './screens/play.js';
 import { practiceBoard } from './screens/practice.js';
 import { applySettings } from './screens/settings.js';
-import { openSheet, sheetIsOpen } from './screens/sheet.js';
+import { goBackInSheet, openSheet, sheetIsOpen } from './screens/sheet.js';
 import { openRace } from './screens/race.js';
 import { createStarMap } from './screens/starMap.js';
 import { offerTheme } from './screens/themes.js';
 import { weeklyMoon } from './screens/weekly.js';
 import { createSound } from './services/audio.js';
+import { watchBack } from './services/back.js';
 import { readClock } from './services/clock.js';
 import { createHaptics } from './services/haptics.js';
 import { createLevelMaker } from './services/levelMaker.js';
@@ -35,6 +36,7 @@ import { takeChallenge, takeInvite } from './services/share.js';
 import { openStorage, protectProgress } from './services/storage.js';
 import { watchForUpdates } from './services/updates.js';
 import { paints } from './view/art/cardArt.js';
+import { useDeckArt } from './view/deckArt.js';
 import { charmPaints } from './view/charms/kit.js';
 import { button, el, painted } from './view/dom.js';
 import { themeOf, useTheme, wornTheme } from './view/pieceArt.js';
@@ -55,6 +57,7 @@ const levelMaker = createLevelMaker(), playData = createPlayData(profile, device
 const app = { storage, profile, sound: createSound(), haptics: createHaptics(), racing: createRacing(profile, playData.id), playData, levelMaker, playLevel, goHome, openMap, practise, playWeekly, playForged, restart: () => location.reload() };
 
 useTheme(themeToWear(profile.player));
+useDeckArt(profile.player.decks.shown);
 await document.fonts.load('20px "IM Fell English SC"').catch(() => {}); // the fallback font will do
 const home = createHome(app), playScreen = createPlayScreen(app), starMap = createStarMap(app);
 document.body.append(painted('div', 'paints', paints + charmPaints), createSky(), home.root, starMap.root, playScreen.root);
@@ -198,6 +201,13 @@ function resume() {
   }
 }
 
+// What the phone's back button does here.
+function goBack() {
+  if (sheetIsOpen()) goBackInSheet();
+  else if (!playScreen.root.hidden) playScreen.leave();
+  else if (!starMap.root.hidden) goHome();
+}
+
 for (const type of ['pointerdown', 'pointerup', 'keydown']) addEventListener(type, () => app.sound.unlock());
 document.addEventListener('visibilitychange', () => {
   app.sound.setHidden(document.hidden);
@@ -211,6 +221,7 @@ addEventListener('hashchange', lookForLinks);
 takeLinks();
 resume();
 if (invited && !sheetIsOpen()) meetInvite();
+watchBack({ places: [home.root, starMap.root, playScreen.root], isRoot: () => !home.root.hidden && !sheetIsOpen(), goBack });
 keepForOffline();
 // Shown on the menus only (css/home.css). Every file is asked for afresh on the way back in.
 watchForUpdates(() => document.body.append(button('✨ New version ready: tap to update', app.restart, { class: 'button primary update-notice' })));

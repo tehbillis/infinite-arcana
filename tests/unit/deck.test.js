@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DECK, cardOfLevel, countPainted, isPainted } from '../../js/economy/deck.js';
+import { DECK, countPainted, isPainted, levelOfCard } from '../../js/economy/deck.js';
 import { TAROT } from '../../js/economy/fortune.js';
 
 test('each Full Moon paints the next card, until the deck is whole', () => {
-  assert.deepEqual([10, 20, 220].map(n => cardOfLevel(n).name), ['The Fool', 'The Magician', 'The World']);
-  assert.deepEqual([9, 11, 230].map(cardOfLevel), [null, null, null]);
+  assert.deepEqual([0, 1, DECK.length - 1].map(levelOfCard), [10, 20, 220]);
+  assert.deepEqual([0, 1, DECK.length - 1].map(i => DECK[i].name), ['The Fool', 'The Magician', 'The World']);
 });
 
 test('Full Moons beaten before there was a deck count', () => {

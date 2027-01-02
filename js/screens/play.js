@@ -7,18 +7,21 @@
 //                    lesson, scoring: true where only the score counts;
 //                    noPowers: true where there are no powerups
 //   start            the state to begin from; gift: a powerup to point out
+//   company          the player's familiars, to stand in for the cat and the owl
 //   player()         whose powerups are in the bar
 //   card(state, act) for openingCard.js; act(action) plays one as the card goes
-//   tip(state)       { text, move: { a, b }, target, wantsPower }, all optional
+//   tip(state)       { text, move: { a, b }, press, target, wantsPower }, all
+//                    optional; press: the cell of a special piece to tap twice
 //   allows(action, state), save(action, after, events), isOver(state)
 //   over(state, saved, table), lost(state, resume, table), leave(state)
 //   onEmpty(id, ready)  when a powerup has run out
 import { FEEL } from '../config.js';
 import { areNeighbours, colOf, rowOf } from '../core/board.js';
-import { suggestMove } from '../core/moves.js';
+import { canSetOff, suggestMove } from '../core/moves.js';
 import { play } from '../core/play.js';
 import { powerup } from '../economy/powerups.js';
 import { createBoardView } from '../view/boardView.js';
+import { keepCompany } from '../view/company.js';
 import { el } from '../view/dom.js';
 import { createEffects } from '../view/effects.js';
 import { attachInput } from '../view/input.js';
@@ -30,7 +33,7 @@ import { createOpeningCard } from './openingCard.js';
 import { createPowerBar } from './powerBar.js';
 import { sheetIsOpen } from './sheet.js';
 
-const KEYBOARD_HELP = 'Game board. Arrow keys move, Enter picks up a piece, then an arrow swaps it. With a powerup ready, Enter uses it; a Broom goes down instead of across with Shift and Enter.';
+const KEYBOARD_HELP = 'Game board. Arrow keys move, Enter picks up a piece, then an arrow swaps it; Enter again sets off a special piece, and Escape puts any piece down. With a powerup ready, Enter uses it; a Broom goes down instead of across with Shift and Enter.';
 
 export function createPlayScreen(app) {
   const { sound, haptics } = app;
@@ -53,8 +56,10 @@ export function createPlayScreen(app) {
   const input = attachInput(canvas, view, {
     getState: () => state,
     canSwap,
+    canSetOff: id => setsOff(id),
     onStuck: () => hint(),
     onSwap: (idA, idB) => request(() => swapOf(idA, idB)),
+    onSetOff: id => request(() => setOffOf(id)),
     onPick: (at, down) => request(() => powerAt(at, down)),
     isPicking: () => powers.ready() !== null && !isReady('pair'), // a pair is swapped by hand
     isAiming: () => isReady('line'),
@@ -70,6 +75,7 @@ export function createPlayScreen(app) {
 
   function open(next) {
     session = next;
+    keepCompany(session.company || []);
     restart();
     if (state.status === 'lost') lose();
     else card.show(session.card(state, action => request(() => action)));
@@ -106,9 +112,9 @@ export function createPlayScreen(app) {
   const isReady = aim => !!powers.ready() && powerup(powers.ready()).aim === aim;
 
   function showTip() {
-    const ready = powers.ready(), { text = '', move, target = null } = session.tip(state);
+    const ready = powers.ready(), { text = '', move, press = null, target = null } = session.tip(state);
     tip.textContent = ready && !session.practice ? powerup(ready).prompt : text;
-    view.setHighlights(ready && !move ? [target].filter(cell => cell !== null) : move ? [move.a, move.b] : []);
+    view.setHighlights((move ? [move.a, move.b] : [ready ? target : press]).filter(cell => cell !== null));
   }
 
   // ---- Taking a turn ----
@@ -137,6 +143,18 @@ export function createPlayScreen(app) {
     view.putBack(idA);
     playback.wiggle(idA, 1, 0); // cleared or parted while the board settled
     return null;
+  }
+
+  // Two taps on a special piece set it off. While the board settles, any may be asked for.
+  function setsOff(id) {
+    const at = state.pieces.findIndex(piece => piece?.id === id);
+    if (powers.ready() || (!busy && at < 0)) return false;
+    return busy ? !!view.actor(id)?.piece.special : canSetOff(state, at) && session.allows({ type: 'setOff', at }, state);
+  }
+
+  function setOffOf(id) {
+    const at = state.pieces.findIndex(piece => piece?.id === id);
+    return at >= 0 && canSetOff(state, at) ? allowed({ type: 'setOff', at }) : null; // unless it went off by itself
   }
 
   function powerAt(at, down) {
@@ -187,7 +205,7 @@ export function createPlayScreen(app) {
   // ---- What the screen shows as events play ----
 
   function onEvent(event) {
-    if (event.type === 'swapped') hud.setMoves(state.movesLeft);
+    if (event.type === 'swapped' || event.type === 'setOff') hud.setMoves(state.movesLeft);
     if (event.type === 'moonTurned') {
       const full = hud.setMoon(state);
       view.setFullMoon(full);
@@ -242,8 +260,9 @@ export function createPlayScreen(app) {
   // ---- Every frame ----
 
   function hint() {
-    const { move: taught, wantsPower } = session.tip(state);
+    const { move: taught, press = null, wantsPower } = session.tip(state);
     if (wantsPower) return;
+    if (press !== null) return playback.knock(state.pieces[press].id);
     const move = taught || suggestMove(state);
     const dx = colOf(state, move.b) - colOf(state, move.a), dy = rowOf(state, move.b) - rowOf(state, move.a);
     playback.wiggle(state.pieces[move.a].id, dx, dy);
@@ -259,10 +278,10 @@ export function createPlayScreen(app) {
     effects.update(dt);
     const waiting = busy || card.isShowing() || input.isHolding() || powers.ready() || state.status !== 'playing' || sheetIsOpen();
     idle = waiting ? 0 : idle + dt;
-    const { move: taught } = session.tip(state); // a lesson always shows its move
-    if (idle >= (taught ? FEEL.tipRepeat : FEEL.hintIdle)) {
+    const { move: taught, press = null } = session.tip(state), shown = taught || press !== null; // a lesson always shows its move
+    if (idle >= (shown ? FEEL.tipRepeat : FEEL.hintIdle)) {
       idle = 0;
-      if (taught || app.profile.player.settings.hints) hint();
+      if (shown || app.profile.player.settings.hints) hint();
     }
     view.draw();
   }
@@ -270,6 +289,7 @@ export function createPlayScreen(app) {
 
   return {
     root, open,
+    leave: () => session.leave(state),
     hide() {
       card.hide();
       root.hidden = true;

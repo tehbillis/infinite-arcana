@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { play } from '../../js/core/play.js';
 import { newPlayer } from '../../js/economy/player.js';
 import { INTRODUCTIONS } from '../../js/levels/introductions.js';
-import { LESSONS, TUTORIAL, hasMet, isLearnt, learn, lessonsDue, moveFor, pointsOutMoves, skip, skipAll, startLesson, stepAt, suits, targetOf } from '../../js/levels/lessons.js';
+import { LESSONS, TUTORIAL, hasMet, isLearnt, learn, lessonsDue, moveFor, pointsOutMoves, pressFor, skip, skipAll, startLesson, stepAt, suits, targetOf } from '../../js/levels/lessons.js';
 
-const actionFor = (step, state) => (step.power ? { type: step.power, ...(step.move ? moveFor(step, state) : { at: targetOf(step, state) ?? 0 }) } : { type: 'swap', ...moveFor(step, state) });
+const actionFor = (step, state) => (step.tap ? { type: 'setOff', at: pressFor(step, state) } : step.power ? { type: step.power, ...(step.move ? moveFor(step, state) : { at: targetOf(step, state) ?? 0 }) } : { type: 'swap', ...moveFor(step, state) });
 
 for (const lesson of LESSONS) {
   test(`the lesson on ${lesson.id} can be finished by doing as it says`, () => {
@@ -35,9 +35,16 @@ test('a step that shows a swap takes no other', () => {
   assert.ok(!suits(step, state, { type: 'swap', a, b: a + 1 }));
 });
 
+test('a step that waits for two taps takes nothing else, and one that wants a special used takes either way', () => {
+  const lesson = LESSONS.find(({ id }) => id === 'doubleTap'), state = startLesson(lesson), [step] = lesson.steps, at = pressFor(step, state);
+  assert.ok(!suits(step, state, { type: 'swap', a: at, b: at + 1 }) && !suits(step, state, { type: 'setOff', at: at + 1 }));
+  const comet = LESSONS.find(({ id }) => id === 'comet');
+  assert.ok(suits(comet.steps[1], state, { type: 'setOff', at }) && !suits(comet.steps[0], state, { type: 'setOff', at }));
+});
+
 test('someone far ahead still meets what came late, once', () => {
   const far = { ...newPlayer('p', { now: 0 }), unlocked: 75 }, due = lessonsDue(far, 75);
-  assert.deepEqual(due.map(({ id }) => id), ['raven', 'opening', 'moonCharm', 'wands', 'lantern', 'ghost', 'gate'], 'but not what is still to come');
+  assert.deepEqual(due.map(({ id }) => id), ['doubleTap', 'raven', 'opening', 'moonCharm', 'wands', 'lantern', 'ghost', 'gate'], 'but not what is still to come');
   assert.deepEqual(lessonsDue(far, 20), []);
   assert.deepEqual(lessonsDue(learn(far, due), 75), []);
 });
@@ -46,7 +53,7 @@ test('lessons come once, the first time a level is reached', () => {
   const fresh = newPlayer('p', { now: 0 });
   assert.deepEqual(lessonsDue(fresh, 1), TUTORIAL);
   assert.deepEqual(lessonsDue(learn(fresh, TUTORIAL), 1), []);
-  const later = { ...fresh, unlocked: 11 };
+  const later = { ...learn(fresh, LESSONS.filter(({ id }) => id === 'doubleTap')), unlocked: 11 };
   assert.deepEqual(lessonsDue(later, 11).map(({ id }) => id), ['tombstone']);
   assert.deepEqual(lessonsDue(later, 5), [], 'an older level is played again without one');
   assert.ok(hasMet(later, TUTORIAL[0]), 'someone past a lesson before lessons came has met it');

@@ -34,14 +34,14 @@ The sister game to [Infinite Bubble](https://github.com/tehbillis/infinite-bubbl
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src=".github/media/home.webp" width="240" alt="The home screen: the pieces drifting in a crystal ball above the Play button, three Moon Tasks as tarot cards, and a shelf with the Star Map, the Daily Fortune and the Apothecary"><br><sub><b>Home.</b> The next level, today's Moon Tasks and a shelf of curios.</sub></td>
+    <td align="center" width="33%"><img src=".github/media/home.webp" width="240" alt="The home screen: the pieces drifting in a crystal ball above the Play button, three Moon Tasks as tarot cards, and a shelf with the Star Map, the Daily Fortune, the Market and the Forge"><br><sub><b>Home.</b> The next level, today's Moon Tasks and a shelf of curios.</sub></td>
     <td align="center" width="33%"><img src=".github/media/card.webp" width="240" alt="The tarot card that opens level 57: the goals to gather 16 moons and guide 2 familiars home in 19 moves, the charms to start with, and the scores for two and three stars"><br><sub><b>A level's card.</b> What to do, and the scores to aim for.</sub></td>
     <td align="center" width="33%"><img src=".github/media/victory.webp" width="240" alt="The victory card: three gold stars over a black cat, the score, the points for moves to spare, and the stardust earned"><br><sub><b>Victory.</b> Moves to spare turn into points.</sub></td>
   </tr>
   <tr>
     <td align="center"><img src=".github/media/map.webp" width="240" alt="The Star Map: each chapter's ten levels strung along its zodiac constellation, with the stars won on each"><br><sub><b>Star Map.</b> Each chapter sits on its constellation.</sub></td>
     <td align="center"><img src=".github/media/fortune.webp" width="240" alt="The Daily Fortune: The Lovers turned face up, a cat and an owl under a heart, with its gift below"><br><sub><b>Daily Fortune.</b> Pick a card, keep its gift.</sub></td>
-    <td align="center"><img src=".github/media/shop.webp" width="240" alt="The Apothecary: a cauldron of Life Elixir ringed by lives, and a scroll of powerups to brew with stardust"><br><sub><b>Apothecary.</b> Brew powerups and refill your lives.</sub></td>
+    <td align="center"><img src=".github/media/shop.webp" width="240" alt="The Market: a toadstool house with three wooden signs under its cap, and powerups to brew in its open door"><br><sub><b>The Market.</b> Powerups and lives, themes, and familiars.</sub></td>
   </tr>
 </table>
 
@@ -95,7 +95,7 @@ The rest arrive one at a time:
 
 ## <img src=".github/media/icons/mushroom.webp" height="28" alt=""> Themes
 
-Settings → *Choose your pieces* repaints every piece, obstacle and powerup, and the pictures on the cards with them. The same board in Tarot foil, Storybook friends, Gilded enamel and Witch's bakery:
+The Market's *Themes* repaint every piece, obstacle and powerup, and the pictures on the cards with them. The same board in Tarot foil, Storybook friends, Gilded enamel and Witch's bakery:
 
 <p align="center"><img src=".github/media/themes.webp" alt="One level in four themes: Tarot foil, Storybook friends, Gilded enamel and Witch's bakery"></p>
 
@@ -134,6 +134,7 @@ To move your progress, or keep a copy of it, use Settings → *Back up or move y
   | --- | --- |
   | 1 | Matching, <img src=".github/media/icons/comet.webp" height="20" alt=""> Comets, <img src=".github/media/icons/bomb.webp" height="20" alt=""> Moon Bombs, <img src=".github/media/icons/prism.webp" height="20" alt=""> Prisms and moves to spare |
   | 3 | <img src=".github/media/icons/moon.webp" height="20" alt=""> The Full Moon |
+  | 4 | Two quick taps, which set a special piece off where it stands |
   | 5 | <img src=".github/media/icons/seal.webp" height="20" alt=""> Wax seals |
   | 7 | Pairings |
   | 8 | <img src=".github/media/icons/cat.webp" height="20" alt=""> Lost familiars |
@@ -162,13 +163,13 @@ To move your progress, or keep a copy of it, use Settings → *Back up or move y
 - **Winning streaks.** From level 11, each new level won in a row brings a gift to the next one: special pieces on the board (a Comet, then a Moon Bomb too, then a Prism too) or a Full Moon that comes 2, 4 or 6 moves sooner. Losing or leaving a level ends the streak. Playing an old level again neither adds to it nor ends it.
 - **Astral Reward.** Every new star goes in, and 15 open it for stardust and a powerup. Every third one is a Grand Reward, with a life too.
 - **The Moon Forge.** From level 18, make a level to order: how hard, how the pieces travel (falling, flowing, through mirrors or with the tide), the goal, the colours and the blockers, with anything left to the dice. The board and the goal can be rolled again on their own. The bot plays each one to set fair moves and says how many in ten would win. A code of eight letters is the whole level, so it can be kept on a shelf or sent to a friend as a link with a score to beat. It costs a life only if lost, and pays once.
-- **Multiplayer: the valley.** Open from the start, and only for those who choose to join. Three places to swipe between: your duel, your group round its fire, and everyone. Whoever wins the most new stars from Monday to Sunday leads. Others see your name, picture, level, stars and puzzle score, and anyone can be compared with or hidden. Leaving deletes all of it.
+- **Multiplayer: the valley.** Open from the start, and only for those who choose to join. The wide button at the bottom of the home screen says how your duel stands and where you rank, and each half opens there. Three places to swipe between: your duel, your group round its fire, and everyone. Whoever wins the most new stars from Monday to Sunday leads. Others see your name, picture, level, stars and puzzle score, and anyone can be compared with or hidden. Leaving deletes all of it.
 - **Multiplayer: one link to join.** A link brings a friend into your group. Someone who has never played gives a name and goes on to the tutorial; anyone else goes straight to the group's fire.
 - **Multiplayer: duels.** Each week you are given a rival on the week's puzzle, and can pick another, friend or stranger, without changing who they are up against. Friends who pick you are named and can be dueled back; strangers are only counted. Winning puts a small moon by your name for a week.
 - **Play data, if you agree.** The published game can send how levels go under a random number, with no name. It asks first, and turning it off in Settings deletes what was sent.
-- **The tarot deck.** Each chapter’s Full Moon paints one of the 22 Major Arcana to keep, seen from the Daily Fortune.
+- **Twenty tarot decks.** Each chapter’s Full Moon paints one of the 22 Major Arcana to keep. When a deck is complete, the player chooses the next from a hand of them, and can use any deck they have finished: its back is on every level’s card, its cards are in the Daily Fortune, and it has cards of its own for the Moon Tasks.
 - **Four looks for the pieces.** Tarot foil is free; the other three are bought with stardust, after a try for one level.
-- **Familiars.** Fifty to buy with stardust, from a silver wolf to a hatchling dragon, each drawn in all four looks. The one chosen celebrates every victory, and any of them can be a player's emblem in Multiplayer.
+- **Familiars.** Sixty-six to buy with stardust, from a silver wolf to a hatchling dragon, with Nessie, Mothman and other cryptids among them, each drawn in all four looks. The one chosen celebrates every victory and leads the lost familiars on the boards, where the others you own take turns. Any of them can be a player's emblem in Multiplayer.
 - **Multiplayer: the Shared Cauldron.** Every piece gathered in a level goes into the cauldron of each group a player is in. It fills together from Monday to Sunday, with a prize at each of four marks for everyone who gathered at least 500 of the pieces.
 - **Multiplayer: the Weekly Moon.** One board a week, the same pieces and the same falls for everybody, played for the best score in 25 moves. It costs no life. The first try each day counts, the best of the week is your score, and any more are for fun.
 - **Multiplayer: charms.** Send each friend one a day: a life, which is free, or a powerup from your own stock. Friends are the people in your groups, and up to five lives a day can be taken from them.
@@ -212,11 +213,11 @@ The upload logs in with three repository secrets, `FTP_SERVER`, `FTP_USERNAME` a
 | `js/view/boardView.js` | Draws the board on its canvas |
 | `js/view/lanes.js` | The lanes, moonbeams and doorways of a flowing board |
 | `js/view/pieces/` | All the art on the board. Each file in `themes/` draws every piece in one look, and the player picks one in Settings. Reached only through `js/view/pieceArt.js` |
-| `js/view/art/` | Drawings for the other screens, as SVG: tarot cards, the shelf, the cauldron, constellations. `js/view/card.js` lays the board's pieces over a card |
+| `js/view/art/` | Drawings for the other screens, as SVG: tarot cards, the shelf, the Market's toadstool house, the cauldron, constellations. `js/view/card.js` lays the board's pieces over a card |
 | `js/view/familiars/` | The familiars, as SVG. Each is drawn once, and `kit.js` makes it of the theme's own materials |
 | `js/view/charms/` | The winning streak and the Astral Reward, drawn for each theme |
 | `js/view/` (the rest) | Input, particles and beams, tweens, the dial, icons, building HTML |
-| `js/screens/` | One file each: home, Star Map, the card that opens a level, play (a level or a lesson), victory, losing, How to Play, choosing the pieces, Apothecary, fortune, Moon Tasks, lives, settings, backing up progress |
+| `js/screens/` | One file each: home, Star Map, the card that opens a level, play (a level or a lesson), victory, losing, How to Play, the Market and its three stalls (Apothecary, themes, familiars), fortune, Moon Tasks, lives, settings, backing up progress |
 | `js/services/` | Storage, backup codes, clock, synthesised sound, vibration, offline play, noticing a new version, and making later levels in the background |
 | `sw.js` | Keeps the game's files (`offlineFiles.js`) for playing offline |
 | `css/theme.css` | Every colour and font |

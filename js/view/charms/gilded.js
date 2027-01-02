@@ -1,5 +1,5 @@
 // Gilded enamel: a moonlit water lily, and a jewelled treasure chest.
-import { box, oval, petal, pol, poly } from './kit.js';
+import { box, petal, pol, poly } from './kit.js';
 
 const gem = (g, x, y, r, hue) => g.part(poly(Array.from({ length: 6 }, (_, i) => pol(x, y, r, i * 60 + 30))), hue, { w: Math.min(0.8, 0.3 + r / 22) }).flat(poly([pol(x, y, r * 0.55, -30), pol(x, y, r * 0.55, 30), [x, y]]), '#fff', hue === 'dim' ? 0.1 : 0.65);
 
@@ -23,11 +23,4 @@ function reward(g, f, open) {
 }
 
 // Two cameos under a crown. The cat and the owl are laid on top.
-const multiplayer = {
-  build: g => g.part(oval(32, 56, 26, 33), 'violet').part(oval(88, 56, 26, 33), 'blue')
-    .part(poly([[45.6, 24.2], [43.4, 8.4], [52.8, 15.6], [60, 4], [67.2, 15.6], [76.6, 8.4], [74.4, 24.2]]), 'gold', { w: 0.65 })
-    .beads([[43.4, 6.9], [60, 2.6], [76.6, 6.9]], 2.2).beads([[52.8, 20.6], [60, 20.6], [67.2, 20.6]], 1.4),
-  cat: [32, 57, 46], owl: [88, 57, 46],
-};
-
-export default { streak, reward, multiplayer };
+export default { streak, reward };

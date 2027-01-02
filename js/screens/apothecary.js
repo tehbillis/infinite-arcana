@@ -1,5 +1,5 @@
-// The Apothecary: a cauldron of Life Elixir, and powerups as recipes on a
-// scroll. Buying pours stardust into the pot and brews what was bought.
+// The Apothecary, a stall in the Market: a cauldron of Life Elixir, and the
+// powerups. Buying pours stardust into the pot and brews what was bought.
 import { LIVES, PRICES } from '../config.js';
 import { isOpen, powerup, shownPowerups } from '../economy/powerups.js';
 import { buyLives, buyPowerup } from '../economy/shop.js';
@@ -9,10 +9,9 @@ import { hearth } from '../view/art/cauldron.js';
 import { artIcon } from '../view/artIcon.js';
 import { button, el, painted } from '../view/dom.js';
 import { flyStardust, flyUpAndInto, replay } from '../view/fly.js';
-import { icon } from '../view/icons.js';
 import { prefersLessMotion } from '../view/motion.js';
-import { price } from './rewards.js';
 import { openSheet } from './sheet.js';
+import { buyButton } from './till.js';
 
 const POUR = 6; // stars of stardust into the pot
 const HEART_GAP = 0.14; // seconds between hearts filling
@@ -25,37 +24,24 @@ const BREWS = { // what the pot turns while it makes each
   wands: ['#a2385e', '#ffc4dc'],
 };
 
-export function openApothecary({ profile, sound }) {
-  const purse = el('p', { class: 'purse' }), recipes = el('div', { class: 'cd-scroll' }), refill = el('div', { class: 'cd-price' });
-  const pot = painted('div', 'cd-hearth', hearth(profile.player.lives, LIVES.max)), count = el('b', {});
-  pot.append(el('span', { class: 'cd-plate' }, 'Life Elixir', count));
-
-  // name: said to a screen reader. verb: on the button.
-  function buyButton(name, verb, cost, onclick) {
-    const short = cost - profile.player.stardust;
-    return button([short > 0 ? price(cost) : verb, el('small', {}, short > 0 ? `${short} short` : price(cost))], onclick,
-      { class: `button primary cd-btn${short > 0 ? ' short' : ''}`, disabled: short > 0, 'aria-label': `Buy ${name} for ${cost} stardust` });
-  }
+export function apothecaryStall({ profile, sound }, purse) {
+  const pot = painted('div', 'cd-hearth', hearth(profile.player.lives, LIVES.max)), count = el('p', {}), refill = el('div', {});
+  const recipes = el('div', { class: 'mk-list' });
 
   function recipe({ id, name, text, price: cost }) {
     const { player } = profile;
-    if (!isOpen(player, id)) {
-      return el('div', { class: 'cd-rec faded' }, el('span', { class: 'cd-round' }, '?'),
-        el('div', {}, el('p', { class: 'cd-name' }, `Level ${opensAt(id)}`), el('p', { class: 'cd-have' }, 'not yet written')));
-    }
-    return el('div', { class: 'cd-rec', 'data-recipe': id },
-      el('span', { class: 'cd-round' }, artIcon({ tool: id }, 42)),
-      el('div', {}, el('p', { class: 'cd-name' }, name), el('p', { class: 'cd-have' }, 'You have ', el('b', {}, String(player.powerups[id])))),
-      el('div', { class: 'cd-price' }, buyButton(name, 'Brew', cost, () => brew(id))),
-      el('p', { class: 'cd-rdesc' }, text));
+    if (!isOpen(player, id)) return el('div', { class: 'mk-card cd-rec faded' }, el('span', { class: 'cd-round' }, '?'), el('div', {}, el('h3', {}, `Level ${opensAt(id)}`), el('p', {}, 'Not on the shelf until then.')));
+    const have = player.powerups[id];
+    return el('div', { class: 'mk-card cd-rec', 'data-recipe': id },
+      el('div', { class: 'cd-pic' }, el('span', { class: 'cd-round' }, artIcon({ tool: id }, 42)), el('b', { class: 'cd-have' }, el('span', { class: 'visually-hidden' }, 'You have '), String(have))),
+      el('div', {}, el('h3', {}, name), el('p', {}, text)), buyButton(player, { name, cost, verb: 'Brew', run: () => brew(id) }));
   }
 
   function show() {
     const { player } = profile, full = player.lives >= LIVES.max;
-    purse.replaceChildren(icon('stardust'), player.stardust.toLocaleString());
-    count.textContent = `${player.lives}/${LIVES.max} lives`;
+    count.textContent = full ? `All ${LIVES.max} lives are full.` : `${player.lives} of ${LIVES.max} lives. Fills them all.`;
     pot.querySelectorAll('.life').forEach((life, i) => life.classList.toggle('on', i < player.lives));
-    refill.replaceChildren(full ? button('Lives full', null, { class: 'button primary cd-btn', disabled: true, 'aria-label': 'Buy Lives: already full' }) : buyButton('Lives', 'Refill', PRICES.lives, brewLives));
+    refill.replaceChildren(full ? button('Lives full', null, { class: 'button mk-buy', disabled: true, 'aria-label': 'Buy Lives: already full' }) : buyButton(player, { name: 'Lives', cost: PRICES.lives, verb: 'Refill', run: brewLives }));
     recipes.replaceChildren(...shownPowerups(player).map(recipe));
   }
 
@@ -97,10 +83,8 @@ export function openApothecary({ profile, sound }) {
     replay(pot, 'boil');
   }
 
-  profile.refresh();
   show();
-  const elixir = el('div', { class: 'cd-erow' }, el('p', {}, `Fills all ${LIVES.max} lives at once.`), refill);
-  openSheet({ title: 'The Apothecary', body: [el('div', { class: 'cd' }, purse, pot, elixir, recipes)], actions: [{ label: 'Close' }] });
+  return el('div', { class: 'cd' }, el('div', { class: 'mk-card cd-elixir' }, pot, el('div', {}, el('h3', {}, 'Life Elixir'), count, refill)), recipes);
 }
 
 // From the board, when a powerup has run out.

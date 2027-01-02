@@ -5,6 +5,7 @@
 export const INTRODUCTIONS = [
   { id: 'moonDial', from: 3 },
   { id: 'bomb', from: 4 },
+  { id: 'doubleTap', from: 4, onBoard: false },
   { id: 'seals', from: 5 },
   { id: 'prism', from: 6 },
   { id: 'pairings', from: 7 },

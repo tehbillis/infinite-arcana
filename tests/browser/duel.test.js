@@ -56,14 +56,14 @@ const picks = () => calls.filter(({ route, body }) => route === 'duel' && body.r
 test('news of the duel lights the way in once, and it opens on the duel', async () => {
   extra = { last: { ...scored(3), friend: true, value: 700, mine: 900 } };
   const { page, errors } = await openIt();
-  await page.click('.sh-race.waiting');
+  await page.click('.rv-duel.waiting');
   await page.waitForSelector('text=You beat <i>Rook</i> last week!');
   assert.match(await duel(page).innerText(), /Hazel is 3,250 ahead\.[^]*Today’s is ready[^]*Challenging you[^]*<i>Rook<\/i>\s+9,800[^]*3 others are chasing/);
   assert.equal(await page.locator('.vl-way[aria-pressed=true]').innerText(), 'Duel');
   await shot(page, 'duel');
   await page.click('.sheet-actions >> text=Close');
-  await page.waitForSelector('.sh-race:not(.waiting)');
-  await page.click('.sh-race');
+  await page.waitForSelector('.rv-duel:not(.waiting)');
+  await page.click('.rv-rank');
   await page.waitForSelector('.vl-seat');
   assert.equal(await page.locator('.vl-way[aria-pressed=true]').innerText(), 'The Coven');
   assert.deepEqual(errors, []);
@@ -72,8 +72,8 @@ test('news of the duel lights the way in once, and it opens on the duel', async 
 
 test('dueling back makes it mutual, and a stranger can be chosen instead', async () => {
   const { page, errors } = await openIt();
-  await page.click('.sh-race');
-  await page.click('.vl-way >> text=Duel');
+  await page.click('.rv-duel');
+  await page.waitForSelector('.du-card');
   await page.click('[aria-label="Duel <i>Rook</i> back"]');
   await page.waitForSelector('.du-both >> text=Mutual duel');
   assert.match(await duel(page).innerText(), /mutual duel[^]*<i>Rook<\/i> is 650 ahead/);
@@ -90,8 +90,8 @@ test('dueling back makes it mutual, and a stranger can be chosen instead', async
 test('a suggested rival who picked the player is not mutual until picked back', async () => {
   rival = { id: 3, picked: false };
   const { page } = await openIt();
-  await page.click('.sh-race');
-  await page.click('.vl-way >> text=Duel');
+  await page.click('.rv-duel');
+  await page.waitForSelector('.du-card');
   assert.equal(await page.locator('.du-mid').innerText(), 'versus');
   await page.click('[aria-label="Duel <i>Rook</i> back"]');
   await page.waitForSelector('.du-mid >> text=mutual duel');
@@ -101,8 +101,8 @@ test('a suggested rival who picked the player is not mutual until picked back', 
 test('someone who hasn’t played is no contest yet, so another is offered', async () => {
   rival = { id: 4, picked: true };
   const { page, errors } = await openIt();
-  await page.click('.sh-race');
-  await page.click('.vl-way >> text=Duel');
+  await page.click('.rv-duel');
+  await page.waitForSelector('.du-card');
   assert.match(await duel(page).innerText(), /Bramble hasn’t played yet/);
   await page.click('text=Duel them instead');
   await page.waitForSelector('text=<i>Rook</i> is 650 ahead');
@@ -112,7 +112,7 @@ test('someone who hasn’t played is no contest yet, so another is offered', asy
 
 test('anyone can be compared with, and hidden until they are wanted back', async () => {
   const { page, errors } = await openIt();
-  await page.click('.sh-race');
+  await page.click('.rv-rank');
   await page.click('.vl-way >> text=Everyone');
   await page.waitForTimeout(100);
   await shot(page, 'everyone');
@@ -135,9 +135,10 @@ test('anyone can be compared with, and hidden until they are wanted back', async
 
 test('the arrow keys walk through the valley', async () => {
   const { page } = await openIt();
-  await page.click('.sh-race');
+  await page.click('.rv-duel');
+  await page.waitForSelector('.du-card');
   await page.waitForSelector('.vl-seat');
-  await page.locator('.valley').focus(); // on the duel, as there is news of it
+  await page.locator('.valley').focus();
   for (const [key, place] of [['ArrowRight', 'The Coven'], ['ArrowRight', 'Everyone'], ['ArrowLeft', 'The Coven'], ['ArrowLeft', 'Duel']]) {
     await page.keyboard.press(key);
     await page.waitForSelector(`.vl-way[aria-pressed=true] >> text=${place}`);
@@ -153,7 +154,7 @@ for (const [width, height] of [[320, 568], [390, 844], [1280, 720]]) {
       return [...document.querySelectorAll(`.vl-${where} *`)].filter(node => node.checkVisibility() && !node.closest('svg, .vl-pot, [aria-hidden=true]') && !node.matches('.vl-glade, .vl-glade div'))
         .filter(node => node.getBoundingClientRect().right > box.right + 0.5 || node.getBoundingClientRect().left < box.left - 0.5).map(node => node.className || node.tagName);
     }, place);
-    await page.click('.sh-race');
+    await page.click('.rv-rank');
     await page.waitForSelector('.vl-seat');
     for (const [name, place] of [['The Coven', 'group'], ['Duel', 'duel'], ['Everyone', 'everyone']]) {
       await page.click(`.vl-way >> text=${name}`);

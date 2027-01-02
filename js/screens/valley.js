@@ -69,7 +69,7 @@ export function createValley(ctx) {
   // ---- One thing at a time, over the valley ----
   const detail = (parts, actions = []) => {
     show(parts);
-    ctx.setActions([...actions, { label: 'Back', stays: true, primary: !actions.length, run: draw }]);
+    ctx.setActions([...actions, { label: 'Back', back: true, stays: true, primary: !actions.length, run: draw }]);
   };
   function open(person) {
     if (person.you) return ctx.showCard();

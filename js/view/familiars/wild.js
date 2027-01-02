@@ -1,5 +1,6 @@
 // Familiars with feathers, scales and shells, those of the night, and legends.
 import { GOLD, both, fill, line, mir, moon, oval, star, sym } from './kit.js';
+import { robin } from './garden.js';
 
 const BEAK = ['#ffe08a', '#f0a62c', '#a85e14'], PERCH = ['#b08b6c', '#7c5640', '#4d3026'];
 const perch = k => k.part('M-44 41C-26 38 26 42 44 39Q47 43 44 46C26 49 -28 45 -43 48Q-47 44 -44 41Z', PERCH, { on: line('M-36 44L-20 43M14 45L36 43', 'rgba(40,18,10,.6)', 1.3) });
@@ -46,13 +47,7 @@ const birds = {
     k.add(fill(oval(-17.6, -27, 4.2), '#150d24'), fill(oval(-19, -28.8, 1.4), '#fff'), fill(oval(-16, -25.4, 0.7), '#fff'));
     k.part('M-24 -36L-27 -46L-20 -42L-15 -49L-12 -41L-5 -43L-9 -34Q-17 -39 -24 -36Z', GOLD); k.star(18, 24, 5.6);
   },
-  robin(k) {
-    const hue = ['#c49a78', '#87603f', '#4a3222'];
-    perch(k); k.part('M-8 34L-7 50L0 47L7 50L8 34Z', hue); k.part(sym('M0 -28C18 -29 30 -18 31 0C32 24 18 41 0 41'), hue, { on: fill(sym('M0 6C10 6 24 20 20 41L0 44'), '#fff2e2') + fill(sym('M0 -16C10 -20 23 -14 23 0C23 14 12 22 0 23'), '#f2622a') });
-    k.pair('M25 0C39 8 41 26 27 36C18 28 17 12 21 4Z', hue, { on: line('M22 14Q29 17 36 14M22 22Q29 25 36 22', '#4a3222', 1.8) });
-    k.eyes(11.4, -8, 5.6, ['#7a4426', '#180c14']); beak(k, -5, 4.4, 7, ['#8a86a8', '#4a4058', '#201c38']); claws(k);
-    k.add(line('M-6 -28C-6 -36 2 -38 6 -34', '#4bb866', 2.4), fill('M5 -34C8 -42 16 -43 19 -41C18 -34 12 -31 5 -34Z', '#4bb866'), line('M5 -34C8 -42 16 -43 19 -41C18 -34 12 -31 5 -34Z', '#150d24', 1.6)); k.blush(20, 0);
-  },
+  robin,
 };
 
 const night = {

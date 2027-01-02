@@ -402,6 +402,15 @@ export function createPlayback({ view, timeline, effects, sound, haptics, onEven
         showEnd(after);
       }
     },
+    // Shows a piece being tapped twice.
+    knock(id) {
+      const actor = view.actor(id);
+      if (!actor) return;
+      tween({ duration: FEEL.hintWiggle, update(t) {
+        if (prefersLessMotion()) actor.held = t < 1;
+        else actor.scale = t < 1 ? 1 - 0.16 * Math.abs(Math.sin(Math.min(1, t * 1.6) * Math.PI * 2)) : 1;
+      } });
+    },
     wiggle(id, dx, dy) {
       const actor = view.actor(id);
       if (!actor) return;

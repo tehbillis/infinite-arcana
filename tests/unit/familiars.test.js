@@ -31,7 +31,7 @@ test('a save that shows a familiar it has not bought is mended', () => {
 });
 
 test('every familiar has a price, and a drawing of its own in every theme', () => {
-  assert.equal(FAMILIARS.length, 50);
+  assert.equal(FAMILIARS.length, 66);
   assert.deepEqual(FAMILIARS.map(({ id }) => id).sort(), Object.keys(PAINTERS).sort());
   assert.ok(FAMILIARS.every(({ price, name, words }) => price > 0 && name && words));
   const drawn = FAMILIARS.flatMap(({ id }) => THEMES.map(theme => drawFamiliar(id, theme.id)));

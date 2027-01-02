@@ -24,6 +24,8 @@ const TASKS = [
   { id: 'blockers', text: n => `Clear ${n} blockers`, stat: 'blockers', goals: [6, 12, 18], needs: 'tombstone' },
 ];
 
+export const TASK_IDS = TASKS.map(({ id }) => id);
+
 const byId = id => TASKS.find(task => task.id === id);
 
 // Today's tasks, choosing them if it is a new day.

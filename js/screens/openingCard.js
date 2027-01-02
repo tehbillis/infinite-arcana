@@ -1,6 +1,6 @@
 // The card dealt face down over the board, which turns over to say what is
 // coming. Its button, or a touch on the board beside it, sends it away.
-import { backPicture } from '../view/card.js';
+import { tarotBack } from '../view/card.js';
 import { el } from '../view/dom.js';
 import { prefersLessMotion } from '../view/motion.js';
 
@@ -32,7 +32,7 @@ export function createOpeningCard({ onBegin }) {
       showing = true;
       root.className = `sc ${className}`;
       const front = face(begin);
-      root.replaceChildren(el('div', { class: 'sc-card', role: 'dialog', 'aria-label': label }, el('div', { class: 'sc-turn' }, front, el('div', { class: 'sc-back card' }, backPicture()))));
+      root.replaceChildren(el('div', { class: 'sc-card', role: 'dialog', 'aria-label': label }, el('div', { class: 'sc-turn' }, front, tarotBack('sc-back'))));
       root.hidden = false;
       front.querySelector('.sc-begin').focus({ preventScroll: true });
     },

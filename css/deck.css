@@ -1,4 +1,5 @@
-/* The tarot deck (js/screens/deck.js). The cards are css/card.css's. */
+/* One tarot deck (js/screens/deck.js), and the hand of them all
+   (js/screens/decks.js). The cards are css/card.css's. */
 .dk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 14px 10px; margin-top: 12px; }
 .dk-place { display: grid; gap: 6px; justify-items: center; align-content: start; padding: 0; border: 0; background: none; color: var(--text); font: 800 13px/1.15 var(--body); text-align: center; }
 .dk-place.painted { cursor: pointer; }
@@ -6,6 +7,7 @@
 .dk-place.next .dk-card { opacity: 1; }
 .dk-place.next .dk-label { color: var(--foil); }
 .dk-card { display: flex; width: 100%; max-width: 100px; aspect-ratio: 100 / 150; padding: 6px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--gilt), 0 0 0 2px var(--plum), 0 4px 0 rgb(0 0 0 / 0.35); }
+.dk-card.whole, .dk-large.whole { aspect-ratio: 5 / 8; padding: 0; }
 .dk-card .card-pic { border-radius: 5px; box-shadow: 0 0 0 1.5px var(--plum); }
 .dk-place:active .dk-card { transform: scale(0.96); }
 .dk-large { width: min(270px, 40dvh); aspect-ratio: 100 / 162; margin: 4px auto 0; }
@@ -19,7 +21,66 @@
 .dk-new:not(.v-wait) .dk-card { animation: dkTurn 0.7s cubic-bezier(.3, 1.2, .5, 1) backwards; }
 @keyframes dkTurn { from { transform: perspective(500px) rotateY(180deg) scale(0.7); } }
 
-.fo-deck { display: block; margin: 14px auto 0; min-height: 44px; padding: 6px 18px; font-size: 16px; }
-.fo-deck b { color: var(--foil); font-variant-numeric: tabular-nums; }
+/* A card with no deck to go in yet, and the way to choose one. */
+.dk-choose { flex-wrap: wrap; row-gap: 10px; }
+.dk-choose > span:nth-child(2) { flex: 1; }
+.sheet .dk-choose .button { flex: 1 0 100%; min-height: 52px; padding-inline: 8px; font-size: clamp(20px, 6vw, 24px); white-space: nowrap; }
+.dk-pile { position: relative; flex: none; width: 74px; }
+.dk-pile .dk-card:first-child { rotate: -7deg; }
+.dk-pile .dk-card:last-child { position: absolute; inset: 0; rotate: 5deg; }
 
-@media (prefers-reduced-motion: reduce) { .dk-new .dk-card { animation: none !important; } }
+/* The hand of decks fills a phone. Above is the deck in the middle; below they
+   fan out round a point far under the screen, and turn with the finger. */
+.sheet.hand-of-decks { inset-block: 0; width: min(100vw, 430px); height: min(100dvh, 860px); max-height: none; padding: 0; border: 0; border-radius: 0; overflow: hidden; text-align: center; background: radial-gradient(80% 50% at 50% 34%, #3c5fc0, transparent), linear-gradient(#0d1342, #271257 70%, #3a1a5e); }
+.hand-of-decks::after, .hand-of-decks .sheet-actions { display: none; }
+.hand-of-decks > .sheet-body { flex: 1; display: flex; flex-direction: column; padding: var(--safe-top) 0 0; overflow: hidden; }
+@media (min-width: 480px) { .sheet.hand-of-decks { border: 3px solid var(--outline); border-radius: 26px; } }
+.hd-top { flex: none; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 6px; padding: 9px 12px 8px; }
+.hand-of-decks .hd-top h2 { margin: 0; font-size: clamp(23px, 7vw, 30px); line-height: 1; color: var(--gold1); text-shadow: 0 2px 0 rgb(0 0 0 / 0.5); }
+.choosing .hd-top h2 { font-size: clamp(20px, 6.2vw, 26px); }
+.hd-top small { display: block; margin-top: 3px; font-size: 14px; font-weight: 800; color: #e6dcff; }
+.hd-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.hd-stage:active { cursor: grabbing; }
+.hd-show { flex: none; min-height: calc(var(--trio) * 1.6 + 158px); --trio: min(29vw, 122px, 19dvh); }
+.hd-view { display: grid; justify-items: center; gap: 8px; padding: 4px 12px 0; animation: hdIn 0.22s ease-out; }
+@keyframes hdIn { from { opacity: 0.25; scale: 0.985; } }
+.hd-trio { display: flex; justify-content: center; gap: 9px; }
+.hd-card { width: var(--trio); aspect-ratio: 5 / 8; padding: 6px; border-radius: 11px; box-shadow: inset 0 0 0 1.5px var(--gilt), 0 0 0 2px var(--plum), 0 6px 14px rgb(0 0 0 / 0.5); }
+.hd-card.whole { box-shadow: 0 6px 14px rgb(0 0 0 / 0.5); background: none; }
+.hd-card .card-pic { border-radius: 6px; box-shadow: 0 0 0 1.5px var(--plum); }
+.hd-view h3 { margin: 4px 0 0; font: 400 clamp(23px, 7.2vw, 29px)/1 var(--display); color: var(--gold1); }
+.hd-view.locked .hd-trio { filter: grayscale(0.92) brightness(0.62); }
+.hd-view.locked h3 { color: #c9c2de; }
+.hd-meter { position: relative; display: block; width: 210px; height: 23px; overflow: hidden; border-radius: 99px; background: #140a33; box-shadow: 0 0 0 2px var(--outline), inset 0 0 0 1px rgb(255 255 255 / 0.15); }
+.hd-meter i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#a58bff, #6a45d8); }
+.hd-meter.full i { background: linear-gradient(var(--gold1), var(--gold2) 50%, var(--gold3)); }
+.hd-meter b { position: relative; font-size: 15px; line-height: 23px; color: #fff; font-variant-numeric: tabular-nums; }
+.hd-meter.full b { color: var(--ink); }
+.hd-view .hd-note, .hd-view .hd-using { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 15px; font-weight: 800; line-height: 1.25; color: #e6dcff; }
+.hd-view .hd-note { max-width: 300px; text-wrap: balance; }
+.hd-note:has(.icon) { text-align: left; }
+.hd-note .icon { flex: none; width: 17px; height: 17px; }
+.hd-ways { display: flex; justify-content: center; align-items: center; gap: 9px; min-height: 50px; }
+.hd-ways .button { min-height: 48px; padding: 5px 17px; font-size: 17px; }
+.hd-view .hd-using { min-height: 48px; padding: 0 12px; font-size: 17px; color: var(--gold1); outline: none; }
+.hd-hand { position: relative; flex: 1; min-height: 130px; }
+.hd-deck { position: absolute; left: 50%; top: max(44px, min(100% - 240px, 120px)); width: 112px; margin-left: -56px; padding: 0; border: 0; border-radius: 10px; background: none; transform-origin: 50% 300%; cursor: inherit; -webkit-tap-highlight-color: transparent; will-change: transform; }
+.hd-back { display: block; width: 100%; aspect-ratio: 5 / 8; padding: 5px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px var(--gilt), 0 0 0 1.5px var(--plum), -3px 3px 9px rgb(0 0 0 / 0.5); }
+.hd-back.whole { background: none; }
+.hd-back .card-pic { width: 100%; height: 100%; border-radius: 6px; }
+/* Foil round the one in the middle, which comes up as it gets there. */
+.hd-deck::after { content: ''; position: absolute; inset: -1px; border-radius: 11px; box-shadow: 0 0 0 3px var(--gold2), 0 0 18px #ffdf8c; opacity: var(--near, 0); pointer-events: none; }
+.hd-deck.locked .hd-back { filter: grayscale(0.92) brightness(0.55); }
+.hd-deck.locked::after { box-shadow: 0 0 0 3px #a59cc4; }
+.hd-deck:focus-visible { outline: none; }
+.hd-deck:focus-visible .hd-back { outline: 4px solid var(--moonlight); outline-offset: 2px; }
+.hd-lock { position: absolute; left: 50%; top: 26%; width: 34px; height: 34px; margin-left: -17px; display: grid; place-items: center; border-radius: 50%; background: #170b33; color: #e6dcff; box-shadow: 0 0 0 1.5px #a59cc4; }
+.hd-lock .icon { width: 19px; height: 19px; }
+.hd-arrow { position: absolute; z-index: 60; bottom: calc(16px + var(--safe-bottom)); left: 14px; }
+.hd-arrow.next { left: auto; right: 14px; }
+.hd-arrow.next .icon { transform: scaleX(-1); }
+.hd-arrow:disabled { opacity: 0.35; }
+/* Short screens, and phones on their side: the three cards beside the words. */
+@media (max-height: 600px) { .hd-deck { top: 40px; width: 92px; margin-left: -46px; } .hd-show { --trio: min(25vw, 15dvh); min-height: calc(var(--trio) * 1.6 + 150px); } }
+
+@media (prefers-reduced-motion: reduce) { .dk-new .dk-card, .hd-view { animation: none !important; } }
