@@ -134,7 +134,8 @@
   .sc-goals .sc-goal, .sc-goals:has(> :nth-child(3)) .sc-goal { gap: 6px; font-size: 13px; }
   .sc-goals .sc-goal canvas, .sc-goals:has(> :nth-child(3)) .sc-goal canvas { width: 21px !important; height: 21px !important; }
   .sc-badges { gap: 3px; margin-top: 3px; }
-  .sc-badges li { gap: 3px; padding-right: 8px; font-size: 12px; }
+  .sc-badges li { gap: 3px; padding-right: 8px; font-size: 12px; line-height: 1.3; }
+  .sc-badges canvas { width: 18px !important; height: 18px !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sc, .sc *, .victory *, .victory *::after { animation-duration: 0s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
