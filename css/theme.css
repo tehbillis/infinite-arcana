@@ -66,4 +66,5 @@
   --body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --room: calc(100dvh - var(--safe-top) - var(--safe-bottom)); /* between them */
 }

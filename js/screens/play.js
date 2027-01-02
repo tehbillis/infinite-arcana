@@ -289,6 +289,7 @@ export function createPlayScreen(app) {
 
   return {
     root, open,
+    leave: () => session.leave(state),
     hide() {
       card.hide();
       root.hidden = true;

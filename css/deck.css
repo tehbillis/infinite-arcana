@@ -31,7 +31,7 @@
 
 /* The hand of decks fills a phone. Above is the deck in the middle; below they
    fan out round a point far under the screen, and turn with the finger. */
-.sheet.hand-of-decks { width: min(100vw, 430px); height: min(100dvh, 860px); max-height: none; padding: 0; border: 0; border-radius: 0; overflow: hidden; text-align: center; background: radial-gradient(80% 50% at 50% 34%, #3c5fc0, transparent), linear-gradient(#0d1342, #271257 70%, #3a1a5e); }
+.sheet.hand-of-decks { inset-block: 0; width: min(100vw, 430px); height: min(100dvh, 860px); max-height: none; padding: 0; border: 0; border-radius: 0; overflow: hidden; text-align: center; background: radial-gradient(80% 50% at 50% 34%, #3c5fc0, transparent), linear-gradient(#0d1342, #271257 70%, #3a1a5e); }
 .hand-of-decks::after, .hand-of-decks .sheet-actions { display: none; }
 .hand-of-decks > .sheet-body { flex: 1; display: flex; flex-direction: column; padding: var(--safe-top) 0 0; overflow: hidden; }
 @media (min-width: 480px) { .sheet.hand-of-decks { border: 3px solid var(--outline); border-radius: 26px; } }

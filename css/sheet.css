@@ -3,7 +3,8 @@
 .sheet {
   width: min(94vw, 420px);
   max-width: none;
-  max-height: calc(100dvh - 24px);
+  inset-block: var(--safe-top) var(--safe-bottom);
+  max-height: calc(var(--room) - 24px);
   padding: 7px;
   border: 2px solid var(--foil);
   border-radius: calc(var(--radius) + 2px);

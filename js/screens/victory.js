@@ -111,7 +111,7 @@ export function showWin(app, { n, state, lines, reward, card, newBest }, { onNex
   showPurse();
   const { content } = openSheet({
     title, heading: false, className: `bare win${moon ? ' full-moon' : ''}`, mustChoose: true, body: [body],
-    actions: [{ label: 'Next level', primary: true, run: onNext }, { label: 'Play again', run: onReplay }, { label: 'Home', run: onHome }],
+    actions: [{ label: 'Next level', primary: true, run: onNext }, { label: 'Play again', run: onReplay }, { label: 'Home', back: true, run: onHome }],
   });
 
   const settleScore = countUp(score, state.score);

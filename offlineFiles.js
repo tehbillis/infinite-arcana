@@ -134,6 +134,7 @@ self.GAME_FILES = [
   'js/screens/victory.js',
   'js/screens/weekly.js',
   'js/services/audio.js',
+  'js/services/back.js',
   'js/services/backup.js',
   'js/services/clock.js',
   'js/services/haptics.js',

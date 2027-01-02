@@ -19,12 +19,13 @@ import { tellAboutPlayData } from './screens/playData.js';
 import { createPlayScreen } from './screens/play.js';
 import { practiceBoard } from './screens/practice.js';
 import { applySettings } from './screens/settings.js';
-import { openSheet, sheetIsOpen } from './screens/sheet.js';
+import { goBackInSheet, openSheet, sheetIsOpen } from './screens/sheet.js';
 import { openRace } from './screens/race.js';
 import { createStarMap } from './screens/starMap.js';
 import { offerTheme } from './screens/themes.js';
 import { weeklyMoon } from './screens/weekly.js';
 import { createSound } from './services/audio.js';
+import { watchBack } from './services/back.js';
 import { readClock } from './services/clock.js';
 import { createHaptics } from './services/haptics.js';
 import { createLevelMaker } from './services/levelMaker.js';
@@ -200,6 +201,13 @@ function resume() {
   }
 }
 
+// What the phone's back button does here.
+function goBack() {
+  if (sheetIsOpen()) goBackInSheet();
+  else if (!playScreen.root.hidden) playScreen.leave();
+  else if (!starMap.root.hidden) goHome();
+}
+
 for (const type of ['pointerdown', 'pointerup', 'keydown']) addEventListener(type, () => app.sound.unlock());
 document.addEventListener('visibilitychange', () => {
   app.sound.setHidden(document.hidden);
@@ -213,6 +221,7 @@ addEventListener('hashchange', lookForLinks);
 takeLinks();
 resume();
 if (invited && !sheetIsOpen()) meetInvite();
+watchBack({ places: [home.root, starMap.root, playScreen.root], isRoot: () => !home.root.hidden && !sheetIsOpen(), goBack });
 keepForOffline();
 // Shown on the menus only (css/home.css). Every file is asked for afresh on the way back in.
 watchForUpdates(() => document.body.append(button('✨ New version ready: tap to update', app.restart, { class: 'button primary update-notice' })));
